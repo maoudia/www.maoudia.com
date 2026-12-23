@@ -1,0 +1,22 @@
++++
+title = "Moncef Aoudia"
+tagline = "Les agents IA pour les équipes Java"
+headline = "J'aide les équipes Java à livrer avec des agents IA, sans perdre la maîtrise de la qualité"
+description = "Je suis Moncef, ingénieur logiciel à Lille. Je construis mon propre produit avec des agents, et je sais quels tests, quelles relectures et quelles livraisons il faut pour faire confiance à ce qu'ils écrivent."
++++
+
+== Ce que je peux faire pour votre équipe
+
+[.offers]
+Audit:: Je parcours un dépôt Java et je vous dis ce que des agents peuvent y faire sans risque aujourd'hui, ce qui les gêne, et ce qu'il faut corriger en premier.
+Mise en place:: J'ajoute ce dont les agents ont besoin dans votre code : des consignes claires, des tests rapides, des règles de relecture et une livraison décidée par une personne.
+Atelier:: Vos développeurs s'exercent avec des agents sur de vraies tâches de votre code, et repartent avec une façon de travailler qu'ils peuvent garder.
+
+link:/fr/work-with-me/[Voir comment ça se passe]
+
+== Preuves
+
+https://retroboard.maoudia.com[RetroBoard]:: Mon produit : un tableau chiffré de bout en bout pour les rétrospectives d'équipe. Des agents ont écrit environ 85 % des commits, et plus de 8 000 tests automatisés vérifient leur travail.
+https://github.com/aoudiamoncef/apollo-client-maven-plugin[Apollo Client Maven Plugin]:: Le plugin Maven que je maintiens pour générer des clients GraphQL en Java et en Kotlin.
+Quarkus et Apollo Kotlin:: J'ai contribué aux logs asynchrones et syslog de Quarkus, et à la prise en charge de Reactor et de Mutiny dans Apollo Kotlin.
+https://maoudia.github.io/la-brigade-du-code/[La Brigade du Code]:: Une formation gratuite en sept ateliers pour installer son environnement de développement avec mise, dont un atelier sur les outils d'IA.

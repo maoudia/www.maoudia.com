@@ -1,90 +1,21 @@
-[categories]
-other = "Categories"
-
-[authors]
-other = "Authors"
-
-[tags]
-other = "Tags"
-
-[findMeOn]
-other = "Find me on"
-
-[latestPosts]
-other = "Latest posts"
-
-[search]
-other = "Search ..."
-
-[noSearchResults]
-other = "Nothing found."
-
-[olderPosts]
-other = "Older posts"
-
-[newerPosts]
-other = "Newer posts"
-
-[continueReading]
-other = "Continue reading"
-
-[otherLanguages]
-other = "Other languages"
-
-[readingTime]
-one = "1 min read"
-other = "{{.Count}} mins read"
-
-[tableOfContents]
-other = "Table of Contents"
-
-[series]
-other = "Series"
-
-[published]
-other = "Published on"
-
-[updated]
-other = "Updated on"
-
-[by]
-other = "By"
-
-[homePage]
-other = "homepage"
-
-[pageNotFound]
-other = "Page Not Found ❌"
-
-[issue]
-other = "issue"
-
-[errorMessagePart1]
-other = "Please return to the "
-
-[errorMessagePart2]
-other = "Consider opening a"
-
-[errorMessagePart3]
-other = "to fix the problem"
-
-[shortDescription]
-other = "Software developer - Open source enthusiast"
-
-[reroute]
-other = "Rerouting..."
-
-[offline]
-other = "Offline mode ❌"
-
-[offlineMessage]
-other = "Oops, please wait until your internet connection is back"
-
-[recentContent]
-other = "Recent content"
-
-[in]
-other = "in"
-
-[on]
-other = "on"
+skip = "Skip to content"
+menu = "Main menu"
+human = "Human"
+agent = "Agent"
+viewAs = "View this page as"
+latest = "Latest articles"
+allArticles = "All articles"
+otherLanguage = "Articles in French"
+updated = "Updated"
+minutes = "min read"
+published = "Published"
+comments = "Comments"
+contact = "Write to me"
+seeWork = "How I can help"
+seeProof = "See my projects"
+notFound = "This page does not exist"
+notFoundText = "The link may be old. The home page and the blog list everything on this site."
+home = "Home"
+footer = "Got a Java codebase and questions about agents?"
+textVersion = "This page as text"
+license = "Articles are under CC BY-SA 4.0"

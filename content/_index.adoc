@@ -1,0 +1,22 @@
++++
+title = "Moncef Aoudia"
+tagline = "AI agents for Java teams"
+headline = "I help Java teams ship with AI agents, without losing control of quality"
+description = "I'm Moncef, a software engineer in Lille, France. I build my own product with agents, and I know the tests, reviews and releases it takes to trust what they write."
++++
+
+== What I can do for your team
+
+[.offers]
+Audit:: I go through one Java repository and tell you what agents can safely do in it today, what gets in their way, and what to fix first.
+Setup:: I add what agents need in your codebase: clear instructions, fast tests, review rules, and a release process where a person decides.
+Workshop:: Your developers practise with agents on real tasks from your own code, and leave with a way of working they can keep.
+
+link:/work-with-me/[See how it works]
+
+== Proof
+
+https://retroboard.maoudia.com[RetroBoard]:: My product: an end-to-end encrypted board for team retrospectives. Agents wrote about 85% of the commits, and more than 8,000 automated tests check their work.
+https://github.com/aoudiamoncef/apollo-client-maven-plugin[Apollo Client Maven Plugin]:: The Maven plugin I maintain to generate GraphQL clients in Java and Kotlin.
+Quarkus and Apollo Kotlin:: I contributed asynchronous and syslog logging to Quarkus, and support for Reactor and Mutiny to Apollo Kotlin.
+https://maoudia.github.io/la-brigade-du-code/[La Brigade du Code]:: A free course in seven labs to set up a development environment with mise, including one lab on AI tools.

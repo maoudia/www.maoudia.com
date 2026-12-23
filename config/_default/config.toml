@@ -1,66 +1,50 @@
-relativeurls = false
-languageCode = "en-us"
-title = "Moncef AOUDIA"
-theme = "bilberry"
-copyright = "Copyright © 2021 Moncef AOUDIA"
-
-# Generate the robots.txt file for SEO
+baseURL = "https://www.maoudia.com/"
+title = "Moncef Aoudia"
 enableRobotsTXT = true
 enableGitInfo = true
-enableEmoji = false
-googleAnalytics = ""
-canonifyURLs = false
-
 defaultContentLanguage = "en"
 defaultContentLanguageInSubdir = false
-disableAliases = false
 
 [permalinks]
-    blog = ":section/:slug/"
-    page = "/:slug/"
-    status = ":section/:slug/"
+  blog = "/:section/:slug/"
+  page = "/:slug/"
 
-[sitemap]
-    changefreq = "weekly"
-    filename = 'sitemap.xml'
-    priority = 0.5
+[taxonomies]
+  author = "author"
+  tag = "tags"
+  category = "categories"
+  series = "series"
+
+# Every page also exists as plain text, for agents.
+[outputFormats.txt]
+  mediaType = "text/plain"
+  baseName = "index"
+  isPlainText = true
+[outputFormats.llms]
+  mediaType = "text/plain"
+  baseName = "llms"
+  isPlainText = true
 
 [outputs]
-  home = [ "HTML", "AMP", "JSON", "RSS" ]
-  page = [ "HTML", "AMP"]
+  home = ["html", "rss", "json", "llms"]
+  section = ["html", "rss", "txt"]
+  page = ["html", "txt"]
 
-[markup]
-  [markup.tableOfContents]
-    endLevel = 4
-    ordered = true
-    startLevel = 2
-  [markup.asciidocExt]
-    backend = "html5"
-    extensions = ["asciidoctor-html5s", "asciidoctor-diagram"]
-    failureLevel = "fatal"
-    noHeaderOrFooter = true
-    preserveTOC = true
-    safeMode = "unsafe"
-    sectionNumbers = true
-    trace = false
-    verbose = false
-    workingFolderCurrent = false
+[markup.asciidocExt]
+  backend = "html5"
+  failureLevel = "fatal"
+  noHeaderOrFooter = true
+  preserveTOC = true
+  safeMode = "unsafe"
+  workingFolderCurrent = false
   [markup.asciidocExt.attributes]
-      "icons" = "font"
-      "source-highlighter" = "rouge"
-      "rouge-style" = "monokai-sublime"
-      "mmdc" = "./node_modules/.bin/mmdc"
+    icons = "font"
+    source-highlighter = "rouge"
+    toclevels = "1"
 
 [frontmatter]
-  date = ["date", "publishDate", "lastmod"]
-  publishDate = ["publishDate", "date", "lastmod"]
-  expiryDate = ["expiryDate"]
   lastmod = [":git", "lastmod", "date", "publishDate"]
 
-[build]
-  writeStats = false
-
-[security]
-  [security.exec]
-    allow = ['^dart-sass-embedded$', '^go$', '^npx$', '^postcss$', '^asciidoctor$', '^git$']
-    osEnv = ['(?i)^(PATH|PATHEXT|APPDATA|TMP|TEMP|TERM|GEM_PATH)$']
+[security.exec]
+  allow = ['^asciidoctor$', '^git$']
+  osEnv = ['(?i)^(PATH|PATHEXT|APPDATA|TMP|TEMP|TERM|GEM_PATH)$']

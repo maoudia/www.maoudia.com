@@ -1,34 +1,22 @@
-{{ define "main" }}
-{{ $allNonExcludedPages := where .Site.RegularPages "Params.excludefromindex" "==" nil }}
-{{ $allNonExcludedPagesNotTypePage := (where .Site.RegularPages "Type" "ne" "page" | intersect $allNonExcludedPages) }}
-
-{{ $pinnedPostRelPermalinks := split .Site.Params.pinnedPost "," }}
-{{ $pinnedPosts := where $allNonExcludedPagesNotTypePage "RelPermalink" "in" $pinnedPostRelPermalinks }}
-{{ $pagesToPaginate := where $allNonExcludedPagesNotTypePage "RelPermalink" "not in" $pinnedPostRelPermalinks }}
-
-{{ $paginationLimit := index .Site.Params "paginate" | default 7 }}
-{{ if not .Site.Params.pinOnlyToFirstPage }}
-    {{ $paginationLimit = sub $paginationLimit (len $pinnedPosts) }}
+{{ define "intro" }}
+    <div class="wrap hero">
+      <div>
+        <h1>{{ .Params.headline }}</h1>
+        <p class="lead">{{ .Description }}</p>
+        <p class="actions">
+          <a class="button" href="{{ (site.GetPage "/page/work-with-me").RelPermalink }}">{{ i18n "seeWork" }}</a>
+          <a href="{{ (site.GetPage "/page/projects").RelPermalink }}">{{ i18n "seeProof" }}</a>
+        </p>
+      </div>
+      <img src="/images/avatar.webp" width="512" height="512" alt="" fetchpriority="high">
+    </div>
 {{ end }}
-
-{{ $paginator := .Paginate $pagesToPaginate $paginationLimit }}
-
-    {{ if .Site.Params.pinnedPost }}
-        {{ if (and .Site.Params.pinOnlyToFirstPage (ne $paginator.PageNumber 1)) }}
-            {{/* Do nothing if the pinOnlyToFirstPage flag is set and we're not on page 1. */}}
-        {{else}}
-            {{ range $pinnedPosts }}
-        {{ partial "article-wrapper.html" . }}
-            {{end}}
-        {{end}}
-    {{end}}
-
-    {{ range $paginator.Pages }}
-        {{ partial "article-wrapper.html" . }}
-    {{ end }}
-
-    {{ partial "paginator.html" . }}
-    {{ if .Site.Params.enableSw | default true }}
-    {{ partial "sw.html" . }}
-    {{ end }}
+{{ define "main" }}
+    <div class="prose">{{ .Content }}</div>
+    <section>
+      <h2>{{ i18n "latest" }}</h2>
+      {{- $articles := where (index site.Home.AllTranslations 0).Site.RegularPages "Section" "blog" }}
+      {{ partial "articles.html" (first 3 $articles.ByDate.Reverse) }}
+      <p><a href="{{ (site.GetPage "/blog").RelPermalink }}">{{ i18n "allArticles" }}</a></p>
+    </section>
 {{ end }}

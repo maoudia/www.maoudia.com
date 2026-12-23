@@ -1,0 +1,21 @@
++++
+title = "Projects"
+date = "2026-12-23"
+slug = "projects"
+description = "What I build and maintain, and where I contribute."
++++
+
+== What I build
+
+https://retroboard.maoudia.com[RetroBoard]:: An end-to-end encrypted board for team retrospectives, at version 1.107 in December 2026. I build it with agents: they wrote about 85% of the commits, and more than 8,000 automated tests check their work. It also offers its actions to browser agents with WebMCP. The code is readable on https://github.com/maoudia/RetroBoard[GitHub], under a noncommercial license.
+https://github.com/aoudiamoncef/apollo-client-maven-plugin[Apollo Client Maven Plugin]:: Generates typed GraphQL clients from a schema and queries, for Java and Kotlin projects built with Maven. It wraps the Apollo Kotlin compiler.
+https://github.com/maoudia/litertlm-tools[litertlm-tools]:: A supervisor and a client, written in Rust, to run small language models on your own machine.
+https://github.com/aoudiamoncef/ubuntu-sshd[ubuntu-sshd]:: A Docker image of Ubuntu with an SSH server, for tests and throwaway machines.
+https://maoudia.github.io/la-brigade-du-code/[La Brigade du Code]:: A free course in seven labs to set up a development environment with mise, including one lab on AI tools.
+
+== Where I contribute
+
+https://github.com/quarkusio/quarkus/pulls?q=is%3Apr+author%3Aaoudiamoncef+is%3Amerged[Quarkus]:: Asynchronous and syslog log handlers, in 2019.
+https://github.com/apollographql/apollo-kotlin/pulls?q=is%3Apr+author%3Aaoudiamoncef+is%3Amerged[Apollo Kotlin]:: Support for Reactor and Mutiny, in 2021.
+https://github.com/massalabs/massa/pulls?q=is%3Apr+author%3Aaoudiamoncef+is%3Amerged[Massa]:: A blockchain written in Rust. Most of my merged pull requests are here, up to April 2024.
+https://github.com/graphql-java/graphql-java/pulls?q=is%3Apr+author%3Aaoudiamoncef+is%3Amerged[GraphQL Java]:: The order of the fields in a response, in 2019.

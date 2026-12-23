@@ -1,25 +1,12 @@
 +++
 title = "Usages"
 date = "2021-05-19T08:30:00"
-publishDate = "2021-05-19T08:30:00"
-excludeFromTopNav = false
-showPublishDate = false
-showLastModificationDate = false
-showReadingTime = false
 slug = "uses"
-[twitter]
-    card = "summary_large_image"
-    site = "@AoudiaMoncef"
-    creator = "@AoudiaMoncef"
-    title = "Moncef AOUDIA"
-    description = "Voici les logiciels et le matériel que j'utilise."
-    image = "https://www.maoudia.com/images/banners/banner-1200x600.png"
+description = "Les logiciels et le matériel que j'utilise ou que j'ai utilisés."
 +++
 
 :oss: image:/images/badges/oss.svg[open source badge, 50, 20]
     
-[.lead]
-Voici les logiciels et le matériel que j'utilise ou que j'ai utilisés.
 
 <!--more-->
 
@@ -126,7 +113,6 @@ Stockage: 475Go
 * link:https://nosqlbooster.com/[NoSQLBooster] - Interface graphique multiplateforme pour MongoDB
 * link:https://mremoteng.org/[mRemoteNG] - Gestionnaire de connexions distantes, multi-protocoles à onglets {oss}
 * link:https://ohmyz.sh/[Oh My Zsh] - Framework pour la configuration de Zsh {oss}
-* link:https://getpocket.com/[Pocket] - Gestionnaire de listes de lecture
 * link:https://www.getpostman.com/[Postman] - Plateforme pour la création et l'utilisation d'API
 * link:https://syncthing.net/[Syncthing] - Programme de synchronisation continue des fichiers {oss}
 * link:https://www.jetbrains.com/toolbox-app/[Toolbox App] - Gestionnaire d'IDEs JetBrains

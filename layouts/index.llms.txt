@@ -1,0 +1,31 @@
+{{- /* llms.txt is Markdown: convert the few AsciiDoc marks used on the home page. */ -}}
+{{- $body := partial "text-body.html" . -}}
+{{- $body = replaceRE `(?m)^== ` "## " $body -}}
+{{- $body = replaceRE `(?:link:)?(https?://[^\s\[]+|/[^\s\[]+)\[([^\]]+)\]` "[$2]($1)" $body -}}
+{{- $body = replaceRE `(?m)^(.+?):: ` "- $1: " $body -}}
+{{- $body = replaceRE `\]\(/` (printf "](%s" ("/" | absURL)) $body -}}
+# Moncef Aoudia
+
+> {{ .Params.headline }}
+
+{{ .Description }}
+
+{{ $body }}
+
+## Contact
+
+- {{ partial "contact-url.html" . }}
+- {{ site.Params.github }}
+
+## Pages
+
+{{ range where site.RegularPages "Section" "page" }}- [{{ .Title }}]({{ partial "text-url.html" . }}): {{ .Description }}
+{{ end }}
+## Articles
+{{ range site.Home.AllTranslations }}{{ range (where .Site.RegularPages "Section" "blog").ByDate.Reverse }}
+- [{{ .Title }}]({{ partial "text-url.html" . }}) ({{ .Language.Lang }}, {{ .Date.Format "2006-01-02" }}): {{ .Description }}{{ end }}{{ end }}
+
+## For agents in the browser
+
+Every page has a text version, linked with rel="alternate" type="text/plain".
+Browsers with WebMCP also get three read-only tools: search_site, read_page and get_contact.

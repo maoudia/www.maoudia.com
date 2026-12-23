@@ -1,0 +1,11 @@
+<ol class="articles">
+  {{- range . }}
+  <li>
+    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+    <div>
+      <h3><a href="{{ .RelPermalink }}" hreflang="{{ .Language.Lang }}" lang="{{ .Language.Lang }}">{{ .Title }}</a></h3>
+      <p lang="{{ .Language.Lang }}">{{ .Description }}</p>
+    </div>
+  </li>
+  {{- end }}
+</ol>

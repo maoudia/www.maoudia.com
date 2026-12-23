@@ -1,0 +1,6 @@
+# {{ .Title }}
+{{ with .Description }}
+{{ . }}
+{{ end }}
+{{ range .RegularPages.ByDate.Reverse }}- [{{ .Title }}]({{ partial "text-url.html" . }}): {{ .Description }}
+{{ end }}

@@ -1,104 +1,15 @@
-{{ if .Site.Params.showFooter | default true }}
-<footer>
-    <div class="container">
-
-        {{ if ( .Site.Params.enableLatestPosts | default true ) }}
-            {{ if gt (.Site.Params.amountLatestPostsInFooter | default 7) 0 }}
-            <div class="recent-posts">
-                <strong>{{ i18n "latestPosts" }}</strong>
-                <ul>
-                    {{ $dontRender :=  (slice "page" "quote" "link" "status" "offline") }}
-                    {{ range (first (.Site.Params.amountLatestPostsInFooter | default 7) (where (where .Site.Pages.ByPublishDate.Reverse ".Kind" "page") ".Type" "not in" $dontRender )) }}
-                        <li>
-                            <a href="{{ .Permalink }}" alt="{{ .Title }}">{{ .Title }}</a>
-                        </li>
-                    {{ end }}
-                </ul>
-            </div>
-            {{ end }}
-        {{ end }}
-
-        {{ if and .Site.Taxonomies.categories (gt ( .Site.Params.amountCategoriesInFooter | default 7 ) 0 ) }}
-        <div class="categories">
-            <a href="{{ "/categories/" | relLangURL }}" alt="{{ i18n "categories" }}"><strong>{{ i18n "categories" }}</strong></a>
-            <ul>
-                {{ range $order, $taxonomy := (first ( .Site.Params.amountCategoriesInFooter | default 7 ) .Site.Taxonomies.categories.ByCount) }}
-                <li>
-                    <a href="{{ (print "/categories/" ($taxonomy.Name | urlize)) | relLangURL }}" alt="{{ $taxonomy.Name | humanize }}">{{ $taxonomy.Name | humanize }}
-                        ({{ $taxonomy.Count }})</a>
-                </li>
-                {{ end }}
-            </ul>
-        </div>
-        {{ end }}
-
-        {{ if and .Site.Taxonomies.series (gt ( .Site.Params.amountSeriesInFooter | default 7 ) 0 ) }}
-        <div class="series">
-            <a href="{{ "/series/" | relLangURL }}"><strong>{{ i18n "series" }}</strong></a>
-            <ul>
-                {{ range $order, $taxonomy := (first ( .Site.Params.amountSeriesInFooter | default 7 ) .Site.Taxonomies.series.ByCount) }}
-                <li>
-                    <a href="{{ (print "/series/" ($taxonomy.Name | urlize)) | relLangURL }}">{{ $taxonomy.Name | humanize }}
-                        ({{ $taxonomy.Count }})</a>
-                </li>
-                {{ end }}
-            </ul>
-        </div>
-        {{ end }}
-
-        <div class="right">
-            {{ if .Site.Params.showFindMeOn | default true }}
-            <div class="external-profiles">
-                <strong>{{ i18n "findMeOn" }}</strong>
-                {{ range .Site.Params.socialMediaLinks }}
-                <a href="{{ .link }}" title="{{ .title }}" target="_blank" rel="noopener noreferrer"><i class="{{ .icon }}"></i></a>
-                {{ end }}
-                {{ if eq .Site.Language.Lang "en" }}
-                <a href="/index.xml" title="{{ .Site.Params.author }} RSS" target="_blank" rel="noopener noreferrer"><i class="fas fa-rss"></i></a>
-                {{ else }}
-                <a href="/{{ .Site.Language.Lang }}/index.xml" title="{{ .Site.Params.author }} RSS" target="_blank" rel="noopener noreferrer"><i class="fas fa-rss"></i></a>
-                {{ end }}
-            </div>
-            {{ end }}
-
-            {{ if and (.Site.Params.showFooterLanguageChooser | default true) (gt .Site.Languages 1) }}
-            {{- $.Scratch.Set "language" .Language -}}
-            <div class="languages">
-                <strong>{{ i18n "otherLanguages" }}</strong>
-                {{ $len := (len $.Site.Home.AllTranslations) }}
-                {{ range $index, $element := $.Site.Home.AllTranslations }}
-                {{ if eq ($.Scratch.Get "language") .Language }}
-                    <a href="{{ .Permalink }}" class="active">{{ .Language }}</a>
-                {{ else }}
-                    <a href="{{ .Permalink }}">{{ .Language }}</a>
-                {{ end }}
-                {{ if not (eq (add $index 1) $len) }}
-                    <span> &vert; </span>     
-                {{ end }}
-                {{ end }}
-            </div>
-            {{ end }}
-        </div>
+  <footer>
+    <div class="wrap">
+      <p class="ask">{{ i18n "footer" }} <a href="{{ partial "contact-url.html" . }}">{{ i18n "contact" }}</a></p>
+      <ul>
+        <li><a href="{{ site.Params.linkedin }}" rel="me">LinkedIn</a></li>
+        <li><a href="{{ site.Params.github }}" rel="me">GitHub</a></li>
+        {{- range slice "/page/uses" "/page/homelab" }}{{ with site.GetPage . }}
+        <li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>
+        {{- end }}{{ end }}
+        <li><a href="{{ (site.Home.OutputFormats.Get "rss").RelPermalink }}">RSS</a></li>
+        <li><a href="{{ (site.Home.OutputFormats.Get "llms").RelPermalink }}">llms.txt</a></li>
+      </ul>
+      <p class="legal">© {{ now.Year }} Moncef Aoudia. <a href="https://creativecommons.org/licenses/by-sa/4.0/">{{ i18n "license" }}</a></p>
     </div>
-</footer>
-{{ end }}
-
-<div class="credits">
-    <div class="container">
-        <div class="copyright">
-            <a href="{{ .Site.Params.copyrightUrl | default "https://github.com/aoudiamoncef" }}" target="_blank" rel="noopener">
-                &copy;
-                {{ if .Site.Params.copyrightUseCurrentYear }}
-                {{ now.Year }}
-                {{ else }}
-                {{ .Site.Params.copyrightYearOverride | default 2021 }}
-                {{ end }}
-                {{ .Site.Params.copyrightBy | default "by {{ .Site.Params.author }}" }}
-            </a>
-        </div>
-        <div class="author">
-            <a href="{{ .Site.Params.creditsUrl | default "https://github.com/Lednerb/bilberry-hugo-theme" }}"
-                target="_blank" rel="noopener">{{ .Site.Params.creditsText | default "Bilberry Hugo Theme" }}</a>
-        </div>
-    </div>
-</div>
+  </footer>

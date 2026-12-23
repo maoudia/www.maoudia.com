@@ -5,60 +5,29 @@
 </h1>
 ++++
 
-This repo contains the source code of the https://www.maoudia.com[maoudia.com] website. It is
-built using https://gohugo.io/[Hugo] + https://github.com/Lednerb/bilberry-hugo-theme[Billeberry] theme and hosted on https://maoudia.pages.dev/[CloudFlare Pages] + https://pages.github.com/[GitHub Pages].
+This repo contains the source code of https://www.maoudia.com[maoudia.com], built with https://gohugo.io/[Hugo] and https://asciidoctor.org/[Asciidoctor].
 
 == Requirements
-1. https://gohugo.io/getting-started/installing/[Hugo] (0.152.x)
-2. https://www.ruby-lang.org/en/documentation/installation/[Ruby] (2.7.x)
-3. https://nodejs.org/[NodeJS] (16.15.x)
-4. https://asciidoctor.org/[Asciidoctor] with required https://asciidoctor.org/docs/extensions/[extensions]:
 
-[source,shell]
-----
-gem install asciidoctor asciidoctor-html5s asciidoctor-rouge asciidoctor-diagram
-----
-
-NOTE: To manually upload `index.json` content to https://www.algolia.com/[Algolia] search index, see Billeberry https://github.com/aoudiamoncef/bilberry-hugo-theme#Algolia-Search[Algolia-Search].
-
+* https://gohugo.io/installation/[Hugo extended], 0.152 or later
+* Ruby 3, with `gem install asciidoctor rouge`
 
 == Editing
 
 [source,shell]
 ----
-git clone https://github.com/maoudia/www.maoudia.com.git
-git submodule update --init --recursive
+hugo server
 ----
 
-.Update submodules from remote
-[source,shell]
-----
-git submodule update --recursive --remote
-----
+* Pages and articles are in `content`, in English (`index.adoc`) and French (`index.fr.adoc`).
+* The menu is in `config/_default/menus.*.toml`, the colors are at the top of `assets/css/main.css`.
+* Diagrams are SVG files in `static/images`. Their Mermaid source is in a comment under each image. After a change, save the source as `diagram.mmd` and run `npx @mermaid-js/mermaid-cli -i diagram.mmd -o diagram.svg -b white`.
 
-Launch a local Hugo server including live reload:
+== For agents
 
-.Development
-[source,shell]
-----
-hugo server --buildDrafts --buildExpired --buildFuture  --templateMetrics --templateMetricsHints --logLevel debug
-----
-
-.Build PWA service worker
-[source,shell]
-----
-npm install && cd scripts && ./sw.sh
-----
-
-.Generate SRI
-[source,shell]
-----
-openssl dgst -sha384 -binary path/to/your/file | openssl base64 -A
-----
-[WARNING]
-----
-Please use Unix `LF` line breaks on targeted file to avoid finger-printing issues.
-----
+* Each page has a text version: `/llms.txt` for the home page, `index.txt` in the folder of the others. The *Agent* button shows it.
+* `/index.json` has the text of every page.
+* `assets/js/agent.js` registers three read-only https://webmachinelearning.github.io/webmcp/[WebMCP] tools: `search_site`, `read_page` and `get_contact`. Browsers without WebMCP ignore them.
 
 == Deployment
 
