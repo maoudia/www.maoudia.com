@@ -1,87 +1,21 @@
-[categories]
-other = "Catégories"
-
-[authors]
-other = "Auteurs"
-
-[tags]
-other = "Mots clés"
-
-[findMeOn]
-other = "Trouver moi sur"
-
-[latestPosts]
-other = "Derniers articles"
-
-[search]
-other = "Chercher ..."
-
-[noSearchResults]
-other = "Rien n'a été trouvé."
-
-[olderPosts]
-other = "Postes plus anciens"
-
-[newerPosts]
-other = "Postes plus récents"
-
-[continueReading]
-other = "Continuer la lecture"
-
-[otherLanguages]
-other = "Autres langues"
-
-[readingTime]
-one = "1 min de lecture"
-other = "{{.Count}} mins lecture"
-
-[series]
-other = "Séries"
-
-[published]
-other = "Publié le"
-
-[updated]
-other = "Mis à jour le"
-
-[by]
-other = "Par"
-
-[homePage]
-other = "acceuil"
-
-[pageNotFound]
-other = "Page introuvable ❌"
-
-[issue]
-other = "ticket"
-
-[errorMessagePart1]
-other = "Veuillez retourner à l'"
-
-[errorMessagePart2]
-other = "Pensez à ouvrir un"
-
-[errorMessagePart3]
-other = "pour résoudre le problème"
-
-[shortDescription]
-other = "Développeur logiciel - Passionné d'open-source"
-
-[reroute]
-other = "Redirection..."
-
-[offline]
-other = "Mode hors ligne ❌"
-
-[offlineMessage]
-other = "Oops, veuillez attendre le retour de votre connexion internet"
-
-[recentContent]
-other = "Contenu récent"
-
-[in]
-other = "sur"
-
-[on]
-other = "sur"
+skip = "Aller au contenu"
+menu = "Menu principal"
+human = "Humain"
+agent = "Agent"
+viewAs = "Voir cette page en tant que"
+latest = "Derniers articles"
+allArticles = "Tous les articles"
+otherLanguage = "Articles en anglais"
+updated = "Mis à jour le"
+minutes = "min de lecture"
+published = "Publié le"
+comments = "Commentaires"
+contact = "Écrivez-moi"
+seeWork = "Comment je peux aider"
+seeProof = "Voir mes projets"
+notFound = "Cette page n'existe pas"
+notFoundText = "Le lien est peut-être ancien. L'accueil et le blog donnent accès à tout le site."
+home = "Accueil"
+footer = "Une base de code Java et des questions sur les agents ?"
+textVersion = "Cette page en texte"
+license = "Articles sous licence CC BY-SA 4.0"

@@ -1,19 +1,9 @@
 [en]
-  title = "Moncef AOUDIA"
-  subtitle = "Software developer - OSS enthusiast"
   weight = 1
-  [en.Taxonomies]
-    author   = "author"
-    tag      = "tags"
-    category = "categories"
-    series   = "series"
+  [en.params]
+    languageName = "English"
 
 [fr]
-  title = "Moncef AOUDIA"
-  subtitle = "Développeur logiciel - Passionné d'OSS"
   weight = 2
-  [fr.Taxonomies]
-    author   = "author"
-    tag      = "tags"
-    category = "categories"
-    series   = "series"
+  [fr.params]
+    languageName = "Français"

@@ -3,27 +3,14 @@ title = "Mise À Jour En Masse Avec Spring Data MongoDB Reactive"
 date = 2022-06-20T00:00:00+02:00
 description = "On va implémenter une solution pour enrichir et mettre à jour efficacement un grand volume de données en utilisant Spring Data MongoDB Reactive."
 author = "Moncef AOUDIA"
-showAuthor = false
-showReadingTime = true
-readingtime = 10
 tags = ["EIP", "Java", "Reactor", "MongoDB", "Spring Boot", "Spring Data", "Spring WebFlux", "Docker Compose", "TestContainers" , "VisualVM"]
 series = ["MongoDB Reactive CLI"]
 categories = ["Tutorial", "Reactive Programming"]
 slug = "mise-a-jour-en-masse-avec-spring-data-mongodb-reactive"
-type = "article"
-featuredImage = "/fr/blog/mise-a-jour-en-masse-avec-spring-data-mongodb-reactive/featured-image-fr.png"
-[twitter]
-    card = "summary_large_image"
-    site = "@AoudiaMoncef"
-    creator = "@AoudiaMoncef"
-    title = "Mise À Jour En Masse Avec Spring Data MongoDB Reactive"
-    description = "On va implémenter une solution pour enrichir et mettre à jour efficacement un grand volume de données en utilisant Spring Data MongoDB Reactive."
-    image = "https://www.maoudia.com/fr/blog/mise-a-jour-en-masse-avec-spring-data-mongodb-reactive/featured-image-fr.png"
 +++
 
 :toc: macro
 :toc-title: Sommaire
-:toclevels: 4
 :imagesdir: /images/blog/bulk-update-with-spring-data-mongodb-reactive
 ifdef::env-github[]
 :imagesdir: ../../static/images/bulk-update-with-spring-data-mongodb-reactive
@@ -79,14 +66,14 @@ L'application va lire les documents adresse, ajouter le produit et sauvegarder l
 
 === Prérequis
 
-* link:https://adoptium.net/[`OpenJDK 21.0.x`]
+* link:https://adoptium.net/[`OpenJDK 25`]
 * link:https://maven.apache.org/[`Maven 3.9.x`]
-* link:https://docs.docker.com/compose/[`Docker Compose 2.23.x`]
-* link:https://www.mongodb.com/try/download/database-tools[`MongoDB Database Tools 100.9.x`]
+* link:https://docs.docker.com/compose/[`Docker Compose`]
+* link:https://www.mongodb.com/try/download/database-tools[`MongoDB Database Tools`]
 
 === Génération
 
-On génère le squelette du projet depuis https://start.spring.io/#!type=maven-project&language=java&platformVersion=3.2.2&packaging=jar&jvmVersion=21&groupId=com.maoudia&artifactId=bulk-update-with-spring-data-mongodb&name=Bulk%20Update%20with%20Spring%20Data%20MongoDB%20Reactive&description=Bulk%20Update%20with%20Spring%20data%20MongoDB%20reactive&packageName=com.maoudia.tutorial&dependencies=data-mongodb-reactive,webflux,testcontainers[`Spring Initializr`, window=\"_blank\"].
+On génère le squelette du projet depuis https://start.spring.io/#!type=maven-project&language=java&platformVersion=4.2.1&packaging=jar&jvmVersion=25&groupId=com.maoudia&artifactId=bulk-update-with-spring-data-mongodb&name=Bulk%20Update%20with%20Spring%20Data%20MongoDB%20Reactive&description=Bulk%20Update%20with%20Spring%20data%20MongoDB%20reactive&packageName=com.maoudia.tutorial&dependencies=data-mongodb-reactive,webflux,validation,testcontainers[`Spring Initializr`, window="_blank"].
 
 === Structure
 
@@ -126,7 +113,7 @@ On génère le squelette du projet depuis https://start.spring.io/#!type=maven-p
 
 On télécharge le dossier https://github.com/maoudia/code.maoudia.com/tree/main/bulk-update-with-spring-data-mongodb-reactive/data[`data`] vers la racine du projet.
 
-On utilise `docker-compose` pour créer les conteneurs nécessaires pour ce tutoriel.
+On utilise `docker compose` pour créer les conteneurs nécessaires pour ce tutoriel.
 
 [source,yml,indent=0,linenums=true]
 .docker-compose.yml
@@ -134,7 +121,7 @@ On utilise `docker-compose` pour créer les conteneurs nécessaires pour ce tuto
 services:
   mongodb: // <1>
     container_name: maoudia-mongodb
-    image: mongo:7.0.2
+    image: mongo:8.0
     environment:
       - MONGO_INITDB_DATABASE=test
       - MONGO_INITDB_ROOT_USERNAME=admin
@@ -186,7 +173,7 @@ On démarre les services :
 
 [source,shell,indent=0,linenums=true]
 ----
-docker-compose up -d
+docker compose up -d
 ----
 
 === Initialisation des données
@@ -256,7 +243,6 @@ On change l'extension du fichier de `application.properties` vers `application.y
 .application.yml
 ----
 app:
-  buffer-max-size: 500
   bulk-size: 100
   collection-name: address
   enriching-key: product
@@ -264,10 +250,9 @@ app:
 spring:
   main:
     web-application-type: none
-  data:
-    mongodb:
-      database: test
-      uri: mongodb://admin:password@localhost:15015
+  mongodb:
+    database: test
+    uri: mongodb://admin:password@localhost:15015
 ---
 spring.config.activate.on-profile: dev
 logging:
@@ -291,10 +276,6 @@ public record AppProperties(
         @Positive
         int bulkSize,
 
-        @DefaultValue("1024")
-        @Positive
-        int bufferMaxSize,
-
         @NotBlank
         String collectionName,
 
@@ -316,7 +297,7 @@ On crée un `@Bean` du client HTTP non bloquant de Spring.
 public class NetworkConfig {
 
     @Bean
-    public WebClient client() {
+    public WebClient productApiClient() {
         return WebClient.create();
     }
 
@@ -344,24 +325,26 @@ public class CollectionService {
         this.client = client;
     }
 
-    public Flux<BulkWriteResult> enrichAll(String collectionName, String enrichingKey, String enrichingUri) {
-            return template.findAll(Document.class, collectionName) // <1>
-                    .onBackpressureBuffer(properties.bufferMaxSize()) // <2>
-                    .flatMap(document -> enrich(document,  enrichingKey, enrichingUri)) // <3>
-                    .map(CollectionService::toReplaceOneModel) // <4>
-                    .window(properties.bulkSize()) // <5>
-                    .flatMap(replaceOneModelFlux -> bulkWrite(replaceOneModelFlux, collectionName)); // <6>
+    public Flux<BulkWriteResult> enrichAll(String collectionName, String enrichingKey, URI enrichingUri) {
+        return template.findAll(Document.class, collectionName) // <1>
+                .flatMap(document -> enrich(document, enrichingKey, enrichingUri)) // <2>
+                .map(CollectionService::toReplaceOneModel) // <3>
+                .window(properties.bulkSize()) // <4>
+                .flatMap(replaceOneModelFlux -> bulkWrite(replaceOneModelFlux, collectionName)); // <5>
     }
 }
 ----
 
 <1> Crée un flux de documents à partir de la collection.
-<2> Limite le nombre maximum de documents chargés dans la _RAM_ en cas de consommation plus lente que la production.
-Si la taille maximale du tampon est dépassée, une `IllegalStateException` est levée.
-<3> Enrichie le document avec le document externe d'une façon asynchrone.
-<4> Crée un `ReplaceOneModel` à partir du document.
-<5> Regroupe les documents en flux de taille fixe. Le dernier flux peut être de taille inférieure.
-<6> Appel la fonction d'écriture en masse.
+<2> Enrichit le document avec le document externe d'une façon asynchrone.
+<3> Crée un `ReplaceOneModel` à partir du document.
+<4> Regroupe les documents en flux de taille fixe. Le dernier flux peut être de taille inférieure.
+<5> Appelle la fonction d'écriture en masse.
+
+[IMPORTANT]
+====
+La première version de cet article ajoutait `onBackpressureBuffer(500)` après `findAll`. C'était une erreur : cet opérateur demande tous les documents d'un coup, puis échoue avec une `OverflowException` dès que l'API est plus lente que MongoDB. `flatMap` demande 256 documents à la fois, puis un nouveau à chaque fois qu'il en termine un. La contre-pression fonctionne donc sans tampon.
+====
 
 [NOTE]
 ====
@@ -374,7 +357,7 @@ On crée les fonctions d'enrichissement de document.
 [source,java,indent=0,linenums=true]
 .CollectionService.java
 ----
-private Publisher<Document> enrich(Document document, String enrichingKey, String enrichingUri) { // <1>
+private Publisher<Document> enrich(Document document, String enrichingKey, URI enrichingUri) { // <1>
     return getEnrichingDocument(enrichingUri)
             .map(enrichingDocument -> {
                 document.put(enrichingKey, enrichingDocument);
@@ -383,9 +366,9 @@ private Publisher<Document> enrich(Document document, String enrichingKey, Strin
             });
 }
 
-private Mono<Document> getEnrichingDocument(String enrichingUri) { // <2>
+private Mono<Document> getEnrichingDocument(URI enrichingUri) { // <2>
     return client.get()
-            .uri(URI.create(enrichingUri))
+            .uri(enrichingUri)
             .retrieve()
             .bodyToMono(Document.class);
 }
@@ -396,7 +379,7 @@ private Mono<Document> getEnrichingDocument(String enrichingUri) { // <2>
 
 [NOTE]
 ====
-MongoDB convertie et stocke les dates en UTC par défaut.
+MongoDB convertit et stocke les dates en UTC par défaut.
 ====
 
 [source,java,indent=0,linenums=true]
@@ -423,7 +406,7 @@ private static ReplaceOneModel<Document> toReplaceOneModel (Document document) {
 private static final BulkWriteOptions BULK_WRITE_OPTIONS = new BulkWriteOptions().ordered(false); // <1>
 private Flux<BulkWriteResult> bulkWrite(Flux<ReplaceOneModel<Document>> updateOneModelFlux, String collectionName) {
     return updateOneModelFlux.collectList() // <2>
-            .flatMapMany(unused -> template.getCollection(collectionName) // <3>
+            .flatMapMany(updateOneModels -> template.getCollection(collectionName) // <3>
                     .flatMapMany(collection -> collection.bulkWrite(updateOneModels, BULK_WRITE_OPTIONS))); // <4>
 }
 ----
@@ -447,8 +430,8 @@ On implémente les interfaces suivantes :
 [source,java,indent=0,linenums=true]
 .Application.java
 ----
-@SpringBootApplication(exclude = MongoReactiveRepositoriesAutoConfiguration.class) // <1>
-@ConfigurationPropertiesScan("com.maoudia.tutorial") // <2>
+@SpringBootApplication(exclude = DataMongoReactiveRepositoriesAutoConfiguration.class) // <1>
+@EnableConfigurationProperties(AppProperties.class) // <2>
 public class Application implements CommandLineRunner, ExitCodeGenerator {
     private static final Logger LOGGER = LoggerFactory.getLogger(Application.class);
     private final AppProperties properties;
@@ -467,7 +450,7 @@ public class Application implements CommandLineRunner, ExitCodeGenerator {
     @Override
     public void run(final String... args) {
         service.enrichAll(properties.collectionName(), properties.enrichingKey(), properties.enrichingUri())
-                .doOnSubscribe(unused -> LOGGER.info("------------------< Staring Collection Enriching Command >-------------------")) // <3>
+                .doOnSubscribe(unused -> LOGGER.info("------------------< Starting Collection Enriching Command >-------------------")) // <3>
                 .doOnNext(bulkWriteResult -> LOGGER.info("Bulk write result with {} modified document(s)", bulkWriteResult.getModifiedCount()))
                 .doOnError(throwable -> {
                     exitCode = 1;
@@ -486,8 +469,8 @@ public class Application implements CommandLineRunner, ExitCodeGenerator {
 }
 ----
 
-<1> Désactive l'auto-configuration des repositories, car on utilise `MongoReactiveTemplate` seulement.
-<2> Permet de scanner et détecter les _beans_ qui portent l'annotation `@ConfigProperties`.
+<1> Désactive l'auto-configuration des repositories, car on utilise `ReactiveMongoTemplate` seulement.
+<2> Active la classe de propriétés `AppProperties`.
 <3> L'inscription au flux déclenche le traitement.
 <4> Sans un serveur web en fonctionnement, nous devons nous abonner indéfiniment au `Publisher` afin de déclencher
 et attendre la fin de l'exécution.
@@ -507,7 +490,7 @@ Sortie :
 ----
 ...
 2023-11-10T02:02:58.673+01:00  INFO 84802 --- [           main] com.maoudia.tutorial.Application         : Started Application in 0.831 seconds (process running for 0.992)
-2023-11-10T02:02:58.725+01:00  INFO 84802 --- [           main] com.maoudia.tutorial.Application         : ------------------< Staring Collection Enriching Command >-------------------
+2023-11-10T02:02:58.725+01:00  INFO 84802 --- [           main] com.maoudia.tutorial.Application         : ------------------< Starting Collection Enriching Command >-------------------
 2023-11-10T02:02:59.186+01:00  INFO 84802 --- [ntLoopGroup-2-4] com.maoudia.tutorial.Application         : Bulk write result with 100 modified document(s)
 2023-11-10T02:02:59.244+01:00  INFO 84802 --- [ntLoopGroup-2-5] com.maoudia.tutorial.Application         : Bulk write result with 100 modified document(s)
 2023-11-10T02:02:59.290+01:00  INFO 84802 --- [ntLoopGroup-2-5] com.maoudia.tutorial.Application         : Bulk write result with 100 modified document(s)
@@ -527,7 +510,7 @@ Sortie :
 [INFO] ------------------------------------------------------------------------
 ----
 
-=== Rapport VisuelVM
+=== Rapport VisualVM
 
 *VisualVM* est un outil de profilage léger. On l'utilise pour avoir une vue d'ensemble sur les threads qui sont lancés par l'application.
 
@@ -539,39 +522,38 @@ Sortie :
 </div>
 ++++
 
-On observe deux groupes de threads qui exécutent les opérations en parallèle, chaque groupe forme une l'_event loop_.
+On observe deux groupes de threads qui exécutent les opérations en parallèle, chaque groupe forme une _event loop_.
 
 * Les requêtes MongoDB sont exécutées par `nioEventLoopGroup`.
 * Les requêtes HTTP sont exécutées par `reactor-http-nio`.
 
 == Tests d'intégration
 
-On utilise *JUnit 5* et le module *Testcontainers MongoDB* pour les tests d'intégration.
+On utilise *JUnit 6* et le module *Testcontainers MongoDB* pour les tests d'intégration.
 Cela permet d'avoir un retour proche du comportement réel de l'application qui fait essentiellement des opérations de lecture/écriture.
 
-Pour que ce tutoriel reste court, on va se contenter d'écrire qu'un seul test.
+Pour que ce tutoriel reste court, on va se contenter d'écrire un seul test.
 
 [source,java,indent=0,linenums=true]
 .CollectionServiceTest.java
 ----
-@Profile("test")
 @SpringBootTest
+@ActiveProfiles("test")
 @Testcontainers // <1>
 class CollectionServiceTest {
 
     @Container
     public static GenericContainer<?> jsonServerContainer = new GenericContainer<>("clue/json-server:latest")
             .withExposedPorts(80)
-            .withFileSystemBind("./data/product/db.json", "/data/db.json", BindMode.READ_ONLY)
-            .waitingFor(Wait.forHttp("/").forStatusCode(200).forPort(80))
-            .withReuse(true); // <2>
+            .withCopyFileToContainer(MountableFile.forHostPath("data/product/db.json"), "/data/db.json")
+            .waitingFor(Wait.forHttp("/").forStatusCode(200).forPort(80));
 
     @Container
-    private static final MongoDBContainer mongoDBContainer = new MongoDBContainer("mongo:7.0.2");
+    private static final MongoDBContainer mongoDBContainer = new MongoDBContainer("mongo:8.0"); // <2>
 
     @DynamicPropertySource
     private static void setProperties(DynamicPropertyRegistry registry) {
-        registry.add("spring.data.mongodb.uri", mongoDBContainer::getReplicaSetUrl); // <3>
+        registry.add("spring.mongodb.uri", mongoDBContainer::getReplicaSetUrl); // <3>
         registry.add("app.enriching-uri", () -> "http://" + jsonServerContainer.getHost() + ":" + jsonServerContainer.getMappedPort(80) + "/products/1");
     }
 
@@ -593,24 +575,24 @@ class CollectionServiceTest {
         Document givenDocument3 = new Document();
         givenDocument3.put("_id", "628ea3edb5110304e5e814f8");
         givenDocument3.put("type", "housenumber");
-
         template.insert(Arrays.asList(givenDocument1, givenDocument2, givenDocument3), properties.collectionName()).blockLast();
 
-        BulkWriteResult expectedBulkWriteResult1 = BulkWriteResult.acknowledged(WriteRequest.Type.REPLACE, 2, 2, Collections.emptyList(),
-                Collections.emptyList());
-        BulkWriteResult expectedBulkWriteResult2 = BulkWriteResult.acknowledged(WriteRequest.Type.REPLACE, 1, 1, Collections.emptyList(),
-                Collections.emptyList());
-
-        command.enrichAll( properties.collectionName(), properties.enrichingKey() , properties.enrichingUri())
+        command.enrichAll(properties.collectionName(), properties.enrichingKey() , properties.enrichingUri())
+                .map(BulkWriteResult::getModifiedCount)
+                .collectSortedList()
                 .as(StepVerifier::create) // <4>
-                .expectNext(expectedBulkWriteResult1)
-                .expectNext(expectedBulkWriteResult2)
+                .expectNext(List.of(1, 2))
+                .verifyComplete();
+
+        template.findAll(Document.class, properties.collectionName())
+                .as(StepVerifier::create)
+                .thenConsumeWhile(document -> document.containsKey(properties.enrichingKey()) && document.containsKey("updatedAt"))
                 .verifyComplete();
     }
 }
 ----
 
-<1> Ajoute l'extension Junit 5 de TestContainers.
+<1> Ajoute l'extension JUnit de Testcontainers.
 <2> Démarre un conteneur MongoDB.
 <3> Configure l'application avec l'URI du conteneur.
 <4> Utilise `StepVerifier` de *Reactor Test* pour faire des assertions sur le flux en sortie.
@@ -619,7 +601,7 @@ On lance les tests d'intégration :
 
 [source,shell,indent=0,linenums=true]
 ----
-mvn test -Dspring.profiles.active=test
+mvn test
 ----
 
 Résultats des tests :
@@ -644,7 +626,7 @@ Résultats des tests :
 == Conclusion
 
 Dans ce tutoriel, on a réussi à implémenter une solution complète pour enrichir et mettre à jour efficacement une collection MongoDB.
-De plus, on a vu comment écrire des tests d'intégration avec JUnit 5 et Testcontainers.
+De plus, on a vu comment écrire des tests d'intégration avec JUnit 6 et Testcontainers.
 
 Le code source complet est disponible sur https://github.com/maoudia/code.maoudia.com/tree/main/bulk-update-with-spring-data-mongodb-reactive[Github].
 
@@ -656,9 +638,9 @@ avec l'application.
 * https://www.enterpriseintegrationpatterns.com/DataEnricher.html[EIP Data enricher]
 * https://www.mongodb.com/try/download/database-tools[MongoDB Database Tools]
 * https://adresse.data.gouv.fr/data/ban/adresses/latest/addok/[French Adresses Data]
-* https://mongodb.github.io/mongo-java-driver/4.11/driver-reactive/tutorials/bulk-writes/[MongoDB Java Driver Bulk operations]
+* https://www.mongodb.com/docs/languages/java/reactive-streams-driver/current/[MongoDB Java Driver Bulk operations]
 * https://projectreactor.io/docs/core/release/reference/[Reactor 3 Reference Guide]
-* https://docs.spring.io/spring-data/mongodb/docs/current/reference/html/[Spring Data MongoDB Reference]
-* https://docs.spring.io/spring-framework/docs/current/reference/html/web-reactive.html[Web on Reactive Stack]
+* https://docs.spring.io/spring-data/mongodb/reference/[Spring Data MongoDB Reference]
+* https://docs.spring.io/spring-framework/reference/web-reactive.html[Web on Reactive Stack]
 * https://visualvm.github.io/[VisualVM]
-* https://www.testcontainers.org/modules/databases/mongodb/[Testcontainers MongoDB]
+* https://java.testcontainers.org/modules/databases/mongodb/[Testcontainers MongoDB]

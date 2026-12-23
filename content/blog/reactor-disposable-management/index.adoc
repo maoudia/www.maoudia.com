@@ -3,33 +3,19 @@ title = "Reactor Disposable Management: Composite and Swap"
 date = 2024-05-20T00:00:00+02:00
 description = "Learn how to manage resources and subscriptions in reactive applications using Reactor's Disposable, Disposable.Composite, and Disposable.Swap."
 author = "Moncef AOUDIA"
-showAuthor = false
-showReadingTime = true
-readingtime = 10
 tags = ["Java", "Spring Boot", "Reactor", "Reactive Programming", "Resource Management"]
 categories = ["Tutorial", "Reactive Programming"]
 slug = "reactor-disposable-management"
-type = "article"
-featuredImage = "/images/blog/reactor-disposable-management/featured-image-en.svg"
-[twitter]
-    card = "summary_large_image"
-    site = "@AoudiaMoncef"
-    creator = "@AoudiaMoncef"
-    title = "Reactor Disposable Management: Composite and Swap"
-    description = "Learn how to manage resources and subscriptions in reactive applications using Reactor's Disposable, Disposable.Composite, and Disposable.Swap."
 +++
 
 :toc: macro
 :toc-title: Table of contents
-:toclevels: 1
 :source-highlighter: rouge
 :rouge-style: github
 :rouge-linenums-mode: inline
 :imagesdir: /images/blog/reactor-disposable-management
-:imagesoutdir: static/images/blog/reactor-disposable-management
 ifdef::env-github[]
 :imagesdir: ../../static/images/blog/reactor-disposable-management
-:imagesoutdir: ../../static/images/blog/reactor-disposable-management
 endif::[]
 
 [.lead]
@@ -51,8 +37,11 @@ This tutorial demonstrates practical usage of these disposables in a Spring Boot
 
 Represents a single resource that can be disposed of when it's no longer needed, typically used for cleanup purposes.
 
-[mermaid,format=svg,id=disposable-single-resource]
-----
+image::disposable-single-resource.svg[Diagram: disposable single resource]
+
+////
+Source of disposable-single-resource.svg:
+
 %%{init: {'theme':'neutral', 'themeVariables': { 'fontSize':'18px'}}}%%
 graph LR
     A["<b>Disposable</b><br/>Single Resource Management"] --> B[Create Subscription]
@@ -69,7 +58,7 @@ graph LR
     class C activeStyle
     class E disposedStyle
     class B,D neutralStyle
-----
+////
 
 ==== Real-World Usage
 
@@ -95,8 +84,11 @@ subscription.dispose();
 
 Represents a collection of disposables that can be managed as a single unit, allowing for the disposal of multiple resources at once.
 
-[mermaid,format=svg,id=disposable-composite-multiple-resources]
-----
+image::disposable-composite-multiple-resources.svg[Diagram: disposable composite multiple resources]
+
+////
+Source of disposable-composite-multiple-resources.svg:
+
 %%{init: {'theme':'neutral', 'themeVariables': { 'fontSize':'18px'}}}%%
 graph TB
     A["<b>Disposable.Composite</b><br/>Multiple Resources Management"]
@@ -117,7 +109,7 @@ graph TB
     class B,C,D activeStyle
     class F disposedStyle
     class E neutralStyle
-----
+////
 
 ==== Real-World Usage
 
@@ -142,8 +134,11 @@ composite.dispose();
 
 Allows for the dynamic replacement of one disposable with another, enabling seamless transitions between different resources or actions.
 
-[mermaid,format=svg,id=disposable-swap-dynamic-replacement]
-----
+image::disposable-swap-dynamic-replacement.svg[Diagram: disposable swap dynamic replacement]
+
+////
+Source of disposable-swap-dynamic-replacement.svg:
+
 %%{init: {'theme':'neutral', 'themeVariables': { 'fontSize':'18px'}}}%%
 graph LR
     A["<b>Disposable.Swap</b><br/>Dynamic Replacement"] --> B[Subscription 1 ✓]
@@ -163,7 +158,7 @@ graph LR
     class B,E,H activeStyle
     class D,G disposedStyle
     class C,F neutralStyle
-----
+////
 
 ==== Real-World Usage
 
@@ -201,9 +196,9 @@ graph LR
 
 === Requirements
 
-* link:https://adoptium.net/[`OpenJDK 21.0.x`]
+* link:https://adoptium.net/[`OpenJDK 25`]
 * link:https://maven.apache.org/[`Maven 3.9.x`]
-* link:https://docs.spring.io/spring-boot/docs/current/reference/html/[`Spring Boot 3.2.x`]
+* link:https://docs.spring.io/spring-boot/[`Spring Boot 4.2.x`]
 
 === Maven Configuration
 
@@ -211,45 +206,38 @@ graph LR
 .pom.xml
 ----
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.2.2</version>
-        <relativePath/>
+        <version>4.2.1</version>
+        <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>com.maoudia</groupId>
-    <artifactId>app</artifactId>
+    <artifactId>reactor-disposable-management</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>maoudia-app</name>
-    <description>MAOUDIA APP</description>
-
+    <name>Reactor Disposable Management</name>
+    <description>Reactor Disposable Management</description>
     <properties>
-        <maven.compiler.source>21</maven.compiler.source>
-        <maven.compiler.target>21</maven.compiler.target>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <java.version>25</java.version>
     </properties>
-
     <dependencies>
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-webflux</artifactId>
+            <artifactId>spring-boot-starter</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.projectreactor</groupId>
+            <artifactId>reactor-core</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
-        <dependency>
-            <groupId>io.projectreactor</groupId>
-            <artifactId>reactor-test</artifactId>
-            <scope>test</scope>
-        </dependency>
     </dependencies>
-
     <build>
         <plugins>
             <plugin>
@@ -268,7 +256,7 @@ graph LR
 [source,java,indent=0,linenums=true]
 .User.java
 ----
-package com.maoudia;
+package com.maoudia.tutorial;
 
 public record User(
         String username,
@@ -282,7 +270,7 @@ public record User(
 [source,java,indent=0,linenums=true]
 .UserRepository.java
 ----
-package com.maoudia;
+package com.maoudia.tutorial;
 
 import reactor.core.publisher.Flux;
 
@@ -301,7 +289,7 @@ This implementation simulates a real repository with random latency to demonstra
 [source,java,indent=0,linenums=true]
 .FakeUserRepository.java
 ----
-package com.maoudia;
+package com.maoudia.tutorial;
 
 import org.springframework.stereotype.Component;
 import reactor.core.publisher.Flux;
@@ -344,7 +332,7 @@ This service demonstrates the usage of `Disposable.Swap` for managing user searc
 [source,java,indent=0,linenums=true]
 .UserService.java
 ----
-package com.maoudia;
+package com.maoudia.tutorial;
 
 import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
@@ -399,7 +387,7 @@ public class UserService {
 <3> Performs asynchronous user search and returns the disposable.
 <4> Logs when a search operation is cancelled.
 <5> Logs when a search operation is subscribed with a unique ID.
-<6> Executes the search on the bounded elastic scheduler for blocking operations.
+<6> Subscribes on the bounded elastic scheduler, which is made for blocking calls.
 <7> Atomically replaces the previous disposable with the new one, disposing the old one.
 <8> Ensures proper cleanup when the service bean is destroyed.
 
@@ -415,19 +403,14 @@ Only the most recent search remains active. Previous searches are cancelled auto
 
 == Testing
 
-=== Single Search Test
+The tests replace the repository with searches that never complete, so only a disposal can end them:
 
-[source,java,indent=0,linenums=true]
-.UserServiceTest.java (excerpt)
+[source,java,indent=0]
 ----
-@Test
-@DisplayName("Single search for users by username")
-void singleSearchUsersByUsername() {
-    Disposable disposable = userService.searchUsers("user1");
+private final UserService userService = new UserService(query -> Flux.never());
 
-    Assertions.assertThat(disposable)
-            .isNotNull()
-            .isInstanceOf(Disposable.Swap.class);
+private static Disposable current(Disposable swap) {
+    return ((Disposable.Swap) swap).get();
 }
 ----
 
@@ -439,32 +422,21 @@ This test demonstrates how `Disposable.Swap` automatically disposes previous sea
 .UserServiceTest.java (excerpt)
 ----
 @Test
-@DisplayName("Multiple searches for users by username")
+@DisplayName("Only the last search stays active")
 void multipleSearchUsersByUsername() {
-    Disposable disposable1 = userService.searchUsers("user5"); <!--1-->
-    Disposable.Swap disposableSwap1 = (Disposable.Swap) disposable1;
-    disposable1 = disposableSwap1.get(); <!--2-->
+    Disposable first = current(userService.searchUsers("user5")); <!--1-->
+    Disposable second = current(userService.searchUsers("user3")); <!--2-->
+    Disposable third = current(userService.searchUsers("user"));
 
-    Disposable disposable2 = userService.searchUsers("user3"); <!--3-->
-    Disposable.Swap disposableSwap2 = (Disposable.Swap) disposable2;
-    disposable2 = disposableSwap2.get();
-
-    Disposable disposable3 = userService.searchUsers("user"); <!--4-->
-
-    Assertions.assertThat(disposable1.isDisposed()).isTrue(); <!--5-->
-    Assertions.assertThat(disposable2.isDisposed()).isTrue();
-
-    Assertions.assertThat(disposable3)
-            .isNotNull()
-            .isInstanceOf(Disposable.Swap.class);
+    assertThat(first.isDisposed()).isTrue();
+    assertThat(second.isDisposed()).isTrue();
+    assertThat(third.isDisposed()).isFalse(); <!--3-->
 }
 ----
 
-<1> First search for "user5" - creates disposable1.
-<2> Extract the inner disposable from the swap container.
-<3> Second search for "user3" - creates disposable2 and disposes disposable1.
-<4> Third search for "user" - creates disposable3 and disposes disposable2.
-<5> Verify that previous disposables are disposed, only the last one remains active.
+<1> Extracts the search held by the swap container.
+<2> Starting the second search disposes the first one.
+<3> Only the last search is still active.
 
 === Cleanup Test
 
@@ -472,13 +444,16 @@ void multipleSearchUsersByUsername() {
 .UserServiceTest.java (excerpt)
 ----
 @Test
-@DisplayName("Clean up resources")
-void cleanUpResources() {
-    Disposable disposable = userService.searchUsers("user1");
+@DisplayName("A search started after clean up is disposed immediately")
+void searchAfterCleanUp() {
+    Disposable swap = userService.searchUsers("user1");
+    Disposable search = current(swap);
 
     userService.cleanUp();
 
-    Assertions.assertThat(disposable.isDisposed()).isTrue();
+    assertThat(swap.isDisposed()).isTrue();
+    assertThat(search.isDisposed()).isTrue();
+    assertThat(current(userService.searchUsers("user2")).isDisposed()).isTrue();
 }
 ----
 
@@ -537,22 +512,13 @@ Use `@PreDestroy` or implement `DisposableBean` to ensure cleanup:
 ----
 @PreDestroy
 public void cleanUp() {
-    if (!disposable.isDisposed()) {
-        disposable.dispose();
-    }
-}
-----
-
-==== Check Disposal Status
-
-Before disposing, check if already disposed to avoid errors:
-
-[source,java,indent=0]
-----
-if (!disposable.isDisposed()) {
     disposable.dispose();
 }
 ----
+
+==== Dispose Without Checking
+
+Calling `dispose()` twice is safe: the second call does nothing. Use `isDisposed()` only if you need to know the state, for example to log it.
 
 ==== Use Appropriate Schedulers
 
@@ -663,7 +629,8 @@ If you notice memory leaks:
 When using `Disposable.Swap`:
 
 * The `update()` method is thread-safe and atomic
-* Previous disposable is disposed before the new one is set
+* `update()` sets the new disposable, then disposes the previous one. Use `replace()` to keep the previous one alive
+* The new subscription starts before `update()` is called, so both searches can overlap for a moment
 * No manual synchronization needed
 
 === Disposed Too Early
@@ -690,7 +657,7 @@ If operations are cancelled unexpectedly:
 
 === Cancellation Speed
 
-* Cancellation is immediate for `Disposable.Swap`
+* `dispose()` sends the cancel signal immediately, but blocking code that is already running may finish first
 * `Disposable.Composite` disposes all children in sequence
 * Consider timeout strategies for long-running operations
 
@@ -711,7 +678,7 @@ Key takeaways:
 * Always clean up resources with `@PreDestroy`
 * Add proper logging and error handling
 
-The complete source code is available on https://gist.github.com/aoudiamoncef/92846f1a08ece240a387b291bcc15889[GitHub Gist].
+The complete source code, with its tests, is available on https://github.com/maoudia/code.maoudia.com/tree/main/reactor-disposable-management[GitHub].
 
 == Resources
 

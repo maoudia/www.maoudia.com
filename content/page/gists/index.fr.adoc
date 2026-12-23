@@ -1,0 +1,59 @@
++++
+title = "Gists"
+date = "2026-12-23"
+slug = "gists"
+description = "De petits morceaux de code Java, Spring et outillage que je garde parce que je les réutilise."
++++
+
+Les anciens gists gardent les versions pour lesquelles ils ont été écrits. Quand un article traite le même sujet, prenez l'article : son code est testé et à jour.
+
+== Spring Boot
+
+https://gist.github.com/aoudiamoncef/9eeece142d1ef0faa4d06216a41282a2[Validation personnalisée]:: Un validateur de téléphone et d'IMEI, avec des groupes de contraintes, un ordre entre les groupes et des messages en anglais et en français.
+https://gist.github.com/aoudiamoncef/5e0562d3f4a25965eccbddb2b573f91d[Propriétés de configuration avec des records]:: Des réglages typés, validés et immuables, avec les métadonnées pour l'autocomplétion dans l'IDE.
+https://gist.github.com/aoudiamoncef/8c6b474a4c2a93a60bf87b311a1f9de5[Annotations de test]:: Une annotation @UnitTest et une @IntegrationTest, au lieu des mêmes lignes sur chaque classe de test.
+https://gist.github.com/aoudiamoncef/d52ac8e2d96c266f6f511f8c7db15d5b[WebClient derrière un gestionnaire d'API]:: Délais, en-tête de clé d'API, taille de tampon et logs des requêtes pour WebClient, lus dans la configuration.
+https://gist.github.com/aoudiamoncef/5845420f1fa019580d31c0daa9d7493f[Aspect de log]:: Journalise les arguments, le résultat et la durée de chaque méthode. Pour le débogage seulement : il peut écrire des données personnelles dans vos logs.
+https://gist.github.com/aoudiamoncef/821bb583645c6a8767100378242c40b6[Réglages Hibernate]:: Lots, statistiques, SQL lisible et cache des plans de requête dans un seul application.yml.
+https://gist.github.com/aoudiamoncef/48a9d94575f8f4f71801fa07c6660a06[Démarrage avec Consul]:: Un bootstrap.yml pour la découverte de services et les contrôles de santé avec Consul.
+https://gist.github.com/aoudiamoncef/275838c65e70b6dceb5d9a8918d54da0[Lire un fichier des ressources]:: Trois façons de charger un fichier du classpath en texte.
+
+== JSON et mapping
+
+https://gist.github.com/aoudiamoncef/e2c63a69a6520866db2e12e69bb96a1b[JSON Patch et Merge Patch]:: Applique des mises à jour partielles à des objets Java avec Jackson, selon les RFC 6902 et 7396, avec des tests.
+https://gist.github.com/aoudiamoncef/a05dfbe74cee2122ff41a768c9ed3656[Mappers JSON et XML dans Quarkus]:: Le mapper JSON reste celui par défaut, et le mapper XML s'injecte par son nom.
+https://gist.github.com/aoudiamoncef/820981bb850b7f432899ccf2ebfa503a[Choisir les modules Jackson]:: N'enregistre que les modules voulus sur l'ObjectMapper de Spring Boot.
+https://gist.github.com/aoudiamoncef/07175f2e3ef6d5ee4d70c08314402ba0[Lire une Page Spring Data]:: Un module Jackson pour désérialiser la Page renvoyée par un autre service.
+https://gist.github.com/aoudiamoncef/783ed43d043918df441b6c28ae23ef13[Lecture tolérante des dates]:: Transforme une date, une date et heure ou un timestamp en ZonedDateTime UTC.
+https://gist.github.com/aoudiamoncef/c07edc90157ec2c7dfa83a2e3b4f89c8[BigDecimal à deux décimales]:: Un convertisseur JPA qui arrondit chaque montant au demi supérieur, avec des tests.
+https://gist.github.com/aoudiamoncef/3edf54fcf3a81178bbd07cf442e7416a[Mapper MapStruct générique]:: Une petite interface pour convertir des objets et des listes dans les deux sens.
+
+== Reactor et logs
+
+https://gist.github.com/aoudiamoncef/87e33e2e21592d8cebc78ffa17c87438[expand et expandDeep]:: Parcourt une arborescence en largeur ou en profondeur. Lire link:/blog/reactor-expand-vs-expanddeep/[l'article à jour].
+https://gist.github.com/aoudiamoncef/92846f1a08ece240a387b291bcc15889[Disposable, Composite et Swap]:: Annule la recherche précédente quand une nouvelle commence. Lire link:/blog/reactor-disposable-management/[l'article à jour].
+https://gist.github.com/aoudiamoncef/9f61eb93140b6aa10859e95a30ebe6c3[Lire un fichier ligne par ligne]:: Un Flux qui lit un fichier au rythme de son abonné.
+https://gist.github.com/aoudiamoncef/8863b4efacad7497120fdd83ef216d43[Logback asynchrone]:: Les sorties console et fichier derrière une file. Lire link:/blog/spring-boot-logback-async-logging/[l'article à jour].
+https://gist.github.com/aoudiamoncef/964777cd383fc8445dfa32095759da33[Logs JSON avec Logstash encoder]:: Ajoute les modules Jackson et le format de date habituels à l'encodeur de logs JSON.
+https://gist.github.com/aoudiamoncef/05ea42f4ce78d354b5d3bca004e738b7[Fichiers de log JSON tournants]:: Des logs JSON découpés par taille et par durée, avec une limite d'espace disque.
+
+== Erreurs, HTTP et Java
+
+https://gist.github.com/aoudiamoncef/bba3f7c79f1056a22a3a82b3a171b5b3[Réponses d'erreur par environnement]:: Montre les détails en développement et les cache en production. Lire link:/blog/spring-boot-error-server-configuration/[l'article à jour], car Spring Boot 4 a renommé les propriétés.
+https://gist.github.com/aoudiamoncef/24c78f24c0ff2fb5507b6799e2196909[Exception applicative]:: Une exception avec un code d'erreur, et des raccourcis pour orElseThrow.
+https://gist.github.com/aoudiamoncef/d3232b5325ea4f29ee8bb5e4a829eb6e[Adresse IP du client]:: Trouve l'adresse du client derrière des proxys. Un client peut falsifier ces en-têtes : ne pas s'en servir pour la sécurité.
+https://gist.github.com/aoudiamoncef/453f4b6eb59173b541ec95963f0134d0[Navigation sans null]:: Entoure une chaîne de getters et renvoie un Optional vide si l'un d'eux est null.
+https://gist.github.com/aoudiamoncef/29a98245201165063dd49242a6936e20[Enum avec recherche]:: Une enum avec des libellés, retrouvée par son libellé plutôt que par son nom.
+
+== GraphQL
+
+https://gist.github.com/aoudiamoncef/437aa1944685bb90900db37250a266d4[Cache DataLoader dans Redis]:: Partage le cache DataLoader de GraphQL Java entre plusieurs instances. Écrit pour Spring Boot 2.
+https://gist.github.com/aoudiamoncef/ad81ab4407c6c13e37004dd696775a4a[Cache de requêtes avec Caffeine]:: Garde en mémoire les requêtes analysées. Écrit pour Spring Boot 2.
+https://gist.github.com/aoudiamoncef/a59527016e16a2d56309d62e01ff2348[Requête d'introspection]:: La requête qui récupère le schéma d'une API GraphQL.
+
+== Build et outils
+
+https://gist.github.com/aoudiamoncef/50935d14709c1bc11cacf5c1ac333112[JaCoCo et SonarQube avec Maven]:: La couverture des tests unitaires et d'intégration. Écrit pour JaCoCo 0.8.3 et SonarQube 7.7.
+https://gist.github.com/aoudiamoncef/3af5530124f92e0571ca10c61da008ee[Versions de REST Assured et Groovy]:: Corrige le conflit de dépendances entre REST Assured 4 et d'anciennes versions de Spring Boot.
+https://gist.github.com/aoudiamoncef/01363c51862023dd11fdd8c0f9ecf321[Badges de technologies]:: Une longue liste de badges Shields.io, prêts pour une page AsciiDoc.
+https://gist.github.com/aoudiamoncef/ef7804abdba930a4c358e40cf47af7d6[LiveData et RxJava]:: Des extensions Kotlin pour convertir LiveData d'Android en Flowable, et inversement.

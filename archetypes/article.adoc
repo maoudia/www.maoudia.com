@@ -1,28 +1,14 @@
 +++
 title = "{{ replace .Name "-" " " | title }}"
-description = "xxx"
+description = ""
 date = {{ now.Format "2006-01-02" }}
-lastmod = 2021-05-19T08:30:00+01:00
-showPublishDate = true
-showLastModificationDate = true
-showReadingTime = true
-readingtime = 10
-showAuthor = true
-images = ["featuredImage.png"]
-featuredImage = "featuredImage.png"
-categories = ["Tutorial", "Tip"]
-tags = ["Java", "Kotlin", "Android", "Hugo", "SpringBoot", "GraphQL", "Programming", "Quarkus"]
-project_url = "https=//github.com/gohugoio/hugo"
 author = "Moncef AOUDIA"
-series = []
-audio = []
-videos = []
-gallery = []
-resizeImages = false
-excludeFromIndex = false
+categories = ["Tutorial"]
+tags = ["Java"]
+slug = "{{ .Name }}"
 draft = true
-slug = "/"
-exclude : false
 +++
 
-<!--more-->
+[.lead]
+
+toc::[]

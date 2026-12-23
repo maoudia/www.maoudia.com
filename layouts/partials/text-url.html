@@ -1,0 +1,5 @@
+{{- /* Plain text version of a page: llms.txt for the home page, index.txt elsewhere. */ -}}
+{{- $url := "" -}}
+{{- with .OutputFormats.Get "txt" }}{{ $url = .Permalink }}{{ end -}}
+{{- with .OutputFormats.Get "llms" }}{{ $url = .Permalink }}{{ end -}}
+{{- return $url -}}

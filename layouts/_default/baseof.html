@@ -1,174 +1,25 @@
-{{ if eq .Type "gallery" }}
-    {{ $image := (index (.Resources.ByType "image") 0 ) }}
-    {{ $imageUrl := "" }}
-
-    {{ if and (.Site.Params.resizeImages | default true) (.Params.resizeImages | default true) }}
-        {{ $imageUrl = ($image.Fill "700x350").Permalink }}
-    {{ else }}
-        {{ $imageUrl = $image.Permalink }}
-    {{ end }}
-
-    {{ .Scratch.Set "image" $imageUrl }}
-    {{ .Scratch.Set "imageWidth" 1200 }}
-    {{ .Scratch.Set "imageHeight" 600 }}
-
-{{ else if .Resources.GetMatch "featuredImage.*" }}
-    {{ $imageUrl := "" }}
-
-    {{ if and (.Site.Params.resizeImages | default true) (.Params.resizeImages | default true) }}
-         {{ $imageUrl = ((.Resources.GetMatch "featuredImage.*").Fill "700x350").Permalink }}
-    {{ else }}
-        {{ $imageUrl = (.Resources.GetMatch "featuredImage.*").Permalink }}
-    {{ end }}
-
-    {{ .Scratch.Set "image" $imageUrl }}
-    {{ .Scratch.Set "imageWidth" 1200 }}
-    {{ .Scratch.Set "imageHeight" 600 }}
-
-{{ else if .Params.featuredImage }}
-  {{ .Scratch.Set "image" (.Params.featuredImage | absURL) }}
-{{ else if .Params.mp4videoImage }}
-  {{ .Scratch.Set "image" (.Params.mp4videoImage | absURL) }}
-{{ else }}
-  {{ .Scratch.Set "image" ("/images/banners/banner-1200x600.png" | absURL) }}
-  {{ .Scratch.Set "imageWidth" 1200 }}
-  {{ .Scratch.Set "imageHeight" 600 }}
-{{ end }}
-
-{{- if ne .Description "" -}}
-{{ .Scratch.Set "description" (.Description) }}
-{{- else -}}
-{{- if eq .Title .Site.Title -}}
-{{ .Scratch.Set "description" (.Site.Params.description) }}
-{{- else -}}
-{{ .Scratch.Set "description" (printf "%s - %s" (.Title) (.Site.Params.description)) }}
-{{- end -}}
-{{- end -}}
-
-{{- if eq .Site.Title .Title -}}
-    {{ .Scratch.Set "title" (.Site.Params.subtitle) }}
-{{- else -}}
-    {{ .Scratch.Set "title" (.Title) }}
-{{- end -}}
-
-<!doctype html>
-<html class="no-js" lang="{{ .Site.Language.Lang }}">
-
+<!DOCTYPE html>
+<html lang="{{ site.Language.Lang }}">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="siteBaseUrl" content="{{ .Site.BaseURL }}">
-    <meta name="author" content="{{ .Site.Params.author }}">
-    <meta name="description" content="{{ .Site.Params.description }}">
-    <meta name="keywords" content="{{ .Site.Params.keywords }}">
-
-    {{ if .Site.Params.webmention }}
-        <link href="https://github.com/aoudiamoncef" rel="me">
-        <link rel="webmention" href="https://webmention.io/www.maoudia.com/webmention"/>
-        <link rel="pingback" href="https://webmention.io/www.maoudia.com/xmlrpc"/>
-    {{ end }}
-    
-    {{ hugo.Generator }}
-
-    <noscript>
-        <meta http-equiv="refresh" content="0; url={{ .Permalink }}"/>
-    </noscript>
-
-    <title>
-        {{ block "title" . }}
-           {{ if .Scratch.Get "title" }}
-               {{ $langURL := printf "%s/%s" $.Site.Home $.Site.Language.Lang }}
-               {{ if or (.IsHome) (eq $.Permalink $langURL) }}
-                    {{ .Site.Title }} &vert; {{ i18n "shortDescription" }} 
-               {{ else }}
-                    {{ .Scratch.Get "title" }} &vert; {{ .Site.Title }}
-               {{ end }}
-           {{ else }}
-               {{ .Site.Title }}
-           {{ end }}
-        {{ end }}
-    </title>
-    <meta name="description" content="{{ .Scratch.Get "description" }}">
-    <meta itemprop="name" content="{{ .Scratch.Get "title" }}">
-    <meta itemprop="description" content="{{ .Scratch.Get "description" }}">
-
-    {{ if .Site.Params.enableTwitterCard | default true }}
-        {{ partial "twitter-card.html" . }}
-    {{ end }}
-
-    {{ if .Site.Params.enableOpenGraph | default true }}
-        {{ partial "opengraph.html" . }}
-    {{ end }}
-
-    {{ partial "favicon.html" . }}
-    
-    <link rel="preload" as="script" href="{{ "/js/modernizr-simple.min.js" | absURL }}">
-    
-    <script src="{{ "/js/modernizr-simple.min.js" | relURL }}"></script>
-
-    {{ if .RelPermalink }}
-    {{ if eq .Site.Language.Lang "en" }}
-    <link href="{{ .Site.BaseURL }}index.xml" rel="alternate" type="application/rss+xml" title="{{ .Site.Title }}" />
-    <link href="{{ .Site.BaseURL }}blog/index.xml" rel="feed" type="application/rss+xml" title="{{ .Site.Title }} Blog" />
-    {{ else }}
-    <link href="{{ .Site.BaseURL }}{{ .Site.Language.Lang }}/index.xml" rel="alternate" type="application/rss+xml" title="{{ .Site.Title }}" />
-    <link href="{{ .Site.BaseURL }}{{ .Site.Language.Lang }}/blog/index.xml" rel="feed" type="application/rss+xml" title="{{ .Site.Title }} Blog" />
-    {{ end }}
-    {{ end }}
-
-    {{ with .Params.original_url }}
-    <link rel="canonical" href="{{ . }}" />
-    {{ else }}
-    <link rel="canonical" href="{{ .Permalink }}">
-    {{ end }}
-  
-    <link rel="preload" as="script" href="{{ "/js/theme.min.js" | absURL }}" crossorigin="anonymous">
-
-    <link rel="stylesheet" href="{{ "/css/theme.min.css" | absURL }}">
-
-    {{ if .Site.Params.concatCssAssets | default true }}
-        {{ $css := resources.Match "css/**.css" | resources.Concat "css/main.css" | minify }}
-        <link rel="stylesheet" href="{{ $css.Permalink  | absURL }}" integrity="{{ $css.Data.Integrity }}">
-    {{ end }} 
-
-    {{ if isset .Site.Params "css_modules" }}
-        {{ range .Site.Params.css_modules }}
-            <link rel="stylesheet" href="{{ . | absURL }}">
-    {{ end }} 
-    {{ end }}
+  {{- partial "head.html" . }}
 </head>
-
-<body class="bilberry-hugo-theme">
-
-    {{ partial "topnav.html" . }}
-
-    {{ partial "header.html" . }}
-
-    <div class="main container">
-        {{ block "main" . }}{{ end }}
+<body{{ if .IsHome }} class="home"{{ end }}>
+  <a class="skip" href="#content">{{ i18n "skip" }}</a>
+  <div class="top">
+    {{- partial "header.html" . }}
+    {{- block "intro" . }}
+    <div class="wrap intro">
+      <h1>{{ .Title }}</h1>
+      {{- with .Description }}
+      <p class="lead">{{ . }}</p>
+      {{- end }}
+      {{- block "meta" . }}{{ end }}
     </div>
-
-    {{ partial "footer.html" . }}
-
-    {{ template "_internal/google_analytics.html" . }}
-
-    {{ if and (isset .Site.Params "enable_mathjax") (eq .Site.Params.enable_mathjax true) }}
-    {{ partial "mathjax.html" . }}
-    {{ end }}
-
-    <script type="text/javascript" src="{{ "/js/theme.min.js" | absURL }}" crossorigin="anonymous" defer></script>
-
-    {{ if isset .Site.Params "js_modules" }}
-    {{ range .Site.Params.js_modules }}
-    <script src="{{ . | absURL }}" type="application/javascript" crossorigin=anonymous async></script>
-    {{ end }}
-    {{ end }}
-
-    {{ if and (isset .Site.Params "algolia_search") (eq .Site.Params.algolia_search true) }}
-    {{ partial "algolia-search.html" . }}
-    {{ end }}
-
-    {{ partial "backtotop.html" . }}
+    {{- end }}
+  </div>
+  <main id="content" class="wrap">
+    {{- block "main" . }}{{ end }}
+  </main>
+  {{- partial "footer.html" . }}
 </body>
-
 </html>

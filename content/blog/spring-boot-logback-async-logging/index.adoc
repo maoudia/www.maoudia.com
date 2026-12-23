@@ -3,20 +3,9 @@ title = "Spring Boot Logback Async Logging"
 date = 2024-03-15T00:00:00+02:00
 description = "Learn how to configure asynchronous logging with Logback in Spring Boot for improved performance, reduced latency, and better scalability."
 author = "Moncef AOUDIA"
-showAuthor = false
-showReadingTime = true
-readingtime = 7
 tags = ["Java", "Spring Boot", "Logback", "Logging", "Performance", "Best Practices"]
 categories = ["Tutorial"]
 slug = "spring-boot-logback-async-logging"
-type = "article"
-featuredImage = "/images/blog/spring-boot-logback-async-logging/featured-image-en.svg"
-[twitter]
-    card = "summary_large_image"
-    site = "@AoudiaMoncef"
-    creator = "@AoudiaMoncef"
-    title = "Spring Boot Logback Async Logging"
-    description = "Learn how to configure asynchronous logging with Logback in Spring Boot for improved performance, reduced latency, and better scalability."
 +++
 
 :toc: macro
@@ -24,16 +13,14 @@ featuredImage = "/images/blog/spring-boot-logback-async-logging/featured-image-e
 :rouge-style: github
 :rouge-linenums-mode: inline
 :imagesdir: /images/blog/spring-boot-logback-async-logging
-:imagesoutdir: static/images/blog/spring-boot-logback-async-logging
 ifdef::env-github[]
 :imagesdir: ../../static/images/spring-boot-logback-async-logging
-:imagesoutdir: ../../static/images/spring-boot-logback-async-logging
 endif::[]
 
 [.lead]
-This guide demonstrates configuring asynchronous logging with Logback in a Spring Boot application. This approach provides improved performance, reduced latency, scalability, and fault tolerance.
+This guide demonstrates configuring asynchronous logging with Logback in a Spring Boot application. The application threads put events in a queue, and one worker thread writes them, so a slow disk or console no longer slows down your requests.
 
-By leveraging existing Spring logging configuration properties, we can customize the logging behavior according to your application's requirements seamlessly based on the environment variables declared in Spring Boot's default Logback configuration.
+By leveraging existing Spring logging configuration properties, we can customize the logging behavior according to your application's requirements seamlessly based on the properties declared in Spring Boot's default Logback configuration.
 
 <!--more-->
 
@@ -43,7 +30,7 @@ toc::[]
 
 Asynchronous logging is a powerful technique that offloads the logging operations to a separate thread, preventing the main application threads from blocking on I/O operations. This is particularly beneficial for high-throughput applications where logging can become a bottleneck.
 
-The `AsyncAppender` in Logback wraps both console and file appenders to enable asynchronous logging, enhancing performance and fault tolerance. It uses a blocking queue to buffer log events and processes them asynchronously.
+The `AsyncAppender` in Logback wraps both console and file appenders to enable asynchronous logging. It uses a blocking queue to buffer log events and processes them asynchronously.
 
 [IMPORTANT]
 ====
@@ -54,8 +41,11 @@ Contrary to the default Spring Boot configuration, file logging (ASYNC_FILE) is 
 
 Understanding the fundamental difference between synchronous and asynchronous logging is crucial for making the right choice for your application.
 
-[mermaid,format=svg,role="center"]
-----
+image::sync-vs-async.svg[Diagram: sync vs async]
+
+////
+Source of sync-vs-async.svg:
+
 %%{init: {'theme':'neutral', 'themeVariables': { 'fontSize':'16px', 'fontFamily':'Arial'}}}%%
 graph TB
     subgraph Sync["<b>Synchronous Logging</b>"]
@@ -87,7 +77,7 @@ graph TB
     class ST,SL,SO syncStyle
     class AT,AQ,AW,AO asyncStyle
     class SyncMetrics,AsyncMetrics metricsStyle
-----
+////
 
 === Key Differences
 
@@ -134,9 +124,9 @@ Main application threads are not blocked waiting for log operations to complete,
 
 Better resource utilization allows the application to handle more concurrent requests.
 
-=== Fault Tolerance
+=== The Limits
 
-If the logging system experiences temporary issues, the application continues to function normally while log events are queued.
+The queue lives in memory. If the process is killed, the events still in the queue are lost. If the queue stays full, events are dropped or the application waits, depending on your settings. Use synchronous logging for an audit log.
 
 == AsyncAppender Configuration Parameters
 
@@ -151,34 +141,34 @@ Logback's `AsyncAppender` provides several configuration parameters to fine-tune
 === discardingThreshold
 
 * *Default Value:* `20%` of queue size
-* *Description:* By default, drops events of level TRACE, DEBUG, and INFO when the queue has 20% capacity remaining. Set to `0` to keep all events.
+* *Description:* By default, drops events of level TRACE, DEBUG, and INFO when less than 20% of the queue is free. WARN and ERROR events are never dropped this way. Set to `0` to keep all events.
 * *Usage:* Prevents queue overflow by discarding low-priority events when the queue is nearly full.
 
 === includeCallerData
 
 * *Default Value:* `false`
 * *Description:* Controls whether to extract caller data (class name, method name, line number).
-* *Usage:* Set to `true` only if you need caller information, as extracting this data is expensive and impacts performance.
+* *Usage:* Set to `true` only if you need caller information, as extracting this data is expensive. If your pattern uses `%class`, `%method`, `%line` or `%file` while this is `false`, Logback prints `?` instead.
 
 === maxFlushTime
 
-* *Default Value:* Not set
+* *Default Value:* `1000`
 * *Description:* Maximum time in milliseconds the AsyncAppender waits for the queue to flush during application shutdown.
-* *Usage:* Ensures log events are not lost during graceful shutdown.
+* *Usage:* Events still in the queue after this delay are lost, so increase it if your appender is slow.
 
 === neverBlock
 
 * *Default Value:* `false`
-* *Description:* When `false`, the appender blocks on a full queue. When `true`, it drops the message instead.
+* *Description:* When `false`, the application thread waits if the queue is full. When `true`, the event is dropped, whatever its level.
 * *Usage:* Set to `true` if you prefer dropping log events over blocking application threads.
 
 == Project Setup
 
 === Requirements
 
-* link:https://adoptium.net/[`OpenJDK 11.0.x or higher`]
-* link:https://maven.apache.org/[`Maven 3.6.x or higher`]
-* link:https://docs.spring.io/spring-boot/docs/current/reference/html/[`Spring Boot 2.x or 3.x`]
+* link:https://adoptium.net/[`OpenJDK 25`]
+* link:https://maven.apache.org/[`Maven 3.9.x`]
+* link:https://docs.spring.io/spring-boot/[`Spring Boot 4.2.x`]
 
 == Configuration
 
@@ -189,17 +179,18 @@ Configure basic logging properties in `application.yml`:
 [source,yml,indent=0,linenums=true]
 .application.yml
 ----
+spring:
+  application:
+    name: spring-boot-logback-async-logging
 logging:
   file:
-    name: tutorial
-  pattern:
-    console: "%d{yyyy-MM-dd HH:mm:ss.SSSZZ} %magenta([%thread]) [%logger{36}] %highlight(%level) %cyan([%class{0}.%method:%line]) - %message%n%xException}"
+    name: target/app.log
 ----
 
 This configuration:
 
-* Sets the log file name to `tutorial`
-* Customizes the console log pattern with colors and detailed information including timestamp, thread, logger name, log level, class/method/line, and message
+* Sets the log file to `target/app.log`
+* Keeps the default Spring Boot pattern, which does not need caller data
 
 === Logback Configuration
 
@@ -209,27 +200,29 @@ Create `logback-spring.xml` in `src/main/resources`:
 .logback-spring.xml
 ----
 <?xml version="1.0" encoding="UTF-8"?>
-<configuration debug="true" scan="true" >
-    <statusListener class="ch.qos.logback.core.status.OnConsoleStatusListener" />
-
-    <include resource="org/springframework/boot/logging/logback/defaults.xml" /> <!--1-->
+<configuration>
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/> <!--1-->
     <property name="LOG_FILE" value="${LOG_FILE:-${LOG_PATH:-${LOG_TEMP:-${java.io.tmpdir:-/tmp}}}/spring.log}"/> <!--2-->
-    <include resource="org/springframework/boot/logging/logback/console-appender.xml" /> <!--3-->
-    <include resource="org/springframework/boot/logging/logback/file-appender.xml" /> <!--4-->
+    <include resource="org/springframework/boot/logging/logback/console-appender.xml"/> <!--3-->
+    <include resource="org/springframework/boot/logging/logback/file-appender.xml"/> <!--4-->
 
     <appender name="ASYNC_CONSOLE" class="ch.qos.logback.classic.AsyncAppender"> <!--5-->
-        <appender-ref ref="CONSOLE" />
+        <appender-ref ref="CONSOLE"/>
         <queueSize>256</queueSize>
+        <discardingThreshold>51</discardingThreshold>
         <includeCallerData>false</includeCallerData>
+        <maxFlushTime>1000</maxFlushTime>
         <neverBlock>false</neverBlock>
     </appender>
+
     <appender name="ASYNC_FILE" class="ch.qos.logback.classic.AsyncAppender"> <!--6-->
         <appender-ref ref="FILE"/>
+        <discardingThreshold>0</discardingThreshold>
     </appender>
 
     <root level="INFO"> <!--7-->
-        <appender-ref ref="ASYNC_CONSOLE" />
-        <appender-ref ref="ASYNC_FILE" />
+        <appender-ref ref="ASYNC_CONSOLE"/>
+        <appender-ref ref="ASYNC_FILE"/>
     </root>
 </configuration>
 ----
@@ -238,17 +231,40 @@ Create `logback-spring.xml` in `src/main/resources`:
 <2> Define the log file location with fallback values: `LOG_FILE` → `LOG_PATH` → `LOG_TEMP` → `java.io.tmpdir` → `/tmp/spring.log`.
 <3> Include Spring Boot's default console appender configuration.
 <4> Include Spring Boot's default file appender configuration.
-<5> Configure the async console appender wrapping the standard `CONSOLE` appender with all available parameters shown.
-<6> Configure the async file appender wrapping the standard `FILE` appender using default parameter values.
+<5> Configure the async console appender wrapping the standard `CONSOLE` appender with every parameter set to its default value (`discardingThreshold` is `queueSize / 5`).
+<6> Configure the async file appender wrapping the standard `FILE` appender. A `discardingThreshold` of `0` keeps every event in the file.
 <7> Set the root logger level to INFO and attach both async appenders.
 
 [NOTE]
 ====
-The `debug="true"` and `scan="true"` attributes in the configuration element enable:
+You can add two attributes to the `configuration` element:
 
 * *debug:* Prints Logback's internal status information to help troubleshoot configuration issues.
 * *scan:* Automatically reloads the configuration file when it changes (useful during development).
 ====
+
+=== Testing the Queue
+
+We block the wrapped appender to fill a queue of ten events, then we check what is kept.
+
+[source,java,indent=0,linenums=true]
+.AsyncLoggingTest.java (excerpt)
+----
+logger.info("taken by the worker");
+slow.busy.await();
+for (int i = 0; i < 20; i++) {
+    logger.info("info {}", i);
+}
+logger.warn("still accepted");
+slow.release.countDown();
+async.stop();
+
+// 10 slots, and INFO is refused once fewer than 10 / 5 = 2 are free.
+assertThat(slow.events).filteredOn(event -> event.getLevel() == Level.INFO).hasSize(10);
+assertThat(slow.events).extracting(ILoggingEvent::getFormattedMessage).endsWith("still accepted");
+----
+
+The worker holds one event and the queue keeps nine more, so 10 of the 21 INFO events are written. The WARN event takes the last slot.
 
 == Understanding Spring Boot Logging Defaults
 
@@ -258,19 +274,19 @@ Spring Boot provides a well-structured default Logback configuration that you ca
 
 Contains conversion rules, patterns, and property definitions used by Spring Boot. Available at:
 
-https://github.com/spring-projects/spring-boot/blob/3.5.x/spring-boot-project/spring-boot/src/main/resources/org/springframework/boot/logging/logback/defaults.xml
+https://github.com/spring-projects/spring-boot/blob/main/core/spring-boot/src/main/resources/org/springframework/boot/logging/logback/defaults.xml[defaults.xml on GitHub]
 
 === base.xml
 
 Provides the base configuration including console and file appenders. Available at:
 
-https://github.com/spring-projects/spring-boot/blob/3.5.x/spring-boot-project/spring-boot/src/main/resources/org/springframework/boot/logging/logback/base.xml
+https://github.com/spring-projects/spring-boot/blob/main/core/spring-boot/src/main/resources/org/springframework/boot/logging/logback/base.xml[base.xml on GitHub]
 
 === DefaultLogbackConfiguration.java
 
 The Java source that programmatically configures Logback when no custom configuration is provided. Available at:
 
-https://github.com/spring-projects/spring-boot/blob/3.5.x/spring-boot-project/spring-boot/src/main/java/org/springframework/boot/logging/logback/DefaultLogbackConfiguration.java
+https://github.com/spring-projects/spring-boot/blob/main/core/spring-boot/src/main/java/org/springframework/boot/logging/logback/DefaultLogbackConfiguration.java[DefaultLogbackConfiguration.java on GitHub]
 
 == Use Cases and Recommendations
 
@@ -315,7 +331,7 @@ For applications with very high logging volume:
 
 * Increase `queueSize` to 1024 or higher
 * Set `neverBlock` to `true` to prevent application threads from blocking
-* Consider setting `discardingThreshold` to a higher value to drop low-priority logs earlier
+* Consider setting `discardingThreshold` (a number of events, not a percentage) to a higher value to drop low-priority logs earlier
 * Keep `includeCallerData` as `false` for maximum performance
 
 == Best Practices
@@ -376,7 +392,7 @@ If async logging doesn't improve performance:
 
 * Ensure `includeCallerData` is `false`
 * Increase `queueSize` if the queue is frequently full
-* Consider using `neverBlock="true"` to prevent thread blocking
+* Consider setting `neverBlock` to `true` to prevent thread blocking
 * Check if the underlying appender (file I/O) is the bottleneck
 
 === Lost Log Events
@@ -384,28 +400,26 @@ If async logging doesn't improve performance:
 If you're losing log events:
 
 * Increase `queueSize`
-* Set `discardingThreshold="0"` to keep all events
+* Set `discardingThreshold` to `0` to keep all events
 * Configure `maxFlushTime` to ensure events are flushed during shutdown
-* Consider using `neverBlock="false"` to block rather than drop events
+* Set `neverBlock` to `false` to block rather than drop events
 
 == Conclusion
 
-Asynchronous logging with Logback in Spring Boot provides significant performance benefits for high-throughput applications. By properly configuring the `AsyncAppender`, you can:
+Asynchronous logging with Logback in Spring Boot helps applications that log a lot to a slow destination. By properly configuring the `AsyncAppender`, you can:
 
 * Reduce application latency by offloading logging to separate threads
 * Improve throughput by preventing main threads from blocking on I/O
-* Maintain fault tolerance with configurable queue management
+* Choose what happens when the queue is full
 * Customize behavior based on environment-specific requirements
 
 The configuration demonstrated here leverages Spring Boot's default Logback setup while adding async capabilities, making it easy to integrate into existing applications.
 
-The complete source code is available on https://gist.github.com/aoudiamoncef/8863b4efacad7497120fdd83ef216d43[GitHub Gist].
+The complete source code, with its tests, is available on https://github.com/maoudia/code.maoudia.com/tree/main/spring-boot-logback-async-logging[GitHub].
 
 == Resources
 
 * https://logback.qos.ch/manual/appenders.html#AsyncAppender[Logback Manual: AsyncAppender]
-* https://logback.qos.ch/performance.html[Logback Performance Optimization]
-* https://docs.spring.io/spring-boot/docs/current/reference/htmlsingle/#features.logging[Spring Boot Documentation: Logging Features]
-* https://github.com/spring-projects/spring-boot/blob/3.5.x/spring-boot-project/spring-boot/src/main/resources/org/springframework/boot/logging/logback/base.xml[Spring Boot Default Logback Configuration]
-* https://docs.spring.io/spring-boot/docs/current/reference/htmlsingle/#howto.logging.logback.file-only-output[Spring Boot Documentation: File-Only Output]
-* https://docs.spring.io/spring-boot/docs/current/reference/htmlsingle/#features.logging.custom-log-configuration[Spring Boot Documentation: Custom Log Configuration]
+* https://docs.spring.io/spring-boot/reference/features/logging.html[Spring Boot Reference: Logging]
+* https://docs.spring.io/spring-boot/reference/features/logging.html#features.logging.custom-log-configuration[Spring Boot Reference: Custom Log Configuration]
+* https://docs.spring.io/spring-boot/how-to/logging.html#howto.logging.logback.file-only-output[Spring Boot How-to: File-Only Output]

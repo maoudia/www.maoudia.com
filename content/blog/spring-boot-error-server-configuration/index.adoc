@@ -3,33 +3,19 @@ title = "Spring Boot Error Server Configuration"
 date = 2024-02-27T00:00:00+02:00
 description = "Learn how to configure Spring Boot error handling for different environments with practical examples and best practices."
 author = "Moncef AOUDIA"
-showAuthor = false
-showReadingTime = true
-readingtime = 6
 tags = ["Java", "Spring Boot", "Error Handling", "Configuration", "Best Practices"]
 categories = ["Tutorial"]
 slug = "spring-boot-error-server-configuration"
-type = "article"
-featuredImage = "/images/blog/spring-boot-error-server-configuration/featured-image-en.svg"
-[twitter]
-    card = "summary_large_image"
-    site = "@AoudiaMoncef"
-    creator = "@AoudiaMoncef"
-    title = "Spring Boot Error Server Configuration"
-    description = "Learn how to configure Spring Boot error handling for different environments with practical examples and best practices."
 +++
 
 :toc: macro
 :toc-title: Table of contents
-:toclevels: 1
 :source-highlighter: rouge
 :rouge-style: github
 :rouge-linenums-mode: inline
 :imagesdir: /images/blog/spring-boot-error-server-configuration
-:imagesoutdir: static/images/blog/spring-boot-error-server-configuration
 ifdef::env-github[]
 :imagesdir: ../../static/images/spring-boot-error-server-configuration
-:imagesoutdir: ../../static/images/spring-boot-error-server-configuration
 endif::[]
 
 [.lead]
@@ -41,9 +27,14 @@ This tutorial showcases varying error response behaviors across different deploy
 
 toc::[]
 
+[IMPORTANT]
+====
+*Updated for Spring Boot 4.* The `server.error.*` properties are gone since Spring Boot 4.0. They are now named `spring.web.error.*`. If you use Spring Boot 3, keep the same settings under `server.error`.
+====
+
 == Error Configuration Options
 
-Spring Boot offers six key configurable error properties that control error response behavior:
+Spring Boot offers seven properties, under `spring.web.error`, that control error response behavior:
 
 === Include Binding Errors
 
@@ -77,6 +68,14 @@ Determines stack trace inclusion in error responses.
 * *Possible Values:* `ALWAYS`, `NEVER`, `ON_PARAM`
 * *Description:* Specifies whether stack traces should be included in error responses.
 
+=== Include Path
+
+Controls whether the path of the request is included.
+
+* *Default Value:* `ALWAYS`
+* *Possible Values:* `ALWAYS`, `NEVER`, `ON_PARAM`
+* *Description:* Specifies whether the `path` attribute should be included in error responses.
+
 === Error Controller Path
 
 Default location for error handling.
@@ -99,7 +98,7 @@ Understanding the configuration values:
 
 * *ALWAYS:* Always include or enable the corresponding attribute or feature.
 * *NEVER:* Never include or enable the corresponding attribute or feature.
-* *ON_PARAM:* Include or enable the corresponding attribute or feature based on the presence of a specific query parameter.
+* *ON_PARAM:* Include or enable the corresponding attribute or feature when the matching query parameter is present: `?message=true`, `?errors=true`, `?trace=true` or `?path=true`.
 ====
 
 == Environment-Specific Profiles
@@ -124,66 +123,61 @@ Configuration for QA and staging profiles:
 * *Include Message:* `ON_PARAM`
 * *Include Stack Trace:* `ON_PARAM`
 
-Details are shown conditionally via query parameters (e.g., `?trace=true`).
+Details are shown conditionally via query parameters (for example `?message=true&trace=true`).
 
 === Production Environment
 
 Configuration for production profile:
 
+* *Include Path:* `NEVER`
 * *Whitelabel Error Page Enabled:* `false`
 
-Whitelabel error page is disabled for security, omitting sensitive details entirely.
+The other properties keep their defaults, which already hide the message, the exception and the stack trace. Disabling the whitelabel page only removes the default HTML page: it does not change the JSON response.
 
 == Project Setup
 
 === Requirements
 
-* link:https://adoptium.net/[`OpenJDK 21.0.x`]
+* link:https://adoptium.net/[`OpenJDK 25`]
 * link:https://maven.apache.org/[`Maven 3.9.x`]
-* link:https://docs.spring.io/spring-boot/docs/current/reference/html/[`Spring Boot 3.2.3`]
+* link:https://docs.spring.io/spring-boot/[`Spring Boot 4.2.x`]
 
 === Maven Configuration
 
-The project uses Spring Boot 3.2.3 with Java 21.
+The project uses Spring Boot 4.2 with Java 25.
 
 [source,xml,indent=0,linenums=true]
 .pom.xml
 ----
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0"
-         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.2.3</version>
+        <version>4.2.1</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>com.maoudia</groupId>
-    <artifactId>app</artifactId>
+    <artifactId>spring-boot-error-server-configuration</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>maoudia-app</name>
-    <description>MAOUDIA APP</description>
-
+    <name>Spring Boot Error Server Configuration</name>
+    <description>Spring Boot Error Server Configuration</description>
     <properties>
-        <maven.compiler.source>21</maven.compiler.source>
-        <maven.compiler.target>21</maven.compiler.target>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <java.version>25</java.version>
     </properties>
-
     <dependencies>
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-test</artifactId>
+            <artifactId>spring-boot-starter-webmvc-test</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>
-
     <build>
         <plugins>
             <plugin>
@@ -204,42 +198,51 @@ The application configuration demonstrates profile-based error handling settings
 [source,yml,indent=0,linenums=true]
 .application.yml
 ----
-server:
-  port: 8080
-  error:
-    include-binding-errors: NEVER
-    include-exception: OFF
-    include-message: NEVER
-    include-stacktrace: NEVER
-    path: /error
-    whitelabel:
-      enabled: ON
-
 spring:
   application:
-    name: app
+    name: spring-boot-error-server-configuration
+  web:
+    error:
+      include-binding-errors: never
+      include-exception: false
+      include-message: never
+      include-path: always
+      include-stacktrace: never
+      path: /error
+      whitelabel:
+        enabled: true
 ---
-spring.config.activate.on-profile: local, test, dev
-server:
-  error:
-    include-binding-errors: ALWAYS
-    include-exception: ON
-    include-message: ALWAYS
-    include-stacktrace: ALWAYS
+spring:
+  config:
+    activate:
+      on-profile: local, test, dev
+  web:
+    error:
+      include-binding-errors: always
+      include-exception: true
+      include-message: always
+      include-stacktrace: always
 ---
-spring.config.activate.on-profile: qa, staging
-server:
-  error:
-    include-binding-errors: ON_PARAM
-    include-exception: ON
-    include-message: ON_PARAM
-    include-stacktrace: ON_PARAM
+spring:
+  config:
+    activate:
+      on-profile: qa, staging
+  web:
+    error:
+      include-binding-errors: on-param
+      include-exception: true
+      include-message: on-param
+      include-stacktrace: on-param
 ---
-spring.config.activate.on-profile: prod
-server:
-  error:
-    whitelabel:
-      enabled: OFF
+spring:
+  config:
+    activate:
+      on-profile: prod
+  web:
+    error:
+      include-path: never
+      whitelabel:
+        enabled: false
 ----
 
 == Implementation
@@ -251,7 +254,7 @@ We create a REST controller with an endpoint that intentionally throws errors to
 [source,java,indent=0,linenums=true]
 .ErrorResource.java
 ----
-package com.maoudia;
+package com.maoudia.tutorial;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -278,11 +281,13 @@ public class ErrorResource {
 
 === Default Configuration
 
-Request without any specific profile:
+Start the application without any profile, then call the endpoint:
 
 [source,bash,indent=0,linenums=true]
 ----
-curl -X GET http://localhost:8080/throw
+mvn spring-boot:run
+
+curl http://localhost:8080/throw
 ----
 
 Response:
@@ -299,13 +304,15 @@ Response:
 
 Notice that no sensitive information is exposed in the default configuration.
 
-=== Staging Profile with Query Parameter
+=== Staging Profile with Query Parameters
 
-Request with staging profile and `trace=true` parameter:
+Start the application with the staging profile, then ask for the message and the stack trace:
 
 [source,bash,indent=0,linenums=true]
 ----
-curl -X GET http://localhost:8080/throw?trace=true
+mvn spring-boot:run -Dspring-boot.run.profiles=staging
+
+curl "http://localhost:8080/throw?message=true&trace=true"
 ----
 
 Response:
@@ -317,12 +324,13 @@ Response:
   "status": 500,
   "error": "Internal Server Error",
   "exception": "java.lang.RuntimeException",
-  "trace": "java.lang.RuntimeException: This endpoint always throws an error.\n\tat com.maoudia.ErrorResource.throwError(ErrorResource.java:18)\n\tat java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)\n\tat java.base/java.lang.reflect.Method.invoke(Method.java:580)\n...",
+  "trace": "java.lang.RuntimeException: This endpoint always throws an error.\n\tat com.maoudia.tutorial.ErrorResource.throwError(ErrorResource.java:18)\n...",
+  "message": "This endpoint always throws an error.",
   "path": "/throw"
 }
 ----
 
-With the `trace=true` query parameter in staging environment, the full stack trace is returned for debugging purposes.
+Without the parameters, the same request only returns the exception class.
 
 === Development Profile
 
@@ -330,7 +338,29 @@ When running with development profiles (local, test, dev), all error details are
 
 === Production Profile
 
-In production, the whitelabel error page is disabled, and production requests omit sensitive details entirely, returning only the minimal error information.
+In production, the response only contains the timestamp, the status and the error. The query parameters have no effect.
+
+=== Automated Tests
+
+These rules protect production, so we test them. Each nested class starts the application with one profile.
+
+[source,java,indent=0,linenums=true]
+.ErrorResourceTest.java (excerpt)
+----
+@Nested
+@ActiveProfiles("prod")
+class Production extends Server {
+    @Test
+    void hidesThePathToo() {
+        get("/throw?message=true&trace=true")
+                .jsonPath("$.status").isEqualTo(500)
+                .jsonPath("$.path").doesNotExist()
+                .jsonPath("$.message").doesNotExist()
+                .jsonPath("$.exception").doesNotExist()
+                .jsonPath("$.trace").doesNotExist();
+    }
+}
+----
 
 [IMPORTANT]
 ====
@@ -338,7 +368,6 @@ Enable each profile (e.g., local, test, dev, qa, staging, prod) in your Spring B
 
 * Command line: `--spring.profiles.active=staging`
 * Environment variable: `SPRING_PROFILES_ACTIVE=staging`
-* application.yml: `spring.profiles.active=staging`
 ====
 
 == Best Practices
@@ -347,7 +376,7 @@ Enable each profile (e.g., local, test, dev, qa, staging, prod) in your Spring B
 
 * *Never expose stack traces in production* - They can reveal internal application structure and potential security vulnerabilities.
 * *Use conditional disclosure* - In staging/QA environments, use `ON_PARAM` to allow developers to see details only when needed.
-* *Disable whitelabel page in production* - Custom error pages provide better user experience and don't expose Spring Boot information.
+* *Disable whitelabel page in production* - A custom error page is more useful to your visitors and does not reveal that you use Spring Boot.
 
 === Development Efficiency
 
@@ -368,11 +397,11 @@ Proper error handling configuration is essential for maintaining security while 
 * Maintain security by limiting error exposure in production
 * Improve developer experience without compromising security
 
-The complete source code is available on https://gist.github.com/aoudiamoncef/bba3f7c79f1056a22a3a82b3a171b5b3[GitHub Gist].
+The complete source code, with its tests, is available on https://github.com/maoudia/code.maoudia.com/tree/main/spring-boot-error-server-configuration[GitHub].
 
 == Resources
 
-* https://docs.spring.io/spring-boot/docs/current/api/org/springframework/boot/autoconfigure/web/ErrorProperties.html[Spring Boot ErrorProperties Documentation]
-* https://docs.spring.io/spring-boot/docs/current/reference/html/application-properties.html#appendix.application-properties.server[Spring Boot Application Properties - Server Section]
+* https://docs.spring.io/spring-boot/reference/web/servlet.html#web.servlet.spring-mvc.error-handling[Spring Boot Reference: Error Handling]
+* https://docs.spring.io/spring-boot/appendix/application-properties/index.html[Spring Boot Reference: Application Properties]
+* https://github.com/spring-projects/spring-boot/wiki/Spring-Boot-4.0-Migration-Guide[Spring Boot 4.0 Migration Guide]
 * https://reflectoring.io/spring-boot-exception-handling/[Complete Guide to Exception Handling in Spring Boot]
-* https://docs.spring.io/spring-boot/docs/current/reference/html/web.html#web.servlet.spring-mvc.error-handling[Spring Boot Error Handling Reference]

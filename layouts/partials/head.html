@@ -1,0 +1,45 @@
+  {{- $title := cond .IsHome (printf "%s | %s" site.Title .Params.tagline) (printf "%s | %s" .Title site.Title) }}
+  {{- $description := .Description | default (printf "%s: articles by Moncef Aoudia." .Title) }}
+  {{- $image := "" }}
+  {{- with resources.Get "images/og-base.png" }}
+    {{- $text := images.Text ($.Params.headline | default $.Title) (dict "color" "#1f2a30" "size" 60 "linespacing" 8 "x" 70 "y" 80 "font" (resources.Get "images/og-font.ttf")) }}
+    {{- $image = (. | images.Filter $text).Permalink }}
+  {{- end }}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ $title }}</title>
+  <meta name="description" content="{{ $description }}">
+  <link rel="canonical" href="{{ .Permalink }}">
+  {{- range .AllTranslations }}
+  <link rel="alternate" hreflang="{{ .Language.Lang }}" href="{{ .Permalink }}">
+  {{- end }}
+  {{- with partial "text-url.html" . }}
+  <link rel="alternate" type="text/plain" href="{{ . }}" title="{{ i18n "textVersion" }}">
+  {{- end }}
+  {{- with site.Home.OutputFormats.Get "rss" }}
+  <link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ site.Title }}">
+  {{- end }}
+  <link rel="icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/images/favicons/apple-touch-icon-180x180.webp">
+  <meta name="theme-color" content="#00d2ff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#006b87" media="(prefers-color-scheme: dark)">
+  {{- /* Giscus finds the discussion of an article by its og:title: keep it equal to the title. */}}
+  <meta property="og:title" content="{{ .Title }}">
+  <meta property="og:description" content="{{ $description }}">
+  <meta property="og:type" content="{{ cond (and .IsPage (eq .Section "blog")) "article" "website" }}">
+  <meta property="og:url" content="{{ .Permalink }}">
+  <meta property="og:site_name" content="{{ site.Title }}">
+  <meta property="og:locale" content="{{ cond (eq site.Language.Lang "fr") "fr_FR" "en_US" }}">
+  <meta property="og:image" content="{{ $image }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:creator" content="@AoudiaMoncef">
+  {{- partial "json-ld.html" (dict "page" . "description" $description "image" $image) }}
+  <link rel="preload" href="/fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+  {{- with resources.Get "css/main.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+  {{- end }}
+  {{- with resources.Get "js/agent.js" | minify | fingerprint }}
+  <script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
+  {{- end }}

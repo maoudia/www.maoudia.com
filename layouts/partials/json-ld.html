@@ -1,0 +1,33 @@
+{{- $p := .page }}
+{{- $person := dict
+  "@type" "Person"
+  "@id" (printf "%s#moncef" ("/" | absURL))
+  "name" "Moncef Aoudia"
+  "url" ("/" | absURL)
+  "image" ("images/logo.png" | absURL)
+  "jobTitle" "Software engineer"
+  "address" (dict "@type" "PostalAddress" "addressLocality" "Lille" "addressCountry" "FR")
+  "knowsAbout" (slice "Java" "Spring Boot" "Quarkus" "Kotlin" "Reactive programming" "AI coding agents")
+  "sameAs" (slice site.Params.github site.Params.linkedin | append site.Params.profiles)
+}}
+{{- $data := dict }}
+{{- if and $p.IsPage (eq $p.Section "blog") }}
+  {{- $data = dict
+    "@context" "https://schema.org"
+    "@type" "BlogPosting"
+    "headline" $p.Title
+    "description" .description
+    "image" .image
+    "url" $p.Permalink
+    "inLanguage" site.Language.Lang
+    "datePublished" ($p.Date.Format "2006-01-02")
+    "dateModified" ($p.Lastmod.Format "2006-01-02")
+    "keywords" $p.Params.tags
+    "author" $person
+  }}
+{{- else if $p.IsHome }}
+  {{- $data = merge $person (dict "@context" "https://schema.org" "description" .description) }}
+{{- end }}
+{{- with $data }}
+  <script type="application/ld+json">{{ . | jsonify | safeJS }}</script>
+{{- end }}
