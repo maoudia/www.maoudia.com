@@ -1,33 +1,37 @@
 ++++
 <h1 align="center">
-    <img src="static/images/favicons/android-chrome-384x384.webp" width="100"> </br>
+    <img src="public/images/favicons/android-chrome-384x384.webp" width="100"> </br>
     Moncef AOUDIA's website
 </h1>
 ++++
 
-This repo contains the source code of https://www.maoudia.com[maoudia.com], built with https://gohugo.io/[Hugo] and https://asciidoctor.org/[Asciidoctor].
+This repo contains the source code of https://www.maoudia.com[maoudia.com], a static site built with https://nuxt.com/[Nuxt], https://ui.nuxt.com/[Nuxt UI] and https://content.nuxt.com/[Nuxt Content].
 
-== Requirements
+== Run it
 
-* https://gohugo.io/installation/[Hugo extended], 0.152 or later
-* Ruby 3, with `gem install asciidoctor rouge`
-
-== Editing
+It needs Node.js 24 or later.
 
 [source,shell]
 ----
-hugo server
+npm install
+npm run dev
 ----
 
-* Pages and articles are in `content`, in English (`index.adoc`) and French (`index.fr.adoc`).
-* The menu is in `config/_default/menus.*.toml`, the colors are at the top of `assets/css/main.css`.
-* Diagrams are SVG files in `static/images`. Their Mermaid source is in a comment under each image. After a change, save the source as `diagram.mmd` and run `npx @mermaid-js/mermaid-cli -i diagram.mmd -o diagram.svg -b white`.
+`npm run build` writes the site to `.output/public`, and `npm test` checks the result: links, titles, images and the files for agents.
+
+== Editing
+
+* Pages and articles are Markdown files in `content/en` and `content/fr`. An article needs `date`, `tags` and a `cover`: `tree`, `swap`, `queue`, `error` or `enrich`, drawn in `app/components/ArticleCover.vue`.
+* The image for social networks is `public/og/<slug of the article>.png`, 1200 by 630.
+* The texts of the home page and the interface are in `shared/utils/text.ts`, the contact links in `shared/utils/site.ts`.
+* The colors are at the top of `app/assets/main.css`. Blue is the agent, orange is the person.
+* The Mermaid sources of the diagrams are in `diagrams`. After a change, run `npx @mermaid-js/mermaid-cli -i diagram.mmd -o diagram.svg -b white` and move the SVG to its folder in `public/images`.
 
 == For agents
 
-* Each page has a text version: `/llms.txt` for the home page, `index.txt` in the folder of the others. The *Agent* button shows it.
+* Each page has a Markdown version: `/raw/blog/x.md` for `/blog/x/`. The home page has `/llms.txt`. The *Agent* button shows it.
 * `/index.json` has the text of every page.
-* `assets/js/agent.js` registers three read-only https://webmachinelearning.github.io/webmcp/[WebMCP] tools: `search_site`, `read_page` and `get_contact`. Browsers without WebMCP ignore them.
+* `app/utils/agent-tools.ts` defines four https://webmachinelearning.github.io/webmcp/[WebMCP] tools: `search_site`, `read_page`, `open_page` and `get_contact`. Browsers without WebMCP ignore them.
 
 == Deployment
 

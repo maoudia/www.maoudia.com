@@ -1,0 +1,88 @@
+<script setup lang="ts">
+// Each cover draws the idea of its article, and plays it on hover. `play` keeps it running.
+const props = defineProps<{ kind?: string, play?: boolean }>()
+const nodes = [[160, 70], [90, 150], [230, 150], [50, 240], [130, 240], [190, 240], [270, 240]] as const
+const edges = [[0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 6]] as const
+const breadth = [0, 1, 2, 3, 4, 5, 6]
+const depth = [0, 1, 4, 2, 3, 5, 6]
+</script>
+
+<template>
+  <svg viewBox="0 0 640 320" class="cover block size-full" :class="props.play && 'play'" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+    <rect width="640" height="320" fill="var(--paper)" />
+    <!-- Two walks of the same tree: level by level, then branch by branch. -->
+    <template v-if="kind === 'tree'">
+      <g v-for="(order, side) in [breadth, depth]" :key="side" :transform="`translate(${side * 320} 0)`">
+        <line v-for="[a, b] in edges" :key="`${a}${b}`" :x1="nodes[a][0]" :y1="nodes[a][1]" :x2="nodes[b][0]" :y2="nodes[b][1]" class="wire" />
+        <circle v-for="([x, y], i) in nodes" :key="i" :cx="x" :cy="y" r="21" class="node" :class="side ? 'b' : 'a'" :style="{ '--i': order[i] }" />
+      </g>
+      <line x1="320" y1="50" x2="320" y2="270" class="wire" stroke-dasharray="2 8" />
+    </template>
+    <!-- Events wait in a queue, one worker writes them. -->
+    <template v-else-if="kind === 'queue'">
+      <rect x="60" y="112" width="380" height="96" rx="20" class="box" />
+      <rect v-for="n in 6" :key="n" :x="20 + n * 58" y="132" width="42" height="56" rx="9" class="event a" :style="{ '--i': n }" />
+      <path d="M452 160h44" class="wire" /><path d="m488 150 10 10-10 10" class="wire" />
+      <rect x="512" y="82" width="84" height="156" rx="16" class="box" />
+      <rect v-for="n in 5" :key="n" x="528" :y="80 + n * 24" :width="[52, 38, 46, 30, 50][n - 1]" height="9" rx="4.5" class="log b" :style="{ '--i': n }" />
+    </template>
+    <!-- A new subscription takes the slot, the old one is cancelled. -->
+    <template v-else-if="kind === 'swap'">
+      <rect x="236" y="76" width="168" height="168" rx="40" class="box" stroke-dasharray="6 9" />
+      <path d="M70 160h500" class="wire" />
+      <g class="leave"><circle cx="500" cy="160" r="46" class="ghost" /><path d="m484 144 32 32m0-32-32 32" class="cross" /></g>
+      <circle cx="320" cy="160" r="54" class="fill-a slot" />
+      <circle cx="140" cy="160" r="46" class="fill-b enter" />
+    </template>
+    <!-- The same error, seen in development and in production. -->
+    <template v-else-if="kind === 'error'">
+      <g v-for="side in 2" :key="side" :transform="`translate(${side * 270 - 215} 60)`">
+        <rect width="260" height="200" rx="18" class="box" /><path d="M0 44h260" class="wire" />
+        <circle cx="26" cy="22" r="7" class="fill-b" /><rect x="44" y="17" width="70" height="10" rx="5" class="soft" />
+        <rect v-for="n in 5" :key="n" x="24" :y="44 + n * 24" :width="[150, 200, 170, 212, 120][n - 1]" height="11" rx="5.5" :class="side === 1 ? 'trace a' : n === 1 ? 'fill-a' : 'hidden-line'" :style="{ '--i': n }" />
+      </g>
+    </template>
+    <!-- A document picks up a product on its way through. -->
+    <template v-else>
+      <path d="M60 170h520M320 74v60" class="wire" />
+      <g class="doc in"><rect x="66" y="112" width="96" height="116" rx="14" class="box" /><rect v-for="n in 3" :key="n" x="82" :y="112 + n * 24" :width="[64, 44, 56][n - 1]" height="9" rx="4.5" class="fill-a" /></g>
+      <rect x="262" y="112" width="116" height="116" rx="58" class="box" /><circle cx="320" cy="170" r="26" class="fill-a gear" stroke-dasharray="10 6" />
+      <rect x="284" y="34" width="72" height="40" rx="12" class="fill-b product" />
+      <g class="doc out"><rect x="478" y="98" width="96" height="144" rx="14" class="box" /><rect v-for="n in 3" :key="n" x="494" :y="98 + n * 24" :width="[64, 44, 56][n - 1]" height="9" rx="4.5" class="fill-a" /><rect x="494" y="194" width="64" height="30" rx="8" class="fill-b" /></g>
+    </template>
+  </svg>
+</template>
+
+<style scoped>
+.wire { stroke: var(--ui-border-accented); stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.box { fill: var(--ui-bg); stroke: var(--ui-border-accented); stroke-width: 2.5; }
+.soft { fill: var(--ui-bg-accented); }
+.hidden-line { fill: none; stroke: var(--ui-border-accented); stroke-width: 2; stroke-dasharray: 4 5; }
+.a { --c: var(--agent); } .b { --c: var(--person); }
+.node { fill: var(--c); stroke: var(--paper); stroke-width: 5; }
+.event, .log, .trace { fill: var(--c); }
+.fill-a { fill: var(--agent); } .fill-b { fill: var(--person); }
+.ghost { fill: none; stroke: var(--ui-border-accented); stroke-width: 2.5; stroke-dasharray: 5 7; }
+.cross { stroke: var(--ui-text-dimmed); stroke-width: 4; stroke-linecap: round; }
+.gear { fill: none; stroke: var(--agent); stroke-width: 9; transform-origin: 320px 170px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .play *, :global(article:hover .cover *), :global(article:focus-within .cover *) { animation-play-state: running !important; }
+  .node { animation: visit 4.2s calc(var(--i) * 0.42s) infinite both paused; }
+  .event { animation: move 1.4s linear infinite paused; }
+  .log { animation: write 3.5s calc(var(--i) * 0.5s) infinite both paused; transform-box: fill-box; }
+  .trace { animation: write 3.5s calc(var(--i) * 0.2s) infinite both paused; transform-box: fill-box; }
+  .slot { animation: cancel 3s infinite paused; } .enter { animation: take 3s infinite paused; }
+  .gear { animation: spin 6s linear infinite paused; }
+  .product { animation: drop 3s infinite paused; } .in { animation: feed 3s infinite paused; } .out { animation: leave 3s infinite paused; }
+  @keyframes visit { 0% { fill: var(--ui-bg-accented); } 6%, 80% { fill: var(--c); } 90%, 100% { fill: var(--ui-bg-accented); } }
+  @keyframes move { to { transform: translateX(58px); } }
+  @keyframes write { 0% { transform: scaleX(0); } 14%, 90% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+  @keyframes cancel { 0%, 30% { transform: none; opacity: 1; } 60%, 100% { transform: translateX(180px); opacity: 0; } }
+  @keyframes take { 0%, 30% { transform: none; } 60%, 100% { transform: translateX(180px); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes drop { 0% { transform: none; } 45% { transform: translateY(116px); opacity: 1; } 55% { transform: translateY(116px); opacity: 0; } 56% { transform: none; opacity: 0; } 80% { opacity: 1; } }
+  @keyframes feed { 0%, 10% { transform: none; opacity: 1; } 45% { transform: translateX(170px); opacity: 0; } 46% { transform: none; opacity: 0; } 80% { opacity: 1; } }
+  @keyframes leave { 0%, 45% { transform: translateX(-150px); opacity: 0; } 75%, 92% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+}
+</style>

@@ -1,9 +1,0 @@
-{{ define "intro" }}
-    <div class="wrap intro">
-      <h1>{{ i18n "notFound" }}</h1>
-      <p class="lead">{{ i18n "notFoundText" }}</p>
-    </div>
-{{ end }}
-{{ define "main" }}
-    <p><a href="{{ site.Home.RelPermalink }}">{{ i18n "home" }}</a> · <a href="{{ (site.GetPage "/blog").RelPermalink }}">Blog</a></p>
-{{ end }}

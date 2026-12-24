@@ -1,0 +1,62 @@
+%%{init: {'theme':'neutral', 'themeVariables': { 'fontSize':'16px'}}}%%
+graph TB
+    subgraph K3S["K3S Cluster - High Availability"]
+        subgraph Control["Control Plane"]
+            MASTER1[Master Node 1]
+            MASTER2[Master Node 2]
+            MASTER3[Master Node 3]
+            KUBEVIP[KubeVIP<br/>VIP Management]
+        end
+
+        subgraph Workers["Worker Nodes"]
+            WORKER1[Worker 1]
+            WORKER2[Worker 2]
+            WORKER3[Worker 3]
+        end
+    end
+
+    subgraph Storage["Storage Layer"]
+        LONGHORN[Longhorn<br/>Distributed Storage]
+    end
+
+    subgraph Ingress["Ingress & Load Balancing"]
+        TRAEFIK[Traefik<br/>Ingress Controller]
+        METALLB[MetalLB<br/>Load Balancer]
+    end
+
+    subgraph Deployment["Deployment Tools"]
+        ANSIBLE[Ansible<br/>Cluster Provisioning]
+        ARGOCD[ArgoCD<br/>GitOps CD]
+        HELM[Helm Charts]
+    end
+
+    ANSIBLE --> Control
+    ANSIBLE --> Workers
+
+    MASTER1 <-.Cluster Sync.-> MASTER2
+    MASTER2 <-.Cluster Sync.-> MASTER3
+    MASTER3 <-.Cluster Sync.-> MASTER1
+
+    KUBEVIP --> MASTER1
+    KUBEVIP --> MASTER2
+    KUBEVIP --> MASTER3
+
+    Control --> Workers
+    Workers --> LONGHORN
+    Workers --> TRAEFIK
+    Workers --> METALLB
+
+    ARGOCD --> Workers
+    HELM --> ARGOCD
+
+    classDef controlStyle fill:#326CE5,stroke:#1E4FA3,color:#fff,stroke-width:2px
+    classDef workerStyle fill:#95E1D3,stroke:#38A3A5,color:#000,stroke-width:2px
+    classDef storageStyle fill:#FF9F1C,stroke:#E07A00,color:#fff,stroke-width:2px
+    classDef ingressStyle fill:#4ECDC4,stroke:#0D7377,color:#fff,stroke-width:2px
+    classDef deployStyle fill:#6C5CE7,stroke:#5849BE,color:#fff,stroke-width:2px
+
+    class MASTER1,MASTER2,MASTER3,KUBEVIP controlStyle
+    class WORKER1,WORKER2,WORKER3 workerStyle
+    class LONGHORN storageStyle
+    class TRAEFIK,METALLB ingressStyle
+    class ANSIBLE,ARGOCD,HELM deployStyle

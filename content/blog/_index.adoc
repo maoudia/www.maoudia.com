@@ -1,4 +1,0 @@
-+++
-title = "Blog"
-description = "Tutorials on Java, Spring Boot and Reactor. The code of every article is tested."
-+++

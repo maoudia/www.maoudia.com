@@ -1,0 +1,26 @@
+<script setup lang="ts">
+const { t, to, lang } = useSite()
+const links = computed(() => [
+  { label: 'LinkedIn', to: site.linkedin }, { label: 'GitHub', to: site.github },
+  { label: t.value.uses, to: to('uses/') }, { label: t.value.homelab, to: '/homelab/' },
+  { label: 'RSS', to: lang.value === 'fr' ? '/fr/index.xml' : '/index.xml', external: true }, { label: 'llms.txt', to: '/llms.txt', external: true },
+])
+</script>
+
+<template>
+  <footer class="border-t border-default">
+    <UContainer class="flex flex-col gap-10 py-14 lg:flex-row lg:items-end lg:justify-between">
+      <div class="max-w-md">
+        <p class="text-2xl font-semibold tracking-tight text-highlighted text-balance">{{ t.ctaTitle }}</p>
+        <p class="mt-2 text-muted">{{ t.ctaText }}</p>
+        <UButton :to="contact" target="_blank" :label="t.contact" color="neutral" size="lg" trailing-icon="i-lucide-arrow-up-right" class="mt-5" />
+      </div>
+      <div class="lg:text-right">
+        <ul class="flex flex-wrap gap-x-5 gap-y-2 lg:justify-end">
+          <li v-for="link in links" :key="link.label"><ULink :to="link.to" :external="link.external" class="text-sm text-muted hover:text-highlighted">{{ link.label }}</ULink></li>
+        </ul>
+        <p class="mt-4 text-sm text-muted">© 2026 Moncef Aoudia. <ULink to="https://creativecommons.org/licenses/by-sa/4.0/" class="underline underline-offset-4">{{ t.license }}</ULink></p>
+      </div>
+    </UContainer>
+  </footer>
+</template>

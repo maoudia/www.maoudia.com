@@ -1,6 +1,0 @@
-{{- /* AsciiDoc source without the lines that only matter to the HTML build. */ -}}
-{{- $t := .RawContent -}}
-{{- $t = replaceRE `(?s)ifdef::.*?endif::\[\]` "" $t -}}
-{{- $t = replaceRE `(?m)^(:!?[a-z-]+!?:.*|toc::\[\]|<!--more-->|\[\.[a-z]+\])$` "" $t -}}
-{{- $t = replaceRE `\n{3,}` "\n\n" $t -}}
-{{- return (trim $t "\n ") -}}

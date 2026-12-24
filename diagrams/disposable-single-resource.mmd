@@ -1,0 +1,16 @@
+%%{init: {'theme':'neutral', 'themeVariables': { 'fontSize':'18px'}}}%%
+graph LR
+    A["<b>Disposable</b><br/>Single Resource Management"] --> B[Create Subscription]
+    B --> C[Active ✓]
+    C --> D[dispose]
+    D --> E[Released ❌]
+
+    classDef typeStyle fill:#2563eb,stroke:#1e40af,color:#fff,stroke-width:3px
+    classDef activeStyle fill:#10b981,stroke:#059669,color:#fff,stroke-width:2px
+    classDef disposedStyle fill:#ef4444,stroke:#dc2626,color:#fff,stroke-width:2px
+    classDef neutralStyle fill:#f3f4f6,stroke:#9ca3af,color:#111,stroke-width:2px
+
+    class A typeStyle
+    class C activeStyle
+    class E disposedStyle
+    class B,D neutralStyle

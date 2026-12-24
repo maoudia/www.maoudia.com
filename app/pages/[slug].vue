@@ -1,0 +1,18 @@
+<script setup lang="ts">
+const { t } = useSite()
+const path = useRoute().path.replace(/\/+$/, '')
+const { data: page } = await useAsyncData(path, () => queryCollection('content').path(path).select('title', 'description', 'translation', 'body').first())
+if (!page.value) throw createError({ statusCode: 404, fatal: true })
+usePageSeo({ title: page.value.title, description: page.value.description, other: page.value.translation, markdown: true })
+const cards = /\/(projects|gists)$/.test(path)
+</script>
+
+<template>
+  <UContainer v-if="page" class="pb-24">
+    <UPageHeader :title="page.title" :description="page.description" :ui="{ title: 'text-4xl sm:text-5xl font-semibold tracking-tight', description: 'max-w-2xl text-lg' }" />
+    <div class="grid gap-x-14 lg:grid-cols-[minmax(0,1fr)_16rem]">
+      <UContentToc v-if="page.body.toc?.links?.length" :links="page.body.toc.links" :title="t.toc" highlight class="lg:order-2" />
+      <ContentRenderer :value="page" class="article min-w-0 pt-6" :class="cards ? '' : 'max-w-[46rem]'" />
+    </div>
+  </UContainer>
+</template>

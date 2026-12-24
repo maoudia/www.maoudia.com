@@ -1,0 +1,59 @@
+%%{init: {'theme':'neutral', 'themeVariables': { 'fontSize':'16px'}}}%%
+graph TB
+    subgraph Sources["Data Sources"]
+        K3S[K3S Cluster<br/>Applications]
+        PROXMOX[Proxmox Hosts]
+        SERVICES[Services & VMs]
+    end
+
+    subgraph Collection["Collection Layer"]
+        PROMTAIL[Promtail<br/>Log Collector]
+        PROM[Prometheus<br/>Metrics Collector]
+    end
+
+    subgraph Storage["Storage Layer"]
+        LOKI[Loki<br/>Log Aggregation]
+        PROMDB[(Prometheus DB<br/>Time Series)]
+    end
+
+    subgraph Visualization["Visualization & Alerting"]
+        GRAFANA[Grafana<br/>Dashboards]
+        UPTIME[UptimeKuma<br/>Service Monitoring]
+    end
+
+    subgraph Management["Management Tools"]
+        RANCHER[Rancher<br/>K8S Management]
+        OPENLENS[OpenLens<br/>K8S IDE]
+    end
+
+    K3S --> PROMTAIL
+    PROXMOX --> PROMTAIL
+    SERVICES --> PROMTAIL
+
+    K3S --> PROM
+    PROXMOX --> PROM
+    SERVICES --> PROM
+
+    PROMTAIL --> LOKI
+    PROM --> PROMDB
+
+    LOKI --> GRAFANA
+    PROMDB --> GRAFANA
+
+    K3S --> UPTIME
+    SERVICES --> UPTIME
+
+    K3S --> RANCHER
+    K3S --> OPENLENS
+
+    classDef sourceStyle fill:#95E1D3,stroke:#38A3A5,color:#000,stroke-width:2px
+    classDef collectStyle fill:#4ECDC4,stroke:#0D7377,color:#fff,stroke-width:2px
+    classDef storageStyle fill:#6C5CE7,stroke:#5849BE,color:#fff,stroke-width:2px
+    classDef vizStyle fill:#FFA500,stroke:#FF8C00,color:#fff,stroke-width:2px
+    classDef mgmtStyle fill:#326CE5,stroke:#1E4FA3,color:#fff,stroke-width:2px
+
+    class K3S,PROXMOX,SERVICES sourceStyle
+    class PROMTAIL,PROM collectStyle
+    class LOKI,PROMDB storageStyle
+    class GRAFANA,UPTIME vizStyle
+    class RANCHER,OPENLENS mgmtStyle

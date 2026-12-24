@@ -1,0 +1,52 @@
+%%{init: {'theme':'neutral', 'themeVariables': { 'fontSize':'16px'}}}%%
+graph TB
+    subgraph Auth["Authentication & Security"]
+        AUTHENTIK[Authentik<br/>SSO/Identity Provider]
+        PIHOLE[Pi-hole<br/>DNS & Ad Blocking]
+    end
+
+    subgraph Media["Media Services"]
+        PLEX[Plex<br/>Media Server]
+        PHOTOPRISM[PhotoPrism<br/>Photo Management]
+    end
+
+    subgraph Productivity["Productivity"]
+        NEXTCLOUD[Nextcloud<br/>File Sync & Share]
+        SYNCTHING[Syncthing<br/>P2P File Sync]
+    end
+
+    subgraph Data["Data Services"]
+        POSTGRES[PostgreSQL HA<br/>Database Cluster]
+        REDIS[Redis HA<br/>Cache Cluster]
+        SUPABASE[Supabase<br/>Backend as a Service]
+    end
+
+    subgraph Network["Network Services"]
+        UNIFI[Unifi Network<br/>Controller]
+        WIREGUARD[WireGuard<br/>VPN]
+    end
+
+    subgraph Management["Management Dashboards"]
+        HEIMDAL[Heimdall<br/>Application Dashboard]
+        PORTAINER[Portainer<br/>Docker Management]
+    end
+
+    AUTHENTIK --> Media
+    AUTHENTIK --> Productivity
+    AUTHENTIK --> Data
+
+    PIHOLE --> Network
+
+    classDef authStyle fill:#F38181,stroke:#D63031,color:#fff,stroke-width:2px
+    classDef mediaStyle fill:#95E1D3,stroke:#38A3A5,color:#000,stroke-width:2px
+    classDef prodStyle fill:#4ECDC4,stroke:#0D7377,color:#fff,stroke-width:2px
+    classDef dataStyle fill:#6C5CE7,stroke:#5849BE,color:#fff,stroke-width:2px
+    classDef netStyle fill:#FFA500,stroke:#FF8C00,color:#fff,stroke-width:2px
+    classDef mgmtStyle fill:#326CE5,stroke:#1E4FA3,color:#fff,stroke-width:2px
+
+    class AUTHENTIK,PIHOLE authStyle
+    class PLEX,PHOTOPRISM mediaStyle
+    class NEXTCLOUD,SYNCTHING prodStyle
+    class POSTGRES,REDIS,SUPABASE dataStyle
+    class UNIFI,WIREGUARD netStyle
+    class HEIMDAL,PORTAINER mgmtStyle

@@ -1,0 +1,28 @@
+%%{init: {'theme':'neutral', 'themeVariables': { 'fontSize':'18px'}}}%%
+graph TB
+    A["A<br/>(Level 0)"]
+    B["B<br/>(Level 1)"]
+    C["C<br/>(Level 1)"]
+    D["D<br/>(Level 2)"]
+    E["E<br/>(Level 2)"]
+    F["F<br/>(Level 2)"]
+    G["G<br/>(Level 2)"]
+
+    A --> B
+    A --> C
+    B --> D
+    B --> E
+    C --> F
+    C --> G
+
+    Order["<b>Traversal Order:</b><br/>A → B → C → D → E → F → G"]
+
+    classDef level0 fill:#2563eb,stroke:#1e40af,color:#fff,stroke-width:3px
+    classDef level1 fill:#10b981,stroke:#059669,color:#fff,stroke-width:2px
+    classDef level2 fill:#f59e0b,stroke:#d97706,color:#fff,stroke-width:2px
+    classDef info fill:#f3f4f6,stroke:#9ca3af,color:#111,stroke-width:2px
+
+    class A level0
+    class B,C level1
+    class D,E,F,G level2
+    class Order info

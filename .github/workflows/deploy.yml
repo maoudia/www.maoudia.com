@@ -15,26 +15,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0 # Hugo reads the date of each page from the history
 
-      - name: Set up Hugo
-        uses: peaceiris/actions-hugo@v3
+      - uses: actions/setup-node@v7
         with:
-          hugo-version: ${{ vars.HUGO_VERSION }}
-          extended: true
-
-      - name: Set up Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: '3.4'
-      - run: gem install asciidoctor rouge
-
-      - name: Build
-        run: hugo ${{ vars.HUGO_ARGS }}
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
 
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v4
         if: github.ref == 'refs/heads/main'
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: .output/public

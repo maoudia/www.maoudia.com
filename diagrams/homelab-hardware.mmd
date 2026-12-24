@@ -1,0 +1,30 @@
+%%{init: {'theme':'neutral', 'themeVariables': { 'fontSize':'16px'}}}%%
+graph TB
+    subgraph Internet["Internet"]
+        ISP[Internet Service Provider]
+    end
+
+    subgraph Network["Network Layer"]
+        LB[Orange Livebox 6<br/>WAN Gateway]
+        UDM[Ubiquiti UDM PRO SE<br/>Network Manager]
+    end
+
+    subgraph Compute["Compute Resources"]
+        DELL[Dell PowerEdge T330<br/>Proxmox Host 1<br/>Modified for Silent Operation]
+        LENOVO1[Lenovo ThinkCentre M715Q<br/>Proxmox Host 2]
+        LENOVO2[Lenovo ThinkCentre M715Q<br/>Proxmox Host 3]
+    end
+
+    ISP --> LB
+    LB --> UDM
+    UDM --> DELL
+    UDM --> LENOVO1
+    UDM --> LENOVO2
+
+    classDef internetStyle fill:#FF6B6B,stroke:#C92A2A,color:#fff,stroke-width:2px
+    classDef networkStyle fill:#4ECDC4,stroke:#0D7377,color:#fff,stroke-width:2px
+    classDef computeStyle fill:#95E1D3,stroke:#38A3A5,color:#000,stroke-width:2px
+
+    class ISP internetStyle
+    class LB,UDM networkStyle
+    class DELL,LENOVO1,LENOVO2 computeStyle

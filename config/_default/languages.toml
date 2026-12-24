@@ -1,9 +1,0 @@
-[en]
-  weight = 1
-  [en.params]
-    languageName = "English"
-
-[fr]
-  weight = 2
-  [fr.params]
-    languageName = "Français"

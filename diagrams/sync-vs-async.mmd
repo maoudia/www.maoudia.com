@@ -1,0 +1,31 @@
+%%{init: {'theme':'neutral', 'themeVariables': { 'fontSize':'16px', 'fontFamily':'Arial'}}}%%
+graph TB
+    subgraph Sync["<b>Synchronous Logging</b>"]
+        direction TB
+        ST["Application Thread"]
+        ST -->|1. Log Event| SL["Logger"]
+        SL -->|2. Write to Disk/Console| SO["I/O Operation<br/><b>⏱️ BLOCKS THREAD</b>"]
+        SO -->|3. Wait for completion| SL
+        SL -->|4. Return control| ST
+
+        SyncMetrics["<b>Characteristics:</b><br/>❌ Thread blocked during I/O<br/>❌ Higher latency<br/>❌ Lower throughput<br/>❌ Simple implementation"]
+    end
+
+    subgraph Async["<b>Asynchronous Logging</b>"]
+        direction TB
+        AT["Application Thread"]
+        AT -->|1. Log Event| AQ["Blocking Queue<br/>(Buffer)"]
+        AQ -.->|2. Immediate return<br/><b>✓ NON-BLOCKING</b>| AT
+        AQ -->|3. Dequeue| AW["Worker Thread"]
+        AW -->|4. Write to Disk/Console| AO["I/O Operation"]
+
+        AsyncMetrics["<b>Characteristics:</b><br/>✓ Non-blocking operation<br/>✓ Reduced latency<br/>✓ Higher throughput<br/>✓ Better scalability"]
+    end
+
+    classDef syncStyle fill:#ef4444,stroke:#dc2626,color:#fff,stroke-width:2px
+    classDef asyncStyle fill:#10b981,stroke:#059669,color:#fff,stroke-width:2px
+    classDef metricsStyle fill:#f3f4f6,stroke:#9ca3af,color:#111,stroke-width:1px
+
+    class ST,SL,SO syncStyle
+    class AT,AQ,AW,AO asyncStyle
+    class SyncMetrics,AsyncMetrics metricsStyle
