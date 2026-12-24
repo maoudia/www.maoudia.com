@@ -67,14 +67,15 @@ const depth = [0, 1, 4, 2, 3, 5, 6]
 .gear { fill: none; stroke: var(--agent); stroke-width: 9; transform-origin: 320px 170px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .play *, :global(article:hover .cover *), :global(article:focus-within .cover *) { animation-play-state: running !important; }
-  .node { animation: visit 4.2s calc(var(--i) * 0.42s) infinite both paused; }
-  .event { animation: move 1.4s linear infinite paused; }
-  .log { animation: write 3.5s calc(var(--i) * 0.5s) infinite both paused; transform-box: fill-box; }
-  .trace { animation: write 3.5s calc(var(--i) * 0.2s) infinite both paused; transform-box: fill-box; }
-  .slot { animation: cancel 3s infinite paused; } .enter { animation: take 3s infinite paused; }
-  .gear { animation: spin 6s linear infinite paused; }
-  .product { animation: drop 3s infinite paused; } .in { animation: feed 3s infinite paused; } .out { animation: leave 3s infinite paused; }
+  /* At rest a cover shows the finished drawing. */
+  :global(article:not(:hover, :focus-within) .cover:not(.play) *) { animation-name: none !important; }
+  .node { animation: visit 4.2s calc(var(--i) * 0.42s) infinite both; }
+  .event { animation: move 1.4s linear infinite; }
+  .log { animation: write 3.5s calc(var(--i) * 0.5s) infinite both; transform-box: fill-box; }
+  .trace { animation: write 3.5s calc(var(--i) * 0.2s) infinite both; transform-box: fill-box; }
+  .slot { animation: cancel 3s infinite; } .enter { animation: take 3s infinite; }
+  .gear { animation: spin 6s linear infinite; }
+  .product { animation: drop 3s infinite; } .in { animation: feed 3s infinite; } .out { animation: leave 3s infinite; }
   @keyframes visit { 0% { fill: var(--ui-bg-accented); } 6%, 80% { fill: var(--c); } 90%, 100% { fill: var(--ui-bg-accented); } }
   @keyframes move { to { transform: translateX(58px); } }
   @keyframes write { 0% { transform: scaleX(0); } 14%, 90% { transform: none; opacity: 1; } 100% { opacity: 0; } }
