@@ -42,6 +42,14 @@ const depth = [0, 1, 4, 2, 3, 5, 6]
         <rect v-for="n in 5" :key="n" x="24" :y="44 + n * 24" :width="[150, 200, 170, 212, 120][n - 1]" height="11" rx="5.5" :class="side === 1 ? 'trace a' : n === 1 ? 'fill-a' : 'hidden-line'" :style="{ '--i': n }" />
       </g>
     </template>
+    <!-- Calls pass one by one; the ones that change something wait for a person. -->
+    <template v-else-if="kind === 'gate'">
+      <path d="M60 160h520" class="wire" /><circle cx="84" cy="160" r="44" class="fill-a" />
+      <rect x="500" y="100" width="92" height="120" rx="18" class="box" /><rect v-for="n in 3" :key="n" x="518" :y="100 + n * 28" :width="[56, 38, 48][n - 1]" height="10" rx="5" class="soft" />
+      <rect v-for="n in 3" :key="n" :x="110 + n * 44" y="146" width="30" height="28" rx="8" class="call fill-a" :style="{ '--i': n }" />
+      <g class="barrier"><rect x="312" y="70" width="26" height="180" rx="13" class="fill-b" /></g>
+      <circle cx="325" cy="160" r="34" class="box" /><path d="m309 160 11 11 21-23" class="yes" />
+    </template>
     <!-- A document picks up a product on its way through. -->
     <template v-else>
       <path d="M60 170h520M320 74v60" class="wire" />
@@ -64,6 +72,7 @@ const depth = [0, 1, 4, 2, 3, 5, 6]
 .fill-a { fill: var(--agent); } .fill-b { fill: var(--person); }
 .ghost { fill: none; stroke: var(--ui-border-accented); stroke-width: 2.5; stroke-dasharray: 5 7; }
 .cross { stroke: var(--ui-text-dimmed); stroke-width: 4; stroke-linecap: round; }
+.yes { fill: none; stroke: var(--person); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 50; }
 .gear { fill: none; stroke: var(--agent); stroke-width: 9; transform-origin: 320px 170px; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -74,8 +83,11 @@ const depth = [0, 1, 4, 2, 3, 5, 6]
   .log { animation: write 3.5s calc(var(--i) * 0.5s) infinite both; transform-box: fill-box; }
   .trace { animation: write 3.5s calc(var(--i) * 0.2s) infinite both; transform-box: fill-box; }
   .slot { animation: cancel 3s infinite; } .enter { animation: take 3s infinite; }
+  .call { animation: pass 3.6s calc(var(--i) * -0.5s) infinite both; } .yes { animation: agree 3.6s infinite; }
   .gear { animation: spin 6s linear infinite; }
   .product { animation: drop 3s infinite; } .in { animation: feed 3s infinite; } .out { animation: leave 3s infinite; }
+  @keyframes pass { 0%, 40% { transform: none; opacity: 1; } 75% { transform: translateX(250px); opacity: 1; } 80%, 100% { transform: translateX(250px); opacity: 0; } }
+  @keyframes agree { 0%, 15% { stroke-dashoffset: 50; } 35%, 100% { stroke-dashoffset: 0; } }
   @keyframes visit { 0% { fill: var(--ui-bg-accented); } 6%, 80% { fill: var(--c); } 90%, 100% { fill: var(--ui-bg-accented); } }
   @keyframes move { to { transform: translateX(58px); } }
   @keyframes write { 0% { transform: scaleX(0); } 14%, 90% { transform: none; opacity: 1; } 100% { opacity: 0; } }

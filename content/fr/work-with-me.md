@@ -1,10 +1,38 @@
 ---
 title: "Travailler ensemble"
-description: "Trois façons d'amener des agents IA dans une équipe Java, du premier regard sur votre code à une équipe qui s'en sert tous les jours."
+description: "Cinq façons de travailler ensemble : concevoir un serveur MCP, mener un projet, ou amener des agents IA dans votre équipe."
 translation: "/work-with-me/"
 ---
 
-## Audit
+## Serveurs MCP
+
+Pour une entreprise qui veut ouvrir ses propres systèmes aux agents : commandes, tickets, documents, outils internes.
+
+On choisit les tâches ensemble. Ensuite je conçois les outils, je construis le serveur et je le teste avec de vraies demandes.
+
+Vous recevez :
+
+- quelques outils, chacun avec un but clair, des réponses claires et des erreurs utiles
+- des règles d'accès, et l'accord d'une personne pour chaque changement qui compte
+- des tests, un journal de ce que les agents ont fait, et une documentation que votre équipe peut poursuivre
+- le serveur dans le langage que votre équipe maintient : Java, Kotlin, TypeScript ou Rust
+
+[Comment je conçois les serveurs MCP](/fr/agents/)
+
+## Architecture et tech lead
+
+Pour un projet qui a besoin d'une personne pour tenir la partie technique.
+
+Je rejoins votre équipe et je participe au travail, des premiers schémas à la production :
+
+- concevoir la solution avec vous, et écrire chaque décision importante avec ses raisons
+- choisir ce qu'on construit, ce qu'on achète et ce qu'on laisse de côté
+- écrire du code, relire celui des autres et accompagner les développeurs
+- mettre en place les tests, la livraison et la supervision, et rester pour les premiers incidents
+
+[Ce que j'ai fait avant](/fr/experience/)
+
+## Audit agents
 
 Pour une équipe qui veut savoir où elle en est avant de changer quoi que ce soit.
 
@@ -43,4 +71,4 @@ J'ai écrit [La Brigade du Code](https://maoudia.github.io/la-brigade-du-code/),
 
 ## Pour commencer
 
-Dites-moi sur quoi travaille votre équipe, quelle version de Java et quel framework vous utilisez, et ce que vous attendez des agents. Le lien est en bas de cette page.
+Dites-moi sur quoi travaille votre équipe, quels langages et frameworks vous utilisez, et ce que vous voulez changer. Le lien est en bas de cette page.

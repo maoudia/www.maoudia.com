@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const { lang, t, to } = useSite()
 const { data } = await useArticles()
-const latest = computed(() => (data.value ?? []).filter((article) => langOf(article.path) === 'en').slice(0, 3))
+const latest = computed(() => (data.value ?? []).filter((article) => langOf(article.path) === lang.value || !article.translation).slice(0, 3))
 usePageSeo({ title: t.value.headline.join(' '), description: t.value.intro, other: lang.value === 'fr' ? '/' : '/fr/', home: true, markdown: true })
 </script>
 
@@ -14,7 +14,7 @@ usePageSeo({ title: t.value.headline.join(' '), description: t.value.intro, othe
           <p class="mt-6 max-w-xl text-lg text-toned">{{ t.intro }}</p>
           <div class="mt-8 flex flex-wrap gap-3">
             <UButton :to="to('work-with-me/')" :label="t.seeWork" size="xl" color="neutral" trailing-icon="i-lucide-arrow-right" />
-            <UButton :to="to('projects/')" :label="t.seeProof" size="xl" color="neutral" variant="outline" />
+            <UButton :to="to('experience/')" :label="t.seeProof" size="xl" color="neutral" variant="outline" />
           </div>
         </div>
         <ReviewDemo />
@@ -23,12 +23,19 @@ usePageSeo({ title: t.value.headline.join(' '), description: t.value.intro, othe
 
     <UContainer class="space-y-24 py-20 lg:space-y-32 lg:py-28">
       <section>
+        <h2 class="text-3xl font-semibold tracking-tight text-highlighted sm:text-4xl">{{ t.mcpTitle }}</h2>
+        <p class="mt-5 max-w-3xl text-lg text-toned">{{ t.mcpText }}</p>
+        <McpDemo class="mt-10" />
+        <UButton :to="to('agents/')" :label="t.mcpLink" variant="link" trailing-icon="i-lucide-arrow-right" class="mt-6 px-0" />
+      </section>
+
+      <section>
         <div class="flex flex-wrap items-end justify-between gap-4">
           <h2 class="text-3xl font-semibold tracking-tight text-highlighted sm:text-4xl">{{ t.offersTitle }}</h2>
           <UButton :to="to('work-with-me/')" :label="t.offersLink" variant="link" trailing-icon="i-lucide-arrow-right" class="px-0" />
         </div>
-        <div class="mt-10 grid gap-6 md:grid-cols-3">
-          <UPageCard v-for="offer in t.offers" :key="offer.art" :title="offer.name" :description="offer.text" :to="to('work-with-me/')" spotlight class="rise" :ui="{ title: 'text-xl', container: 'gap-y-6' }">
+        <div class="mt-10 grid gap-6 md:grid-cols-6">
+          <UPageCard v-for="(offer, i) in t.offers" :key="offer.art" :title="offer.name" :description="offer.text" :to="to('work-with-me/')" spotlight class="rise" :class="i < 2 ? 'md:col-span-3' : 'md:col-span-2'" :ui="{ title: 'text-xl', container: 'gap-y-6' }">
             <template #header><OfferArt :kind="offer.art" /></template>
           </UPageCard>
         </div>
@@ -44,9 +51,27 @@ usePageSeo({ title: t.value.headline.join(' '), description: t.value.intro, othe
           <img src="/images/retroboard.webp" :alt="t.proofShot" width="1280" height="800" loading="lazy" class="rise w-full rounded-xl shadow-xl shadow-neutral-900/5 ring ring-default">
         </div>
         <TestField class="mt-14" />
-        <div class="mt-14 grid gap-x-10 gap-y-8 border-t border-default pt-10 md:grid-cols-3">
-          <UPageFeature v-for="work in t.work" :key="work.name" :title="work.name" :description="work.text" :icon="work.icon" :to="work.to" :target="work.to.startsWith('http') ? '_blank' : undefined" orientation="vertical" />
+      </section>
+
+      <section class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+        <div class="lg:order-2">
+          <h2 class="text-3xl font-semibold tracking-tight text-highlighted sm:text-4xl">{{ t.lmkitTitle }}</h2>
+          <p class="mt-5 text-lg text-toned">{{ t.lmkitText }}</p>
+          <UButton to="https://github.com/maoudia/litertlm-tools" target="_blank" :label="t.lmkitLink" color="neutral" variant="outline" size="lg" icon="i-simple-icons-rust" trailing-icon="i-lucide-arrow-up-right" class="mt-7" />
         </div>
+        <img src="/images/lmkit.webp" :alt="t.lmkitShot" width="1400" height="1145" loading="lazy" class="rise w-full rounded-xl shadow-xl shadow-neutral-900/5 ring ring-default">
+      </section>
+
+      <section>
+        <h2 class="text-3xl font-semibold tracking-tight text-highlighted sm:text-4xl">{{ t.rangeTitle }}</h2>
+        <p class="mt-5 max-w-3xl text-lg text-toned">{{ t.rangeText }}</p>
+        <div class="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          <UPageFeature v-for="part in t.range" :key="part.name" :title="part.name" :description="part.text" :icon="part.icon" orientation="vertical" />
+        </div>
+        <dl class="mt-14 grid gap-x-10 gap-y-8 border-t border-default pt-10 sm:grid-cols-2 lg:grid-cols-4">
+          <div v-for="number in t.numbers" :key="number.text" class="flex flex-col-reverse justify-end"><dt class="mt-1 text-muted">{{ number.text }}</dt><dd class="text-4xl font-semibold tracking-tight text-highlighted">{{ number.value }}</dd></div>
+        </dl>
+        <UButton :to="to('experience/')" :label="t.experienceLink" color="neutral" variant="outline" size="lg" trailing-icon="i-lucide-arrow-right" class="mt-10" />
       </section>
 
       <section>

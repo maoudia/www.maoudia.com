@@ -9,7 +9,7 @@ export default defineContentConfig({
         date: z.string().optional(),
         updated: z.string().optional(),
         tags: z.array(z.string()).optional(),
-        cover: z.enum(['tree', 'swap', 'queue', 'error', 'enrich']).optional(),
+        cover: z.enum(['tree', 'swap', 'queue', 'error', 'enrich', 'gate']).optional(),
         translation: z.string().optional(),
         minutes: z.number().optional(),
         rawbody: z.string(),

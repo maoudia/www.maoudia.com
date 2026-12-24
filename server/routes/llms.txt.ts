@@ -16,7 +16,12 @@ ${t.offers.map((offer) => `- ${offer.name}: ${offer.text}`).join('\n')}
 ## ${t.proofTitle}
 
 - [RetroBoard](https://retroboard.maoudia.com): ${t.proofText}
-${t.work.map((work) => `- [${work.name}](${new URL(work.to, site.url)}): ${work.text}`).join('\n')}
+- [LMKit Studio](https://github.com/maoudia/litertlm-tools): ${t.lmkitText}
+
+## ${t.rangeTitle}
+
+${t.range.map((part) => `- ${part.name}: ${part.text}`).join('\n')}
+${t.numbers.map((number) => `- ${number.value} ${number.text}`).join('\n')}
 
 ## Contact
 

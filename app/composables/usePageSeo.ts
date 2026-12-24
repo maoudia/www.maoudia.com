@@ -2,8 +2,8 @@ interface Seo { title: string, description: string, other?: string, og?: string,
 
 const person = {
   '@type': 'Person', '@id': `${site.url}/#moncef`, name: 'Moncef Aoudia', url: `${site.url}/`, image: `${site.url}/images/logo.png`,
-  jobTitle: 'Software engineer', address: { '@type': 'PostalAddress', addressLocality: 'Lille', addressCountry: 'FR' },
-  knowsAbout: ['Java', 'Spring Boot', 'Quarkus', 'Kotlin', 'Reactive programming', 'AI coding agents'],
+  jobTitle: 'Tech lead and solution architect', address: { '@type': 'PostalAddress', addressLocality: 'Lille', addressCountry: 'FR' },
+  knowsAbout: ['AI agents', 'Model Context Protocol', 'Software architecture', 'Java', 'Kotlin', 'Rust', 'Spring Boot', 'Quarkus', 'Kubernetes'],
   sameAs: [site.github, site.linkedin, ...site.profiles],
 }
 

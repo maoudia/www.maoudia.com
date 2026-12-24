@@ -14,7 +14,7 @@ icon: i-lucide-messages-square
 to: https://retroboard.maoudia.com
 target: _blank
 ---
-Un tableau chiffré de bout en bout pour les rétrospectives d'équipe, en version 1.107 en décembre 2026. Je le construis avec des agents : ils ont écrit environ 85 % des commits, et plus de 8 000 tests automatisés vérifient leur travail. Il propose aussi ses actions aux agents du navigateur avec WebMCP. Le code est lisible sur [GitHub](https://github.com/maoudia/RetroBoard), sous une licence non commerciale.
+Un tableau chiffré de bout en bout pour les rétrospectives d'équipe, en version 1.107 en décembre 2026. Je le construis avec des agents : ils ont écrit environ 85 % des commits, et plus de 8 000 tests automatisés vérifient leur travail. Un agent de votre navigateur peut y participer avec 12 outils WebMCP. Le code est lisible sur [GitHub](https://github.com/maoudia/RetroBoard), sous une licence non commerciale.
 :::
 :::card
 ---
@@ -27,12 +27,12 @@ Génère des clients GraphQL typés à partir d'un schéma et de requêtes, pour
 :::
 :::card
 ---
-title: "litertlm-tools"
+title: "LMKit Studio"
 icon: i-simple-icons-rust
 to: https://github.com/maoudia/litertlm-tools
 target: _blank
 ---
-Un superviseur et un client, écrits en Rust, pour faire tourner de petits modèles de langage sur sa propre machine.
+Une application de bureau et une ligne de commande, écrites en Rust, pour faire tourner des modèles de langage sur sa propre machine. Un client MCP et des outils avec quatre niveaux d'accord arrivent.
 :::
 :::card
 ---
@@ -82,7 +82,16 @@ icon: i-lucide-blocks
 to: https://github.com/massalabs/massa/pulls?q=is%3Apr+author%3Aaoudiamoncef+is%3Amerged
 target: _blank
 ---
-Une blockchain écrite en Rust. La plupart de mes pull requests fusionnées sont là, jusqu'en avril 2024.
+Une blockchain écrite en Rust. J'ai conçu son API gRPC. 188 de mes pull requests sont fusionnées dans ses dépôts, jusqu'en avril 2024.
+:::
+:::card
+---
+title: "gRPC pour Rust"
+icon: i-simple-icons-rust
+to: https://github.com/grpc/grpc-rust/pull/1274
+target: _blank
+---
+Une limite sur la taille des messages reçus dans Tonic, en 2023.
 :::
 :::card
 ---

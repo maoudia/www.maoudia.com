@@ -1,10 +1,38 @@
 ---
 title: "Work with me"
-description: "Three ways to bring AI agents into a Java team, from a first look at your code to a team that uses them every day."
+description: "Five ways to work together: design an MCP server, lead a project, or bring AI agents into your team."
 translation: "/fr/work-with-me/"
 ---
 
-## Audit
+## MCP servers
+
+For a company that wants agents to use its own systems: orders, tickets, documents, internal tools.
+
+We choose the tasks together. Then I design the tools, build the server and test it with real requests.
+
+You get:
+
+- a small set of tools, each with a clear purpose, clear answers and useful errors
+- access rules, and a person's approval for every change that matters
+- tests, logs of what agents did, and documentation your team can continue from
+- the server in the language your team maintains: Java, Kotlin, TypeScript or Rust
+
+[How I design MCP servers](/agents/)
+
+## Architecture and tech lead
+
+For a project that needs one person to hold the technical side together.
+
+I join your team and take part in the work, from the first diagrams to production:
+
+- design the solution with you, and write down each important decision and its reasons
+- choose what to build, what to buy and what to leave out
+- write code, review code and mentor developers
+- set up tests, delivery and monitoring, and stay through the first incidents
+
+[What I have done before](/experience/)
+
+## Agent audit
 
 For a team that wants to know where it stands before it changes anything.
 
@@ -16,7 +44,7 @@ You get:
 - what gets in their way: slow or missing tests, unclear structure, undocumented rules
 - a short list of fixes, sorted by effect and effort
 
-## Setup
+## Agent setup
 
 For a team that has decided to use agents and wants to keep its standards.
 
@@ -43,4 +71,4 @@ I wrote [La Brigade du Code](https://maoudia.github.io/la-brigade-du-code/), a f
 
 ## How to start
 
-Tell me what your team works on, which Java version and framework you use, and what you hope agents will change. The link is at the bottom of this page.
+Tell me what your team works on, which languages and frameworks you use, and what you want to change. The link is at the bottom of this page.

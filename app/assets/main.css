@@ -36,6 +36,9 @@ h1, h2 { text-wrap: balance; }
   @keyframes rise { from { opacity: 0.15; transform: translateY(36px); } }
 }
 
+/* The experience page prints as a CV. */
+@media print { header[data-slot="root"], body footer { display: none; } }
+
 /* Human / Agent switch: the new view opens in a circle from the button. */
 ::view-transition-group(*) { animation-duration: 0.4s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
 html.switching::view-transition-old(root) { animation: none; }

@@ -1,14 +1,26 @@
 import { queryCollection } from '@nuxt/content/server'
 import type { H3Event } from 'h3'
 
-/** Markdown without the site's own component syntax: cards become a list, notes become quotes. */
-export function plainMarkdown(raw: string) {
+/** The interactive MCP example, written out for agents. */
+const demo = (lang: Lang) => {
+  const { mcp } = text[lang]
+  return [`> ${mcp.request}`, ...[mcp.task, mcp.api].map(({ tab, tools, calls, sum }) =>
+    `**${tab}** (${tools.map((tool) => `\`${tool}\``).join(', ')})\n\n${calls.map(({ tool, input, result, ask }, i) => `${i + 1}. \`${tool}(${input})\`: ${result}${ask ? ` ${ask}` : ''}`).join('\n')}\n\n${sum}`)].join('\n\n')
+}
+
+/** Markdown without the site's own component syntax: cards become a list, jobs become headings, notes become quotes. */
+export function plainMarkdown(raw: string, lang: Lang) {
   return raw
     .replace(/^---\n[\s\S]*?\n---\n+/, '')
     .replace(/:::card\n---\n([\s\S]*?)\n---\n([\s\S]*?)\n:::(?!:)/g, (_, meta: string, body: string) => {
       const get = (key: string) => meta.match(new RegExp(`^${key}: "?(.*?)"?$`, 'm'))?.[1]
       return `- ${get('to') ? `[${get('title')}](${get('to')})` : get('title')}: ${body.trim()}`
     })
+    .replace(/^::job-role\n---\n([\s\S]*?)\n---\n([\s\S]*?)\n::$/gm, (_, meta: string, body: string) => {
+      const get = (key: string) => meta.match(new RegExp(`^${key}: "?(.*?)"?$`, 'm'))?.[1]
+      return `### ${get('title')}, ${get('company')}\n\n${get('period')}\n\n${body.trim()}\n\nStack: ${get('stack')}`
+    })
+    .replace(/^::mcp-demo\n::$/gm, () => demo(lang))
     .replace(/^::(note|tip|warning|caution)\n([\s\S]*?)\n::$/gm, (_, kind: string, body: string) => `> **${kind}**\n${body.trim().replace(/^/gm, '> ')}`)
     .replace(/^::::(card-group)?\n/gm, '')
     .trim()
@@ -17,7 +29,7 @@ export function plainMarkdown(raw: string) {
 export async function allPages(event: H3Event) {
   const rows = await queryCollection(event, 'content').select('path', 'title', 'description', 'date', 'updated', 'tags', 'translation', 'rawbody').all()
   return rows
-    .map(({ rawbody, ...page }) => ({ ...page, url: `${site.url}${page.path}/`, lang: langOf(page.path), markdown: plainMarkdown(rawbody) }))
+    .map(({ rawbody, ...page }) => ({ ...page, url: `${site.url}${page.path}/`, lang: langOf(page.path), markdown: plainMarkdown(rawbody, langOf(page.path)) }))
     .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '') || a.path.localeCompare(b.path))
 }
 

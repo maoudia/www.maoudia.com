@@ -10,6 +10,6 @@ export function useSite() {
 
 export function useArticles() {
   return useAsyncData('articles', () => queryCollection('content').where('date', 'IS NOT NULL').order('date', 'DESC')
-    .select('path', 'title', 'description', 'date', 'updated', 'tags', 'cover', 'minutes').all())
+    .select('path', 'title', 'description', 'date', 'updated', 'tags', 'cover', 'minutes', 'translation').all())
 }
 export type Article = NonNullable<Awaited<ReturnType<typeof useArticles>>['data']['value']>[number]

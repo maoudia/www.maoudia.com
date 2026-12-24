@@ -13,7 +13,7 @@ const missing = { error: 'No page at this address. Call search_site first.' }
 export const agentTools = [
   {
     name: 'search_site', readOnly: true, sample: 'logback queue',
-    description: 'Search the articles, projects, services and gists of Moncef Aoudia, a Java engineer. Returns the best pages and the lines that match.',
+    description: 'Search the articles, projects, services, experience and gists of Moncef Aoudia, a tech lead and solution architect who works with AI agents, Java and Rust. Returns the best pages and the lines that match.',
     properties: { query: { type: 'string', description: 'Words to look for, for example "logback queue".' } },
     async run({ query }: Record<string, unknown>) {
       const words = String(query ?? '').toLowerCase().split(/\s+/).filter(Boolean)
@@ -49,7 +49,7 @@ export const agentTools = [
   },
   {
     name: 'get_contact', readOnly: true, sample: '',
-    description: 'Get the link to contact Moncef Aoudia about an audit, a setup or a workshop on AI agents for Java teams.',
+    description: 'Get the link to contact Moncef Aoudia about MCP servers, AI agents, architecture or a tech lead role.',
     properties: {},
     run: async () => ({ contact: (await siteIndex()).contact }),
   },

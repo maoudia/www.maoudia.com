@@ -14,7 +14,7 @@ icon: i-lucide-messages-square
 to: https://retroboard.maoudia.com
 target: _blank
 ---
-An end-to-end encrypted board for team retrospectives, at version 1.107 in December 2026. I build it with agents: they wrote about 85% of the commits, and more than 8,000 automated tests check their work. It also offers its actions to browser agents with WebMCP. The code is readable on [GitHub](https://github.com/maoudia/RetroBoard), under a noncommercial license.
+An end-to-end encrypted board for team retrospectives, at version 1.107 in December 2026. I build it with agents: they wrote about 85% of the commits, and more than 8,000 automated tests check their work. An agent in your browser can take part through 12 WebMCP tools. The code is readable on [GitHub](https://github.com/maoudia/RetroBoard), under a noncommercial license.
 :::
 :::card
 ---
@@ -27,12 +27,12 @@ Generates typed GraphQL clients from a schema and queries, for Java and Kotlin p
 :::
 :::card
 ---
-title: "litertlm-tools"
+title: "LMKit Studio"
 icon: i-simple-icons-rust
 to: https://github.com/maoudia/litertlm-tools
 target: _blank
 ---
-A supervisor and a client, written in Rust, to run small language models on your own machine.
+A desktop app and a command line, written in Rust, to run language models on your own machine. An MCP client and tools with four levels of approval are on their way.
 :::
 :::card
 ---
@@ -82,7 +82,16 @@ icon: i-lucide-blocks
 to: https://github.com/massalabs/massa/pulls?q=is%3Apr+author%3Aaoudiamoncef+is%3Amerged
 target: _blank
 ---
-A blockchain written in Rust. Most of my merged pull requests are here, up to April 2024.
+A blockchain written in Rust. I designed its gRPC API. 188 of my pull requests are merged across its repositories, up to April 2024.
+:::
+:::card
+---
+title: "gRPC for Rust"
+icon: i-simple-icons-rust
+to: https://github.com/grpc/grpc-rust/pull/1274
+target: _blank
+---
+A limit on the size of request messages in Tonic, in 2023.
 :::
 :::card
 ---

@@ -1,15 +1,16 @@
 ---
 title: "À propos"
-description: "Je suis Moncef, ingénieur logiciel à Lille. Je travaille sur les backends, sur ce qui les fait tourner et sur la façon dont les équipes les livrent."
+description: "Je suis Moncef, tech lead et architecte solution à Lille. Je conçois des systèmes, je les construis avec des équipes, et j'y mets des agents IA au travail."
 translation: "/about/"
 ---
 
-J'ai commencé ma carrière en 2018. Je mène des projets de l'idée à la production, et je tiens au code clair, aux tests et à l'automatisation : c'est ce qui permet à une équipe de livrer souvent et de dormir tranquille.
+J'ai commencé ma carrière en 2018. Depuis, j'ai travaillé dans les télécoms, le paiement, la blockchain et la distribution, comme développeur et comme tech lead. Le détail est sur la page [Expérience](/fr/experience/). Je mène des projets de l'idée à la production, et je tiens au code clair, aux tests et à l'automatisation : c'est ce qui permet à une équipe de livrer souvent et de dormir tranquille.
 
-Des agents écrivent maintenant une grande partie du code de [mon propre produit](/fr/projects/). Mon travail a changé : je passe moins de temps à taper et plus de temps à décider quoi construire, comment le vérifier et ce qui ne doit jamais casser. J'aide [les équipes Java](/fr/work-with-me/) à franchir le même pas.
+Des agents écrivent maintenant une grande partie du code de [mon propre produit](/fr/projects/). Mon travail a changé : je passe moins de temps à taper et plus de temps à décider quoi construire, comment le vérifier et ce qui ne doit jamais casser. Je conçois [des serveurs MCP et les règles de travail des agents](/fr/agents/), et j'aide [les équipes](/fr/work-with-me/) à franchir le même pas.
 
 ## Ce que j'utilise
 
+- **Agents**: MCP, WebMCP, Claude Code, modèles locaux
 - **Langages**: Java, Kotlin, Rust, TypeScript
 - **Backend**: Spring Boot, Quarkus, Reactor, Kafka, GraphQL
 - **Données**: PostgreSQL, MongoDB, Redis, Elasticsearch

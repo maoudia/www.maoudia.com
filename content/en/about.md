@@ -1,15 +1,16 @@
 ---
 title: "About"
-description: "I'm Moncef, a software engineer in Lille, France. I work on backends, on what runs them, and on how teams ship them."
+description: "I'm Moncef, a tech lead and solution architect in Lille, France. I design systems, build them with teams, and put AI agents to work in them."
 translation: "/fr/about/"
 ---
 
-I started my career in 2018. I take projects from an idea to production, and I care about clear code, tests and automation, because they let a team ship often and sleep well.
+I started my career in 2018. Since then I have worked in telecom, payment, blockchain and retail, as a developer and as a tech lead. The [experience page](/experience/) has the details. I take projects from an idea to production, and I care about clear code, tests and automation, because they let a team ship often and sleep well.
 
-Agents now write a large part of the code of [my own product](/projects/). That changed my work: I spend less time typing and more time deciding what to build, how to check it, and what must never go wrong. I help [Java teams](/work-with-me/) make the same move.
+Agents now write a large part of the code of [my own product](/projects/). That changed my work: I spend less time typing and more time deciding what to build, how to check it, and what must never go wrong. I design [MCP servers and the rules agents work under](/agents/), and I help [teams](/work-with-me/) make the same move.
 
 ## What I work with
 
+- **Agents**: MCP, WebMCP, Claude Code, local models
 - **Languages**: Java, Kotlin, Rust, TypeScript
 - **Backend**: Spring Boot, Quarkus, Reactor, Kafka, GraphQL
 - **Data**: PostgreSQL, MongoDB, Redis, Elasticsearch
