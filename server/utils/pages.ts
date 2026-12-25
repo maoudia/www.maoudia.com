@@ -18,6 +18,7 @@ export function plainMarkdown(raw: string, lang: Lang) {
     })
     .replace(/^::mcp-demo\n::$/gm, () => demo(lang))
     .replace(/^::method-levels\n::$/gm, () => methodMarkdown(lang))
+    .replace(/^::book-list\n::$/gm, () => booksMarkdown(lang))
     .replace(/^::code-steps\n([\s\S]*?)\n::$/gm, '$1')
     .replace(/^::(?:tool-review|review-demo|role-match|agent-team)\n::\n+/gm, '')
     .replace(/^::(note|tip|warning|caution)\n([\s\S]*?)\n::$/gm, (_, kind: string, body: string) => `> **${kind}**\n${body.trim().replace(/^/gm, '> ')}`)

@@ -74,3 +74,7 @@ Look at the result too: 390, 1024 and 1440 pixels wide, day and night, glass and
 - Do not dismiss a security alert to get a green check. Fix it, or explain and ask.
 
 When Moncef makes a new decision about the site, add it here in the same pull request.
+
+## Library
+
+- A book is one line in `shared/utils/books.ts`. The 3D views, `/library/`, the About page and the Markdown for agents all read it. Only add books Moncef names; covers are drawn, never downloaded.

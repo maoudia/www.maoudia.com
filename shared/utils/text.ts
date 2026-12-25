@@ -63,6 +63,11 @@ const en = {
     two: 'One safeguard cannot hold everything. Faults get through.', none: 'Nothing stops a fault now. Speed alone only ships mistakes sooner.',
     note: 'A simulation with made-up rates. Putting these safeguards in place is my job.',
   },
+  library: {
+    title: 'My library', text: 'The books I recommend, in three dimensions. Turn them, pick one, or look at one subject.', hint: 'Drag to turn. Click a book.', all: 'All of them, as a list', subjects: 'Subjects', previous: 'Previous book', next: 'Next book',
+    alt: (count: number) => `${count} books in three dimensions. The list below has the same books.`,
+    views: [{ label: 'Bookcase', value: 'shelf' }, { label: 'Constellations', value: 'galaxy' }, { label: 'Tower', value: 'tower' }],
+  },
   hello: {
     title: 'Say hello', text: 'Three lines are enough. They stay in your browser until you send the message yourself.', drafted: 'Your agent prepared this message. Read it and change what you want: nothing has been sent.',
     need: 'What do you want to change?', who: 'For whom?', success: 'How will you know it worked?', hints: ['Our price updates take two days and customers notice.', 'Forty shop managers.', 'An update takes an hour, with no more mistakes than today.'],
@@ -215,6 +220,11 @@ const fr: typeof en = {
     missing: ['Sans outils clairs, les agents se trompent plus, et les tests ont plus de travail.', 'Sans tests, une personne doit trouver chaque défaut seule.', 'Sans personne, ce que les tests ratent arrive directement chez vos utilisateurs.'],
     two: 'Un seul garde-fou ne peut pas tout retenir. Des défauts passent.', none: "Plus rien n'arrête un défaut. La vitesse seule livre les erreurs plus tôt.",
     note: 'Une simulation avec des taux inventés. Mettre ces garde-fous en place, c\'est mon métier.',
+  },
+  library: {
+    title: 'Ma bibliothèque', text: 'Les livres que je recommande, en trois dimensions. Faites-les tourner, prenez-en un, ou regardez un seul sujet.', hint: 'Glissez pour tourner. Cliquez sur un livre.', all: 'Tous les livres, en liste', subjects: 'Sujets', previous: 'Livre précédent', next: 'Livre suivant',
+    alt: (count: number) => `${count} livres en trois dimensions. La liste en dessous contient les mêmes livres.`,
+    views: [{ label: 'Bibliothèque', value: 'shelf' }, { label: 'Constellations', value: 'galaxy' }, { label: 'Tour', value: 'tower' }],
   },
   hello: {
     title: 'Prenez contact', text: "Trois lignes suffisent. Elles restent dans votre navigateur jusqu'à ce que vous envoyiez le message vous-même.", drafted: "Votre agent a préparé ce message. Lisez-le et changez ce que vous voulez : rien n'a été envoyé.",

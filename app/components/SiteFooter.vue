@@ -2,7 +2,7 @@
 const { t, to, lang } = useSite()
 const links = computed(() => [
   { label: 'LinkedIn', to: site.linkedin }, { label: 'GitHub', to: site.github },
-  { label: t.value.connectNav, to: to('connect/') }, { label: t.value.about, to: to('about/') }, { label: t.value.gists, to: to('gists/') }, { label: t.value.uses, to: to('uses/') }, { label: t.value.homelab, to: '/homelab/' },
+  { label: t.value.connectNav, to: to('connect/') }, { label: t.value.about, to: to('about/') }, { label: t.value.library.title, to: to('library/') }, { label: t.value.gists, to: to('gists/') }, { label: t.value.uses, to: to('uses/') }, { label: t.value.homelab, to: '/homelab/' },
   { label: 'RSS', to: lang.value === 'fr' ? '/fr/index.xml' : '/index.xml', external: true }, { label: 'llms.txt', to: '/llms.txt', external: true },
 ])
 </script>

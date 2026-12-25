@@ -20,7 +20,7 @@ const look = (page: Page) => page.evaluate(() => ({ material: document.documentE
 /** Nuxt marks the page once it is interactive. */
 const ready = (page: Page) => page.waitForFunction(() => (window as any).useNuxtApp?.()?.isHydrating === false || !!document.querySelector('#__nuxt')?.hasAttribute('data-v-app'))
 
-const pages = ['/', '/fr/', '/blog/', '/blog/pipeline-for-agent-code/', '/fr/experience/', '/agents/', '/connect/', '/software-factory/', '/fr/hello/', '/projects/', '/uses/']
+const pages = ['/', '/fr/', '/blog/', '/blog/pipeline-for-agent-code/', '/fr/experience/', '/agents/', '/connect/', '/software-factory/', '/fr/hello/', '/projects/', '/uses/', '/fr/library/']
 for (const material of ['glass', 'soft', 'matte'] as const) {
   for (const hour of [10, 23]) {
     test(`accessible and no overflow: ${material} at ${hour}:00`, async ({ page }) => {
@@ -104,6 +104,14 @@ test('an agent prepares a message, and nothing is sent', async ({ page }) => {
   await page.goto('/hello/#need%3DPrices%2B%2526%2Bmargins%26who%3DShops'); await ready(page)
   await expect(page.getByLabel('What do you want to change?')).toHaveValue('Prices & margins')
   await expect(page.getByText('nothing has been sent')).toBeVisible()
+})
+
+test('the library: a book can be picked, and the list has every book', async ({ page }) => {
+  await page.goto('/library/'); await ready(page)
+  await expect(page.getByRole('link', { name: 'Rust for Rustaceans' })).toBeVisible()
+  const next = page.getByRole('button', { name: 'Next book' })
+  // Without a graphics card the 3D view is not shown, and the list is the library.
+  if (await next.count()) { await next.click(); await expect(page.getByText('Sam Newman · Architecture')).toBeVisible() }
 })
 
 test('code moves from one version to the next', async ({ page }) => {
