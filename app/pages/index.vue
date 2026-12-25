@@ -35,7 +35,7 @@ usePageSeo({ title: t.value.headline.join(' '), description: t.value.intro, othe
         <h2 class="display max-w-3xl text-4xl sm:text-5xl">{{ t.strengths.title }}</h2>
         <p class="mt-5 max-w-2xl text-lg text-toned">{{ t.strengths.text }}</p>
         <div class="mt-10 grid gap-x-14 gap-y-8 lg:grid-cols-[21rem_minmax(0,1fr)]">
-          <LazyAvatarScene hydrate-on-visible class="pane r-pane h-88 overflow-hidden lg:h-full" />
+          <LazyPortrait hydrate-on-visible class="pane r-pane h-88 overflow-hidden lg:self-start" />
           <dl class="grid gap-x-10 gap-y-9 sm:grid-cols-2">
             <div v-for="one in t.strengths.list" :key="one.name">
               <dt class="display text-xl">{{ one.name }}</dt>

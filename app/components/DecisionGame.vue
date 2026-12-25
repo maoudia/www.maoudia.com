@@ -1,20 +1,19 @@
 <script setup lang="ts">
-// The second game: situations instead of technologies. Each answer moves three meters, and the character reacts.
+// The second game: situations instead of technologies. Each answer moves three meters.
 const { lang, t, to } = useSite()
 const { data: roles } = await useRoles()
 const d = computed(() => t.value.call)
 const list = computed(() => scenes[lang.value])
-const at = ref(0), picked = shallowRef<Choice>(), count = ref(0), good = ref(0)
+const at = ref(0), picked = shallowRef<Choice>(), good = ref(0)
 const START = { value: 40, trust: 40, pace: 40 }
 const score = ref({ ...START })
 const meters = ['value', 'trust', 'pace'] as const
 const scene = computed(() => list.value[at.value])
 const role = computed(() => roles.value?.find((one) => one.stem.endsWith(scene.value?.role ?? '')))
-const reaction = computed(() => ({ good: picked.value ? helps(picked.value) : true, n: count.value }))
 const box = useTemplateRef('box')
 
 function pick(choice: Choice) {
-  picked.value = choice; count.value++
+  picked.value = choice
   if (helps(choice)) good.value++
   for (const key of meters) score.value[key] = Math.max(0, Math.min(100, score.value[key] + choice[key] * 0.9))
 }
@@ -24,9 +23,8 @@ function restart() { at.value = 0; picked.value = undefined; score.value = { ...
 
 <template>
   <section class="pane r-pane grid overflow-hidden lg:grid-cols-[20rem_minmax(0,1fr)]" :aria-label="d.title">
-    <div class="flex flex-col border-b border-default max-lg:flex-row lg:border-r lg:border-b-0">
-      <LazyAvatarScene hydrate-on-visible class="min-h-40 flex-1 lg:min-h-64" :reaction="reaction" />
-      <dl class="flex-1 space-y-3.5 self-center p-5 lg:w-full lg:flex-none lg:p-7">
+    <div class="flex flex-col justify-center border-b border-default lg:border-r lg:border-b-0">
+      <dl class="space-y-3.5 p-5 lg:p-7">
         <div v-for="key in meters" :key="key">
           <dt class="flex justify-between text-sm font-medium text-highlighted">{{ d.meters[key] }}</dt>
           <dd class="well mt-1.5 h-2.5 rounded-full" role="meter" :aria-label="d.meters[key]" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="Math.round(score[key])"><i class="block h-full rounded-full bg-(--person) transition-[width] duration-700" :style="{ width: `${score[key]}%` }" /></dd>

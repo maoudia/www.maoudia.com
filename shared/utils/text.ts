@@ -14,7 +14,7 @@ const en = {
     hour: 'Time', hue: 'Color', depth: 'Depth', round: 'Corners', energy: 'Motion', still: 'Still', surprise: 'Surprise me',
     presets: { day: 'Day', dawn: 'Dawn', dusk: 'Dusk', night: 'Night', clay: 'Clay', paper: 'Paper' },
   },
-  avatar: { alt: 'Moncef as a 3D character, with round glasses and a beard', gold: 'Cast me in gold', color: 'Back to color' },
+  avatar: { alt: 'Portrait of Moncef Aoudia' },
   strengths: {
     title: 'Agents write code. The hard part is still human', text: 'Knowing what to build, choosing, keeping it running and bringing people along: that is where a tech lead makes the difference in 2027.',
     list: [
@@ -167,7 +167,7 @@ const fr: typeof en = {
     hour: 'Heure', hue: 'Couleur', depth: 'Épaisseur', round: 'Angles', energy: 'Mouvement', still: 'Immobile', surprise: 'Surprenez-moi',
     presets: { day: 'Jour', dawn: 'Aube', dusk: 'Crépuscule', night: 'Nuit', clay: 'Argile', paper: 'Papier' },
   },
-  avatar: { alt: 'Moncef en personnage 3D, avec des lunettes rondes et une barbe', gold: 'Me couler dans l\'or', color: 'Revenir en couleur' },
+  avatar: { alt: 'Portrait de Moncef Aoudia' },
   strengths: {
     title: 'Les agents écrivent le code. Le plus dur reste humain', text: "Savoir quoi construire, choisir, tenir la production et embarquer les gens : c'est là qu'un tech lead fait la différence en 2027.",
     list: [

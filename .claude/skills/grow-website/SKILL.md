@@ -30,7 +30,7 @@ It has to make a company want to work with Moncef in 2027. The visitor is a mana
 - The visitor chooses material, hour, color, depth, corners and motion (`app/utils/look.ts`). Everything new must follow: use `.pane`, `.well`, `.r-pane`, `--round`, `--agent`, `--person`, and the `--ui-*` colors. No fixed color except in a 3D scene.
 - The first screen is light and generous. No dark "AI" gradient, no wall of cards, no icon on every line.
 - 3D (`createRenderer`, `skyLight`, `sunDirection` in `app/utils/stage.ts`) loads after the page, stops off screen, respects `still()`, and has an equivalent in HTML when WebGL is missing.
-- The character (`app/utils/avatar.ts`) is a drawing, never a realistic portrait. It has a gold finish.
+- The portrait (`public/images/moncef.webp`) is the real profile photo, cut out. Only the layers behind it move: never redraw or retouch the face, and do not replace it with a 3D model (tried, rejected as ugly).
 - Motion explains something: order, cause, or what changed. `still()` is true when the motion dial is at zero or the system asks for less motion.
 
 ## Recipes
