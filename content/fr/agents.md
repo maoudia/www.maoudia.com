@@ -24,9 +24,21 @@ Voici les règles que je suis quand j'en conçois un :
 
 J'explique chaque règle avec du vrai code dans [cet article](/fr/blog/concevoir-des-outils-mcp/).
 
+### Vérifiez vos propres outils
+
+Collez les définitions de vos outils, et voyez ce qui gênerait un agent. Un agent peut lancer la même vérification sur cette page avec l'outil `review_mcp_tools`.
+
+::tool-review
+::
+
 ## Un code où les agents peuvent travailler
 
-La plupart des équipes commencent par l'agent. Je commence par le dépôt :
+La plupart des équipes commencent par l'agent. Je commence par le dépôt, pour qu'un changement se passe comme dans cet exemple : l'agent écrit, un test échoue, l'agent corrige, et vous décidez.
+
+::review-demo
+::
+
+Ce qu'il faut :
 
 - **des consignes** courtes, rangées à côté du code, et corrigées quand un agent se trompe
 - **des spécifications** écrites avant le code, pour que l'agent et le relecteur lisent le même contrat
@@ -48,7 +60,7 @@ Une application de bureau et une ligne de commande, [écrites en Rust](https://g
 
 ### Ce site
 
-Chaque page a une version Markdown, [llms.txt](https://www.maoudia.com/llms.txt) en donne la liste, et un agent de navigateur reçoit quatre outils pour chercher et lire le site. Passez sur Agent en haut de la page pour la voir comme un agent.
+Chaque page a une version Markdown, [llms.txt](https://www.maoudia.com/llms.txt) en donne la liste, et un agent de navigateur reçoit cinq outils. Il y a aussi un serveur MCP et un skill : [connectez votre agent](/fr/connect/).
 
 ### La Brigade du Code
 

@@ -7,7 +7,7 @@
     "build": "nuxt generate",
     "preview": "npx serve .output/public",
     "typecheck": "nuxt typecheck",
-    "test": "node scripts/check.mjs"
+    "test": "node scripts/check.mjs && node --test scripts/agents.test.mjs"
   },
   "dependencies": {
     "@iconify-json/lucide": "^1.2.169",

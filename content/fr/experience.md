@@ -1,6 +1,6 @@
 ---
 title: "Expérience"
-description: "Tech lead, architecte solution et développeur. Huit ans dans les télécoms, le paiement, la blockchain et la distribution, en Java, Kotlin et Rust."
+description: "Tech lead. Huit ans dans les télécoms, le paiement, la blockchain et la distribution, en Java, Kotlin et Rust."
 translation: "/experience/"
 ---
 
@@ -10,17 +10,17 @@ Je suis un généraliste. Je peux partir d'un besoin, concevoir la solution, la 
 
 ::job-role
 ---
-title: "Développeur backend senior"
+title: "Tech lead"
 company: "Groupe international de distribution, près de Lille"
 period: "Mars 2024 – aujourd'hui"
 stack: "Java, Quarkus, Spring Boot, Vue.js, Angular, Kafka, PostgreSQL, MongoDB, Redis, Kubernetes, Terraform, Datadog"
 ---
-Une application critique, dans une équipe de huit.
+Une application critique.
 
 - Je conçois et construis des services et des API, et leurs liens avec les systèmes externes.
 - Je fais évoluer le code existant vers une architecture hexagonale.
 - J'améliore les performances, je résous des incidents et je relis le code.
-- J'ai lancé une nouvelle application de supervision et je participe aux décisions techniques avec le tech lead.
+- J'ai lancé une nouvelle application de supervision.
 ::
 
 ::job-role

@@ -1,6 +1,6 @@
 ---
 title: "Experience"
-description: "Tech lead, solution architect and developer. Eight years in telecom, payment, blockchain and retail, in Java, Kotlin and Rust."
+description: "Tech lead. Eight years in telecom, payment, blockchain and retail, in Java, Kotlin and Rust."
 translation: "/fr/experience/"
 ---
 
@@ -10,17 +10,17 @@ I am a generalist. I can take a need, design the solution, build it with a team,
 
 ::job-role
 ---
-title: "Senior backend developer"
+title: "Tech lead"
 company: "International retail group, near Lille"
 period: "March 2024 – today"
 stack: "Java, Quarkus, Spring Boot, Vue.js, Angular, Kafka, PostgreSQL, MongoDB, Redis, Kubernetes, Terraform, Datadog"
 ---
-A critical application, in a team of eight.
+A critical application.
 
 - I design and build services and APIs, and their connections to external systems.
 - I move existing code to a hexagonal architecture.
 - I improve performance, resolve incidents and review code.
-- I started a new supervision application and take part in technical decisions with the tech lead.
+- I started a new supervision application.
 ::
 
 ::job-role

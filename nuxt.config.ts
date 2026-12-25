@@ -19,7 +19,7 @@ export default defineNuxtConfig({
   icon: { clientBundle: { scan: true } },
   content: {
     experimental: { sqliteConnector: 'native' },
-    build: { markdown: { toc: { depth: 3 }, highlight: { theme: { default: 'github-light-high-contrast', dark: 'github-dark' }, langs: ['typescript', 'java', 'kotlin', 'xml', 'yaml', 'json', 'bash'] } } },
+    build: { markdown: { toc: { depth: 3 }, highlight: { theme: { light: 'github-light-high-contrast', default: 'github-light-high-contrast', dark: 'github-dark' }, langs: ['typescript', 'java', 'kotlin', 'xml', 'yaml', 'json', 'bash'] } } },
   },
   experimental: { viewTransition: true, defaults: { nuxtLink: { trailingSlash: 'append' } } },
   app: { head: { link: [{ rel: 'icon', href: '/favicon.ico' }, { rel: 'apple-touch-icon', href: '/images/favicons/apple-touch-icon-180x180.webp' }] } },
@@ -28,7 +28,7 @@ export default defineNuxtConfig({
     prerender: {
       crawlLinks: true,
       failOnError: true,
-      routes: ['/', '/fr/', '/llms.txt', '/index.json', '/sitemap.xml', '/index.xml', '/fr/index.xml', '/blog/index.xml', '/fr/blog/index.xml', ...markdown, ...Object.keys(moved)],
+      routes: ['/', '/fr/', '/llms.txt', '/index.json', '/.well-known/agent-skills/index.json', '/sitemap.xml', '/index.xml', '/fr/index.xml', '/blog/index.xml', '/fr/blog/index.xml', ...markdown, ...Object.keys(moved)],
     },
   },
   hooks: {

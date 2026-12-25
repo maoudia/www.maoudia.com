@@ -24,9 +24,21 @@ These are the rules I follow when I design one:
 
 I explain each rule with real code in [this article](/blog/designing-mcp-tools/).
 
+### Check your own tools
+
+Paste the definitions of your tools, and see what an agent would struggle with. An agent can run the same check on this page with the `review_mcp_tools` tool.
+
+::tool-review
+::
+
 ## A codebase agents can work in
 
-Most teams start with the agent. I start with the repository:
+Most teams start with the agent. I start with the repository, so that a change goes the way of this example: the agent writes, a test fails, the agent fixes it, and you decide.
+
+::review-demo
+::
+
+What it takes:
 
 - **Instructions** that are short, kept next to the code, and corrected when an agent gets something wrong
 - **Specifications** written before the code, so the agent and the reviewer read the same contract
@@ -48,7 +60,7 @@ A desktop app and a command line, [written in Rust](https://github.com/maoudia/l
 
 ### This website
 
-Every page has a Markdown version, [llms.txt](https://www.maoudia.com/llms.txt) lists them, and a browser agent gets four tools to search and read the site. Switch to Agent at the top of the page to see it as an agent does.
+Every page has a Markdown version, [llms.txt](https://www.maoudia.com/llms.txt) lists them, and a browser agent gets five tools. There is also an MCP server and a skill: [connect your agent](/connect/).
 
 ### La Brigade du Code
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const { lang, t, to } = useSite()
+const tour = useState('tour', () => false)
 const { data } = await useArticles()
 const latest = computed(() => (data.value ?? []).filter((article) => langOf(article.path) === lang.value || !article.translation).slice(0, 3))
 usePageSeo({ title: t.value.headline.join(' '), description: t.value.intro, other: lang.value === 'fr' ? '/' : '/fr/', home: true, markdown: true })
@@ -8,16 +9,14 @@ usePageSeo({ title: t.value.headline.join(' '), description: t.value.intro, othe
 <template>
   <div>
     <section class="hero overflow-hidden">
-      <UContainer class="grid grid-cols-[minmax(0,1fr)] items-center gap-14 py-14 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16 lg:py-24">
-        <div>
-          <h1 class="text-4xl font-semibold tracking-tight text-highlighted sm:text-5xl xl:text-6xl">{{ t.headline[0] }} <span class="text-muted">{{ t.headline[1] }}</span></h1>
-          <p class="mt-6 max-w-xl text-lg text-toned">{{ t.intro }}</p>
-          <div class="mt-8 flex flex-wrap gap-3">
-            <UButton :to="to('work-with-me/')" :label="t.seeWork" size="xl" color="neutral" trailing-icon="i-lucide-arrow-right" />
-            <UButton :to="to('experience/')" :label="t.seeProof" size="xl" color="neutral" variant="outline" />
-          </div>
+      <UContainer class="py-14 lg:py-20">
+        <h1 class="max-w-4xl text-4xl font-semibold tracking-tight text-highlighted sm:text-5xl xl:text-6xl">{{ t.headline[0] }} <span class="text-muted">{{ t.headline[1] }}</span></h1>
+        <p class="mt-6 max-w-2xl text-lg text-toned">{{ t.intro }}</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <UButton :label="t.watch" icon="i-lucide-mouse-pointer-2" size="xl" color="primary" @click="tour = true" />
+          <UButton :to="to('work-with-me/')" :label="t.seeWork" size="xl" color="neutral" variant="outline" trailing-icon="i-lucide-arrow-right" />
         </div>
-        <ReviewDemo />
+        <AgentTeam class="mt-12" />
       </UContainer>
     </section>
 
@@ -27,6 +26,12 @@ usePageSeo({ title: t.value.headline.join(' '), description: t.value.intro, othe
         <p class="mt-5 max-w-3xl text-lg text-toned">{{ t.mcpText }}</p>
         <McpDemo class="mt-10" />
         <UButton :to="to('agents/')" :label="t.mcpLink" variant="link" trailing-icon="i-lucide-arrow-right" class="mt-6 px-0" />
+      </section>
+
+      <section>
+        <h2 class="text-3xl font-semibold tracking-tight text-highlighted sm:text-4xl">{{ t.reviewTitle }}</h2>
+        <p class="mt-5 max-w-3xl text-lg text-toned">{{ t.reviewText }}</p>
+        <ToolReview class="mt-10" />
       </section>
 
       <section>
@@ -63,15 +68,15 @@ usePageSeo({ title: t.value.headline.join(' '), description: t.value.intro, othe
       </section>
 
       <section>
-        <h2 class="text-3xl font-semibold tracking-tight text-highlighted sm:text-4xl">{{ t.rangeTitle }}</h2>
-        <p class="mt-5 max-w-3xl text-lg text-toned">{{ t.rangeText }}</p>
-        <div class="mt-10 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-          <UPageFeature v-for="part in t.range" :key="part.name" :title="part.name" :description="part.text" :icon="part.icon" orientation="vertical" />
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <h2 class="text-3xl font-semibold tracking-tight text-highlighted sm:text-4xl">{{ t.connectTitle }}</h2>
+          <UButton :to="to('connect/')" :label="t.connectLink" variant="link" trailing-icon="i-lucide-arrow-right" class="px-0" />
         </div>
-        <dl class="mt-14 grid gap-x-10 gap-y-8 border-t border-default pt-10 sm:grid-cols-2 lg:grid-cols-4">
-          <div v-for="number in t.numbers" :key="number.text" class="flex flex-col-reverse justify-end"><dt class="mt-1 text-muted">{{ number.text }}</dt><dd class="text-4xl font-semibold tracking-tight text-highlighted">{{ number.value }}</dd></div>
-        </dl>
-        <UButton :to="to('experience/')" :label="t.experienceLink" color="neutral" variant="outline" size="lg" trailing-icon="i-lucide-arrow-right" class="mt-10" />
+        <pre class="mt-8 overflow-x-auto rounded-xl bg-(--paper) p-5 font-mono text-sm ring ring-default" tabindex="0"><span class="text-dimmed select-none">$ </span>curl -O {{ site.url }}/mcp.mjs
+<span class="text-dimmed select-none">$ </span>claude mcp add moncef -- node "$PWD/mcp.mjs"</pre>
+        <div class="mt-10 grid gap-x-10 gap-y-8 md:grid-cols-3">
+          <UPageFeature v-for="way in t.connect" :key="way.name" :title="way.name" :description="way.text" :icon="way.icon" orientation="vertical" />
+        </div>
       </section>
 
       <section>

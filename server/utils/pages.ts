@@ -21,6 +21,7 @@ export function plainMarkdown(raw: string, lang: Lang) {
       return `### ${get('title')}, ${get('company')}\n\n${get('period')}\n\n${body.trim()}\n\nStack: ${get('stack')}`
     })
     .replace(/^::mcp-demo\n::$/gm, () => demo(lang))
+    .replace(/^::(?:tool-review|review-demo)\n::\n+/gm, '')
     .replace(/^::(note|tip|warning|caution)\n([\s\S]*?)\n::$/gm, (_, kind: string, body: string) => `> **${kind}**\n${body.trim().replace(/^/gm, '> ')}`)
     .replace(/^::::(card-group)?\n/gm, '')
     .trim()

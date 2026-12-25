@@ -2,6 +2,7 @@
 import { en, fr } from '@nuxt/ui/locale'
 const { lang, t } = useSite()
 const agent = useState('agent', () => false)
+const tour = useState('tour', () => false)
 </script>
 
 <template>
@@ -13,5 +14,6 @@ const agent = useState('agent', () => false)
       <div v-show="!agent"><NuxtPage /></div>
     </UMain>
     <SiteFooter />
+    <LazyAgentTour v-if="tour" />
   </UApp>
 </template>

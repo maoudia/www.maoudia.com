@@ -13,7 +13,7 @@ const missing = { error: 'No page at this address. Call search_site first.' }
 export const agentTools = [
   {
     name: 'search_site', readOnly: true, sample: 'logback queue',
-    description: 'Search the articles, projects, services, experience and gists of Moncef Aoudia, a tech lead and solution architect who works with AI agents, Java and Rust. Returns the best pages and the lines that match.',
+    description: 'Search the articles, projects, services, experience and gists of Moncef Aoudia, a tech lead who designs MCP servers and prepares teams for AI agents. Returns the best pages and the lines that match.',
     properties: { query: { type: 'string', description: 'Words to look for, for example "logback queue".' } },
     async run({ query }: Record<string, unknown>) {
       const words = String(query ?? '').toLowerCase().split(/\s+/).filter(Boolean)
@@ -45,6 +45,16 @@ export const agentTools = [
       if (!page) return missing
       await navigateTo(new URL(page.url).pathname)
       return { opened: page.title }
+    },
+  },
+  {
+    name: 'review_mcp_tools', readOnly: true, sample: '[{"name":"update_order","description":"Update"}]',
+    description: 'Check the definitions of MCP tools and list what would confuse an agent. Runs in the browser, sends nothing.',
+    properties: { tools: { type: 'string', description: 'The JSON that an MCP server returns for tools/list, or the array of tools.' } },
+    async run(input: Record<string, unknown>) {
+      const result = reviewTools(String(input.tools))
+      if (!result) return { error: text.en.review.invalid }
+      return { ...result, findings: result.findings.map(({ rule, fix, tool, detail }) => `${fix ? 'Fix' : 'Improve'}: ${tool ? `${tool} ` : ''}${text.en.review.rules[rule](detail ?? '')}`), limits: text.en.review.limits }
     },
   },
   {

@@ -18,11 +18,6 @@ ${t.offers.map((offer) => `- ${offer.name}: ${offer.text}`).join('\n')}
 - [RetroBoard](https://retroboard.maoudia.com): ${t.proofText}
 - [LMKit Studio](https://github.com/maoudia/litertlm-tools): ${t.lmkitText}
 
-## ${t.rangeTitle}
-
-${t.range.map((part) => `- ${part.name}: ${part.text}`).join('\n')}
-${t.numbers.map((number) => `- ${number.value} ${number.text}`).join('\n')}
-
 ## Contact
 
 - [Write to Moncef](${contact})
@@ -40,10 +35,13 @@ ${pages.filter((page) => page.date && page.lang === 'en').map(line).join('\n')}
 
 ${pages.filter((page) => page.lang === 'fr').map(line).join('\n')}
 
-## For agents in the browser
+## Tools for agents
+
+- [MCP server](${site.url}/mcp.mjs): one Node file, no dependency, two tools that only read. Run it with: node mcp.mjs
+- [Skill design-mcp-tools](${site.url}/.well-known/agent-skills/design-mcp-tools/SKILL.md): rules to design or review MCP tools. Index: ${site.url}/.well-known/agent-skills/index.json
 
 Every page links its Markdown version with rel="alternate" type="text/markdown".
-Browsers with WebMCP also get four tools: search_site, read_page, open_page and get_contact.
+Browsers with WebMCP also get five tools: search_site, read_page, open_page, review_mcp_tools and get_contact.
 The text of the whole site is in [index.json](${site.url}/index.json).
 `
 })

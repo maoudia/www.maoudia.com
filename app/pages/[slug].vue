@@ -4,7 +4,7 @@ const path = useRoute().path.replace(/\/+$/, '')
 const { data: page } = await useAsyncData(path, () => queryCollection('content').path(path).select('title', 'description', 'translation', 'body').first())
 if (!page.value) throw createError({ statusCode: 404, fatal: true })
 usePageSeo({ title: page.value.title, description: page.value.description, other: page.value.translation, markdown: true })
-const forAgent = /\/(agents|experience)$/.test(path)
+const forAgent = /\/(agents|connect|experience)$/.test(path)
 const print = () => window.print()
 const cards = /\/(projects|gists)$/.test(path)
 </script>
