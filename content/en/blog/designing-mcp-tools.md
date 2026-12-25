@@ -57,6 +57,24 @@ confirm: (input) => {
 },
 ```
 
+```mermaid
+sequenceDiagram
+  participant A as Agent
+  participant B as Board
+  participant P as Person
+  A->>B: retro_write_draft
+  B-->>A: Saved, only you can see it
+  A->>B: retro_publish_drafts
+  B->>P: Publish these drafts for everyone?
+  alt Yes
+    P-->>B: Approve
+    B-->>A: Published
+  else No
+    P-->>B: Decline
+    B-->>A: Declined, nothing was shared
+  end
+```
+
 The question shows the exact text that will be published. "Allow this tool?" is not enough, because nobody can judge a change they cannot see.
 
 The split also keeps the number of questions low. If every call asked for approval, people would soon click yes without reading.

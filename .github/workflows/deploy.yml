@@ -1,32 +1,78 @@
-name: Build && deploy to Github Pages
+name: Deploy
 
+# 1. Gate: Checks succeeded for this commit, and it is still the newest one of main.
+# 2. Deploy to Cloudflare Pages.
+# 3. Smoke test the live site. If it fails, the previous deployment comes back and the run stays red.
+# Off until the variable CLOUDFLARE_DEPLOY is "true" and both Cloudflare secrets exist (README).
 on:
-  push:
-    branches:
-      - main
+  # Builds the commit of a successful run on main, never the code of a pull request.
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows: [Checks]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   deploy:
-    environment: production
+    name: Deploy to Cloudflare Pages
+    if: vars.CLOUDFLARE_DEPLOY == 'true' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request'))
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://www.maoudia.com
+    permissions:
+      contents: read
+      actions: read
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      PROJECT: ${{ vars.CLOUDFLARE_PROJECT || 'maoudia' }}
     steps:
-      - uses: actions/checkout@v7
-
-      - uses: actions/setup-node@v7
+      - name: Gate
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          set -euo pipefail
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [ "$SHA" != "$head" ]; then echo "::notice::A newer commit of main will deploy instead"; exit 0; fi
+          green=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/checks.yml/runs?head_sha=$SHA&branch=main&per_page=20" --jq '[.workflow_runs[] | select(.conclusion == "success")] | length')
+          if [ "$green" = 0 ]; then echo "::error::Checks did not succeed for $SHA"; exit 1; fi
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.gate.outputs.sha
         with:
-          node-version: '24'
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-      - run: npm test
-
+          ref: ${{ steps.gate.outputs.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        if: steps.gate.outputs.sha
+        with:
+          build: true
+      - name: Remember the live deployment
+        id: before
+        if: steps.gate.outputs.sha
+        run: echo "id=$(node scripts/rollback.mjs --current)" >> "$GITHUB_OUTPUT"
       - name: Deploy
-        uses: peaceiris/actions-gh-pages@v4
-        if: github.ref == 'refs/heads/main'
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: .output/public
+        id: deploy
+        if: steps.gate.outputs.sha
+        env:
+          SHA: ${{ steps.gate.outputs.sha }}
+        run: npx wrangler pages deploy --project-name "$PROJECT" --branch main --commit-hash "$SHA"
+      - name: Smoke test
+        id: smoke
+        if: steps.gate.outputs.sha
+        run: node scripts/smoke.mjs https://www.maoudia.com
+      - name: Roll back
+        if: failure() && steps.deploy.outcome == 'success' && steps.before.outputs.id
+        env:
+          BEFORE: ${{ steps.before.outputs.id }}
+        run: node scripts/rollback.mjs "$BEFORE"

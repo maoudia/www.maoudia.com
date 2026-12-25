@@ -62,13 +62,13 @@ Stockage: 475Go
 - [Excuty hub](https://www.amazon.fr/Excuty-Ports-Reader-MacBook-Devices/dp/B07M7DNB85) - Station d'accueil 🏷️
 - [Corsair K55](https://www.corsair.com/us/en/Categories/Products/Gaming-Keyboards/Standard-Gaming-Keyboards/K55-RGB-PRO-Gaming-Keyboard/p/CH-9226765-NA) - Clavier ⌨️
 - [Logitech MX Vertical](https://www.logitech.com/en-us/products/mice/mx-vertical-ergonomic-mouse.910-005447.html) - Souris 🖱️
-- [Harman Kardon SoundSticks II](https://durabilitymatters.com/soundsticks-ii-review/) - Haut-parleurs 🔊
+- Harman Kardon SoundSticks II - Haut-parleurs 🔊
 - [Sony WH1000XM4](https://www.sony.com/et/electronics/headband-headphones/wh-1000xm4) - Casque 🎧 🎵
 - [SteelSeries ARCTIS 7](https://steelseries.com/gaming-headsets/arctis-7) - Casque 🎧 🎤
 - [Google Wi-Fi](https://store.google.com/product/google_wifi_2nd_gen) - Routeur 🌐
 - [OnePlus 6T](https://www.oneplus.com/6t) - Smartphone 📱
 - [Kindle Paperwhite](https://www.amazon.com/Amazon-Kindle-Paperwhite-6-Inch-4GB-eReader/dp/B00OQVZDJM) - Liseuse de livres électroniques 📚
-- [Bobby Hero](https://www.xd-design.com/fr-fr/bobby-hero-small-anti-theft-backpack-navy) - Sac à dos 🎒
+- Bobby Hero - Sac à dos 🎒
 - [Vertagear PL6000](https://www.vertagear.com/products/pl6000-gaming-chair?variant=24979802757) - Chaise 🪑
 - [DlandHome Sit-Stand Desk](https://www.amazon.com/DlandHome-Sit-Stand-Height-Adjustable-Standing-Workstation/dp/B07XRG56T3/ref=sr_1_7?dchild=1&m=A353Z9398OTBJJ&qid=1629235558&s=merchant-items&sr=1-7) - Bureau 🏷️
 
@@ -82,7 +82,7 @@ Stockage: 475Go
 
 ### Applications et productivité 📊
 
-- [Altair](https://altair.sirmuel.design/) - Interface graphique multiplateforme pour les APIs GraphQL
+- [Altair](https://altairgraphql.dev/) - Interface graphique multiplateforme pour les APIs GraphQL
 - [Asciidoctor](https://asciidoctor.org/) - Processeur de texte permettant d'analyser AsciiDoc en un modèle de document et de le convertir en de nombreux formats de sortie
 - [Brave](https://brave.com/) - Navigateur web axé sur la confidentialité et basé sur Chromium
 - [Calibre](https://calibre-ebook.com//) - Gestionnaire  de livres électroniques

@@ -1,0 +1,148 @@
+<script setup lang="ts">
+import type { Journey, JourneyState } from '~/utils/journey'
+
+const { t, lang } = useSite()
+const { look, night, still } = useLook()
+const { data: roles } = await useRoles()
+const d = computed(() => t.value.journey)
+const years = (role: RolePage) => { const [a, b] = [role.start.slice(0, 4), role.end?.slice(0, 4)]; return !b ? `${new Intl.DateTimeFormat(lang.value === 'fr' ? 'fr-FR' : 'en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${role.start}-01`))} →` : a === b ? a : `${a} – ${b}` }
+const stops = computed(() => [
+  { id: 'start', title: d.value.start, years: d.value.start, world: 'start' as const, stack: [] },
+  ...(roles.value ?? []).map((role) => ({ id: roleId(role.path), title: role.title, years: years(role), world: role.world, stack: role.stack })),
+  { id: 'next', title: d.value.next, years: d.value.next, world: 'gate' as const, stack: [] },
+])
+const state = ref<JourneyState>({ stop: 0, collected: [], helpers: false, atGate: false, done: false, progress: 0 })
+const status = ref<'idle' | 'loading' | 'on' | 'none'>('idle')
+const auto = ref(false)
+const total = ref(0)
+const box = useTemplateRef('box'), canvas = useTemplateRef('canvas')
+const role = computed(() => state.value.stop > 0 ? roles.value?.[state.value.stop - 1] : undefined)
+let game: Journey | undefined, visible = true
+let gone = false
+let pause: ReturnType<typeof setTimeout> | undefined
+const observers: { disconnect: () => void }[] = []
+
+async function start(watching: boolean) {
+  if (status.value === 'loading') return
+  status.value = 'loading'
+  const { createJourney } = await import('~/utils/journey')
+  await document.fonts.ready
+  if (gone) return
+  game = createJourney(canvas.value!, stops.value, (value) => { state.value = value }, still) ?? undefined
+  if (!game) { status.value = 'none'; return }
+  total.value = game.total
+  const size = new ResizeObserver(() => game?.size(box.value!.clientWidth, box.value!.clientHeight)); size.observe(box.value!)
+  const seen = new IntersectionObserver(([entry]) => { visible = entry!.isIntersecting; game?.run(visible) }); seen.observe(box.value!)
+  observers.push(size, seen)
+  game.size(box.value!.clientWidth, box.value!.clientHeight); game.dress(night.value); game.go(watching ? 1 : 0); game.run(true)
+  status.value = 'on'; auto.value = watching
+  await nextTick(); canvas.value?.focus({ preventScroll: true })
+}
+const go = (stop: number) => { auto.value = false; game?.go(stop) }
+// "Just watch": it stays a moment at each stop, then goes on.
+watch(() => [auto.value, state.value.stop] as const, ([on, stop]) => {
+  clearTimeout(pause)
+  if (on && stop >= 0 && stop < stops.value.length - 1) pause = setTimeout(() => { if (auto.value) game?.go(stop + 1) }, stop ? 5200 : 300)
+})
+let waiting = 0
+watch(look, () => { waiting ||= requestAnimationFrame(() => { waiting = 0; game?.dress(night.value) }) })
+
+const held = new Set<string>()
+const KEYS: Record<string, [number, number]> = { ArrowUp: [0, 1], KeyW: [0, 1], ArrowDown: [0, -1], KeyS: [0, -1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] }
+function steer() {
+  if (!game) return
+  game.controls.x = [...held].reduce((sum, key) => sum + KEYS[key]![0], 0); game.controls.y = [...held].reduce((sum, key) => sum + KEYS[key]![1], 0)
+  if (held.size) auto.value = false
+}
+function key(event: KeyboardEvent, down: boolean) {
+  if (!game || event.metaKey || event.ctrlKey || event.altKey) return
+  if (event.code === 'Space') { event.preventDefault(); if (down) game.controls.jump = true; return }
+  if (!KEYS[event.code]) return
+  event.preventDefault(); if (down) held.add(event.code); else held.delete(event.code); steer()
+}
+const stick = ref<{ x: number, y: number, dx: number, dy: number }>()
+function drag(event: PointerEvent, kind: 'down' | 'move' | 'up') {
+  if (!game) return
+  const rect = box.value!.getBoundingClientRect()
+  if (kind === 'down') { canvas.value!.setPointerCapture(event.pointerId); stick.value = { x: event.clientX - rect.x, y: event.clientY - rect.y, dx: 0, dy: 0 }; auto.value = false }
+  else if (kind === 'up') stick.value = undefined
+  else if (stick.value) { const pull = (v: number) => Math.max(-1, Math.min(1, v / 55)); stick.value.dx = pull(event.clientX - rect.x - stick.value.x); stick.value.dy = pull(event.clientY - rect.y - stick.value.y) }
+  game.controls.x = stick.value?.dx ?? 0; game.controls.y = -(stick.value?.dy ?? 0)
+}
+const blur = () => { held.clear(); steer() }
+onBeforeUnmount(() => { gone = true; clearTimeout(pause); cancelAnimationFrame(waiting); observers.forEach((one) => one.disconnect()); game?.destroy() })
+</script>
+
+<template>
+  <section ref="box" class="game r-pane no-print" :class="status" :aria-label="d.title">
+    <canvas ref="canvas" :tabindex="status === 'on' ? 0 : -1" :aria-label="d.help" role="application" @keydown="key($event, true)" @keyup="key($event, false)" @blur="blur"
+      @pointerdown="drag($event, 'down')" @pointermove="drag($event, 'move')" @pointerup="drag($event, 'up')" @pointercancel="drag($event, 'up')" />
+    <template v-if="status !== 'on'">
+      <img :src="night ? '/images/journey-night.webp' : '/images/journey.webp'" alt="" width="1600" height="846" class="poster">
+      <div class="intro">
+        <div class="pane pane-thick r-pane max-w-md p-6 sm:p-8">
+          <h2 class="display text-3xl sm:text-4xl">{{ d.title }}</h2>
+          <p class="mt-3 text-toned">{{ status === 'none' ? d.none : d.text }}</p>
+          <div v-if="status !== 'none'" class="mt-6 flex flex-wrap gap-2.5">
+            <UButton :label="d.play" size="xl" color="secondary" icon="i-lucide-gamepad-2" :loading="status === 'loading'" class="text-(--ui-color-neutral-950)" @click="start(false)" />
+            <UButton :label="d.watch" size="xl" color="neutral" variant="outline" @click="start(true)" />
+          </div>
+        </div>
+      </div>
+    </template>
+    <template v-else>
+      <div class="hud top-3 left-3 sm:top-4 sm:left-4" aria-live="polite">
+        <Transition name="card" mode="out-in">
+          <div v-if="state.done" key="done" class="pane pane-thick r-pane w-72 p-5 sm:w-88">
+            <p class="display text-2xl">{{ d.doneTitle }}</p>
+            <p class="mt-2 text-sm text-toned">{{ d.doneText }}</p>
+            <UButton :to="contact" target="_blank" :label="t.contact" color="secondary" class="mt-4 text-(--ui-color-neutral-950)" trailing-icon="i-lucide-arrow-up-right" />
+          </div>
+          <div v-else-if="state.atGate" key="gate" class="pane pane-thick r-pane w-72 p-5 sm:w-88">
+            <p class="display text-2xl">{{ d.gateTitle }}</p>
+            <p class="mt-2 text-sm text-toned">{{ d.gateText }}</p>
+            <UButton :label="d.open" color="secondary" size="lg" class="mt-4 text-(--ui-color-neutral-950)" @click="game?.open()" />
+          </div>
+          <div v-else-if="role" :key="role.path" class="pane pane-thick r-pane w-72 p-5 sm:w-88">
+            <p class="text-xs font-medium text-muted">{{ period(role, lang) }}</p>
+            <p class="display mt-1 text-xl">{{ role.title }}</p>
+            <p class="text-sm text-toned">{{ role.company }}</p>
+            <p class="mt-2 text-sm max-sm:hidden">{{ role.summary }}</p>
+            <ULink :to="`${lang === 'fr' ? '/fr' : ''}/experience/#${roleId(role.path)}`" class="mt-2 inline-block text-sm font-medium text-primary underline underline-offset-4">{{ d.more }}</ULink>
+          </div>
+          <p v-else key="help" class="pane pane-thick r-pane px-4 py-2.5 text-sm text-toned"><span class="max-sm:hidden">{{ d.keys }}</span><span class="sm:hidden">{{ d.touch }}</span></p>
+        </Transition>
+      </div>
+      <div class="hud top-3 right-3 text-right sm:top-4 sm:right-4">
+        <p class="pane pane-thick inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm tabular-nums"><strong class="text-highlighted">{{ state.collected.length }}</strong>/ {{ total }} {{ d.skills }}</p>
+        <p v-if="state.helpers" class="pane pane-thick mt-2 ml-auto w-fit rounded-full px-3.5 py-1.5 font-agent text-sm font-medium text-primary">{{ d.helpers }}</p>
+      </div>
+      <nav class="hud rail pane pane-thick" :aria-label="d.stops">
+        <button v-for="(stop, i) in stops" :key="stop.id" type="button" :aria-current="state.stop === i ? 'step' : undefined" @click="go(i)"><span class="dot" /><span class="max-sm:sr-only">{{ stop.years }}</span></button>
+      </nav>
+      <span v-if="stick" class="stick" :style="{ left: `${stick.x}px`, top: `${stick.y}px` }" aria-hidden="true"><i :style="{ transform: `translate(${stick.dx * 26}px, ${stick.dy * 26}px)` }" /></span>
+    </template>
+  </section>
+</template>
+
+<style scoped>
+.game { position: relative; height: min(78svh, 46rem); min-height: 30rem; overflow: hidden; isolation: isolate; background: linear-gradient(var(--sky-a), var(--ground) 75%); box-shadow: inset 0 0 0 1px var(--ui-border); }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; outline: none; }
+.on canvas { touch-action: none; cursor: grab; }
+.on canvas:focus-visible { outline: 3px solid var(--ui-primary); outline-offset: -3px; }
+.poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.intro { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: clamp(1rem, 3vw, 2.25rem); }
+.hud { position: absolute; z-index: 2; }
+.rail { left: 50%; bottom: 0.9rem; translate: -50% 0; display: flex; border-radius: calc(var(--round) * 1.6rem); padding: 0.3rem; max-width: calc(100% - 1.5rem); }
+.rail button { display: flex; align-items: center; gap: 0.45rem; padding: 0.45rem 0.7rem; min-height: 2.25rem; min-width: 2.25rem; justify-content: center; font-size: 0.8125rem; white-space: nowrap; color: var(--ui-text-toned); border-radius: calc(var(--round) * 1.3rem); cursor: pointer; }
+.rail button[aria-current] { background: var(--ui-secondary); color: var(--ui-color-neutral-950); font-weight: 600; }
+.rail button:focus-visible { outline: 2px solid var(--ui-primary); }
+.dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; }
+.stick { position: absolute; width: 6rem; height: 6rem; margin: -3rem; border-radius: 50%; border: 2px solid rgb(255 255 255 / 0.7); background: rgb(255 255 255 / 0.16); pointer-events: none; }
+.stick i { position: absolute; inset: 1.6rem; border-radius: 50%; background: var(--person); }
+@media (min-width: 640px) and (max-width: 900px) { .rail button { padding-inline: 0.4rem; } .dot { display: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .card-enter-active, .card-leave-active { transition: opacity 0.25s, transform 0.35s cubic-bezier(0.2, 1.2, 0.4, 1); }
+  .card-enter-from { opacity: 0; transform: translateY(14px) scale(0.96); } .card-leave-to { opacity: 0; }
+}
+</style>

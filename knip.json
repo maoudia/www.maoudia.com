@@ -1,0 +1,19 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "functions/**/*.ts",
+    "scripts/*.mjs",
+    "content.config.ts",
+    "app/**/*.{vue,ts}",
+    "server/**/*.ts",
+    "shared/**/*.ts"
+  ],
+  "project": [
+    "{app,functions,scripts,server,shared,tests}/**/*.{ts,vue,mjs}"
+  ],
+  "ignoreDependencies": [
+    "@iconify-json/.*",
+    "vue-tsc",
+    "h3"
+  ]
+}

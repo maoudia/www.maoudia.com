@@ -53,7 +53,7 @@ const note = computed(() => ({ failed: d.value.error, waiting: reviewed.value ? 
 
 <template>
   <div class="demo relative" :class="[person ? 'person' : 'agent', step]">
-    <UCard :ui="{ root: 'relative shadow-xl shadow-neutral-900/5 rounded-2xl', header: 'flex items-start justify-between gap-4', body: 'space-y-5', footer: 'flex flex-wrap items-center gap-2' }">
+    <UCard :ui="{ root: 'relative sheet', header: 'flex items-start justify-between gap-4', body: 'space-y-5', footer: 'flex flex-wrap items-center gap-2' }">
       <template #header>
         <div>
           <p class="font-semibold text-highlighted">{{ d.title }}</p>
@@ -64,7 +64,7 @@ const note = computed(() => ({ failed: d.value.error, waiting: reviewed.value ? 
         </UBadge>
       </template>
 
-      <pre class="overflow-x-auto rounded-lg bg-(--paper) py-3 font-mono text-[13px]/6 ring ring-default" tabindex="0" aria-label="PriceStats.java"><code><span class="line"><b>1</b>static long average(long total, int count) {</span><span class="line added"><b>2</b>  {{ typed }}<i v-if="step === 'writing' || step === 'fixing'" class="caret" /></span><span class="line"><b>3</b>}</span></code></pre>
+      <pre class="overflow-x-auto well rounded-lg py-3 font-mono text-[13px]/6" tabindex="0" aria-label="PriceStats.java"><code><span class="line"><b>1</b>static long average(long total, int count) {</span><span class="line added"><b>2</b>  {{ typed }}<i v-if="step === 'writing' || step === 'fixing'" class="caret" /></span><span class="line"><b>3</b>}</span></code></pre>
 
       <div class="tests" role="img" :aria-label="status">
         <span v-for="n in tests" :key="n" :class="{ ok: n <= passed && !(step === 'failed' && n === passed), bad: step === 'failed' && n === passed }" />

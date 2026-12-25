@@ -1,6 +1,5 @@
-interface SitePage { title: string, url: string, lang: string, description: string, date?: string, text: string }
-let index: Promise<{ contact: string, pages: SitePage[] }> | undefined
-export const siteIndex = () => (index ??= $fetch<{ contact: string, pages: SitePage[] }>('/index.json').catch((error) => { index = undefined; throw error }))
+let index: Promise<SiteIndex> | undefined
+export const siteIndex = () => (index ??= $fetch<SiteIndex>('/index.json').catch((error) => { index = undefined; throw error }))
 
 const url = { url: { type: 'string', description: 'Address of the page, as returned by search_site.' } }
 const find = async (address: unknown) => {
@@ -45,6 +44,27 @@ export const agentTools = [
       if (!page) return missing
       await navigateTo(new URL(page.url).pathname)
       return { opened: page.title }
+    },
+  },
+  {
+    name: 'match_role', readOnly: true, sample: 'Tech lead, Java, Kafka, Kubernetes, AWS',
+    description: 'Compare a job description with the career of Moncef Aoudia. Returns the technologies both have, with the roles and months behind each, and the ones with no evidence on this site.',
+    properties: { job: { type: 'string', description: 'The text of the job description, in English or French.' } },
+    async run({ job }: Record<string, unknown>) {
+      return { ...matchRole(String(job ?? '').slice(0, 20000), (await siteIndex()).roles.filter((role) => role.lang === 'en')), limits: text.en.match.limits }
+    },
+  },
+  {
+    name: 'set_look', readOnly: false, sample: '{"material":"glass","hour":20,"depth":0.9}',
+    description: 'Change how this site looks for the person in front of the browser. Send only what should change.',
+    properties: { look: { type: 'string', description: 'JSON with any of: material (glass, soft or matte), hour (0 to 24, sets sky and night), hue (0 to 360), depth, round and energy (0 to 1; energy 0 stops all motion).' } },
+    async run(input: Record<string, unknown>) {
+      let part: Partial<Look>
+      try { part = cleanLook(typeof input.look === 'string' ? JSON.parse(input.look) : input.look) } catch { part = {} }
+      if (!Object.keys(part).length) return { error: 'Nothing to change. Example: {"material":"soft","hour":9}' }
+      const { look, set } = useLook()
+      set(part)
+      return { look: look.value }
     },
   },
   {

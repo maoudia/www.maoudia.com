@@ -10,7 +10,7 @@ usePageSeo({ title, description: `${title}. ${t.value.blogText}` })
 
 <template>
   <UContainer class="pb-24">
-    <UPageHeader :title="title" class="mb-8 border-0 pb-0" :ui="{ title: 'text-4xl sm:text-5xl font-semibold tracking-tight' }" />
+    <UPageHeader :title="title" class="mb-8 border-0 pb-0" :ui="{ title: 'display text-5xl sm:text-6xl' }" />
     <ArticleList :tag="slug" />
   </UContainer>
 </template>

@@ -14,7 +14,7 @@ icon: i-lucide-messages-square
 to: https://retroboard.maoudia.com
 target: _blank
 ---
-An end-to-end encrypted board for team retrospectives, at version 1.107 in December 2026. I build it with agents: they wrote about 85% of the commits, and more than 8,000 automated tests check their work. An agent in your browser can take part through 12 WebMCP tools. The code is readable on [GitHub](https://github.com/maoudia/RetroBoard), under a noncommercial license.
+An end-to-end encrypted board for team retrospectives, at version 1.108 in December 2026. I build it with agents and a full OpenSpec specification for every feature: agents wrote about 85% of the commits, and more than 8,000 automated tests check their work. An agent in your browser can take part through 12 WebMCP tools. The code is readable on [GitHub](https://github.com/maoudia/RetroBoard), under a noncommercial license.
 :::
 :::card
 ---
@@ -32,7 +32,7 @@ icon: i-simple-icons-rust
 to: https://github.com/maoudia/litertlm-tools
 target: _blank
 ---
-A desktop app and a command line, written in Rust, to run language models on your own machine. An MCP client and tools with four levels of approval are on their way.
+A desktop app and a command line, written in Rust, to run language models on your own machine. It has tools with four levels of approval, and an MCP client. Agents write it without OpenSpec: a short plan, then very strict tests. [I compare the two methods](/blog/agents-with-and-without-openspec/).
 :::
 :::card
 ---

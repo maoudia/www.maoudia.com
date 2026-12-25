@@ -6,26 +6,22 @@ translation: "/connect/"
 
 ## Ajouter le serveur MCP
 
-Votre agent peut chercher dans ce site et lire toutes les pages. Le serveur est [un seul fichier](https://www.maoudia.com/mcp.mjs) d'une centaine de lignes, sans dépendance. Il ne fait que lire ce site. Ouvrez-le avant de le lancer, comme pour tout serveur.
-
-Il faut Node 18 ou plus récent. Avec Claude Code :
+Votre agent peut comparer une offre à mon parcours, chercher dans ce site et lire toutes les pages. Le serveur ne fait que lire, ne demande pas de compte et ne garde rien. Avec Claude Code :
 
 ```bash
-curl -O https://www.maoudia.com/mcp.mjs
-claude mcp add moncef -- node "$PWD/mcp.mjs"
+claude mcp add --transport http moncef https://www.maoudia.com/mcp
 ```
 
-Avec un autre client MCP, ajoutez ceci à ses réglages, avec le chemin complet du fichier :
+Avec un autre client, donnez-lui l'adresse `https://www.maoudia.com/mcp`.
 
-```json
-{
-  "mcpServers": {
-    "moncef": { "command": "node", "args": ["/chemin/complet/vers/mcp.mjs"] }
-  }
-}
-```
+| Outil | Ce qu'il fait |
+|---|---|
+| `match_role` | Compare une offre à mes rôles, et dit ce qui manque |
+| `get_profile` | Renvoie mes rôles avec les dates et les technologies |
+| `search_site` | Trouve des pages et les lignes qui correspondent |
+| `read_page` | Renvoie une page en Markdown |
 
-Demandez ensuite : « Que conseille Moncef pour les erreurs des outils MCP ? »
+Demandez ensuite : « Voici une offre. Moncef correspond-il, et que manque-t-il ? »
 
 Il parle la version 2026 du protocole, où chaque requête se suffit à elle-même, et les versions précédentes, qui commencent par un échange d'ouverture.
 
@@ -45,13 +41,15 @@ Vous pouvez d'abord [lire le skill](https://www.maoudia.com/.well-known/agent-sk
 
 ## Agents du navigateur
 
-Dans un navigateur avec WebMCP, un agent reçoit cinq outils sur chaque page :
+Dans un navigateur avec WebMCP, un agent reçoit ces outils sur chaque page :
 
 | Outil | Ce qu'il fait |
 |---|---|
 | `search_site` | Trouve des pages et les lignes qui correspondent |
 | `read_page` | Renvoie une page en Markdown |
 | `open_page` | Montre une page à la personne |
+| `match_role` | Compare une offre à mes rôles |
+| `set_look` | Change la matière, la lumière et le mouvement du site |
 | `review_mcp_tools` | Vérifie les définitions d'outils MCP |
 | `get_contact` | Donne le lien pour m'écrire |
 
@@ -60,7 +58,8 @@ Un message s'affiche chaque fois qu'un agent en utilise un. Choisissez Agent en 
 ## Sans rien installer
 
 - [llms.txt](https://www.maoudia.com/llms.txt) liste chaque page avec une courte description.
-- Chaque page existe en Markdown, par exemple [celle-ci](https://www.maoudia.com/raw/fr/connect.md).
+- Chaque page répond en Markdown quand la requête dit `Accept: text/markdown`. Le même texte a [sa propre adresse](https://www.maoudia.com/raw/fr/connect.md).
+- [resume.json](https://www.maoudia.com/resume.json) contient mon parcours au format JSON Resume, en anglais.
 - [index.json](https://www.maoudia.com/index.json) contient le texte de tout le site.
 
 ## La même chose pour votre produit

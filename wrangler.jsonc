@@ -1,0 +1,7 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Cloudflare Pages: static files from the build, plus the two functions in functions/. All within the free plan.
+  "name": "maoudia",
+  "pages_build_output_dir": ".output/public",
+  "compatibility_date": "2026-12-01"
+}

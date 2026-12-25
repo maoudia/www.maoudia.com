@@ -110,7 +110,7 @@ onBeforeUnmount(() => cleanup())
 </script>
 
 <template>
-  <figure class="rounded-2xl bg-default py-5 shadow-xl shadow-neutral-900/5 ring ring-default sm:py-7">
+  <figure class="pane r-pane py-5 sm:py-7">
     <canvas ref="canvas" class="block h-52 w-full sm:h-72" role="img" :aria-label="d.alt" />
     <div class="mt-5 grid grid-cols-3 gap-y-5 text-center max-sm:px-[20%] sm:grid-cols-5">
       <div class="max-sm:hidden"><p class="font-medium text-highlighted">{{ d.agents }}</p><p class="text-sm text-muted">{{ d.agentsText }}</p></div>

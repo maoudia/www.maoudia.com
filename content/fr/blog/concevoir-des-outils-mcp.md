@@ -57,6 +57,24 @@ confirm: (input) => {
 },
 ```
 
+```mermaid
+sequenceDiagram
+  participant A as Agent
+  participant B as Tableau
+  participant P as Personne
+  A->>B: retro_write_draft
+  B-->>A: Enregistré, visible par vous seul
+  A->>B: retro_publish_drafts
+  B->>P: Publier ces brouillons pour tous ?
+  alt Oui
+    P-->>B: Approuve
+    B-->>A: Publié
+  else Non
+    P-->>B: Refuse
+    B-->>A: Refusé, rien n'a été partagé
+  end
+```
+
 La question montre le texte exact qui sera publié. « Autoriser cet outil ? » ne suffit pas : personne ne peut juger un changement qu'il ne voit pas.
 
 Cette séparation limite aussi le nombre de questions. Si chaque appel demandait un accord, on finirait vite par cliquer oui sans lire.

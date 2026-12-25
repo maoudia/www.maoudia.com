@@ -1,21 +1,15 @@
 import { globSync } from 'node:fs'
 
-// Addresses of the former site that have no page of their own any more.
-const moved: Record<string, string> = Object.fromEntries(['', '/fr'].flatMap((p) => [
-  ...['/author/', '/author/moncef-aoudia/'].map((from) => [p + from, `${p}/about/`]),
-  ...['/categories/', '/categories/reactive-programming/', '/categories/tutorial/', '/series/', '/series/mongodb-reactive-cli/', '/tags/'].map((from) => [p + from, `${p}/blog/`]),
-  ...['/page/', '/offline/'].map((from) => [p + from, `${p}/`]),
-]))
-
 // The Markdown version of every page. The crawler only follows links to pages, so they are listed here.
-const markdown = globSync('content/**/*.md', { cwd: import.meta.dirname }).map((file) => file.replace(/^content\/(en\/)?/, '/raw/'))
+const markdown = globSync('content/{en,fr}/**/*.md', { cwd: import.meta.dirname }).map((file) => file.replace(/^content\/(en\/)?/, '/raw/'))
 
 export default defineNuxtConfig({
   modules: ['@nuxt/ui', '@nuxt/content'],
   compatibilityDate: '2026-12-01',
-  css: ['~/assets/main.css'],
-  colorMode: { preference: 'light', fallback: 'light' },
-  fonts: { families: [{ name: 'Geist', weights: ['400 800'], global: true }, { name: 'Geist Mono', weights: ['400 600'], global: true }] },
+  css: ['@fontsource-variable/mona-sans/wdth.css', '@fontsource-variable/hubot-sans/wdth.css', '~/assets/main.css'],
+  // The look of the site (app/utils/look.ts) decides between light and dark.
+  ui: { colorMode: false },
+  fonts: { families: [{ name: 'Geist Mono', weights: ['400 600'], global: true }] },
   icon: { clientBundle: { scan: true } },
   content: {
     experimental: { sqliteConnector: 'native' },
@@ -23,12 +17,11 @@ export default defineNuxtConfig({
   },
   experimental: { viewTransition: true, defaults: { nuxtLink: { trailingSlash: 'append' } } },
   app: { head: { link: [{ rel: 'icon', href: '/favicon.ico' }, { rel: 'apple-touch-icon', href: '/images/favicons/apple-touch-icon-180x180.webp' }] } },
-  routeRules: Object.fromEntries(Object.entries(moved).map(([from, to]) => [from, { redirect: { to, statusCode: 301 } }])),
   nitro: {
     prerender: {
       crawlLinks: true,
       failOnError: true,
-      routes: ['/', '/fr/', '/llms.txt', '/index.json', '/.well-known/agent-skills/index.json', '/sitemap.xml', '/index.xml', '/fr/index.xml', '/blog/index.xml', '/fr/blog/index.xml', ...markdown, ...Object.keys(moved)],
+      routes: ['/', '/fr/', '/llms.txt', '/index.json', '/resume.json', '/.well-known/agent-skills/index.json', '/sitemap.xml', '/index.xml', '/fr/index.xml', '/blog/index.xml', '/fr/blog/index.xml', ...markdown],
     },
   },
   hooks: {

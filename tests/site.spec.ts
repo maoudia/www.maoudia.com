@@ -1,0 +1,95 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test as base, type Page } from '@playwright/test'
+
+/** Fails on any error the page reports. */
+const test = base.extend<{ quiet: void }>({
+  quiet: [async ({ page }, use) => {
+    const errors: string[] = []
+    page.on('pageerror', (error) => errors.push(error.message))
+    page.on('console', (message) => { if (message.type() === 'error' && !/giscus|Failed to load resource/i.test(message.text() + message.location().url)) errors.push(message.text()) })
+    await use()
+    expect(errors).toEqual([])
+  }, { auto: true }],
+})
+/** The site refuses to draw 3D in software. The tests have nothing else. */
+const allowSoftware = (page: Page) => page.addInitScript(() => {
+  const original = HTMLCanvasElement.prototype.getContext as (...args: unknown[]) => unknown
+  HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, options?: object) { return original.call(this, kind, { ...options, failIfMajorPerformanceCaveat: false }) } as never
+})
+const look = (page: Page) => page.evaluate(() => ({ material: document.documentElement.dataset.material, dark: document.documentElement.classList.contains('dark') }))
+/** Nuxt marks the page once it is interactive. */
+const ready = (page: Page) => page.waitForFunction(() => (window as any).useNuxtApp?.()?.isHydrating === false || !!document.querySelector('#__nuxt')?.hasAttribute('data-v-app'))
+
+const pages = ['/', '/fr/', '/blog/', '/blog/pipeline-for-agent-code/', '/fr/experience/', '/agents/', '/connect/', '/projects/', '/uses/']
+for (const material of ['glass', 'soft', 'matte'] as const) {
+  for (const hour of [10, 23]) {
+    test(`accessible and no overflow: ${material} at ${hour}:00`, async ({ page }) => {
+      test.setTimeout(120_000)
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.addInitScript((value) => localStorage.setItem('look', JSON.stringify(value)), { material, hour })
+      const found: string[] = []
+      for (const path of pages) {
+        await page.goto(path); await ready(page)
+        await page.waitForTimeout(400) // The colors fade in.
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${path} is too wide`).toBeLessThanOrEqual(0)
+        const { violations } = await new AxeBuilder({ page }).exclude('.giscus').analyze()
+        found.push(...violations.map((one) => `${path} ${one.id}: ${one.nodes.slice(0, 4).map((node) => `${node.target} ${node.any[0]?.message ?? ''}`).join(' | ')}`))
+      }
+      expect(found).toEqual([])
+    })
+  }
+}
+
+test('the dials change the whole site, and it remembers', async ({ page }) => {
+  await page.goto('/'); await ready(page)
+  expect(await look(page)).toEqual({ material: 'glass', dark: false })
+  await page.getByRole('radio', { name: 'Soft' }).click()
+  const time = page.getByRole('slider', { name: 'Time' })
+  await time.focus()
+  for (let i = 0; i < 42; i++) await page.keyboard.press('ArrowRight')
+  expect(await look(page)).toEqual({ material: 'soft', dark: true })
+  await page.reload()
+  expect(await look(page)).toEqual({ material: 'soft', dark: true })
+})
+
+test('the journey can be played to the end', async ({ page }) => {
+  test.slow()
+  await allowSoftware(page)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/experience/'); await ready(page)
+  await page.getByRole('button', { name: 'Play', exact: true }).click()
+  const game = page.getByRole('region', { name: 'Roll through my career' })
+  await game.getByRole('button', { name: '2022 – 2023' }).click()
+  await expect(game.getByText('Rust developer')).toBeVisible()
+  await game.getByRole('button', { name: 'Next' }).click()
+  await expect(game.getByText('3 agents joined you')).toBeVisible()
+  await game.getByRole('button', { name: 'Open the gate' }).click()
+  await expect(game.getByText('The next stop is open')).toBeVisible({ timeout: 30_000 })
+})
+
+test('a job description gets an honest answer', async ({ page }) => {
+  await page.goto('/'); await ready(page)
+  await page.getByLabel('Job description').fill('A Rust developer who knows gRPC and Azure')
+  await page.getByRole('button', { name: 'Compare' }).click()
+  await expect(page.getByRole('link', { name: 'gRPC' })).toBeVisible()
+  await expect(page.getByText('Azure', { exact: true })).toBeVisible()
+})
+
+test('Mermaid blocks become diagrams', async ({ page }) => {
+  await page.goto('/blog/website-for-people-and-agents/'); await ready(page)
+  const diagram = page.getByRole('img', { name: 'Diagram' }).first()
+  await page.locator('.diagram').first().scrollIntoViewIfNeeded()
+  await expect(diagram.locator('svg')).toBeVisible({ timeout: 20_000 })
+})
+
+test('agents get Markdown, tools and old addresses', async ({ page, request }) => {
+  const markdown = await request.get('/fr/about/', { headers: { accept: 'text/markdown' } })
+  expect(markdown.headers()['content-type']).toContain('text/markdown')
+  expect((await request.get('/author/x/', { maxRedirects: 0 })).status()).toBe(301)
+  await page.addInitScript(() => { (window as any).tools = []; Object.defineProperty(document, 'modelContext', { value: { registerTool: (tool: unknown) => (window as any).tools.push(tool) } }) })
+  await page.goto('/'); await ready(page)
+  await page.waitForFunction(() => (window as any).tools.length === 7)
+  const answer = await page.evaluate(() => (window as any).tools.find((tool: any) => tool.name === 'set_look').execute({ look: '{"material":"matte","hour":22}' }))
+  expect(answer.content[0].text).toContain('"material":"matte"')
+  expect(await look(page)).toEqual({ material: 'matte', dark: true })
+})

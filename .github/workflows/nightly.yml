@@ -1,0 +1,55 @@
+name: Nightly
+
+on:
+  schedule:
+    - cron: '41 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    name: The live site answers
+    if: vars.CLOUDFLARE_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: node scripts/smoke.mjs https://www.maoudia.com
+
+  browsers:
+    name: Browser (${{ matrix.project }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    # WebKit draws in software on these machines and its failures change from run to run: it reports, it does not block.
+    continue-on-error: ${{ matrix.project == 'webkit' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          build: true
+      - run: npx playwright install --with-deps "$PROJECT"
+        env:
+          PROJECT: ${{ matrix.project }}
+      - run: npm run e2e -- --project=${{ matrix.project }}
+
+  links:
+    name: Links to other sites
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Other sites go down or refuse robots: this reports, it does not block.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: node scripts/links.mjs

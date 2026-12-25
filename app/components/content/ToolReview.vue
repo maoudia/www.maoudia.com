@@ -14,11 +14,11 @@ function check() { result.value = reviewTools(input.value); checked.value++ }
 </script>
 
 <template>
-  <div class="not-prose grid overflow-hidden rounded-2xl bg-default shadow-xl shadow-neutral-900/5 ring ring-default lg:grid-cols-2">
-    <form class="flex flex-col border-b border-default bg-(--paper) p-4 sm:p-6 lg:border-r lg:border-b-0" @submit.prevent="check">
+  <div class="not-prose grid pane r-pane overflow-hidden lg:grid-cols-2">
+    <form class="flex flex-col border-b border-default p-4 sm:p-6 lg:border-r lg:border-b-0" @submit.prevent="check">
       <label for="tools" class="font-medium text-highlighted">{{ d.label }}</label>
       <p class="mt-1 text-sm text-muted">{{ d.hint }}</p>
-      <textarea id="tools" v-model="input" spellcheck="false" class="mt-4 min-h-72 flex-1 resize-y rounded-lg bg-default p-3 font-mono text-xs/5 text-toned ring ring-accented focus-visible:outline-2 focus-visible:outline-primary" />
+      <textarea id="tools" v-model="input" spellcheck="false" class="mt-4 min-h-72 well flex-1 resize-y rounded-lg p-3 font-mono text-xs/5 text-default focus-visible:outline-2 focus-visible:outline-primary" />
       <UButton type="submit" :label="d.check" icon="i-lucide-scan-search" color="neutral" size="lg" class="mt-4 self-start" />
     </form>
     <div class="p-4 sm:p-6" aria-live="polite">

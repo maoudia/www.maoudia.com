@@ -2,16 +2,16 @@
 const { t, to, lang } = useSite()
 const links = computed(() => [
   { label: 'LinkedIn', to: site.linkedin }, { label: 'GitHub', to: site.github },
-  { label: t.value.experience, to: to('experience/') }, { label: t.value.gists, to: to('gists/') }, { label: t.value.uses, to: to('uses/') }, { label: t.value.homelab, to: '/homelab/' },
+  { label: t.value.about, to: to('about/') }, { label: t.value.gists, to: to('gists/') }, { label: t.value.uses, to: to('uses/') }, { label: t.value.homelab, to: '/homelab/' },
   { label: 'RSS', to: lang.value === 'fr' ? '/fr/index.xml' : '/index.xml', external: true }, { label: 'llms.txt', to: '/llms.txt', external: true },
 ])
 </script>
 
 <template>
-  <footer class="border-t border-default">
-    <UContainer class="flex flex-col gap-10 py-14 lg:flex-row lg:items-end lg:justify-between">
+  <footer class="mt-10">
+    <UContainer class="pane pane-thick mb-4 flex w-[calc(100%-1.5rem)] flex-col gap-10 rounded-[calc(var(--round)*2.4rem)] py-12 lg:flex-row lg:items-end lg:justify-between">
       <div class="max-w-md">
-        <p class="text-2xl font-semibold tracking-tight text-highlighted text-balance">{{ t.ctaTitle }}</p>
+        <p class="display text-3xl text-balance">{{ t.ctaTitle }}</p>
         <p class="mt-2 text-muted">{{ t.ctaText }}</p>
         <UButton :to="contact" target="_blank" :label="t.contact" color="neutral" size="lg" trailing-icon="i-lucide-arrow-up-right" class="mt-5" />
       </div>

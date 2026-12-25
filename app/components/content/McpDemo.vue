@@ -30,14 +30,14 @@ const ended = computed(() => shown.value >= side.value.calls.length)
 </script>
 
 <template>
-  <div ref="root" class="not-prose overflow-hidden rounded-2xl bg-default shadow-xl shadow-neutral-900/5 ring ring-default">
+  <div ref="root" class="not-prose pane r-pane overflow-hidden">
     <div class="flex flex-wrap items-center justify-between gap-4 border-b border-default p-4 sm:px-6">
       <p class="flex items-center gap-3 font-medium text-highlighted"><span class="grid size-8 shrink-0 place-items-center rounded-full bg-(--person-soft)"><UIcon name="i-lucide-user" class="size-4 text-secondary" /></span>{{ d.request }}</p>
       <UTabs v-model="mode" :items="tabs" :content="false" size="sm" color="neutral" :ui="{ trigger: 'data-[state=inactive]:text-toned' }" />
     </div>
 
     <div class="grid lg:grid-cols-[17rem_minmax(0,1fr)]">
-      <div class="border-b border-default bg-(--paper) p-4 sm:p-6 lg:border-r lg:border-b-0">
+      <div class="border-b border-default p-4 sm:p-6 lg:border-r lg:border-b-0">
         <p class="text-sm font-medium text-highlighted">{{ d.tools }}</p>
         <ul class="mt-3 flex flex-wrap gap-2 lg:flex-col lg:items-start">
           <li v-for="tool in side.tools" :key="tool" class="rounded-md bg-default px-2 py-1 font-mono text-xs ring ring-default" :class="side.calls.slice(0, shown).some((call) => call.tool === tool) ? 'text-highlighted ring-(--agent)' : 'text-muted'">{{ tool }}</li>

@@ -15,4 +15,11 @@ export const rawOf = (path: string) => {
   const clean = path.replace(/\/+$/, '')
   return clean === '' || clean === '/fr' ? '/llms.txt' : `/raw${clean}.md`
 }
-export const tagSlug = (tag: string) => tag.toLowerCase().replace(/\s+/g, '-')
+export const tagSlug = (tag: string) => tag.toLowerCase().replace(/[\s/]+/g, '-')
+
+/** "March 2024 – today", in the language of the page. */
+export function period({ start, end }: { start: string, end?: string | null }, lang: Lang) {
+  const day = (date: string) => new Intl.DateTimeFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}-01`))
+  const label = `${day(start)} – ${end ? day(end) : lang === 'fr' ? "aujourd'hui" : 'today'}`
+  return label[0]!.toUpperCase() + label.slice(1)
+}

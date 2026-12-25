@@ -59,7 +59,7 @@ onBeforeUnmount(() => { alive = false; clearTimeout(timer); removeEventListener(
       <svg width="26" height="26" viewBox="0 0 26 26"><path d="M4 3l17 8-7 2.5L11 21z" fill="var(--agent)" stroke="white" stroke-width="2" stroke-linejoin="round" /></svg>
       <span class="ml-5 rounded-full bg-(--ui-color-primary-600) px-2.5 py-1 text-xs font-medium text-white">Agent</span>
     </div>
-    <section class="fixed inset-x-3 bottom-3 z-50 rounded-2xl bg-default shadow-2xl ring ring-accented sm:left-auto sm:w-104" :aria-label="d.title">
+    <section class="fixed inset-x-3 bottom-3 z-50 pane pane-thick r-pane font-agent sm:left-auto sm:w-104" :aria-label="d.title">
       <div class="flex items-start justify-between gap-3 border-b border-default px-4 py-3">
         <div><p class="font-medium text-highlighted">{{ d.request }}</p><p class="mt-0.5 text-xs text-muted">{{ d.note }}</p></div>
         <UButton :aria-label="d.stop" icon="i-lucide-x" color="neutral" variant="ghost" size="sm" @click="close" />

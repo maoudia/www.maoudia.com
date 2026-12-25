@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "include": ["/*"],
+  "exclude": ["/_nuxt/*", "/_fonts/*", "/__nuxt_content/*", "/images/*", "/og/*", "/raw/*", "/.well-known/*", "/favicon.ico", "/index.json", "/resume.json", "/llms.txt", "/robots.txt", "/sitemap.xml"]
+}

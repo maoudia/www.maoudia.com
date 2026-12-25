@@ -1,41 +1,75 @@
-// Runs the MCP server against the built site, with both generations of the protocol, and the tool checker.
+// The agents' side of the built site: the MCP server in both generations of the protocol, Markdown on request, the job matcher and the tool checker.
 import assert from 'node:assert/strict'
-import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
-import { createServer } from 'node:http'
-import { createInterface } from 'node:readline'
-import { after, test } from 'node:test'
+import { existsSync, readFileSync } from 'node:fs'
+import { test } from 'node:test'
+import { onRequest as markdown, wantsMarkdown } from '../functions/_middleware.ts'
+import { onRequest as mcp } from '../functions/mcp.ts'
+import { matchRole, monthsOf } from '../shared/utils/match.ts'
 import { reviewTools } from '../shared/utils/review.ts'
 
 const out = '.output/public'
-const http = createServer((_, response) => response.end(readFileSync(`${out}/index.json`)))
-await new Promise((resolve) => http.listen(0, resolve))
-const server = spawn(process.execPath, [`${out}/mcp.mjs`], { env: { ...process.env, SITE_URL: `http://localhost:${http.address().port}` }, stdio: ['pipe', 'pipe', 'inherit'] })
-after(() => { server.kill(); http.close() })
-const waiting = new Map()
-createInterface({ input: server.stdout }).on('line', (line) => { const message = JSON.parse(line); waiting.get(message.id)(message) })
-let id = 0
-const call = (method, params) => new Promise((resolve) => { waiting.set(++id, resolve); server.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id, method, params })}\n`) })
-const _meta = { 'io.modelcontextprotocol/protocolVersion': '2026-07-28', 'io.modelcontextprotocol/clientCapabilities': {} }
+const ASSETS = { fetch: async (url) => { const file = out + new URL(url).pathname; return existsSync(file) ? new Response(readFileSync(file)) : new Response('', { status: 404 }) } }
+const post = (body, headers = {}) => mcp({ env: { ASSETS }, request: new Request('https://www.maoudia.com/mcp', { method: 'POST', headers, body: typeof body === 'string' ? body : JSON.stringify(body) }) })
+const VERSION = 'io.modelcontextprotocol/protocolVersion'
+/** A call as a 2026 client sends it: the headers repeat the body. */
+const modern = (method, params = {}, headers = {}) => post({ jsonrpc: '2.0', id: 1, method, params: { ...params, _meta: { [VERSION]: '2026-07-28' } } }, { 'MCP-Protocol-Version': '2026-07-28', 'Mcp-Method': method, ...(params.name && { 'Mcp-Name': params.name }), ...headers })
+const legacy = async (method, params) => (await post({ jsonrpc: '2.0', id: 7, method, params })).json()
 
 test('2026 protocol: discover, list, search, read', async () => {
-  const { result } = await call('server/discover', { _meta })
-  assert.equal(result.resultType, 'complete'); assert.equal(result.supportedVersions[0], '2026-07-28'); assert.equal(result.cacheScope, 'public')
-  const list = (await call('tools/list', { _meta })).result
-  assert.deepEqual(list.tools.map((tool) => tool.name), ['search_site', 'read_page']); assert.ok(list.ttlMs)
+  const { result } = await (await modern('server/discover')).json()
+  assert.equal(result.resultType, 'complete'); assert.equal(result.supportedVersions[0], '2026-07-28')
+  const list = (await (await modern('tools/list')).json()).result
+  assert.deepEqual(list.tools.map((tool) => tool.name), ['match_role', 'get_profile', 'search_site', 'read_page']); assert.ok(list.ttlMs)
   assert.equal(reviewTools(JSON.stringify(list)).findings.length, 0, 'our own tools follow our own rules')
-  const found = (await call('tools/call', { _meta, name: 'search_site', arguments: { query: 'MCP tools' } })).result.content[0].text
-  const url = found.match(/https:\S+/)[0]
-  assert.match((await call('tools/call', { _meta, name: 'read_page', arguments: { url } })).result.content[0].text, /^# .*\n/)
-  assert.equal((await call('tools/list', { _meta: { ..._meta, 'io.modelcontextprotocol/protocolVersion': '1900-01-01' } })).error.code, -32022)
+  const found = (await (await modern('tools/call', { name: 'search_site', arguments: { query: 'MCP tools' } })).json()).result.content[0].text
+  const page = await (await modern('tools/call', { name: 'read_page', arguments: { url: found.match(/https:\S+/)[0] } })).json()
+  assert.match(page.result.content[0].text, /^# .*\n/)
+})
+
+test('2026 protocol: what has to be refused', async () => {
+  const expect = async (response, status, code) => { assert.equal(response.status, status); assert.equal((await response.json()).error.code, code) }
+  await expect(await modern('tools/call', { name: 'search_site', arguments: { query: 'x' } }, { 'Mcp-Name': 'read_page' }), 400, -32020)
+  await expect(await modern('tools/list', {}, { 'Mcp-Method': 'ping' }), 400, -32020)
+  await expect(await post({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: { _meta: { [VERSION]: '1900-01-01' } } }, { 'MCP-Protocol-Version': '1900-01-01', 'Mcp-Method': 'tools/list' }), 400, -32022)
+  await expect(await modern('nothing'), 404, -32601)
+  await expect(await post('{'), 400, -32700)
+  await expect(await post('x'.repeat(100_001)), 413, -32600)
+  await expect(await post('null'), 400, -32600)
+  assert.equal((await mcp({ env: { ASSETS }, request: new Request('https://www.maoudia.com/mcp') })).status, 405)
+  assert.equal((await post({ jsonrpc: '2.0', method: 'notifications/initialized' })).status, 202)
 })
 
 test('earlier protocols: initialize, and errors that help', async () => {
-  assert.equal((await call('initialize', { protocolVersion: '2025-06-18', capabilities: {} })).result.protocolVersion, '2025-06-18')
-  const { result } = await call('tools/call', { name: 'read_page', arguments: { url: '/nowhere/' } })
-  assert.ok(result.isError); assert.match(result.content[0].text, /search_site/); assert.equal(result.resultType, undefined)
-  assert.equal((await call('nothing')).error.code, -32601)
+  assert.equal((await legacy('initialize', { protocolVersion: '2025-06-18', capabilities: {} })).result.protocolVersion, '2025-06-18')
+  const { result, id } = await legacy('tools/call', { name: 'read_page', arguments: { url: '/nowhere/' } })
+  assert.equal(id, 7); assert.ok(result.isError); assert.match(result.content[0].text, /search_site/); assert.equal(result.resultType, undefined)
+  assert.ok((await legacy('tools/call', { name: 'read_page', arguments: { url: 'http://[' } })).result.isError)
+  assert.equal((await legacy('nothing')).error.code, -32601)
+  const profile = (await legacy('tools/call', { name: 'get_profile' })).result.content[0].text
+  assert.match(profile, /Tech lead/); assert.match(profile, /2026-01 to today/)
+})
+
+test('the matcher says what is there and what is missing', () => {
+  const role = (start, end, ...stack) => ({ title: 'Dev', company: 'A', start, end, stack, summary: '', url: '/x', lang: 'en' })
+  const roles = [role('2020-01', '2020-12', 'Java', 'Spring Boot'), role('2020-07', '2021-06', 'Java', 'Kotlin')]
+  assert.equal(monthsOf(roles), 18, 'months that overlap count once')
+  const result = matchRole('Java, Spring and Go. JavaScript is a plus. AWS or GCP. We go fast and need a reactive mind.', roles, '2026-12')
+  assert.deepEqual(result.found.map((match) => [match.skill, match.months]), [['Java', 18], ['Spring Boot', 12]])
+  assert.deepEqual(result.missing, ['AWS', 'Go'])
+  assert.deepEqual(matchRole('C# and C++, .NET, Node', roles).missing, ['.NET', 'C#', 'C++'])
+  assert.deepEqual(matchRole('We will spark joy, take a rest and be swift.', roles), { found: [], listed: [], missing: [] })
+  assert.deepEqual(matchRole('REST API, RESTful services', roles).listed.map((item) => item.skill), ['REST'])
+})
+
+test('a page answers in Markdown when it is asked to', async () => {
+  assert.ok(wantsMarkdown('text/markdown')); assert.ok(wantsMarkdown('text/html;q=0.5, text/markdown'))
+  assert.ok(!wantsMarkdown('text/html, text/markdown;q=0.5')); assert.ok(!wantsMarkdown('text/html,*/*;q=0.8')); assert.ok(!wantsMarkdown(null)); assert.ok(!wantsMarkdown('text/markdown;q=0'))
+  const ask = (path, accept) => markdown({ env: { ASSETS }, request: new Request(`https://www.maoudia.com${path}`, { headers: { accept } }), next: async () => new Response('page', { headers: { 'content-type': 'text/html' } }) })
+  const answer = await ask('/fr/experience/', 'text/markdown')
+  assert.match(answer.headers.get('content-type'), /^text\/markdown/); assert.equal(answer.headers.get('vary'), 'Accept'); assert.match(await answer.text(), /### Tech lead/)
+  assert.equal(await (await ask('/fr/experience/', 'text/html')).text(), 'page')
+  assert.equal(await (await ask('/no-such-page/', 'text/markdown')).text(), 'page')
 })
 
 test('the skill index matches the skill', () => {

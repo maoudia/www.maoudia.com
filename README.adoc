@@ -5,7 +5,7 @@
 </h1>
 ++++
 
-This repo contains the source code of https://www.maoudia.com[maoudia.com], a static site built with https://nuxt.com/[Nuxt], https://ui.nuxt.com/[Nuxt UI] and https://content.nuxt.com/[Nuxt Content].
+This repo contains the source code of https://www.maoudia.com[maoudia.com]: a static site built with https://nuxt.com/[Nuxt], https://ui.nuxt.com/[Nuxt UI] and https://content.nuxt.com/[Nuxt Content], two functions on https://developers.cloudflare.com/pages/[Cloudflare Pages], and 3D scenes in https://threejs.org/[three.js].
 
 == Run it
 
@@ -14,26 +14,62 @@ It needs Node.js 24 or later.
 [source,shell]
 ----
 npm install
-npm run dev
+npm run dev              # the site, while you edit
+npm run build            # writes .output/public
+npm run preview          # the built site with its functions, on port 8788
+npm test                 # links, titles, images, size, MCP server, job matcher
+npm run e2e -- --project=desktop
 ----
 
-`npm run build` writes the site to `.output/public`, and `npm test` checks the result: links, titles, images and the files for agents.
+== Write an article
 
-== Editing
+Add `content/en/blog/<slug>.md` and, if you want, its translation in `content/fr/blog`:
 
-* Pages and articles are Markdown files in `content/en` and `content/fr`. An article needs `date`, `tags` and a `cover`: `tree`, `swap`, `queue`, `error` or `enrich`, drawn in `app/components/ArticleCover.vue`.
-* The image for social networks is `public/og/<slug of the article>.png`, 1200 by 630.
-* The texts of the home page and the interface are in `shared/utils/text.ts`, the contact links in `shared/utils/site.ts`.
-* The colors are at the top of `app/assets/main.css`. Blue is the agent, orange is the person.
-* The Mermaid sources of the diagrams are in `diagrams`. After a change, run `npx @mermaid-js/mermaid-cli -i diagram.mmd -o diagram.svg -b white` and move the SVG to its folder in `public/images`.
+[source,markdown]
+----
+---
+title: "The title"
+description: "One sentence for the card, search engines and agents."
+date: "2026-12-25"
+updated: "2026-12-25"
+tags: ["Java", "MCP"]
+cover: gate
+translation: "/fr/blog/le-slug-francais/"
+---
+----
+
+* `cover` is one of `tree`, `swap`, `queue`, `error`, `enrich`, `gate`, `readers`, `pipeline` or `paths`, drawn in `app/components/ArticleCover.vue`.
+* A code block marked `mermaid` becomes a diagram in the colors of the site. Agents receive its source.
+* The image for social networks is `public/og/<slug>.png`, 1200 by 630. `npm test` says when it is missing.
+
+== Add a role
+
+One file per role in `content/journey/en` and `content/journey/fr`, with the same name in both. The number at the start of the name gives the order.
+
+The game, the timeline, `/resume.json` and the MCP server all read these files. `world` chooses what stands beside the road: `fiber`, `chain`, `store`, `team` or `board`. The first eight items of `stack` land on the road.
+
+== The look
+
+* `app/utils/look.ts` turns the dials into CSS variables: sky, direction of the light, depth, corners, motion.
+* `app/assets/main.css` has the three materials: `.pane` for a surface, `.well` for a hollow.
+* Blue and Hubot Sans are the agent, orange and Mona Sans are the person.
+* The texts of the interface are in `shared/utils/text.ts`.
 
 == For agents
 
-* Each page has a Markdown version: `/raw/blog/x.md` for `/blog/x/`. The home page has `/llms.txt`. The *Agent* button shows it.
-* `/index.json` has the text of every page.
-* `app/utils/agent-tools.ts` defines four https://webmachinelearning.github.io/webmcp/[WebMCP] tools: `search_site`, `read_page`, `open_page` and `get_contact`. Browsers without WebMCP ignore them.
+* `/mcp`: an MCP server over HTTP (`functions/mcp.ts`, tools in `shared/utils/mcp.ts`).
+* Every page answers in Markdown when the request says `Accept: text/markdown` (`functions/_middleware.ts`).
+* `/llms.txt`, `/index.json`, `/resume.json` and `/.well-known/agent-skills/`.
+* `app/utils/agent-tools.ts` defines the https://webmachinelearning.github.io/webmcp/[WebMCP] tools.
 
 == Deployment
 
-Deployment to CloudFlare/GitHub pages happens automatically upon pushing the main
-branch.
+Pull requests run `Checks` and `Security`. When `Checks` is green on `main`, `Deploy` publishes to Cloudflare Pages, tests the live site, and puts the previous version back if a test fails.
+
+Publishing is off until you have:
+
+. a Pages project. Its name goes in the repository variable `CLOUDFLARE_PROJECT`, or call it `maoudia`
+. the secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`, with the permission _Cloudflare Pages: Edit_
+. the repository variable `CLOUDFLARE_DEPLOY` set to `true`
+
+If the project is connected to Git in the Cloudflare dashboard, turn its automatic deployments off, or it publishes twice.

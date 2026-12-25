@@ -48,19 +48,23 @@ What it takes:
 
 ## Where I practise this
 
+### ADEO
+
+As a tech lead on pricing platforms, I am designing an MCP server that lets agents turn pricing results into charts and decision pages. I also brought specification-driven development to the team: agents start from a specification that people have reviewed. [More about this role](/experience/#tech-lead).
+
 ### RetroBoard
 
-My own product, a board for team retrospectives. Agents wrote about 85% of the commits. More than 8,000 automated tests check their work, and more than 50 [architecture decisions](https://github.com/maoudia/RetroBoard/tree/main/docs/adr) are published with the code.
+My own product, a board for team retrospectives, built with OpenSpec from end to end: every feature has a specification I review before the code. Agents wrote about 85% of the commits. More than 8,000 automated tests check their work, and more than 50 [architecture decisions](https://github.com/maoudia/RetroBoard/tree/main/docs/adr) are published with the code.
 
 An agent in your browser can take part in a retro through 12 WebMCP tools. It reads the board and writes private drafts freely. It asks you before it publishes, votes or adds an action. The board is end-to-end encrypted, and the server never reads it.
 
 ### LMKit Studio
 
-A desktop app and a command line, [written in Rust](https://github.com/maoudia/litertlm-tools), to run language models on your own machine. I am adding tools the model can call, with four levels of approval, and an MCP client that I wrote directly from the protocol, for local and remote servers. The parsers that read outside data are fuzzed every night.
+A desktop app and a command line, [written in Rust](https://github.com/maoudia/litertlm-tools), to run language models on your own machine. The model can call tools, with four levels of approval, and use local and remote MCP servers. Agents build it too, but without OpenSpec: a short plan, then tests that must catch every deliberate error in the core. [I compare the two methods](/blog/agents-with-and-without-openspec/). The parsers that read outside data are fuzzed every night.
 
 ### This website
 
-Every page has a Markdown version, [llms.txt](https://www.maoudia.com/llms.txt) lists them, and a browser agent gets five tools. There is also an MCP server and a skill: [connect your agent](/connect/).
+Every page has a Markdown version, [llms.txt](https://www.maoudia.com/llms.txt) lists them, and a browser agent gets its own tools. There is also an MCP server and a skill: [connect your agent](/connect/).
 
 ### La Brigade du Code
 

@@ -37,11 +37,12 @@ ${pages.filter((page) => page.lang === 'fr').map(line).join('\n')}
 
 ## Tools for agents
 
-- [MCP server](${site.url}/mcp.mjs): one Node file, no dependency, two tools that only read. Run it with: node mcp.mjs
+- [MCP server](${site.url}/mcp): streamable HTTP, no login, read-only. Four tools: match_role (compare a job description with this career), get_profile, search_site, read_page. Add it with: claude mcp add --transport http moncef ${site.url}/mcp
+- [resume.json](${site.url}/resume.json): the career in the JSON Resume format
 - [Skill design-mcp-tools](${site.url}/.well-known/agent-skills/design-mcp-tools/SKILL.md): rules to design or review MCP tools. Index: ${site.url}/.well-known/agent-skills/index.json
 
-Every page links its Markdown version with rel="alternate" type="text/markdown".
-Browsers with WebMCP also get five tools: search_site, read_page, open_page, review_mcp_tools and get_contact.
+Every page answers in Markdown when the request says Accept: text/markdown. It also links that version with rel="alternate" type="text/markdown".
+Browsers with WebMCP also get tools on every page: search_site, read_page, open_page, match_role, set_look, review_mcp_tools and get_contact.
 The text of the whole site is in [index.json](${site.url}/index.json).
 `
 })

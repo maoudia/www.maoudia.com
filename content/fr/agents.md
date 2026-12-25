@@ -48,19 +48,23 @@ Ce qu'il faut :
 
 ## Où je le pratique
 
+### ADEO
+
+Tech lead sur des plateformes de prix, je conçois un serveur MCP qui permet aux agents de transformer des résultats de prix en graphiques et en pages de décision. J'ai aussi apporté à l'équipe le développement guidé par les spécifications : les agents partent d'une spécification relue par des personnes. [En savoir plus sur ce rôle](/fr/experience/#tech-lead).
+
 ### RetroBoard
 
-Mon propre produit, un tableau pour les rétrospectives d'équipe. Des agents ont écrit environ 85 % des commits. Plus de 8 000 tests automatisés vérifient leur travail, et plus de 50 [décisions d'architecture](https://github.com/maoudia/RetroBoard/tree/main/docs/adr) sont publiées avec le code.
+Mon propre produit, un tableau pour les rétrospectives d'équipe, construit avec OpenSpec de bout en bout : chaque fonctionnalité a une spécification que je relis avant le code. Des agents ont écrit environ 85 % des commits. Plus de 8 000 tests automatisés vérifient leur travail, et plus de 50 [décisions d'architecture](https://github.com/maoudia/RetroBoard/tree/main/docs/adr) sont publiées avec le code.
 
 Un agent de votre navigateur peut participer à une rétro avec 12 outils WebMCP. Il lit le tableau et écrit des brouillons privés librement. Il vous demande avant de publier, de voter ou d'ajouter une action. Le tableau est chiffré de bout en bout, et le serveur ne le lit jamais.
 
 ### LMKit Studio
 
-Une application de bureau et une ligne de commande, [écrites en Rust](https://github.com/maoudia/litertlm-tools), pour faire tourner des modèles de langage sur votre propre machine. J'y ajoute des outils que le modèle peut appeler, avec quatre niveaux d'accord, et un client MCP que j'ai écrit directement à partir du protocole, pour des serveurs locaux et distants. Le code qui lit des données extérieures est soumis chaque nuit à des tests de fuzzing.
+Une application de bureau et une ligne de commande, [écrites en Rust](https://github.com/maoudia/litertlm-tools), pour faire tourner des modèles de langage sur votre propre machine. Le modèle peut appeler des outils, avec quatre niveaux d'accord, et utiliser des serveurs MCP locaux et distants. Des agents la construisent aussi, mais sans OpenSpec : un plan court, puis des tests qui doivent attraper chaque erreur volontaire dans le cœur. [Je compare les deux méthodes](/fr/blog/des-agents-avec-et-sans-openspec/). Le code qui lit des données extérieures est soumis chaque nuit à des tests de fuzzing.
 
 ### Ce site
 
-Chaque page a une version Markdown, [llms.txt](https://www.maoudia.com/llms.txt) en donne la liste, et un agent de navigateur reçoit cinq outils. Il y a aussi un serveur MCP et un skill : [connectez votre agent](/fr/connect/).
+Chaque page a une version Markdown, [llms.txt](https://www.maoudia.com/llms.txt) en donne la liste, et un agent de navigateur reçoit ses propres outils. Il y a aussi un serveur MCP et un skill : [connectez votre agent](/fr/connect/).
 
 ### La Brigade du Code
 

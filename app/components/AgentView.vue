@@ -43,7 +43,7 @@ async function run() {
 <template>
   <UContainer class="grid gap-10 py-10 lg:grid-cols-[minmax(0,1fr)_22rem] lg:py-14">
     <section class="min-w-0">
-      <h1 class="text-3xl font-semibold tracking-tight text-highlighted">{{ t.agentTitle }}</h1>
+      <h1 class="display font-agent text-4xl sm:text-5xl">{{ t.agentTitle }}</h1>
       <p class="mt-2 text-muted">{{ t.agentText }}</p>
       <dl v-if="markdown" class="mt-6 space-y-2 font-mono text-sm">
         <div v-for="[label, value, color] in ([[t.agentHtml, html, 'bg-(--person)'], [t.agentMd, size, 'bg-(--agent)']] as const)" :key="label" class="grid grid-cols-[5.5rem_1fr_5rem] items-center gap-3">
@@ -54,7 +54,7 @@ async function run() {
         <p class="text-muted">{{ Math.round(size / 4 / 100) / 10 }}k {{ t.agentTokens }}</p>
       </dl>
       <p v-if="failed" class="mt-6">{{ t.failed }} <NuxtLink to="/llms.txt" external class="text-primary underline">llms.txt</NuxtLink></p>
-      <pre v-else class="mt-8 min-h-96 whitespace-pre-wrap rounded-xl bg-(--paper) p-5 font-mono text-[13px]/6 ring ring-default wrap-anywhere sm:p-7" tabindex="0"><span class="text-dimmed">GET {{ rawOf(route.path) }}</span>
+      <pre v-else class="mt-8 min-h-96 whitespace-pre-wrap pane sheet r-pane p-5 font-mono text-[13px]/6 wrap-anywhere sm:p-7" tabindex="0"><span class="text-dimmed">GET {{ rawOf(route.path) }}</span>
 
 <template v-for="(part, i) in parts" :key="i"><ULink v-if="i % 2" :to="local(part)" :external="/\.(md|txt|json)$/.test(part)" class="text-primary underline underline-offset-4">{{ part }}</ULink><template v-else>{{ part }}</template></template><span v-if="shown < markdown.length" class="ml-0.5 inline-block h-4 w-2 bg-(--agent) align-middle" /></pre>
     </section>
@@ -69,7 +69,7 @@ async function run() {
         <UInput v-if="Object.keys(tool.properties).length" v-model="input" :aria-label="Object.keys(tool.properties)[0]" class="min-w-0 flex-1" :ui="{ base: 'font-mono' }" />
         <UButton type="submit" :label="t.run" icon="i-lucide-play" :loading="running" />
       </form>
-      <pre v-if="output" class="mt-4 max-h-80 overflow-auto whitespace-pre-wrap rounded-xl bg-(--paper) p-4 font-mono text-xs/5 ring ring-default wrap-anywhere" tabindex="0" :aria-label="t.result">{{ output }}</pre>
+      <pre v-if="output" class="mt-4 max-h-80 overflow-auto whitespace-pre-wrap well rounded-xl p-4 font-mono text-xs/5 wrap-anywhere" tabindex="0" :aria-label="t.result">{{ output }}</pre>
     </aside>
   </UContainer>
 </template>

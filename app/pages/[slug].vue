@@ -12,12 +12,13 @@ const cards = /\/(projects|gists)$/.test(path)
 <template>
   <UContainer v-if="page" class="pb-24">
     <p class="hidden text-lg font-semibold print:block">Moncef Aoudia, www.maoudia.com</p>
-    <UPageHeader :title="page.title" :description="page.description" :ui="{ title: 'text-4xl sm:text-5xl font-semibold tracking-tight', description: 'max-w-2xl text-lg' }">
+    <UPageHeader :title="page.title" :description="page.description" :ui="{ title: 'display text-5xl sm:text-6xl', root: 'border-0 pb-2', description: 'max-w-2xl text-lg text-toned' }">
       <div v-if="forAgent" class="mt-6 flex flex-wrap gap-3 print:hidden"><ForAgent /><UButton v-if="path.endsWith('experience')" :label="t.print" icon="i-lucide-printer" color="neutral" variant="outline" @click="print" /></div>
     </UPageHeader>
+    <JourneyGame v-if="path.endsWith('experience')" class="mt-10" />
     <div class="grid gap-x-14 lg:grid-cols-[minmax(0,1fr)_16rem]">
       <UContentToc v-if="page.body.toc?.links?.length" :links="page.body.toc.links" :title="t.toc" highlight class="lg:order-2 print:hidden" />
-      <ContentRenderer :value="page" class="article min-w-0 pt-6" :class="cards ? '' : 'max-w-[46rem]'" />
+      <ContentRenderer :value="page" class="article min-w-0" :class="cards ? 'pt-6' : 'sheet pane r-pane mt-8 px-5 pt-2 pb-10 sm:px-10 lg:max-w-[52rem]'" />
     </div>
   </UContainer>
 </template>

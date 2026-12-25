@@ -1,8 +1,8 @@
 <script setup lang="ts">
 const { lang, t } = useSite()
-const mode = useColorMode()
+const { night } = useLook()
 const box = useTemplateRef('box')
-const theme = () => mode.value === 'dark' ? 'dark' : 'light'
+const theme = () => night.value ? 'dark' : 'light'
 onMounted(() => {
   const script = document.createElement('script')
   Object.assign(script, { src: 'https://giscus.app/client.js', async: true, crossOrigin: 'anonymous' })
@@ -12,7 +12,7 @@ onMounted(() => {
   })
   box.value?.append(script)
 })
-watch(() => mode.value, () => box.value?.querySelector<HTMLIFrameElement>('iframe.giscus-frame')?.contentWindow?.postMessage({ giscus: { setConfig: { theme: theme() } } }, 'https://giscus.app'))
+watch(night, () => box.value?.querySelector<HTMLIFrameElement>('iframe.giscus-frame')?.contentWindow?.postMessage({ giscus: { setConfig: { theme: theme() } } }, 'https://giscus.app'))
 </script>
 
 <template>

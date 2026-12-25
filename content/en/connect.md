@@ -6,26 +6,22 @@ translation: "/fr/connect/"
 
 ## Add the MCP server
 
-Your agent can search this site and read any page. The server is [one file](https://www.maoudia.com/mcp.mjs) of about a hundred lines, with no dependency. It only reads this site. Open it before you run it, as you should with any server.
-
-You need Node 18 or later. With Claude Code:
+Your agent can compare a job with my career, search this site and read any page. The server only reads, asks for no account and keeps nothing. With Claude Code:
 
 ```bash
-curl -O https://www.maoudia.com/mcp.mjs
-claude mcp add moncef -- node "$PWD/mcp.mjs"
+claude mcp add --transport http moncef https://www.maoudia.com/mcp
 ```
 
-With another MCP client, add this to its settings, with the full path of the file:
+With another client, give it the address `https://www.maoudia.com/mcp`.
 
-```json
-{
-  "mcpServers": {
-    "moncef": { "command": "node", "args": ["/full/path/to/mcp.mjs"] }
-  }
-}
-```
+| Tool | What it does |
+|---|---|
+| `match_role` | Compares a job description with my roles, and says what is missing |
+| `get_profile` | Returns my roles with dates and stack |
+| `search_site` | Finds pages and the lines that match |
+| `read_page` | Returns a page as Markdown |
 
-Then ask: "What does Moncef recommend for errors in MCP tools?"
+Then ask: "Here is a job description. Is Moncef a good fit, and what is missing?"
 
 It speaks the 2026 version of the protocol, where each request stands alone, and the earlier versions that start with a handshake.
 
@@ -45,13 +41,15 @@ You can [read the skill](https://www.maoudia.com/.well-known/agent-skills/design
 
 ## Browser agents
 
-In a browser with WebMCP, an agent gets five tools on every page:
+In a browser with WebMCP, an agent gets these tools on every page:
 
 | Tool | What it does |
 |---|---|
 | `search_site` | Finds pages and the lines that match |
 | `read_page` | Returns a page as Markdown |
 | `open_page` | Shows a page to the person |
+| `match_role` | Compares a job description with my roles |
+| `set_look` | Changes the material, the light and the motion of the site |
 | `review_mcp_tools` | Checks the definitions of MCP tools |
 | `get_contact` | Gives the link to write to me |
 
@@ -60,7 +58,8 @@ You see a message each time an agent uses one. Choose Agent at the top of any pa
 ## No agent support needed
 
 - [llms.txt](https://www.maoudia.com/llms.txt) lists every page with a short description.
-- Every page exists as Markdown, for example [this one](https://www.maoudia.com/raw/connect.md).
+- Every page answers in Markdown when the request says `Accept: text/markdown`. The same text has [its own address](https://www.maoudia.com/raw/connect.md).
+- [resume.json](https://www.maoudia.com/resume.json) holds my career in the JSON Resume format.
 - [index.json](https://www.maoudia.com/index.json) holds the text of the whole site.
 
 ## The same for your product

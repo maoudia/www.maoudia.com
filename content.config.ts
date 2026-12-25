@@ -9,9 +9,24 @@ export default defineContentConfig({
         date: z.string().optional(),
         updated: z.string().optional(),
         tags: z.array(z.string()).optional(),
-        cover: z.enum(['tree', 'swap', 'queue', 'error', 'enrich', 'gate']).optional(),
+        cover: z.enum(['tree', 'swap', 'queue', 'error', 'enrich', 'gate', 'readers', 'pipeline', 'paths']).optional(),
         translation: z.string().optional(),
         minutes: z.number().optional(),
+        rawbody: z.string(),
+      }),
+    }),
+    // One file per role. It feeds the game, the timeline, resume.json and the agents. The file number gives the order.
+    journey: defineCollection({
+      type: 'page',
+      source: 'journey/**/*.md',
+      schema: z.object({
+        company: z.string(),
+        start: z.string(),
+        end: z.string().optional(),
+        /** What stands on the island of this role in the game. */
+        world: z.enum(['fiber', 'chain', 'store', 'team', 'board']),
+        stack: z.array(z.string()),
+        summary: z.string(),
         rawbody: z.string(),
       }),
     }),

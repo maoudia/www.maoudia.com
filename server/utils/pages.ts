@@ -8,7 +8,7 @@ const demo = (lang: Lang) => {
     `**${tab}** (${tools.map((tool) => `\`${tool}\``).join(', ')})\n\n${calls.map(({ tool, input, result, ask }, i) => `${i + 1}. \`${tool}(${input})\`: ${result}${ask ? ` ${ask}` : ''}`).join('\n')}\n\n${sum}`)].join('\n\n')
 }
 
-/** Markdown without the site's own component syntax: cards become a list, jobs become headings, notes become quotes. */
+/** Markdown without the site's own component syntax: cards become a list, notes become quotes. */
 export function plainMarkdown(raw: string, lang: Lang) {
   return raw
     .replace(/^---\n[\s\S]*?\n---\n+/, '')
@@ -16,21 +16,30 @@ export function plainMarkdown(raw: string, lang: Lang) {
       const get = (key: string) => meta.match(new RegExp(`^${key}: "?(.*?)"?$`, 'm'))?.[1]
       return `- ${get('to') ? `[${get('title')}](${get('to')})` : get('title')}: ${body.trim()}`
     })
-    .replace(/^::job-role\n---\n([\s\S]*?)\n---\n([\s\S]*?)\n::$/gm, (_, meta: string, body: string) => {
-      const get = (key: string) => meta.match(new RegExp(`^${key}: "?(.*?)"?$`, 'm'))?.[1]
-      return `### ${get('title')}, ${get('company')}\n\n${get('period')}\n\n${body.trim()}\n\nStack: ${get('stack')}`
-    })
     .replace(/^::mcp-demo\n::$/gm, () => demo(lang))
-    .replace(/^::(?:tool-review|review-demo)\n::\n+/gm, '')
+    .replace(/^::(?:tool-review|review-demo|role-match)\n::\n+/gm, '')
     .replace(/^::(note|tip|warning|caution)\n([\s\S]*?)\n::$/gm, (_, kind: string, body: string) => `> **${kind}**\n${body.trim().replace(/^/gm, '> ')}`)
     .replace(/^::::(card-group)?\n/gm, '')
     .trim()
 }
 
+export const roleSlug = (path: string) => path.split('/').pop()!
+
+export async function allRoles(event: H3Event): Promise<(Role & { body: string })[]> {
+  const rows = await queryCollection(event, 'journey').order('stem', 'ASC').select('path', 'title', 'company', 'start', 'end', 'stack', 'summary', 'rawbody').all()
+  return rows.map(({ path, rawbody, end, ...role }) => {
+    const lang = path.startsWith('/journey/fr') ? 'fr' : 'en'
+    return { ...role, end: end ?? undefined, lang, url: `${site.url}${lang === 'fr' ? '/fr' : ''}/experience/#${roleSlug(path)}`, body: plainMarkdown(rawbody, lang) }
+  })
+}
+
 export async function allPages(event: H3Event) {
+  const roles = await allRoles(event)
+  const career = (lang: Lang) => roles.filter((role) => role.lang === lang).reverse()
+    .map((role) => `### ${role.title}, ${role.company}\n\n${period(role, lang)}\n\n${role.summary}\n\n${role.body}\n\nStack: ${role.stack.join(', ')}`).join('\n\n')
   const rows = await queryCollection(event, 'content').select('path', 'title', 'description', 'date', 'updated', 'tags', 'translation', 'rawbody').all()
   return rows
-    .map(({ rawbody, ...page }) => ({ ...page, url: `${site.url}${page.path}/`, lang: langOf(page.path), markdown: plainMarkdown(rawbody, langOf(page.path)) }))
+    .map(({ rawbody, ...page }) => ({ ...page, url: `${site.url}${page.path}/`, lang: langOf(page.path), markdown: plainMarkdown(rawbody, langOf(page.path)).replace(/^::journey-roles\n::$/m, () => career(langOf(page.path))) }))
     .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '') || a.path.localeCompare(b.path))
 }
 
