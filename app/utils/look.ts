@@ -68,7 +68,7 @@ export function applyLook(look: Look, root: HTMLElement) {
 }
 
 /** Runs before the first paint. */
-export const lookScript = `(()=>{let l=${JSON.stringify(defaultLook)};try{l={...l,...JSON.parse(localStorage.getItem('${LOOK_KEY}')||'{}')}}catch{}try{(${applyLook.toString()})(l,document.documentElement)}catch{}})()`
+export const lookScript = `(()=>{let l=${JSON.stringify(defaultLook).replaceAll('<', '\\u003c')};try{l={...l,...JSON.parse(localStorage.getItem('${LOOK_KEY}')||'{}')}}catch{}try{(${applyLook.toString()})(l,document.documentElement)}catch{}})()`
 
 /** Keeps the valid parts of a look that comes from storage or from an agent. */
 export function cleanLook(value: unknown): Partial<Look> {

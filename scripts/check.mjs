@@ -13,7 +13,7 @@ const titles = new Map()
 for (const path of paths) {
   const file = join(out, path, 'index.html')
   if (!existsSync(file)) { errors.push(`missing page ${path}`); continue }
-  const html = readFileSync(file, 'utf8').replace(/<script(?![^>]*ld\+json)[\s\S]*?<\/script>/g, '')
+  const html = readFileSync(file, 'utf8').replace(/<script(?![^>]*ld\+json)[\s\S]*?<\/script>/g, ' ')
   const need = (ok, what) => ok || errors.push(`${path}: ${what}`)
   need(html.includes(`<html  lang="${path.startsWith('/fr/') ? 'fr' : 'en'}"`) || html.includes(`lang="${path.startsWith('/fr/') ? 'fr' : 'en'}"`), 'wrong lang')
   need((html.match(/<h1[\s>]/g) ?? []).length === 1, 'needs exactly one h1')

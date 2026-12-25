@@ -2,7 +2,7 @@
 import { globSync, readFileSync } from 'node:fs'
 
 const links = new Map()
-for (const file of globSync('content/**/*.md')) for (const [, url] of readFileSync(file, 'utf8').matchAll(/(?:\]\(|to: )(https:\/\/[^\s)]+)/g)) if (!url.includes('www.maoudia.com')) links.set(url, file)
+for (const file of globSync('content/**/*.md')) for (const [, url] of readFileSync(file, 'utf8').matchAll(/(?:\]\(|to: )(https:\/\/[^\s)]+)/g)) if (new URL(url).hostname !== 'www.maoudia.com') links.set(url, file)
 const gone = []
 const list = [...links]
 await Promise.all(Array.from({ length: 8 }, async () => {
