@@ -69,7 +69,7 @@ async function run() {
         <UInput v-if="Object.keys(tool.properties).length" v-model="input" :aria-label="Object.keys(tool.properties)[0]" class="min-w-0 flex-1" :ui="{ base: 'font-mono' }" />
         <UButton type="submit" :label="t.run" icon="i-lucide-play" :loading="running" />
       </form>
-      <pre v-if="output" class="mt-4 max-h-80 overflow-auto whitespace-pre-wrap well rounded-xl p-4 font-mono text-xs/5 wrap-anywhere" tabindex="0" :aria-label="t.result">{{ output }}</pre>
+      <pre v-if="output" class="mt-4 max-h-80 overflow-auto whitespace-pre-wrap well rounded-(--r-in) p-4 font-mono text-xs/5 wrap-anywhere" tabindex="0" :aria-label="t.result">{{ output }}</pre>
     </aside>
   </UContainer>
 </template>

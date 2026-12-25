@@ -7,13 +7,14 @@ description: Decisions and recipes behind www.maoudia.com. Use before you add or
 
 ## What the site is for
 
-It has to make a company want to work with Moncef in 2027. The visitor is a manager, a recruiter, a tech lead, or an agent sent by one of them.
+It has to make a company want to work with Moncef AOUDIA in 2027. The visitor is a manager, a recruiter, a tech lead, or an agent sent by one of them.
 
 1. **The client need comes first, the value second, the technology last.** A section that only names tools does not ship. Say what changes for the client, then how.
 2. **Human qualities lead**: taking decisions, keeping distributed and sensitive systems up, pragmatic architecture, DevOps from end to end, leading people. Process, agility and security count as much as code.
 3. **Three ways to work live side by side**: craft, « Savoir-faire » in French (no AI, never « by hand »), boosted (a person with AI), fusion (a software factory with people in charge). Never present full automation as the goal for everyone. The need decides. The rule is in `shared/utils/method.ts`: change it there and nowhere else.
 4. **Every claim has evidence** a reader can open. No invented figure, client, quote or event. A game or an example made up for the page says so. A word in fashion (software factory, app builder, SDD, AI-DLC, context engineering) needs a line that says where it was done, or that it was not.
-5. **It is not a CV site.** The roles exist, on one page.
+5. **It is not a CV site, but a recruiter has thirty seconds.** `RecruiterBrief` gives the essential right under the first screen, nothing to open. The roles exist, on one page.
+6. **Never one vendor only.** Agents, clients and commands come as a list, the generic one first (`shared/utils/clients.ts`).
 
 ## Voice
 
@@ -28,7 +29,11 @@ It has to make a company want to work with Moncef in 2027. The visitor is a mana
 - Two colors with a meaning: **blue is the agent, orange is the person**. Two typefaces with the same meaning: Hubot Sans and Mona Sans. Never use them the other way round.
 - The three levels are one disc (person), a disc and a rounded square (agent), or half of each: `LevelMark.vue`, `useLevel()`.
 - Never an emoji, anywhere: `i-lucide-*` icons, or the real logo of a product. `curl -sf <svg> | node scripts/logo.mjs <name>` adds a logo, `shared/utils/logos.ts` links it to a name. The radar, the mind and the Mermaid diagrams then show it by themselves.
-- The visitor chooses material, hour, color, depth, corners and motion (`app/utils/look.ts`). Everything new must follow: use `.pane`, `.well`, `.r-pane`, `--round`, `--agent`, `--person`, and the `--ui-*` colors. No fixed color except in a 3D scene.
+- The visitor chooses material, hour, color, depth and motion (`app/utils/look.ts`). Everything new must follow: use `.pane`, `.well`, `.r-pane`, `--agent`, `--person`, and the `--ui-*` colors. No fixed color except in a 3D scene.
+- One shape everywhere, not a visitor choice: controls are capsules (`rounded-full`), panels take `--r`, what sits inside a panel takes `--r-in`. Never a square corner.
+- The portrait photo stays flat and whole: it slides as a layer, never in relief, never turned. In Fusion the line starts in the middle of the nose, and a person can move it.
+- The name is written Moncef AOUDIA, never Moncef alone. The title is `role` in `text.ts`: « Tech Lead boosté à l'IA ». Bigger titles were rejected.
+- `brings` in `content/journey` holds the strengths, each with its part of the brain (value, people, agile first) and one sentence of proof taken from the role. No proof, no strength.
 - The first screen is light and generous. No dark "AI" gradient, no wall of cards, no icon on every line.
 - 3D (`createRenderer`, `skyLight`, `sunDirection` in `app/utils/stage.ts`) loads after the page, stops off screen, respects `still()`, and has an equivalent in HTML when WebGL is missing.
 - The portrait (`public/images/moncef.webp`) is the real profile photo, cut out. It is on the first screen, framed like the profile pictures: head and shoulders, the whole head, hair included. It works like a layered app icon (tile, plates of glass, person out of the tile, name in front) with a parallax. `Portrait.vue` adds the twin made of points: beside the person when boosted, one half in fusion. Never redraw the face. Rejected: a modelled 3D bust, a ring around the head, points over the face.
@@ -43,7 +48,7 @@ It has to make a company want to work with Moncef in 2027. The visitor is a mana
 
 **A role.** One file per language in `content/journey/`, same name in both. `summary` says the value, `brings` lists three to six strengths of at most three words (they land on the road of the game), `stack` feeds the job matcher. The brain of `/mind/` wires it by itself; a new technology gets its lobe in `shared/utils/mind.ts`.
 
-**A page.** Markdown in `content/en` and `content/fr`, same slug when it is in the menu. Six items at most in the menu. A new `::component` also needs its plain version in `plainMarkdown` (`server/utils/pages.ts`): agents read that one, and `npm test` fails when the syntax leaks.
+**A page.** Markdown in `content/en` and `content/fr`, same slug when it is in the menu. Six items at most in the menu: five pages, then « For you », sorted by who is reading (hiring, a project, a developer), in `explore.groups`. The footer has icons only: networks, RSS, llms.txt, license. A page worth a visit goes in the menu or on the home page (`ExploreRooms`), never only in the footer. A new `::component` also needs its plain version in `plainMarkdown` (`server/utils/pages.ts`): agents read that one, and `npm test` fails when the syntax leaks.
 
 **A text of the interface.** `shared/utils/text.ts`, both languages. Types fail when one is missing.
 
@@ -51,7 +56,11 @@ It has to make a company want to work with Moncef in 2027. The visitor is a mana
 
 **The mind.** `/mind/` is built from the roles only: no neuron without a role behind it. `recall` compares words and says what is missing. `explore_mind` does the same for an agent, in front of the person.
 
-**A game.** `CareerGames.vue` has the systems (prices, payments, a network, orders), the factory and the road. A quiz was rejected. A game is about choices, not names of tools, and its rules work without WebGL.
+**The cycle.** `ValueCycle` carries the human qualities (`strengths` in `text.ts`): one step, one quality, what agents take on, what the company gains, one proof to open.
+
+**A company logo.** 160 by 160 webp in `public/images/companies/`, then its name in `app/utils/companies.ts`.
+
+**A game.** `CareerGames.vue` has the systems (prices, payments, a network, orders), the factory and the road. A quiz was rejected. A game is about choices, not names of tools, and its rules work without WebGL. The four systems are concrete: green and red for profit, a payment step by step, a signed transaction with fake addresses, an order from the web to the till.
 
 ## Agents
 

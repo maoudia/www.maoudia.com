@@ -5,25 +5,30 @@ import type { Lang } from './site'
 interface Call { tool: string, input: string, result: string, ask?: string, bad?: boolean }
 
 const en = {
-  tagline: 'Tech lead, from the need to production, with AI agents',
+  /** The headline. The title of each role stays the real one. */
+  role: 'AI-Boosted Tech Lead',
+  tagline: 'AI-Boosted Tech Lead, from the need to production',
   headline: ['Build', 'what counts', 'with AI.'],
-  intro: "Moncef Aoudia, tech lead in Lille, France. It starts with what your customers need. Then comes the simplest system that delivers it, and the right share of AI to build and run it.",
+  intro: "Moncef AOUDIA, AI-boosted tech lead in Lille, France. It starts with what your customers need. Then comes the simplest system that delivers it, and the right share of AI to build and run it.",
   seeWork: 'How I can help', watch: 'Watch an agent use this site',
   look: {
     title: 'Look of the site', material: 'Material', materials: { glass: 'Glass', soft: 'Soft', matte: 'Matte' },
-    hour: 'Time', hue: 'Color', depth: 'Depth', round: 'Corners', energy: 'Motion', still: 'Still', surprise: 'Surprise me',
+    hour: 'Time', hue: 'Color', depth: 'Depth', energy: 'Motion', still: 'Still', surprise: 'Surprise me',
     presets: { day: 'Day', dawn: 'Dawn', dusk: 'Dusk', night: 'Night', clay: 'Clay', paper: 'Paper' },
   },
-  avatar: { alt: 'Portrait of Moncef Aoudia' },
+  avatar: { alt: 'Portrait of Moncef AOUDIA', split: 'Move the line between the person and the agent', steps: ['Ticket', 'Spec', 'Code', 'Tests', 'Review', 'Release'], shipped: 'Release', alone: '0 human intervention' },
   strengths: {
-    title: 'Agents write code. The hard part is still human', text: 'Knowing what to build, choosing, keeping it running and bringing people along: that is where a tech lead makes the difference in 2027.',
+    title: 'One person, the whole cycle',
+    text: 'Technology is one hat of seven. The value for a company is in wearing the right one at the right time, from the first idea to what production teaches.',
+    cycle: 'The cycle', person: 'What a person brings', agent: 'What agents take on', gain: 'What the company gains', people: 'Beyond the code', pause: 'Pause the cycle', play: 'Play the cycle',
     list: [
-      { icon: 'i-lucide-target', name: 'Start from the need', text: 'The first question is what should change for your customers. The technology comes last.', proof: 'Twelve ways to work together', to: 'work-with-me/' },
-      { icon: 'i-lucide-signpost', name: 'Take decisions', text: 'A clear choice, made with the team, written down with its reasons, and open to change when the facts do.', proof: 'More than 50 decisions, published', to: 'https://github.com/maoudia/RetroBoard/tree/main/docs/adr' },
-      { icon: 'i-lucide-shield-check', name: 'Keep sensitive systems up', text: 'Payments, prices, orders, a blockchain built for thousands of nodes: distributed systems where an outage is noticed at once.', proof: 'Eight years of roles', to: 'experience/' },
-      { icon: 'i-lucide-feather', name: 'Keep it simple', text: 'Architecture that fits the problem and the budget. Sometimes that means buying, waiting, or ten lines and no AI.', proof: 'When not to use an agent', to: 'agents/' },
-      { icon: 'i-lucide-route', name: 'Go all the way', text: 'Process, security, delivery, monitoring, incidents: the work around the code that decides if a product lives.', proof: 'A pipeline for the code of agents', to: '/blog/pipeline-for-agent-code/' },
-      { icon: 'i-lucide-users-round', name: 'Lead people', text: 'Mentoring, reviews, retrospectives and talks. A good team ends up not needing its lead for everything.', proof: 'A free course in seven labs', to: 'https://maoudia.github.io/la-brigade-du-code/' },
+      { icon: 'i-lucide-ear', step: 'Understand', name: 'Listening', text: 'The first question is what should change for the customers. Technology comes last.', agent: 'They read the tickets, find what is missing and ask the questions nobody asked.', gain: 'No budget spent on a feature that nobody wanted.', proof: 'Offers shown while the customer is still on the page', to: 'experience/#nordnet' },
+      { icon: 'i-lucide-lightbulb', step: 'Imagine', name: 'Creativity', text: 'Several ways to answer the need, and the simplest one tried first, in front of users.', agent: 'They turn each idea into a prototype that people can touch.', gain: 'Choices made on something real, not on slides.', proof: 'A retrospective board where agents take part', to: 'https://retroboard.maoudia.com' },
+      { icon: 'i-lucide-signpost', step: 'Decide', name: 'Leadership', text: 'A clear choice, made with the team, written with its reasons, and open to change when the facts do.', agent: 'They look for earlier decisions, risks and contradictions.', gain: 'The same debate does not come back every month.', proof: '55 decisions, published', to: 'https://github.com/maoudia/RetroBoard/tree/main/docs/adr' },
+      { icon: 'i-lucide-refresh-cw', step: 'Build', name: 'Agility', text: 'Small batches, a need reviewed often, a limit on work in progress, and retrospectives that change something.', agent: 'They write the code from a reviewed specification, with its tests.', gain: 'Something useful comes out often, and plans can change.', proof: '175 changes, each with its specification', to: 'software-factory/' },
+      { icon: 'i-lucide-scaling', step: 'Scale', name: 'Scalability', text: 'Load measured before customers feel it, clear limits, two regions when the business needs them.', agent: 'They write the load tests and read the traces.', gain: 'Growth without a rewrite, and a cloud bill that people understand.', proof: 'A network built for thousands of nodes', to: 'experience/#massa' },
+      { icon: 'i-lucide-search-check', step: 'Solve', name: 'Problem solving', text: 'Stay calm, reproduce, isolate, then fix the cause and not the symptom.', agent: 'They go through logs and history, and suggest leads to check.', gain: 'Shorter incidents, and each one only once.', proof: 'A monitoring app that sees problems before users do', to: 'experience/#retail' },
+      { icon: 'i-lucide-users-round', step: 'Pass on', name: 'Teaching', text: 'Mentoring, reviews, talks. A good team ends up not needing its lead for everything.', agent: 'They apply the shared skills and rules of the team, every day.', gain: 'Knowledge stays when a person leaves.', proof: 'A free course in seven labs', to: 'https://maoudia.github.io/la-brigade-du-code/' },
     ],
   },
   games: { title: 'Eight years of systems, yours to try', text: 'Prices, payments, crypto, orders: move something, break something, and see what keeps such a system reliable.', list: [{ label: 'Systems', value: 'labs' }, { label: 'The factory', value: 'factory' }, { label: 'The road', value: 'road' }], again: 'Play again' },
@@ -64,10 +69,11 @@ const en = {
     views: [{ label: 'Bookcase', value: 'shelf' }, { label: 'Constellations', value: 'galaxy' }, { label: 'DNA', value: 'helix' }],
   },
   mind: {
-    nav: 'Inside my mind', enter: 'Explore the mind behind all this', label: 'What do you need?', go: 'Light it up', hint: 'Drag to turn. Pick a neuron, or write what you need.', again: 'Clear',
-    ideas: ['Prices that change without an outage, on Kafka', 'MCP agents my team can trust', 'Mentor a team that maintains critical Java services'],
-    lobes: { code: 'Languages and frameworks', data: 'Data and messages', platform: 'Platforms and operations', agents: 'Agents and AI', people: 'People and method' }, neurons: 'neurons light up', none: 'No neuron answers these words. Name a technology or a strength.',
-    missing: 'Not on this site', seen: 'Learned in', wired: 'Wired to', contact: 'Prepare a message about this need', all: 'Every neuron, as a list', roles: 'Roles, in order', source: 'Each link comes from a role published on this site. Durations are the length of the roles.',
+    label: 'What do you need?', go: 'Light it up', hint: 'Drag to turn, pinch or use + to zoom. Pick a neuron, or write what you need.', zoomIn: 'Zoom in', zoomOut: 'Zoom out', fit: 'See the whole brain', full: 'Full screen', leave: 'Leave full screen', areas: 'Parts of the brain', tools: 'Tools', again: 'Clear',
+    ideas: ['Deliver value without stopping the business', 'Mentor developers in an agile team', 'MCP agents my team can trust'],
+    lobes: { code: 'Languages and frameworks', data: 'Data and messages', platform: 'Platforms and operations', agents: 'Agents and AI', value: 'Value delivered', people: 'People', agile: 'Agility and delivery' },
+    about: { value: 'Start from what should change for the customer, ship it, and check that it works.', people: 'A good team ends up not needing its lead for everything.', agile: 'Small steps, short feedback, written specifications, and releases that need no hand.', agents: 'Agents carry the work. People keep the need and the rules.', code: 'The language follows the problem, and the team that will maintain it.', data: 'Data that arrives once, in order, and that can be found again.', platform: 'What happens after the release counts as much as the release.' }, neurons: 'neurons light up', none: 'No neuron answers these words. Name a technology or a strength.',
+    missing: 'Not on this site', contact: 'Prepare a message about this need', all: 'Every neuron, as a list', roles: 'Roles, in order', source: 'Each link comes from a role published on this site. Durations are the length of the roles.',
   },
   radar: { all: 'All', see: 'See it in use', filter: 'Subjects', none: 'Nothing on this subject here.' },
   guide: {
@@ -87,7 +93,7 @@ const en = {
   hello: {
     title: 'Say hello', text: 'Three lines are enough. They stay in your browser until you send the message yourself.', drafted: 'Your agent prepared this message. Read it and change what you want: nothing has been sent.',
     need: 'What do you want to change?', who: 'For whom?', success: 'How will you know it worked?', hints: ['Our price updates take two days and customers notice.', 'Forty shop managers.', 'An update takes an hour, with no more mistakes than today.'],
-    message: 'Your message', copy: 'Copy the message', copied: 'Copied. Now paste it on LinkedIn', open: 'Open LinkedIn', opening: 'Hello Moncef,',
+    message: 'Your message', copy: 'Copy the message', copied: 'Copied. Now paste it on LinkedIn', open: 'Open LinkedIn', opening: 'Hello,',
   },
   tour: {
     title: 'An agent visits this site', request: 'Someone asked: who can help us open our systems to agents?', note: "A scripted visit that calls this site's real tools. Escape stops it.",
@@ -114,7 +120,7 @@ const en = {
   },
   connectTitle: 'Bring your own agent', connectLink: 'Connect it',
   connect: [
-    { icon: 'i-lucide-plug', name: 'MCP server', text: 'Search this site, read it, and compare a job with my career, from Claude Code or any MCP client. Nothing to install.' },
+    { icon: 'i-lucide-plug', name: 'MCP server', text: 'Search this site, read it, and compare a job with my career, from any MCP client. Nothing to install.' },
     { icon: 'i-lucide-book-open-check', name: 'A skill to take home', text: 'My rules for MCP tools, as a skill your agent loads when it writes or reviews them.' },
     { icon: 'i-lucide-bot', name: 'Browser agents', text: 'WebMCP tools on every page, and a Markdown version of everything at the same address.' },
   ],
@@ -140,6 +146,49 @@ const en = {
       ] as Call[],
     },
   },
+  finder: {
+    ask: 'Which of these sounds like you?', answer: 'What helps', write: 'Write about this', how: 'How it goes',
+    list: [
+      { icon: 'i-lucide-siren', say: 'Incidents come back, and the cloud bill grows', name: 'Performance, reliability and cost', get: ['Measures under load, from the browser to the database', 'A look at recent incidents, alerts and recovery after a failure', 'What each part costs, and what can be switched off'], keep: 'You leave with a list of fixes, sorted by effect and effort.' },
+      { icon: 'i-lucide-layers', say: 'An old system slows us down, and it cannot stop', name: 'Modernisation of critical code', get: ['One part at a time, behind tests', 'It starts with what changes most', 'New features keep coming out in the meantime'], keep: 'No big switch in one night.' },
+      { icon: 'i-lucide-plug', say: 'We want agents to use our tools, without risk', name: 'MCP servers', get: ['A small set of tools, each with a clear purpose', "Access rules, and a person's approval for every change that matters", 'Tests, and a log of what agents did'], keep: 'In the language your team already maintains: Java, Kotlin, TypeScript or Rust.' },
+      { icon: 'i-lucide-factory', say: 'Everyone uses AI on their own, with uneven results', name: 'Software factory set-up', get: ['Specification-driven development, tried on a real ticket', 'Checks that stop a bad change before a person has to read it', 'A release that fits the risk: approved, or automatic when it is safe'], keep: 'In your repository, with your tools, through your pull requests.' },
+      { icon: 'i-lucide-compass', say: 'A project starts, and nobody holds the technical side', name: 'Architecture and tech lead', get: ['A solution designed with you, and each big decision written with its reasons', 'What to build, what to buy, what to leave out', 'Reviews, mentoring, tests, delivery and monitoring'], keep: 'Until production, and through the first incidents.' },
+      { icon: 'i-lucide-messages-square', say: 'We hear ten promises about AI each week', name: 'Advice for decision makers', get: ['What is real, and what is not yet', 'What to buy, what to build, what to wait for', 'The cases where no AI is the right answer'], keep: 'Plain words, for people who sign the budget.' },
+    ],
+    path: [{ name: 'One conversation', text: 'Enough to know if I am the right person.' }, { name: 'A written question', text: 'And a scope we both agree on.' }, { name: 'The work', text: 'In your team, with a regular check-in.' }, { name: 'A result you can verify', text: 'You keep everything, with no dependency on me.' }],
+  },
+  education: [
+    { logo: 'lille', name: "Master's degree in computer science, E-Services", where: 'Université de Lille, with honours', when: '2017 to 2018' },
+    { icon: 'i-lucide-graduation-cap', name: "Bachelor's degree in computer science", where: "Université du Littoral Côte d'Opale, Calais", when: '2014 to 2015' },
+    { icon: 'i-lucide-mic', name: 'DevFest Lille', where: 'Member of the talk selection committee', when: '2024' },
+    { icon: 'i-lucide-presentation', name: 'Kotlin talks inside companies', where: 'PremedIT and AXA', when: '2019' },
+  ] as { logo?: string, icon?: string, name: string, where: string, when: string }[],
+  clients: { pick: 'Your client', any: 'Any client', address: 'Give this address to your client. No account, nothing to install.', command: 'One command in your terminal.', file: 'Add this to', copy: 'Copy' },
+  brief: {
+    title: 'You are hiring? Here is the essential', text: 'Thirty seconds, nothing to click.', stack: 'Used in production or on a published project', match: 'Compare with your job', copy: 'Copy this summary', full: 'Full résumé',
+    facts: [{ name: 'Role', value: 'Tech lead: people, architecture, agents' }, { name: 'Experience', value: 'Eight years, from retail to blockchain' }, { name: 'Based in', value: 'Lille, France' }, { name: 'Languages', value: 'French (native), English (upper intermediate)' }],
+    proofs: [{ value: '4', name: 'business domains: payments, blockchain, orders, prices' }, { value: '188', name: 'pull requests merged in the open at Massa' }, { value: '8,000+', name: 'automated tests on RetroBoard, my own product' }],
+  },
+  explore: {
+    nav: 'For you', title: 'Go inside', text: 'What I know, what I bet on for 2027, and what I read. Open a door.',
+    groups: [
+      { name: 'You are hiring', icon: 'i-lucide-user-round-search', list: [{ to: '#brief', name: 'My career in 30 seconds' }, { to: '#match', name: 'Compare with your job description' }, { to: 'experience/', name: 'Full résumé, ready to print' }, { to: 'about/', name: 'Who I am' }] },
+      { name: 'You have a project', icon: 'i-lucide-target', list: [{ to: '#services', name: 'Find what would help' }, { to: 'software-factory/', name: 'Software factory, step by step' }, { to: 'agents/', name: 'AI agents: when, and when not' }, { to: 'mind/', name: 'Describe a need, see the skills' }, { to: 'hello/', name: 'Write to me' }] },
+      { name: 'You build software', icon: 'i-lucide-code-xml', list: [{ to: 'radar/', name: 'Tech radar 2027' }, { to: 'library/', name: 'My library in 3D' }, { to: 'projects/', name: 'Open source projects' }, { to: 'gists/', name: 'Gists' }, { to: '/homelab/', name: 'Homelab' }, { to: 'uses/', name: 'My tools' }, { to: 'connect/', name: 'Connect your agent' }] },
+    ],
+    list: [
+      { to: 'mind/', art: 'mind', icon: 'i-lucide-brain', name: 'Inside my mind', text: 'Eight years, wired together. Write what you need and watch the neurons light up.' },
+      { to: 'radar/', art: 'radar', icon: 'i-lucide-radar', name: 'Tech radar 2027', text: 'What I adopt, what I try, and what I am wary of.' },
+      { to: 'library/', art: 'books', icon: 'i-lucide-library', name: 'My library', text: 'The books behind my decisions, on a 3D shelf.' },
+      { to: 'connect/', icon: 'i-lucide-plug', name: 'Connect your agent', text: 'This site is also an MCP server.' },
+      { to: 'projects/', icon: 'i-lucide-boxes', name: 'Projects', text: 'Open source you can run today.' },
+      { to: 'gists/', icon: 'i-lucide-code-xml', name: 'Gists', text: 'Short pieces of code I reuse.' },
+      { to: '/homelab/', icon: 'i-lucide-server', name: 'Homelab', text: 'The servers I run at home.' },
+      { to: 'uses/', icon: 'i-lucide-laptop', name: 'Uses', text: 'My hardware and software.' },
+      { to: 'about/', icon: 'i-lucide-user-round', name: 'About', text: 'Who I am, in one page.' },
+    ] as { to: string, art?: 'mind' | 'radar' | 'books', icon: string, name: string, text: string }[],
+  },
   offersTitle: 'What I can do for your team',
   offers: [
     { art: 'audit', name: 'See clearly', text: 'An outside look, with evidence and a short list of what to do first.', list: [
@@ -163,7 +212,7 @@ const en = {
   ctaTitle: 'A project to lead, or agents to put to work?', ctaText: 'Tell me what your team works on and what you want to change.', contact: 'Write to me',
   notFound: 'This page does not exist', notFoundText: 'The link may be old. The home page and the blog list everything on this site.', home: 'Home',
   license: 'Articles are under CC BY-SA 4.0', skip: 'Skip to content',
-  nav: { 'experience': 'Journey', 'work-with-me': 'Work with me', 'software-factory': 'Software factory', 'agents': 'AI agents', 'projects': 'Projects', 'blog': 'Blog' }, connectNav: 'Connect your agent', about: 'About', radarNav: 'Tech radar', gists: 'Gists', print: 'Print or save as PDF', uses: 'Uses', homelab: 'Homelab',
+  nav: { 'experience': 'Journey', 'work-with-me': 'Work with me', 'mind': 'My mind', 'library': 'Library', 'blog': 'Blog' }, factoryNav: 'Software factory', print: 'Print or save as PDF',
   search: 'Search', searchHint: 'Search articles, projects, gists', noResult: 'Nothing matches these words.', diagram: 'Diagram', diagramSource: 'Show the source', diagramHide: 'Hide the source', diagramStop: 'Pause', diagramPlay: 'Animate', otherLang: 'Français',
   steps: { title: 'Versions of this code', next: 'Next change', again: 'From the start' },
   copy: 'Copy as Markdown', copied: 'Copied', view: 'Open the Markdown', askClaude: 'Ask Claude about it', askChatgpt: 'Ask ChatGPT about it', forAgent: 'For your agent',
@@ -180,25 +229,29 @@ const en = {
 }
 
 const fr: typeof en = {
-  tagline: 'Tech lead, du besoin à la production, avec des agents IA',
+  role: "Tech Lead boosté à l'IA",
+  tagline: "Tech Lead boosté à l'IA, du besoin à la production",
   headline: ['Bâtir', "l'essentiel", "avec l'IA."],
-  intro: "Moncef Aoudia, tech lead à Lille. Tout part du besoin de vos clients. Viennent ensuite le système le plus simple qui y répond, et la juste part d'IA pour le construire et le faire tourner.",
+  intro: "Moncef AOUDIA, tech lead boosté à l'IA, à Lille. Tout part du besoin de vos clients. Viennent ensuite le système le plus simple qui y répond, et la juste part d'IA pour le construire et le faire tourner.",
   seeWork: 'Comment je peux aider', watch: 'Voir un agent utiliser ce site',
   look: {
     title: 'Apparence du site', material: 'Matière', materials: { glass: 'Verre', soft: 'Relief', matte: 'Mat' },
-    hour: 'Heure', hue: 'Couleur', depth: 'Épaisseur', round: 'Angles', energy: 'Mouvement', still: 'Immobile', surprise: 'Surprenez-moi',
+    hour: 'Heure', hue: 'Couleur', depth: 'Épaisseur', energy: 'Mouvement', still: 'Immobile', surprise: 'Surprenez-moi',
     presets: { day: 'Jour', dawn: 'Aube', dusk: 'Crépuscule', night: 'Nuit', clay: 'Argile', paper: 'Papier' },
   },
-  avatar: { alt: 'Portrait de Moncef Aoudia' },
+  avatar: { alt: 'Portrait de Moncef AOUDIA', split: 'Déplacer la limite entre la personne et l\'agent', steps: ['Ticket', 'Spec', 'Code', 'Tests', 'Relecture', 'Livraison'], shipped: 'Livraison', alone: '0 intervention humaine' },
   strengths: {
-    title: 'Les agents écrivent le code. Le plus dur reste humain', text: "Savoir quoi construire, choisir, tenir la production et embarquer les gens : c'est là qu'un tech lead fait la différence en 2027.",
+    title: 'Une personne, tout le cycle',
+    text: 'La technique est une casquette sur sept. La valeur pour une entreprise, c\'est de porter la bonne au bon moment, de la première idée jusqu\'aux leçons de la production.',
+    cycle: 'Le cycle', person: 'Ce qu\'apporte une personne', agent: 'Ce que prennent les agents', gain: 'Ce que l\'entreprise y gagne', people: 'Au-delà du code', pause: 'Mettre le cycle en pause', play: 'Lancer le cycle',
     list: [
-      { icon: 'i-lucide-target', name: 'Partir du besoin', text: 'La première question : que doit-il changer pour vos clients ? La technologie vient en dernier.', proof: 'Douze façons de travailler ensemble', to: 'work-with-me/' },
-      { icon: 'i-lucide-signpost', name: 'Prendre des décisions', text: "Un choix clair, fait avec l'équipe, écrit avec ses raisons, et révisé quand les faits changent.", proof: 'Plus de 50 décisions publiées', to: 'https://github.com/maoudia/RetroBoard/tree/main/docs/adr' },
-      { icon: 'i-lucide-shield-check', name: 'Tenir des systèmes sensibles', text: "Paiements, prix, commandes, blockchain conçue pour des milliers de nœuds : des systèmes distribués où une panne se voit tout de suite.", proof: 'Huit ans de missions', to: 'experience/' },
-      { icon: 'i-lucide-feather', name: 'Rester simple', text: "Une architecture à la mesure du problème et du budget. Parfois, c'est acheter, attendre, ou dix lignes sans IA.", proof: "Quand se passer d'un agent", to: 'agents/' },
-      { icon: 'i-lucide-route', name: "Aller jusqu'au bout", text: "Processus, sécurité, livraison, supervision, incidents : tout ce travail autour du code qui décide si un produit vit.", proof: 'Un pipeline pour le code des agents', to: '/fr/blog/un-pipeline-pour-le-code-des-agents/' },
-      { icon: 'i-lucide-users-round', name: 'Mener des humains', text: "Accompagnement, relectures, rétrospectives et présentations. Une bonne équipe finit par ne plus avoir besoin de son lead pour tout.", proof: 'Une formation gratuite en sept ateliers', to: 'https://maoudia.github.io/la-brigade-du-code/' },
+      { icon: 'i-lucide-ear', step: 'Comprendre', name: 'Écoute', text: 'La première question : que doit-il changer pour les clients ? La technologie vient en dernier.', agent: 'Ils lisent les tickets, repèrent ce qui manque et posent les questions oubliées.', gain: 'Pas de budget dépensé pour une fonction dont personne ne voulait.', proof: 'Des offres affichées pendant que le client est encore sur la page', to: 'experience/#nordnet' },
+      { icon: 'i-lucide-lightbulb', step: 'Imaginer', name: 'Créativité', text: 'Plusieurs réponses au besoin, et la plus simple essayée en premier, devant des utilisateurs.', agent: 'Ils transforment chaque idée en prototype que l\'on peut toucher.', gain: 'Des choix faits sur du concret, pas sur des diapositives.', proof: 'Un tableau de rétrospective où les agents participent', to: 'https://retroboard.maoudia.com' },
+      { icon: 'i-lucide-signpost', step: 'Décider', name: 'Leadership', text: 'Un choix clair, fait avec l\'équipe, écrit avec ses raisons, et révisé quand les faits changent.', agent: 'Ils cherchent les décisions passées, les risques et les contradictions.', gain: 'Le même débat ne revient pas tous les mois.', proof: '55 décisions publiées', to: 'https://github.com/maoudia/RetroBoard/tree/main/docs/adr' },
+      { icon: 'i-lucide-refresh-cw', step: 'Construire', name: 'Agilité', text: 'De petits lots, un besoin revu souvent, une limite au travail en cours, et des rétrospectives qui changent quelque chose.', agent: 'Ils écrivent le code et ses tests, à partir d\'une spécification relue.', gain: 'Du concret sort souvent, et le plan peut changer.', proof: '175 changements, chacun avec sa spécification', to: 'software-factory/' },
+      { icon: 'i-lucide-scaling', step: 'Passer à l\'échelle', name: 'Scalabilité', text: 'La charge mesurée avant que les clients ne la sentent, des limites claires, deux régions quand le métier en a besoin.', agent: 'Ils écrivent les tests de charge et lisent les traces.', gain: 'Grandir sans tout réécrire, avec une facture cloud que chacun comprend.', proof: 'Un réseau fait pour des milliers de nœuds', to: 'experience/#massa' },
+      { icon: 'i-lucide-search-check', step: 'Résoudre', name: 'Résolution de problèmes', text: 'Rester calme, reproduire, isoler, puis corriger la cause et pas le symptôme.', agent: 'Ils parcourent les journaux et l\'historique, et proposent des pistes à vérifier.', gain: 'Des incidents plus courts, et chacun une seule fois.', proof: 'Une supervision qui voit les problèmes avant les utilisateurs', to: 'experience/#retail' },
+      { icon: 'i-lucide-users-round', step: 'Transmettre', name: 'Pédagogie', text: 'Accompagnement, relectures, présentations. Une bonne équipe finit par ne plus avoir besoin de son lead pour tout.', agent: 'Ils appliquent chaque jour les skills et les règles partagés de l\'équipe.', gain: 'Le savoir reste quand une personne s\'en va.', proof: 'Un cours gratuit en sept ateliers', to: 'https://maoudia.github.io/la-brigade-du-code/' },
     ],
   },
   games: { title: 'Huit ans de systèmes, à essayer', text: 'Prix, paiements, crypto, commandes : bougez quelque chose, cassez quelque chose, et voyez ce qui rend un tel système fiable.', list: [{ label: 'Systèmes', value: 'labs' }, { label: "L'usine", value: 'factory' }, { label: 'La route', value: 'road' }], again: 'Rejouer' },
@@ -239,10 +292,11 @@ const fr: typeof en = {
     views: [{ label: 'Bibliothèque', value: 'shelf' }, { label: 'Constellations', value: 'galaxy' }, { label: 'ADN', value: 'helix' }],
   },
   mind: {
-    nav: 'Dans ma tête', enter: 'Explorer ce qu\'il y a dans ma tête', label: 'De quoi avez-vous besoin ?', go: 'Allumer', hint: 'Glissez pour tourner. Touchez un neurone, ou écrivez votre besoin.', again: 'Effacer',
-    ideas: ['Des prix qui changent sans coupure, avec Kafka', 'Des agents MCP fiables pour mon équipe', 'Accompagner une équipe sur des services Java critiques'],
-    lobes: { code: 'Langages et frameworks', data: 'Données et messages', platform: 'Plateformes et exploitation', agents: 'Agents et IA', people: 'Humain et méthode' }, neurons: 'neurones s\'allument', none: 'Aucun neurone ne répond à ces mots. Nommez une technologie ou une qualité.',
-    missing: 'Absent de ce site', seen: 'Appris chez', wired: 'Relié à', contact: 'Préparer un message sur ce besoin', all: 'Tous les neurones, en liste', roles: 'Les rôles, dans l\'ordre', source: 'Chaque lien vient d\'un rôle publié sur ce site. Les durées sont celles des rôles.',
+    label: 'De quoi avez-vous besoin ?', go: 'Allumer', hint: 'Glissez pour tourner, pincez ou utilisez + pour zoomer. Touchez un neurone, ou écrivez votre besoin.', zoomIn: 'Zoomer', zoomOut: 'Dézoomer', fit: 'Voir tout le cerveau', full: 'Plein écran', leave: 'Quitter le plein écran', areas: 'Parties du cerveau', tools: 'Outils', again: 'Effacer',
+    ideas: ['Livrer de la valeur sans arrêter le métier', 'Accompagner des développeurs dans une équipe agile', 'Des agents MCP fiables pour mon équipe'],
+    lobes: { code: 'Langages et frameworks', data: 'Données et messages', platform: 'Plateformes et exploitation', agents: 'Agents et IA', value: 'Valeur livrée', people: 'Humain', agile: 'Agilité et livraison' },
+    about: { value: 'Partir de ce qui doit changer pour le client, le livrer, et vérifier que ça marche.', people: 'Une bonne équipe finit par ne plus avoir besoin de son lead pour tout.', agile: 'De petits pas, des retours rapides, des spécifications écrites et des livraisons sans intervention.', agents: 'Les agents portent le travail. Les personnes gardent le besoin et les règles.', code: 'Le langage suit le problème, et l\'équipe qui le maintiendra.', data: 'Des données qui arrivent une fois, dans l\'ordre, et qu\'on retrouve.', platform: 'Ce qui se passe après la livraison compte autant que la livraison.' }, neurons: 'neurones s\'allument', none: 'Aucun neurone ne répond à ces mots. Nommez une technologie ou une qualité.',
+    missing: 'Absent de ce site', contact: 'Préparer un message sur ce besoin', all: 'Tous les neurones, en liste', roles: 'Les rôles, dans l\'ordre', source: 'Chaque lien vient d\'un rôle publié sur ce site. Les durées sont celles des rôles.',
   },
   radar: { all: 'Tout', see: 'Voir où ça sert', filter: 'Sujets', none: 'Rien sur ce sujet ici.' },
   guide: {
@@ -262,7 +316,7 @@ const fr: typeof en = {
   hello: {
     title: 'Prenez contact', text: "Trois lignes suffisent. Elles restent dans votre navigateur jusqu'à ce que vous envoyiez le message vous-même.", drafted: "Votre agent a préparé ce message. Lisez-le et changez ce que vous voulez : rien n'a été envoyé.",
     need: 'Que voulez-vous changer ?', who: 'Pour qui ?', success: 'Comment saurez-vous que ça marche ?', hints: ['Nos mises à jour de prix prennent deux jours et les clients le voient.', 'Quarante responsables de magasin.', "Une mise à jour prend une heure, sans plus d'erreurs qu'aujourd'hui."],
-    message: 'Votre message', copy: 'Copier le message', copied: 'Copié. Collez-le sur LinkedIn', open: 'Ouvrir LinkedIn', opening: 'Bonjour Moncef,',
+    message: 'Votre message', copy: 'Copier le message', copied: 'Copié. Collez-le sur LinkedIn', open: 'Ouvrir LinkedIn', opening: 'Bonjour,',
   },
   tour: {
     title: 'Un agent visite ce site', request: "Quelqu'un a demandé : qui peut nous aider à ouvrir nos systèmes aux agents ?", note: 'Une visite écrite à l\'avance, avec les vrais outils du site. Échap pour arrêter.',
@@ -289,7 +343,7 @@ const fr: typeof en = {
   },
   connectTitle: 'Venez avec votre agent', connectLink: 'Le connecter',
   connect: [
-    { icon: 'i-lucide-plug', name: 'Serveur MCP', text: 'Cherchez dans ce site, lisez-le et comparez une offre à mon parcours, depuis Claude Code ou tout client MCP. Rien à installer.' },
+    { icon: 'i-lucide-plug', name: 'Serveur MCP', text: 'Cherchez dans ce site, lisez-le et comparez une offre à mon parcours, depuis tout client MCP. Rien à installer.' },
     { icon: 'i-lucide-book-open-check', name: 'Un skill à emporter', text: 'Mes règles pour les outils MCP, dans un skill que votre agent charge quand il en écrit ou en relit.' },
     { icon: 'i-lucide-bot', name: 'Agents du navigateur', text: 'Des outils WebMCP sur chaque page, et une version Markdown de tout, à la même adresse.' },
   ],
@@ -315,6 +369,49 @@ const fr: typeof en = {
       ],
     },
   },
+  finder: {
+    ask: 'Laquelle de ces phrases vous ressemble ?', answer: 'Ce qui aide', write: 'Écrire à ce sujet', how: 'Comment ça se passe',
+    list: [
+      { icon: 'i-lucide-siren', say: 'Les incidents reviennent, et la facture cloud monte', name: 'Performance, fiabilité et coûts', get: ['Des mesures sous charge, du navigateur à la base de données', 'Une relecture des derniers incidents, des alertes et de la reprise après une panne', "Ce que coûte chaque partie, et ce qu'on peut éteindre"], keep: 'Vous repartez avec une liste de corrections, triées par effet et par effort.' },
+      { icon: 'i-lucide-layers', say: "Un vieux système nous freine, et il ne peut pas s'arrêter", name: "Modernisation d'un code critique", get: ['Une partie à la fois, sous tests', 'On commence par ce qui change le plus', 'Les nouveautés continuent de sortir pendant ce temps'], keep: 'Pas de grande bascule en une nuit.' },
+      { icon: 'i-lucide-plug', say: 'On veut ouvrir nos outils aux agents, sans risque', name: 'Serveurs MCP', get: ['Quelques outils, chacun avec un but clair', "Des règles d'accès, et l'accord d'une personne pour chaque changement qui compte", 'Des tests, et un journal de ce que les agents ont fait'], keep: 'Dans le langage que votre équipe maintient déjà : Java, Kotlin, TypeScript ou Rust.' },
+      { icon: 'i-lucide-factory', say: "Chacun utilise l'IA dans son coin, avec des résultats inégaux", name: "Mise en place d'une software factory", get: ['Le développement guidé par les spécifications, essayé sur un vrai ticket', "Des contrôles qui arrêtent un mauvais changement avant qu'une personne ait à le lire", 'Une livraison à la mesure du risque : validée, ou automatique quand c\'est sûr'], keep: 'Dans votre dépôt, avec vos outils, par vos pull requests.' },
+      { icon: 'i-lucide-compass', say: 'Un projet démarre, et personne ne tient la technique', name: 'Architecture et tech lead', get: ['Une solution conçue avec vous, et chaque grande décision écrite avec ses raisons', "Ce qu'on construit, ce qu'on achète, ce qu'on laisse de côté", 'Relectures, accompagnement, tests, livraison et supervision'], keep: "Jusqu'à la production, et pendant les premiers incidents." },
+      { icon: 'i-lucide-messages-square', say: "On entend dix promesses sur l'IA chaque semaine", name: 'Conseil aux décideurs', get: ['Ce qui est réel, et ce qui ne l\'est pas encore', "Ce qu'il faut acheter, construire ou attendre", "Les cas où la bonne réponse est de se passer d'IA"], keep: 'Des mots simples, pour les personnes qui signent le budget.' },
+    ],
+    path: [{ name: 'Un échange', text: 'Assez pour savoir si je suis la bonne personne.' }, { name: 'Une question écrite', text: 'Et un périmètre sur lequel on est d\'accord.' }, { name: 'Le travail', text: 'Dans votre équipe, avec un point régulier.' }, { name: 'Un résultat vérifiable', text: 'Vous gardez tout, sans dépendre de moi.' }],
+  },
+  education: [
+    { logo: 'lille', name: 'Master en informatique, E-Services', where: 'Université de Lille, mention bien', when: '2017 à 2018' },
+    { icon: 'i-lucide-graduation-cap', name: 'Licence en informatique', where: "Université du Littoral Côte d'Opale, Calais", when: '2014 à 2015' },
+    { icon: 'i-lucide-mic', name: 'DevFest Lille', where: 'Membre du comité de sélection des conférences', when: '2024' },
+    { icon: 'i-lucide-presentation', name: 'Présentations de Kotlin en entreprise', where: 'PremedIT et AXA', when: '2019' },
+  ],
+  clients: { pick: 'Votre client', any: 'Tout client', address: 'Donnez cette adresse à votre client. Pas de compte, rien à installer.', command: 'Une commande dans votre terminal.', file: 'À ajouter dans', copy: 'Copier' },
+  brief: {
+    title: "Vous recrutez ? Voici l'essentiel", text: 'Trente secondes, sans rien ouvrir.', stack: 'Utilisé en production ou sur un projet publié', match: 'Comparer avec votre offre', copy: 'Copier ce résumé', full: 'CV complet',
+    facts: [{ name: 'Rôle', value: 'Tech lead : équipe, architecture, agents' }, { name: 'Expérience', value: 'Huit ans, de la distribution à la blockchain' }, { name: 'Basé à', value: 'Lille, France' }, { name: 'Langues', value: 'Français (langue maternelle), anglais (intermédiaire supérieur)' }],
+    proofs: [{ value: '4', name: 'domaines métier : paiements, blockchain, commandes, prix' }, { value: '188', name: 'pull requests fusionnées en public chez Massa' }, { value: '8 000+', name: 'tests automatisés sur RetroBoard, mon produit' }],
+  },
+  explore: {
+    nav: 'Pour vous', title: "Entrez à l'intérieur", text: 'Ce que je sais, ce sur quoi je parie pour 2027, et ce que je lis. Poussez une porte.',
+    groups: [
+      { name: 'Vous recrutez', icon: 'i-lucide-user-round-search', list: [{ to: '#brief', name: 'Mon parcours en 30 secondes' }, { to: '#match', name: 'Comparer avec votre offre' }, { to: 'experience/', name: 'CV complet, prêt à imprimer' }, { to: 'about/', name: 'Qui je suis' }] },
+      { name: 'Vous avez un projet', icon: 'i-lucide-target', list: [{ to: '#services', name: 'Trouver ce qui vous aide' }, { to: 'software-factory/', name: 'La software factory, pas à pas' }, { to: 'agents/', name: "Agents IA : quand, et quand s'en passer" }, { to: 'mind/', name: 'Décrire un besoin, voir les compétences' }, { to: 'hello/', name: "M'écrire" }] },
+      { name: 'Vous développez', icon: 'i-lucide-code-xml', list: [{ to: 'radar/', name: 'Tech radar 2027' }, { to: 'library/', name: 'Ma bibliothèque en 3D' }, { to: 'projects/', name: 'Projets open source' }, { to: 'gists/', name: 'Gists' }, { to: '/homelab/', name: 'Homelab' }, { to: 'uses/', name: 'Mes outils' }, { to: 'connect/', name: 'Connecter votre agent' }] },
+    ],
+    list: [
+      { to: 'mind/', art: 'mind', icon: 'i-lucide-brain', name: 'Dans ma tête', text: "Huit ans d'expérience, reliés entre eux. Écrivez votre besoin et regardez les neurones s'allumer." },
+      { to: 'radar/', art: 'radar', icon: 'i-lucide-radar', name: 'Tech radar 2027', text: "Ce que j'adopte, ce que j'essaie, et ce dont je me méfie." },
+      { to: 'library/', art: 'books', icon: 'i-lucide-library', name: 'Ma bibliothèque', text: 'Les livres derrière mes décisions, sur une étagère en 3D.' },
+      { to: 'connect/', icon: 'i-lucide-plug', name: 'Connecter votre agent', text: 'Ce site est aussi un serveur MCP.' },
+      { to: 'projects/', icon: 'i-lucide-boxes', name: 'Projets', text: "De l'open source à essayer aujourd'hui." },
+      { to: 'gists/', icon: 'i-lucide-code-xml', name: 'Gists', text: 'De courts morceaux de code que je réutilise.' },
+      { to: '/homelab/', icon: 'i-lucide-server', name: 'Homelab', text: 'Les serveurs que je fais tourner chez moi.' },
+      { to: 'uses/', icon: 'i-lucide-laptop', name: 'Usages', text: 'Mon matériel et mes logiciels.' },
+      { to: 'about/', icon: 'i-lucide-user-round', name: 'À propos', text: 'Qui je suis, en une page.' },
+    ],
+  },
   offersTitle: 'Ce que je peux faire pour votre équipe',
   offers: [
     { art: 'audit', name: 'Y voir clair', text: "Un regard extérieur, avec des preuves et une courte liste de ce qu'il faut faire en premier.", list: [
@@ -338,7 +435,7 @@ const fr: typeof en = {
   ctaTitle: 'Un projet à mener, ou des agents à mettre au travail ?', ctaText: 'Dites-moi sur quoi travaille votre équipe et ce que vous voulez changer.', contact: 'Écrivez-moi',
   notFound: "Cette page n'existe pas", notFoundText: "Le lien est peut-être ancien. L'accueil et le blog donnent accès à tout le site.", home: 'Accueil',
   license: 'Articles sous licence CC BY-SA 4.0', skip: 'Aller au contenu',
-  nav: { 'experience': 'Parcours', 'work-with-me': 'Travailler ensemble', 'software-factory': 'Software factory', 'agents': 'Agents IA', 'projects': 'Projets', 'blog': 'Blog' }, connectNav: 'Connecter votre agent', about: 'À propos', radarNav: 'Tech radar', gists: 'Gists', print: 'Imprimer ou enregistrer en PDF', uses: 'Usages', homelab: 'Homelab',
+  nav: { 'experience': 'Parcours', 'work-with-me': 'Travailler ensemble', 'mind': 'Dans ma tête', 'library': 'Bibliothèque', 'blog': 'Blog' }, factoryNav: 'Software factory', print: 'Imprimer ou enregistrer en PDF',
   search: 'Rechercher', searchHint: 'Chercher un article, un projet, un gist', noResult: 'Rien ne correspond à ces mots.', diagram: 'Schéma', diagramSource: 'Voir la source', diagramHide: 'Masquer la source', diagramStop: 'Figer', diagramPlay: 'Animer', otherLang: 'English',
   steps: { title: 'Versions de ce code', next: 'Changement suivant', again: 'Revenir au début' },
   copy: 'Copier en Markdown', copied: 'Copié', view: 'Ouvrir le Markdown', askClaude: 'Demander à Claude', askChatgpt: 'Demander à ChatGPT', forAgent: 'Pour votre agent',

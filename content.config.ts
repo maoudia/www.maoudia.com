@@ -25,8 +25,8 @@ export default defineContentConfig({
         end: z.string().optional(),
         /** What stands on the island of this role in the game. */
         world: z.enum(['fiber', 'chain', 'store', 'team', 'board']),
-        /** What the role taught, in the words of a client. Shown in the first game and in the list of roles. */
-        brings: z.array(z.string()),
+        /** What the role taught, in the words of a client, with its part of the brain and one sentence of proof. */
+        brings: z.array(z.object({ name: z.string(), lobe: z.enum(['value', 'people', 'agile', 'agents', 'code', 'data', 'platform']), proof: z.string() })),
         stack: z.array(z.string()),
         summary: z.string(),
         rawbody: z.string(),

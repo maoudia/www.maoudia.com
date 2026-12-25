@@ -1,8 +1,8 @@
 interface Seo { title: string, description: string, other?: string, og?: string, home?: boolean, article?: { date: string, updated?: string, tags: string[] }, markdown?: boolean }
 
 const person = {
-  '@type': 'Person', '@id': `${site.url}/#moncef`, name: 'Moncef Aoudia', url: `${site.url}/`, image: `${site.url}/images/favicons/icon-512.png`,
-  jobTitle: 'Tech lead', address: { '@type': 'PostalAddress', addressLocality: 'Lille', addressCountry: 'FR' },
+  '@type': 'Person', '@id': `${site.url}/#moncef`, name: 'Moncef AOUDIA', url: `${site.url}/`, image: `${site.url}/images/favicons/icon-512.png`,
+  jobTitle: text.en.role, address: { '@type': 'PostalAddress', addressLocality: 'Lille', addressCountry: 'FR' },
   knowsAbout: ['AI agents', 'Model Context Protocol', 'Software architecture', 'Java', 'Kotlin', 'Rust', 'Spring Boot', 'Quarkus', 'Kubernetes'],
   sameAs: [site.github, site.linkedin, ...site.profiles],
 }
@@ -14,11 +14,11 @@ export function usePageSeo({ title, description, other, og = 'home', home, artic
   const url = site.url + path
   const image = `${site.url}/og/${og}.png`
   useSeoMeta({
-    title: home ? `Moncef Aoudia | ${t.value.tagline}` : `${title} | Moncef Aoudia`,
+    title: home ? `Moncef AOUDIA | ${t.value.tagline}` : `${title} | Moncef AOUDIA`,
     description,
     // Giscus finds the discussion of an article by its og:title: keep it equal to the title.
     ogTitle: title, ogDescription: description, ogUrl: url, ogImage: image, ogImageWidth: 1200, ogImageHeight: 630,
-    ogType: article ? 'article' : 'website', ogSiteName: 'Moncef Aoudia', ogLocale: lang.value === 'fr' ? 'fr_FR' : 'en_US',
+    ogType: article ? 'article' : 'website', ogSiteName: 'Moncef AOUDIA', ogLocale: lang.value === 'fr' ? 'fr_FR' : 'en_US',
     twitterCard: 'summary_large_image', twitterCreator: '@AoudiaMoncef',
   })
   const data = article
@@ -30,7 +30,7 @@ export function usePageSeo({ title, description, other, og = 'home', home, artic
       { rel: 'canonical', href: url },
       ...(other ? [path, other].map((href) => ({ rel: 'alternate' as const, hreflang: langOf(href), href: site.url + href })) : []),
       ...(markdown ? [{ rel: 'alternate' as const, type: 'text/markdown', href: rawOf(path) }] : []),
-      { rel: 'alternate', type: 'application/rss+xml', href: lang.value === 'fr' ? '/fr/index.xml' : '/index.xml', title: 'Moncef Aoudia' },
+      { rel: 'alternate', type: 'application/rss+xml', href: lang.value === 'fr' ? '/fr/index.xml' : '/index.xml', title: 'Moncef AOUDIA' },
     ],
     script: data ? [{ type: 'application/ld+json', innerHTML: JSON.stringify({ '@context': 'https://schema.org', ...data }) }] : [],
   })

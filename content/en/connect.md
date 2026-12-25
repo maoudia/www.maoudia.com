@@ -6,13 +6,10 @@ translation: "/fr/connect/"
 
 ## Add the MCP server
 
-Your agent can compare a job with my career, search this site and read any page. The server only reads, asks for no account and keeps nothing. With Claude Code:
+Your agent can compare a job with my career, search this site and read any page. The server only reads, asks for no account and keeps nothing.
 
-```bash
-claude mcp add --transport http moncef https://www.maoudia.com/mcp
-```
-
-With another client, give it the address `https://www.maoudia.com/mcp`.
+::connect-agent
+::
 
 | Tool | What it does |
 |---|---|
@@ -25,19 +22,21 @@ With another client, give it the address `https://www.maoudia.com/mcp`.
 
 Two ready-made requests come with it: `check_fit` for a job, and `choose_way_of_working` for a task.
 
-Then ask: "Here is a job description. Is Moncef a good fit, and what is missing?"
+Then ask: "Here is a job description. Is Moncef AOUDIA a good fit, and what is missing?"
 
 It speaks the 2026 version of the protocol, where each request stands alone, and the earlier versions that start with a handshake.
 
 ## Take the skill home
 
-`design-mcp-tools` gives your agent my rules for MCP tools. It loads them when it creates or reviews one. With Claude Code:
+`design-mcp-tools` gives your agent my rules for MCP tools. It loads them when it creates or reviews one. Most agents read skills from a shared folder:
 
 ```bash
-mkdir -p ~/.claude/skills/design-mcp-tools
-curl -o ~/.claude/skills/design-mcp-tools/SKILL.md \
+mkdir -p ~/.agents/skills/design-mcp-tools
+curl -o ~/.agents/skills/design-mcp-tools/SKILL.md \
   https://www.maoudia.com/.well-known/agent-skills/design-mcp-tools/SKILL.md
 ```
+
+Claude Code reads `~/.claude/skills` instead: use that folder in both lines.
 
 Then ask: "Review the tools of this MCP server."
 

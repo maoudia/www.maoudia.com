@@ -1,6 +1,6 @@
 # www.maoudia.com
 
-Personal site of Moncef Aoudia: Nuxt 4 (static), Nuxt UI, Nuxt Content, three.js, two functions on Cloudflare Pages.
+Personal site of Moncef AOUDIA: Nuxt 4 (static), Nuxt UI, Nuxt Content, three.js, two functions on Cloudflare Pages.
 
 Before you change a text, a page, a scene or a tool, read `.claude/skills/grow-website/SKILL.md`. It holds the decisions behind the site.
 

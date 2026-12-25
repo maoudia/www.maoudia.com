@@ -23,7 +23,7 @@ async function show(value: boolean, event: MouseEvent) {
       class="relative flex cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-primary"
       :class="agent === value ? 'text-highlighted' : 'text-toned hover:text-highlighted'" @click="show(value, $event)">
       <UIcon :name="value ? 'i-lucide-bot' : 'i-lucide-user-round'" class="size-4" :class="value ? 'text-(--agent)' : 'text-(--person)'" />
-      {{ value ? t.agent : t.human }}
+      <span class="max-sm:sr-only">{{ value ? t.agent : t.human }}</span>
     </button>
   </div>
 </template>

@@ -3,7 +3,7 @@ export default defineEventHandler(async (event) => {
   const t = text.en
   setHeader(event, 'content-type', 'text/plain; charset=utf-8')
   const line = (page: (typeof pages)[number]) => `- [${page.title}](${site.url}${rawOf(page.path)}): ${page.date ? `${page.date}. ` : ''}${page.description}`
-  return `# Moncef Aoudia
+  return `# Moncef AOUDIA
 
 > ${t.headline.join(' ')}
 
@@ -25,7 +25,7 @@ ${t.offers.map((offer) => `- ${offer.name}: ${offer.list.map((one) => one.name).
 ## Contact
 
 - [Prepare a message](${site.url}/hello/): a page that helps a person write their first message. An agent can fill it with prepare_intro.
-- [Write to Moncef](${contact})
+- [Write to Moncef AOUDIA](${contact})
 - [GitHub](${site.github})
 
 ## Pages

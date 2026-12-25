@@ -8,7 +8,7 @@ const d = computed(() => t.value.journey)
 const years = (role: RolePage) => { const [a, b] = [role.start.slice(0, 4), role.end?.slice(0, 4)]; return !b ? `${new Intl.DateTimeFormat(lang.value === 'fr' ? 'fr-FR' : 'en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${role.start}-01`))} →` : a === b ? a : `${a} – ${b}` }
 const stops = computed(() => [
   { id: 'start', title: d.value.start, years: d.value.start, world: 'start' as const, gems: [] },
-  ...(roles.value ?? []).map((role) => ({ id: roleId(role.path), title: role.title, years: years(role), world: role.world, gems: role.brings })),
+  ...(roles.value ?? []).map((role) => ({ id: roleId(role.path), title: role.title, years: years(role), world: role.world, gems: role.brings.map((one) => one.name) })),
   { id: 'next', title: d.value.next, years: d.value.next, world: 'gate' as const, gems: [] },
 ])
 const state = ref<JourneyState>({ stop: 0, collected: [], helpers: false, atGate: false, done: false, progress: 0 })
@@ -133,8 +133,8 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: 
 .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .intro { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: clamp(1rem, 3vw, 2.25rem); }
 .hud { position: absolute; z-index: 2; }
-.rail { left: 50%; bottom: 0.9rem; translate: -50% 0; display: flex; border-radius: calc(var(--round) * 1.6rem); padding: 0.3rem; max-width: calc(100% - 1.5rem); }
-.rail button { display: flex; align-items: center; gap: 0.45rem; padding: 0.45rem 0.7rem; min-height: 2.25rem; min-width: 2.25rem; justify-content: center; font-size: 0.8125rem; white-space: nowrap; color: var(--ui-text-toned); border-radius: calc(var(--round) * 1.3rem); cursor: pointer; }
+.rail { left: 50%; bottom: 0.9rem; translate: -50% 0; display: flex; border-radius: 99px; padding: 0.3rem; max-width: calc(100% - 1.5rem); }
+.rail button { display: flex; align-items: center; gap: 0.45rem; padding: 0.45rem 0.7rem; min-height: 2.25rem; min-width: 2.25rem; justify-content: center; font-size: 0.8125rem; white-space: nowrap; color: var(--ui-text-toned); border-radius: 99px; cursor: pointer; }
 .rail button[aria-current] { background: var(--ui-secondary); color: var(--ui-color-neutral-950); font-weight: 600; }
 .rail button:focus-visible { outline: 2px solid var(--ui-primary); }
 .dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; }

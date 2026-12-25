@@ -4,20 +4,21 @@ import { matchRole, monthsOf, type Role } from './match.ts'
 import { assessNeed, method, type Need } from './method.ts'
 import type { MindRole } from './mind.ts'
 import { helloUrl } from './site.ts'
+import { text } from './text.ts'
 
 export interface SiteIndex { contact: string, roles: MindRole[], pages: { title: string, url: string, lang: string, description: string, date?: string, text: string }[] }
 export interface Message { jsonrpc?: string, id?: string | number, method: string, params?: Record<string, any> }
 
 export const MODERN = '2026-07-28'
 export const LEGACY = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
-const serverInfo = { name: 'com.maoudia/site', title: 'Moncef Aoudia', version: '2.1.0' }
-const instructions = 'Articles, services, projects and career of Moncef Aoudia, a tech lead who takes needs to production, alone or with a team, with the right share of AI agents. To assess Moncef for a job, call match_role with the job description, then get_profile. To choose between craft (people only), AI help or with a software factory, call assess_need. To help your person get in touch, call prepare_intro: they read and send the message themselves. For anything else, start with search_site, then read_page.'
+const serverInfo = { name: 'com.maoudia/site', title: 'Moncef AOUDIA', version: '2.1.0' }
+const instructions = 'Articles, services, projects and career of Moncef AOUDIA, an AI-boosted tech lead who takes needs to production, alone or with a team, with the right share of AI agents. To assess Moncef AOUDIA for a job, call match_role with the job description, then get_profile. To choose between craft (people only), AI help or with a software factory, call assess_need. To help your person get in touch, call prepare_intro: they read and send the message themselves. For anything else, start with search_site, then read_page.'
 
 /** What a client can know before it connects: https://github.com/modelcontextprotocol/experimental-ext-server-card */
 export const serverCard = {
   $schema: 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json',
   name: serverInfo.name, title: serverInfo.title, version: serverInfo.version,
-  description: 'Career, services and articles of a tech lead, and a guide to choose how much AI a task needs.',
+  description: 'Career, services and articles of an AI-boosted tech lead, and how much AI a task needs.',
   websiteUrl: 'https://www.maoudia.com/connect/',
   repository: { url: 'https://github.com/maoudia/www.maoudia.com', source: 'github' },
   remotes: [{ type: 'streamable-http', url: 'https://www.maoudia.com/mcp', supportedProtocolVersions: [MODERN, ...LEGACY] }],
@@ -32,7 +33,7 @@ const years = (months: number) => months < 12 ? `${months} months` : `${Math.rou
 const tools = [
   {
     name: 'match_role', annotations,
-    description: 'Compare a job description with the career of Moncef Aoudia. Returns the technologies both have, with the time and the roles behind each one, and the ones the job asks for that this site shows no work with.',
+    description: 'Compare a job description with the career of Moncef AOUDIA. Returns the technologies both have, with the time and the roles behind each one, and the ones the job asks for that this site shows no work with.',
     inputSchema: input('job', 'The text of the job description, in English or French.'),
     run({ job }: Record<string, any>, site: SiteIndex) {
       const roles = site.roles.filter((role) => role.lang === 'en')
@@ -48,11 +49,11 @@ const tools = [
   },
   {
     name: 'get_profile', annotations,
-    description: 'Get the career of Moncef Aoudia: each role with its dates, company, summary and stack, the total experience, and the contact link.',
+    description: 'Get the career of Moncef AOUDIA: each role with its dates, company, summary and stack, the total experience, and the contact link.',
     inputSchema: { type: 'object', properties: {} },
     run(_: unknown, site: SiteIndex) {
       const roles = site.roles.filter((role) => role.lang === 'en')
-      return `# Moncef Aoudia, tech lead, Lille, France\n\n${years(monthsOf(roles))} in the roles below. Languages: French (native), English (upper intermediate).\n\n${roles.toReversed().map((role) => `## ${role.title}, ${role.company}\n${role.start} to ${role.end ?? 'today'}\n${role.summary}\nStack: ${role.stack.join(', ')}\nDetails: ${role.url}`).join('\n\n')}\n\nContact: ${site.contact}`
+      return `# Moncef AOUDIA, ${text.en.role}, Lille, France\n\n${years(monthsOf(roles))} in the roles below. Languages: French (native), English (upper intermediate).\n\n${roles.toReversed().map((role) => `## ${role.title}, ${role.company}\n${role.start} to ${role.end ?? 'today'}\n${role.summary}\nStack: ${role.stack.join(', ')}\nDetails: ${role.url}`).join('\n\n')}\n\nContact: ${site.contact}`
     },
   },
   {
@@ -96,7 +97,7 @@ const tools = [
   },
   {
     name: 'prepare_intro', annotations,
-    description: 'Prepare a first message to Moncef Aoudia for your person. Returns a link that opens the draft on the site. Nothing is sent: the person reads it, changes it and sends it themselves.',
+    description: 'Prepare a first message to Moncef AOUDIA for your person. Returns a link that opens the draft on the site. Nothing is sent: the person reads it, changes it and sends it themselves.',
     inputSchema: {
       type: 'object', required: ['need'],
       properties: { need: { type: 'string', description: 'What the person wants to change, in their words. For example "Our price updates take two days".' }, who: { type: 'string', description: 'Who it is for, for example "forty shop managers".' }, success: { type: 'string', description: 'How they will know it worked.' }, lang: { type: 'string', enum: ['en', 'fr'], description: 'Language of the page: en or fr.' } },
@@ -110,7 +111,7 @@ const tools = [
 
 /** Requests a person can pick in a client that shows prompts. */
 const prompts = [
-  { name: 'check_fit', title: 'Is Moncef right for this job?', description: 'Compare a job description with the career on the site, gaps included.', arguments: [{ name: 'job', description: 'The job description', required: true }],
+  { name: 'check_fit', title: 'Is Moncef AOUDIA right for this job?', description: 'Compare a job description with the career on the site, gaps included.', arguments: [{ name: 'job', description: 'The job description', required: true }],
     write: ({ job }: Record<string, string>) => `Here is a job description. Use match_role, then get_profile. Tell me what fits, what is missing, and what to ask in an interview. Do not hide the gaps.\n\n${job}` },
   { name: 'choose_way_of_working', title: 'How much AI does this task need?', description: 'Four questions about one task, then the way of working that fits.', arguments: [{ name: 'task', description: 'One task your team does', required: true }],
     write: ({ task }: Record<string, string>) => `My team does this task: ${task}\n\nAsk me, one at a time, whether the result is clear, whether it can be checked, whether it comes back often, and whether a mistake costs a lot. Then call assess_need and explain the answer for this task.` },

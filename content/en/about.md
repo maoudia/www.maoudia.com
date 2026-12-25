@@ -1,6 +1,6 @@
 ---
 title: "About"
-description: "I'm Moncef, a tech lead in Lille, France. I design systems, build them with teams, and put AI agents to work in them."
+description: "I'm Moncef AOUDIA, an AI-boosted tech lead in Lille, France. I design systems, build them with teams, and put AI agents to work in them."
 translation: "/fr/about/"
 ---
 
@@ -10,7 +10,7 @@ Agents now write a large part of the code of [my own product](/projects/). That 
 
 ## What I work with
 
-- **Agents**: MCP, WebMCP, Claude Code, local models
+- **Agents**: MCP, WebMCP, coding agents, local models
 - **Languages**: Java, Kotlin, Rust, TypeScript
 - **Backend**: Spring Boot, Quarkus, Reactor, Kafka, GraphQL
 - **Data**: PostgreSQL, MongoDB, Redis, Elasticsearch

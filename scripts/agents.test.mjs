@@ -120,7 +120,7 @@ test('the checker finds what is wrong', () => {
 })
 
 test('the mind links only what a role proves', () => {
-  const role = (title, brings, ...stack) => ({ title, company: 'A', start: '2020-01', end: '2020-12', stack, brings, summary: '', url: '/x', lang: 'en' })
+  const role = (title, brings, ...stack) => ({ title, company: 'A', start: '2020-01', end: '2020-12', stack, brings: brings.map((name) => ({ name, lobe: 'value', proof: 'Seen in production.' })), summary: '', url: '/x', lang: 'en' })
   const roles = [role('Dev', ['Reliable payments'], 'Java', 'Kafka'), role('Lead', ['Mentoring'], 'Kafka', 'MCP')]
   const { neurons, synapses } = buildMind(roles)
   assert.equal(neurons.length, 7); assert.equal(synapses.length, 7, 'six links to roles, and one from a role to the next')

@@ -1,6 +1,6 @@
 ---
 title: "Inside my mind"
-description: "Eight years of tools, roles and strengths, wired together. Write a need and watch which neurons light up."
+description: "Value delivered, teams, agility, then the tools: eight years, wired together. Write a need and watch which neurons light up."
 translation: "/fr/mind/"
 ---
 

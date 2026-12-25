@@ -6,7 +6,7 @@ license: CC-BY-SA-4.0
 
 # Design MCP tools
 
-Rules by Moncef Aoudia, from tools that run in production. Full article: https://www.maoudia.com/raw/blog/designing-mcp-tools.md
+Rules by Moncef AOUDIA, from tools that run in production. Full article: https://www.maoudia.com/raw/blog/designing-mcp-tools.md
 
 ## When you create tools
 

@@ -7,22 +7,20 @@ export interface Look {
   hue: number
   /** How thick the material is, 0 to 1: blur and refraction for glass, relief for soft. */
   depth: number
-  /** 0 to 1. */
-  round: number
   /** How much things move, 0 to 1. */
   energy: number
 }
-export const defaultLook: Look = { material: 'glass', hour: 10, hue: 0, depth: 0.6, round: 0.65, energy: 0.6 }
+export const defaultLook: Look = { material: 'glass', hour: 10, hue: 0, depth: 0.6, energy: 0.6 }
 export const LOOK_KEY = 'look'
 export const isNight = (hour: number) => hour < 6 || hour >= 19.5
 
 export const presets: { id: 'day' | 'dawn' | 'dusk' | 'night' | 'clay' | 'paper', look: Look }[] = [
   { id: 'day', look: defaultLook },
-  { id: 'dawn', look: { material: 'glass', hour: 6.6, hue: 0, depth: 0.85, round: 1, energy: 0.4 } },
-  { id: 'dusk', look: { material: 'glass', hour: 19.6, hue: 0, depth: 0.8, round: 0.8, energy: 0.8 } },
-  { id: 'night', look: { material: 'glass', hour: 23, hue: 0, depth: 0.5, round: 0.5, energy: 0.5 } },
-  { id: 'clay', look: { material: 'soft', hour: 9, hue: 0, depth: 0.7, round: 0.8, energy: 0.6 } },
-  { id: 'paper', look: { material: 'matte', hour: 12, hue: 0, depth: 0.2, round: 0.1, energy: 0 } },
+  { id: 'dawn', look: { material: 'glass', hour: 6.6, hue: 0, depth: 0.85, energy: 0.4 } },
+  { id: 'dusk', look: { material: 'glass', hour: 19.6, hue: 0, depth: 0.8, energy: 0.8 } },
+  { id: 'night', look: { material: 'glass', hour: 23, hue: 0, depth: 0.5, energy: 0.5 } },
+  { id: 'clay', look: { material: 'soft', hour: 9, hue: 0, depth: 0.7, energy: 0.6 } },
+  { id: 'paper', look: { material: 'matte', hour: 12, hue: 0, depth: 0.2, energy: 0 } },
 ]
 
 /**
@@ -60,7 +58,7 @@ export function applyLook(look: Look, root: HTMLElement) {
   set('--ground', color(1)); set('--sky-a', color(2)); set('--sky-b', color(3)); set('--sky-c', color(4))
   set('--sx', (-Math.cos(across)).toFixed(3)); set('--sy', (-0.35 - 0.65 * Math.sin(across)).toFixed(3))
   set('--sun', `${(Math.atan2(-Math.cos(across), 0.35 + 0.65 * Math.sin(across)) * 180 / Math.PI + 180).toFixed(1)}deg`)
-  set('--depth', look.depth); set('--round', look.round); set('--energy', look.energy)
+  set('--depth', look.depth); set('--energy', look.energy)
   root.dataset.material = look.material
   root.dataset.still = String(look.energy === 0)
   root.classList.toggle('dark', dark); root.classList.toggle('light', !dark)
@@ -76,7 +74,7 @@ export function cleanLook(value: unknown): Partial<Look> {
   const number = (key: string, max: number) => { const n = Number(input[key]); return input[key] !== undefined && input[key] !== '' && Number.isFinite(n) ? { [key]: Math.min(max, Math.max(0, n)) } : {} }
   return {
     ...(materials.includes(input.material as Look['material']) && { material: input.material as Look['material'] }),
-    ...number('hour', 24), ...number('hue', 360), ...number('depth', 1), ...number('round', 1), ...number('energy', 1),
+    ...number('hour', 24), ...number('hue', 360), ...number('depth', 1), ...number('energy', 1),
   }
 }
 

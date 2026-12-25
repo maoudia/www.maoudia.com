@@ -1,38 +1,25 @@
-// The person and their digital twin, from one photo. A depth map, computed once from the photo, gives the relief: no pixel of the face is redrawn.
-// The twin is the same relief, drawn with the blue points of an agent.
-import { BufferAttribute, BufferGeometry, Color, Mesh, MeshBasicMaterial, PlaneGeometry, Points, ShaderMaterial, SRGBColorSpace, TextureLoader } from 'three'
+// The digital twin of the person, from the photo and a depth map computed once from it: a relief drawn with the blue points of an agent.
+// The person is the photo itself, in HTML. Drawn in relief, the face looked distorted.
+import { BufferAttribute, BufferGeometry, Color, Points, ShaderMaterial } from 'three'
 
 const WIDTH = 986, HEIGHT = 1120
-/** What the frame shows, in pixels of the photo: head and shoulders, like the profile pictures. */
-const FRAME = { x: 440, y: 375, height: 820 }
+/** What the frame shows, in pixels of the photo: head and shoulders, like the profile pictures. The middle of the nose is in the middle. */
+const FRAME = { x: 425, y: 375, height: 820 }
 
 /** One unit is the height of the frame, and its centre is at 0. */
-export async function loadPortrait() {
-  const image = new Image(); image.src = '/images/moncef-depth.webp'
-  const [photo] = await Promise.all([new TextureLoader().loadAsync('/images/moncef.webp'), image.decode()])
+export async function loadTwin() {
+  const image = new Image(), photo = new Image(); image.src = '/images/moncef-depth.webp'; photo.src = '/images/moncef.webp'
+  await Promise.all([photo.decode(), image.decode()])
   const read = (source: CanvasImageSource, width: number, height: number) => {
     const pen = Object.assign(document.createElement('canvas'), { width, height }).getContext('2d')!
     pen.drawImage(source, 0, 0, width, height); return pen.getImageData(0, 0, width, height).data
   }
-  const { width, height } = image, depth = read(image, width, height), color = read(photo.image as CanvasImageSource, width, height)
-  photo.colorSpace = SRGBColorSpace; photo.anisotropy = 8
+  const { width, height } = image, depth = read(image, width, height), color = read(photo, width, height)
   const pixel = (u: number, v: number) => (Math.round(v * (height - 1)) * width + Math.round(u * (width - 1))) * 4
   const lift = (u: number, v: number) => (depth[pixel(u, v)]! / 255 - 0.55) * 0.34
   const X = (u: number) => (u * WIDTH - FRAME.x) / FRAME.height, Y = (v: number) => (FRAME.y - v * HEIGHT) / FRAME.height
 
-  const shape = new PlaneGeometry(1, 1, 180, 204), points = shape.getAttribute('position'), uv = shape.getAttribute('uv')
-  for (let i = 0; i < points.count; i++) { const u = uv.getX(i), v = 1 - uv.getY(i); points.setXYZ(i, X(u), Y(v), lift(u, v)) }
-  const merge = { value: 0 }
-  const paint = new MeshBasicMaterial({ map: photo, transparent: true, alphaTest: 0.35, toneMapped: false })
-  // When the two merge, each has one half. The photo itself is never redrawn: it stops at the line.
-  paint.onBeforeCompile = (shader) => {
-    shader.uniforms.merge = merge
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vAt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position.xy;')
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vAt;\nuniform float merge;')
-      .replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\nif (vAt.x > mix(1.2, 0.0, merge)) discard;')
-  }
-  const person = new Mesh(shape, paint)
-
+  const merge = { value: 0 }, seam = { value: 0 }, free = { value: 1 }
   const at: number[] = [], light: number[] = [], dice: number[] = []
   for (let row = 0; row < 150; row++) for (let column = 0; column < 132; column++) {
     const u = (column + (row % 2) / 2) / 132, v = row / 150, p = pixel(Math.min(1, u), v)
@@ -42,20 +29,20 @@ export async function loadPortrait() {
   }
   const cloud = new BufferGeometry()
   cloud.setAttribute('position', new BufferAttribute(new Float32Array(at), 3)); cloud.setAttribute('light', new BufferAttribute(new Float32Array(light), 1)); cloud.setAttribute('dice', new BufferAttribute(new Float32Array(dice), 1))
-  const look = { time: { value: 0 }, merge, shown: { value: 0 }, size: { value: 1 }, deep: { value: new Color('#1e40af') }, bright: { value: new Color('#ffffff') } }
+  const look = { time: { value: 0 }, merge, seam, free, shown: { value: 0 }, size: { value: 1 }, deep: { value: new Color('#1e40af') }, bright: { value: new Color('#ffffff') } }
   const dots = new ShaderMaterial({
     uniforms: look, transparent: true, depthWrite: false,
     vertexShader: `
       attribute float light; attribute float dice;
-      uniform float time, merge, shown, size;
+      uniform float time, merge, seam, free, shown, size;
       varying float vLight; varying float vShown;
       void main() {
         vec3 p = position;
         // Points arrive from all around. Once merged, they keep their half.
         p.xy += normalize(p.xy + vec2(0.0001, 0.12)) * (1.0 - shown) * (0.15 + dice * 0.5);
-        p.z += sin(time * 1.3 + p.y * 14.0 + dice * 3.0) * 0.006;
+        p.z = p.z * free + sin(time * 1.3 + p.y * 14.0 + dice * 3.0) * 0.006;
         float wave = smoothstep(0.08, 0.0, abs(p.y - 0.75 + mod(time * 0.28, 1.6)));
-        vLight = light + wave * 0.7; vShown = shown * (1.0 - merge * step(position.x, 0.004));
+        vLight = light + wave * 0.7; vShown = shown * (1.0 - merge * step(position.x, seam + 0.004));
         vec4 view = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * view;
         gl_PointSize = size * (0.55 + light * 0.75 + wave * 0.5) / -view.z;
@@ -70,5 +57,5 @@ export async function loadPortrait() {
       }`,
   })
   const twin = new Points(cloud, dots); twin.renderOrder = 1
-  return { person, twin, look, dispose() { shape.dispose(); paint.dispose(); photo.dispose(); cloud.dispose(); dots.dispose() } }
+  return { twin, look, dispose() { cloud.dispose(); dots.dispose() } }
 }

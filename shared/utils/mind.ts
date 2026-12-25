@@ -1,11 +1,11 @@
-// The career as a network of neurons. Nothing is drawn by hand: a role is a big neuron, each technology and strength it names is a small one.
+// The career as a network of neurons. Nothing is drawn by hand: a role is a big neuron, each technology and strength it names is a small one. What people bring comes first: value, team, agility.
 import { matchRole, monthsOf, type Role } from './match.ts'
 import type { Lang } from './site.ts'
 import { text } from './text.ts'
 
-export type Lobe = 'code' | 'data' | 'platform' | 'agents' | 'people'
-export const LOBES: Lobe[] = ['agents', 'people', 'code', 'data', 'platform']
-export type MindRole = Role & { brings: string[] }
+export const LOBES = ['value', 'people', 'agile', 'agents', 'code', 'data', 'platform'] as const
+export type Lobe = (typeof LOBES)[number]
+export type MindRole = Role & { brings: { name: string, lobe: Lobe, proof: string }[] }
 export interface Neuron { name: string, kind: 'role' | 'skill' | 'strength', lobe: Lobe, roles: number[], at: [number, number, number] }
 export interface Mind { neurons: Neuron[], synapses: [number, number][] }
 
@@ -17,16 +17,17 @@ for (const [lobe, names] of Object.entries({
   agents: 'MCP|MCP Apps|WebMCP|OpenSpec|OpenCode|GitHub Copilot',
 })) for (const name of names.split('|')) LOBE[name] = lobe as Lobe
 /** Where each lobe sits: the front of the brain is on the left. */
-const HOME: Record<Lobe, [number, number, number]> = { code: [-0.85, 0.1, -0.1], people: [-0.25, 0.62, 0], data: [0.6, 0.5, -0.1], platform: [0.95, -0.05, 0.05], agents: [0.05, -0.28, 0.35] }
+const HOME: Record<Lobe, [number, number, number]> = { value: [-1, 0.2, 0.15], people: [-0.45, 0.62, 0], agile: [0.35, 0.62, 0.1], agents: [0.05, -0.3, 0.35], code: [-0.7, -0.22, -0.2], data: [0.85, 0.3, -0.2], platform: [0.95, -0.15, 0.1] }
 export const BRAIN: [number, number, number] = [1.55, 1.02, 0.95]
 
 export function buildMind(roles: MindRole[]): Mind {
   const neurons: Neuron[] = roles.map((role, i) => ({ name: role.title, kind: 'role', lobe: 'people', roles: [i], at: [-0.85 + 1.7 * i / Math.max(1, roles.length - 1), 0.08 + 0.2 * Math.sin(i * 2.4), 0.25 * Math.cos(i * 2.1)] }))
   const synapses: [number, number][] = roles.slice(1).map((_, i) => [i, i + 1])
   roles.forEach((role, i) => {
-    for (const [kind, names] of [['skill', role.stack], ['strength', role.brings]] as const) for (const name of names) {
+    for (const [kind, names] of [['skill', role.stack], ['strength', role.brings]] as const) for (const item of names) {
+      const name = typeof item === 'string' ? item : item.name
       let at = neurons.findIndex((one) => one.kind === kind && one.name === name)
-      if (at < 0) at = neurons.push({ name, kind, lobe: kind === 'strength' ? 'people' : LOBE[name] ?? 'platform', roles: [], at: [0, 0, 0] }) - 1
+      if (at < 0) at = neurons.push({ name, kind, lobe: typeof item === 'string' ? LOBE[name] ?? 'platform' : item.lobe, roles: [], at: [0, 0, 0] }) - 1
       neurons[at]!.roles.push(i); synapses.push([i, at])
     }
   })
@@ -56,10 +57,10 @@ const stems = (value: string) => new Set((value.toLowerCase().match(/\p{L}{4,}/g
 export function recall(need: string, roles: MindRole[]) {
   const words = stems(need), shares = (value: string) => [...stems(value)].some((word) => words.has(word))
   const { found, missing } = matchRole(need, roles)
-  return { found, missing, strengths: [...new Set(roles.flatMap((role) => role.brings))].filter(shares), roles: roles.filter((role) => shares(`${role.title} ${role.summary}`)).map((role) => `${role.title}, ${role.company}`) }
+  return { found, missing, strengths: [...new Set(roles.flatMap((role) => role.brings).filter((one) => shares(`${one.name} ${one.proof}`)).map((one) => one.name))], roles: roles.filter((role) => shares(`${role.title} ${role.summary}`)).map((role) => `${role.title}, ${role.company}`) }
 }
 
 export function mindMarkdown(roles: MindRole[], lang: Lang) {
   const t = text[lang], { neurons } = buildMind(roles)
-  return `${LOBES.map((lobe) => `## ${t.mind.lobes[lobe]}\n\n${neurons.filter((one) => one.lobe === lobe && one.kind !== 'role').map((one) => { const used = one.roles.map((i) => roles[i]!); return `- **${one.name}** (${t.match.time(monthsOf(used))}): ${used.map((role) => `${role.title}, ${role.company}`).join('; ')}` }).join('\n')}`).join('\n\n')}\n\n${t.mind.source}`
+  return `${LOBES.map((lobe) => `## ${t.mind.lobes[lobe]}\n\n${neurons.filter((one) => one.lobe === lobe && one.kind !== 'role').map((one) => { const used = one.roles.map((i) => roles[i]!); return `- **${one.name}** (${t.match.time(monthsOf(used))}): ${used.map((role) => { const proof = role.brings.find(({ name }) => name === one.name)?.proof; return `${role.title}, ${role.company}${proof ? `. ${proof}` : ''}` }).join('; ')}` }).join('\n')}`).join('\n\n')}\n\n${t.mind.source}`
 }

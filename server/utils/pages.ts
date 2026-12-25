@@ -19,6 +19,8 @@ export function plainMarkdown(raw: string, lang: Lang) {
     .replace(/^::mcp-demo\n::$/gm, () => demo(lang))
     .replace(/^::method-levels\n::$/gm, () => methodMarkdown(lang))
     .replace(/^::radar-list\n::$/gm, () => radarMarkdown(lang))
+    .replace(/^::connect-agent\n::$/gm, () => clientsMarkdown(lang))
+    .replace(/^::education-list\n::$/gm, () => educationMarkdown(lang))
     .replace(/^::book-list\n::$/gm, () => booksMarkdown(lang))
     .replace(/^::code-steps\n([\s\S]*?)\n::$/gm, '$1')
     .replace(/^::(?:tool-review|review-demo|role-match|agent-team)\n::\n+/gm, '')
@@ -56,7 +58,7 @@ export async function feed(event: H3Event, lang: 'en' | 'fr') {
   setHeader(event, 'content-type', 'application/rss+xml; charset=utf-8')
   return `<?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
-<title>Moncef Aoudia</title><link>${home}</link><description>${xml(text[lang].blogText)}</description><language>${lang}</language>
+<title>Moncef AOUDIA</title><link>${home}</link><description>${xml(text[lang].blogText)}</description><language>${lang}</language>
 <atom:link href="${home}index.xml" rel="self" type="application/rss+xml"/>
 ${items.map((page) => `<item><title>${xml(page.title)}</title><link>${page.url}</link><guid isPermaLink="true">${page.url}</guid><pubDate>${new Date(page.date!).toUTCString()}</pubDate><description>${xml(page.description)}</description></item>`).join('\n')}
 </channel></rss>`

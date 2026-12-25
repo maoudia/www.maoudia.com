@@ -6,13 +6,10 @@ translation: "/connect/"
 
 ## Ajouter le serveur MCP
 
-Votre agent peut comparer une offre à mon parcours, chercher dans ce site et lire toutes les pages. Le serveur ne fait que lire, ne demande pas de compte et ne garde rien. Avec Claude Code :
+Votre agent peut comparer une offre à mon parcours, chercher dans ce site et lire toutes les pages. Le serveur ne fait que lire, ne demande pas de compte et ne garde rien.
 
-```bash
-claude mcp add --transport http moncef https://www.maoudia.com/mcp
-```
-
-Avec un autre client, donnez-lui l'adresse `https://www.maoudia.com/mcp`.
+::connect-agent
+::
 
 | Outil | Ce qu'il fait |
 |---|---|
@@ -25,19 +22,21 @@ Avec un autre client, donnez-lui l'adresse `https://www.maoudia.com/mcp`.
 
 Deux demandes toutes prêtes l'accompagnent : `check_fit` pour une offre, et `choose_way_of_working` pour une tâche.
 
-Demandez ensuite : « Voici une offre. Moncef correspond-il, et que manque-t-il ? »
+Demandez ensuite : « Voici une offre. Moncef AOUDIA correspond-il, et que manque-t-il ? »
 
 Il parle la version 2026 du protocole, où chaque requête se suffit à elle-même, et les versions précédentes, qui commencent par un échange d'ouverture.
 
 ## Emporter le skill
 
-`design-mcp-tools` donne à votre agent mes règles pour les outils MCP. Il les charge quand il en crée ou en relit un. Avec Claude Code :
+`design-mcp-tools` donne à votre agent mes règles pour les outils MCP. Il les charge quand il en crée ou en relit un. La plupart des agents lisent les skills dans un dossier commun :
 
 ```bash
-mkdir -p ~/.claude/skills/design-mcp-tools
-curl -o ~/.claude/skills/design-mcp-tools/SKILL.md \
+mkdir -p ~/.agents/skills/design-mcp-tools
+curl -o ~/.agents/skills/design-mcp-tools/SKILL.md \
   https://www.maoudia.com/.well-known/agent-skills/design-mcp-tools/SKILL.md
 ```
+
+Claude Code lit plutôt `~/.claude/skills` : mettez ce dossier dans les deux lignes.
 
 Demandez ensuite : « Relis les outils de ce serveur MCP. »
 

@@ -8,10 +8,12 @@ const { data } = await useRoles()
     <section v-for="role in data?.toReversed()" :id="roleId(role.path)" :key="role.path" class="role relative grid scroll-mt-28 gap-x-8 pb-12 pl-8 sm:grid-cols-[9.5rem_minmax(0,1fr)]">
       <p class="pt-0.5 text-sm text-muted">{{ period(role, lang) }}</p>
       <div>
-        <h3 class="display text-xl">{{ role.title }}</h3>
-        <p class="mt-0.5 text-toned">{{ role.company }}</p>
+        <div class="flex items-center gap-4">
+          <span class="flex shrink-0 -space-x-3"><img v-for="mark in companyMarks(role)" :key="mark" :src="`/images/companies/${mark}.webp`" alt="" width="52" height="52" loading="lazy" class="size-13"></span>
+          <div><h3 class="display text-xl">{{ role.title }}</h3><p class="mt-0.5 text-toned">{{ role.company }}</p></div>
+        </div>
         <p class="mt-3 font-medium text-highlighted">{{ role.summary }}</p>
-        <ul class="mt-3 flex flex-wrap gap-1.5"><li v-for="item in role.brings" :key="item"><UBadge :label="item" color="secondary" variant="subtle" /></li></ul>
+        <ul class="mt-3 flex flex-wrap gap-1.5"><li v-for="item in role.brings" :key="item.name"><UBadge :label="item.name" color="secondary" variant="subtle" class="text-highlighted" /></li></ul>
         <ContentRenderer :value="role" />
         <ul class="mt-4 flex flex-wrap gap-1.5"><li v-for="item in role.stack" :key="item"><UBadge :label="item" color="neutral" variant="soft" /></li></ul>
       </div>

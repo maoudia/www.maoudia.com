@@ -64,7 +64,7 @@ const note = computed(() => ({ failed: d.value.error, waiting: reviewed.value ? 
         </UBadge>
       </template>
 
-      <pre class="overflow-x-auto well rounded-lg py-3 font-mono text-[13px]/6" tabindex="0" aria-label="PriceStats.java"><code><span class="line"><b>1</b>static long average(long total, int count) {</span><span class="line added"><b>2</b>  {{ typed }}<i v-if="step === 'writing' || step === 'fixing'" class="caret" /></span><span class="line"><b>3</b>}</span></code></pre>
+      <pre class="overflow-x-auto well rounded-(--r-in) py-3 font-mono text-[13px]/6" tabindex="0" aria-label="PriceStats.java"><code><span class="line"><b>1</b>static long average(long total, int count) {</span><span class="line added"><b>2</b>  {{ typed }}<i v-if="step === 'writing' || step === 'fixing'" class="caret" /></span><span class="line"><b>3</b>}</span></code></pre>
 
       <div class="tests" role="img" :aria-label="status">
         <span v-for="n in tests" :key="n" :class="{ ok: n <= passed && !(step === 'failed' && n === passed), bad: step === 'failed' && n === passed }" />
@@ -86,7 +86,7 @@ const note = computed(() => ({ failed: d.value.error, waiting: reviewed.value ? 
 <style scoped>
 /* A light runs around the card: blue while the agent works, orange when it is the person's turn. */
 @property --turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-.demo::before { content: ''; position: absolute; inset: -2px; border-radius: calc(var(--ui-radius) * 4 + 2px); --light: var(--agent); background: conic-gradient(from var(--turn), transparent 55%, var(--light)); transition: opacity 0.4s; }
+.demo::before { content: ''; position: absolute; inset: -2px; border-radius: calc(var(--r) + 2px); --light: var(--agent); background: conic-gradient(from var(--turn), transparent 55%, var(--light)); transition: opacity 0.4s; }
 .demo.person::before { --light: var(--person); background: var(--light); opacity: 0.85; }
 .demo.merged::before { --light: var(--ui-success); }
 .line { display: block; padding: 0 1rem 0 0; white-space: pre; }

@@ -77,7 +77,7 @@ function restart() { at.value = 0; sent.value = undefined; results.value = []; f
 </template>
 
 <style scoped>
-.route { display: flex; flex-direction: column; align-items: center; gap: 0.15rem; padding: 1rem 0.6rem; text-align: center; color: var(--ui-text-highlighted); background: var(--ui-bg); border-radius: calc(var(--round) * 1.2rem); box-shadow: inset 0 0 0 1px var(--ui-border-accented); cursor: pointer; transition: box-shadow 0.2s; }
+.route { display: flex; flex-direction: column; align-items: center; gap: 0.15rem; padding: 1rem 0.6rem; text-align: center; color: var(--ui-text-highlighted); background: var(--ui-bg); border-radius: var(--r-in); box-shadow: inset 0 0 0 1px var(--ui-border-accented); cursor: pointer; transition: box-shadow 0.2s; }
 .route svg { margin-bottom: 0.5rem; } .route small { font-size: 0.8125rem; color: var(--ui-text-toned); }
 .route:hover { box-shadow: inset 0 0 0 2px var(--person); }
 .route:focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 2px; }

@@ -1,4 +1,4 @@
-// The tech radar of Moncef Aoudia for 2027. The four rings and four quadrants follow the Thoughtworks Technology Radar.
+// The tech radar of Moncef AOUDIA for 2027. The four rings and four quadrants follow the Thoughtworks Technology Radar.
 // `tw` is the ring of the same subject in their volume 35 (November 2026), when they have one. One line here is one icon.
 import type { Lang } from './site.ts'
 

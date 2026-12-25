@@ -11,50 +11,44 @@ usePageSeo({ title: t.value.headline.join(' '), description: t.value.intro, othe
 <template>
   <div>
     <section class="hero">
-      <UContainer class="w-full">
+      <UContainer class="lead w-full">
         <h1 class="text-[clamp(3.2rem,8vw,7.2rem)]"><span>{{ t.headline[0] }}</span> <span>{{ t.headline[1] }}</span> <span class="agent">{{ t.headline[2] }}</span></h1>
-        <p class="mt-6 max-w-lg text-lg text-toned">{{ t.intro }}</p>
-        <div class="mt-7 flex flex-wrap gap-3">
+        <p class="max-w-lg text-lg lg:mt-6 text-toned">{{ t.intro }}</p>
+        <div class="flex flex-wrap gap-3 lg:mt-7">
           <UButton :to="to('work-with-me/')" :label="t.seeWork" size="xl" color="neutral" trailing-icon="i-lucide-arrow-right" />
           <UButton :label="t.watch" icon="i-lucide-mouse-pointer-2" size="xl" color="neutral" variant="outline" @click="tour = true" />
         </div>
       </UContainer>
-      <UContainer class="w-full">
-        <div class="relative">
+      <UContainer class="lead w-full">
+        <div class="who relative">
           <div class="side">
             <Portrait eager class="me" />
             <EraSwitch line />
           </div>
         </div>
-        <div class="desk-pane pane r-pane px-4 py-5 sm:px-7"><LookDesk /></div>
+        <div class="desk-pane pane r-pane max-sm:hidden px-4 py-5 sm:px-7"><LookDesk /></div>
       </UContainer>
     </section>
 
     <UContainer class="space-y-24 py-20 lg:space-y-32 lg:py-28">
-      <section>
-        <h2 class="display max-w-3xl text-4xl sm:text-5xl">{{ t.strengths.title }}</h2>
-        <p class="mt-5 max-w-2xl text-lg text-toned">{{ t.strengths.text }}</p>
-        <dl class="mt-10 grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-            <div v-for="one in t.strengths.list" :key="one.name">
-              <dt class="display flex items-center gap-2.5 text-xl"><UIcon :name="one.icon" class="size-5 shrink-0 text-(--person)" />{{ one.name }}</dt>
-              <dd class="mt-2 text-toned">{{ one.text }}</dd>
-              <dd class="mt-2"><ULink :to="/^(https|\/)/.test(one.to) ? one.to : to(one.to)" class="text-sm font-medium text-primary underline underline-offset-4">{{ one.proof }}</ULink></dd>
-            </div>
-        </dl>
-        <UButton :to="to('mind/')" :label="t.mind.enter" icon="i-lucide-brain" size="xl" color="neutral" variant="outline" class="mt-10" />
-      </section>
+      <RecruiterBrief />
+
+      <ValueCycle />
+
+      <ExploreRooms />
 
       <section>
         <h2 class="display max-w-3xl text-4xl sm:text-5xl">{{ m.title }}</h2>
         <p class="mt-5 max-w-2xl text-lg text-toned">{{ m.text }}</p>
         <MethodLevels class="mt-10" />
-        <UButton :to="to('software-factory/')" :label="t.nav['software-factory']" variant="link" color="neutral" trailing-icon="i-lucide-arrow-right" class="mt-6 px-0" />
+        <UButton :to="to('software-factory/')" :label="t.factoryNav" variant="link" color="neutral" trailing-icon="i-lucide-arrow-right" class="mt-6 px-0" />
       </section>
 
       <CareerGames />
 
-      <section>
+      <section id="services" class="scroll-mt-28">
         <h2 class="display text-4xl sm:text-5xl">{{ t.offersTitle }}</h2>
+        <ServiceFinder />
         <div class="mt-10 grid gap-6 lg:grid-cols-3">
           <div v-for="offer in t.offers" :key="offer.art" class="pane r-pane rise flex flex-col p-6 sm:p-7">
             <OfferArt :kind="offer.art" />
@@ -65,7 +59,6 @@ usePageSeo({ title: t.value.headline.join(' '), description: t.value.intro, othe
             </ul>
           </div>
         </div>
-        <UButton :to="to('work-with-me/')" :label="t.offersLink" color="neutral" size="lg" trailing-icon="i-lucide-arrow-right" class="mt-8" />
       </section>
     </UContainer>
 
@@ -85,7 +78,7 @@ usePageSeo({ title: t.value.headline.join(' '), description: t.value.intro, othe
             <p class="mt-5 text-lg text-toned">{{ t.proofText }}</p>
             <UButton to="https://retroboard.maoudia.com" target="_blank" :label="t.proofLink" color="neutral" variant="outline" size="lg" trailing-icon="i-lucide-arrow-up-right" class="mt-7" />
           </div>
-          <div class="pane r-pane rise p-2.5"><img src="/images/retroboard.webp" :alt="t.proofShot" width="1280" height="800" loading="lazy" class="w-full rounded-[calc(var(--round)*1.5rem)]"></div>
+          <div class="pane r-pane rise p-2.5"><img src="/images/retroboard.webp" :alt="t.proofShot" width="1280" height="800" loading="lazy" class="w-full rounded-(--r-in)"></div>
         </div>
         <TestField class="mt-14" />
       </section>
@@ -99,10 +92,10 @@ usePageSeo({ title: t.value.headline.join(' '), description: t.value.intro, othe
             <UButton to="https://github.com/maoudia/litertlm-tools" target="_blank" :label="t.lmkitLink" color="neutral" variant="outline" size="lg" icon="i-simple-icons-rust" trailing-icon="i-lucide-arrow-up-right" />
           </div>
         </div>
-        <div class="pane r-pane rise p-2.5"><img src="/images/lmkit.webp" :alt="t.lmkitShot" width="1400" height="1145" loading="lazy" class="w-full rounded-[calc(var(--round)*1.5rem)]"></div>
+        <div class="pane r-pane rise p-2.5"><img src="/images/lmkit.webp" :alt="t.lmkitShot" width="1400" height="1145" loading="lazy" class="w-full rounded-(--r-in)"></div>
       </section>
 
-      <section>
+      <section id="match" class="scroll-mt-28">
         <h2 class="display max-w-3xl text-4xl sm:text-5xl">{{ t.match.title }}</h2>
         <p class="mt-5 max-w-2xl text-lg text-toned">{{ t.match.text }}</p>
         <RoleMatch class="mt-10" />
@@ -113,7 +106,7 @@ usePageSeo({ title: t.value.headline.join(' '), description: t.value.intro, othe
           <h2 class="display text-4xl sm:text-5xl">{{ t.connectTitle }}</h2>
           <UButton :to="to('connect/')" :label="t.connectLink" variant="link" color="neutral" trailing-icon="i-lucide-arrow-right" class="px-0" />
         </div>
-        <pre class="pane r-pane mt-8 overflow-x-auto p-6 font-mono text-sm sm:text-base" tabindex="0"><span class="text-muted select-none">$ </span>claude mcp add --transport http moncef {{ site.url }}/mcp</pre>
+        <ConnectAgent />
         <div class="mt-10 grid gap-x-10 gap-y-8 md:grid-cols-3">
           <UPageFeature v-for="way in t.connect" :key="way.name" :title="way.name" :description="way.text" :icon="way.icon" orientation="vertical" :ui="{ description: 'text-toned' }" />
         </div>
@@ -130,6 +123,12 @@ h1 span { display: block; width: fit-content; color: var(--ui-text-highlighted);
 /* The person and the three levels: beside the text on a wide screen, under it on a small one. */
 .side { text-align: center; margin-bottom: 1.5rem; }
 .me { height: 20rem; max-width: 26rem; margin: 0 auto 1rem; }
+/* On a phone the face comes right after the title. */
+@media (max-width: 1023px) {
+  .hero { min-height: 0; justify-content: flex-start; gap: 1.5rem; padding-inline: 1rem; }
+  .lead { display: contents; } .who { order: 1; } .lead > p { order: 2; } .lead > .flex { order: 3; } .desk-pane { order: 4; }
+  .side { margin-bottom: 0; } .me { height: 19rem; }
+}
 @media (min-width: 1024px) {
   .side { position: absolute; right: 0; bottom: 0; width: min(44%, 31rem); }
   .me { max-width: none; height: clamp(15rem, 100svh - 26.5rem, 32rem); }

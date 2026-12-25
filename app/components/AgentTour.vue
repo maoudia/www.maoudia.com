@@ -54,7 +54,7 @@ onBeforeUnmount(() => { alive = false; clearTimeout(timer); removeEventListener(
 
 <template>
   <div class="tour">
-    <div v-if="frame" class="spot pointer-events-none fixed top-0 left-0 z-40 rounded-xl border-2 border-(--agent)" :style="{ transform: `translate(${frame.x}px, ${frame.y}px)`, width: `${frame.width}px`, height: `${frame.height}px` }" aria-hidden="true" />
+    <div v-if="frame" class="spot pointer-events-none fixed top-0 left-0 z-40 rounded-(--r-in) border-2 border-(--agent)" :style="{ transform: `translate(${frame.x}px, ${frame.y}px)`, width: `${frame.width}px`, height: `${frame.height}px` }" aria-hidden="true" />
     <div v-if="!asking" class="cursor pointer-events-none fixed top-0 left-0 z-50" :style="{ transform: `translate(${cursor.x}px, ${cursor.y}px)` }" aria-hidden="true">
       <svg width="26" height="26" viewBox="0 0 26 26"><path d="M4 3l17 8-7 2.5L11 21z" fill="var(--agent)" stroke="white" stroke-width="2" stroke-linejoin="round" /></svg>
       <span class="ml-5 rounded-full bg-(--ui-color-primary-600) px-2.5 py-1 text-xs font-medium text-white">Agent</span>
@@ -70,7 +70,7 @@ onBeforeUnmount(() => { alive = false; clearTimeout(timer); removeEventListener(
           <span class="block text-toned">{{ line.result }}</span>
         </li>
       </ol>
-      <div v-if="asking" class="m-3 mt-0 rounded-xl border-2 border-(--person) p-3">
+      <div v-if="asking" class="m-3 mt-0 rounded-(--r-in) border-2 border-(--person) p-3">
         <p class="font-medium text-highlighted">{{ d.ask }}</p>
         <div class="mt-3 flex flex-wrap gap-2">
           <UButton :to="to('hello/')" :label="d.yes" color="neutral" @click="close" />

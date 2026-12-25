@@ -1,6 +1,6 @@
 ---
 title: "À propos"
-description: "Je suis Moncef, tech lead à Lille. Je conçois des systèmes, je les construis avec des équipes, et j'y mets des agents IA au travail."
+description: "Je suis Moncef AOUDIA, tech lead boosté à l'IA, à Lille. Je conçois des systèmes, je les construis avec des équipes, et j'y mets des agents IA au travail."
 translation: "/about/"
 ---
 
@@ -10,7 +10,7 @@ Des agents écrivent maintenant une grande partie du code de [mon propre produit
 
 ## Ce que j'utilise
 
-- **Agents**: MCP, WebMCP, Claude Code, modèles locaux
+- **Agents**: MCP, WebMCP, agents de développement, modèles locaux
 - **Langages**: Java, Kotlin, Rust, TypeScript
 - **Backend**: Spring Boot, Quarkus, Reactor, Kafka, GraphQL
 - **Données**: PostgreSQL, MongoDB, Redis, Elasticsearch

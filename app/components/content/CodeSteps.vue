@@ -49,7 +49,7 @@ function show(next: number) {
 .panel :deep(pre) { background: none !important; box-shadow: none; backdrop-filter: none; border-radius: 0; }
 .panel :deep(.line) { white-space: pre; }
 .panel :deep(.line > span) { display: inline-block; white-space: pre; border-radius: 3px; }
-.step { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.85rem 0.4rem 0.45rem; font-size: 0.875rem; font-weight: 570; color: var(--ui-text-toned); border-radius: calc(var(--round) * 1.1rem); cursor: pointer; }
+.step { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.85rem 0.4rem 0.45rem; font-size: 0.875rem; font-weight: 570; color: var(--ui-text-toned); border-radius: 99px; cursor: pointer; }
 .step span { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; font-size: 0.75rem; border-radius: 50%; background: var(--ui-bg-elevated); }
 .step[aria-pressed="true"] { color: var(--ui-text-highlighted); background: var(--ui-bg); box-shadow: inset 0 0 0 1px var(--ui-border); }
 .step[aria-pressed="true"] span { background: var(--ui-color-secondary-500); color: var(--ui-color-neutral-950); }

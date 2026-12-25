@@ -19,7 +19,7 @@ const groups = computed(() => {
 
 <template>
   <UModal v-model:open="open" :title="t.search" :description="t.searchHint" :ui="{ content: 'sm:max-w-2xl' }">
-    <UButton icon="i-lucide-search" color="neutral" variant="ghost" size="sm" :aria-label="t.search" />
+    <UButton icon="i-lucide-search" color="neutral" variant="ghost" size="sm" :aria-label="t.search" class="max-[379px]:hidden" />
     <template #content>
       <UCommandPalette :groups="groups" :loading="status === 'pending'" :placeholder="t.searchHint" close class="h-96"
         :fuse="{ fuseOptions: { ignoreLocation: true, threshold: 0.2, keys: [{ name: 'label', weight: 5 }, { name: 'suffix', weight: 2 }, 'text'] } }" @update:open="open = $event">

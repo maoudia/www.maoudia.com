@@ -27,6 +27,7 @@ export const whoDoes = (level: Level) => WHO.map((step) => step[LEVELS.indexOf(l
 const en = {
   title: 'Three ways to work. Your need decides',
   text: 'One company can use all three at the same time. The skill is to know which one fits, and to move a task from one to the next only when it is safe.',
+  alone: 'Agents deliver alone. It works on some projects, with strong tests and an automatic way back.',
   pick: 'Way of working', who: { person: 'A person', both: 'Together', agent: 'Agents' },
   steps: ['Need', 'Specification', 'Architecture', 'Build', 'Test', 'Secure', 'Release', 'Run and learn'],
   levels: {
@@ -50,6 +51,7 @@ const en = {
 const fr: typeof en = {
   title: 'Trois façons de travailler. Votre besoin décide',
   text: "Une même entreprise peut utiliser les trois en même temps. L'essentiel, c'est de reconnaître celle qui convient, et de faire passer une tâche à la suivante seulement quand c'est sûr.",
+  alone: 'Les agents livrent seuls. Possible sur certains projets, avec des tests solides et un retour arrière automatique.',
   pick: 'Façon de travailler', who: { person: 'Une personne', both: 'Ensemble', agent: 'Des agents' },
   steps: ['Besoin', 'Spécification', 'Architecture', 'Construction', 'Tests', 'Sécurité', 'Livraison', 'Production et retours'],
   levels: {

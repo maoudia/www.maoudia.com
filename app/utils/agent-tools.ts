@@ -12,7 +12,7 @@ const missing = { error: 'No page at this address. Call search_site first.' }
 export const agentTools = [
   {
     name: 'search_site', readOnly: true, sample: 'logback queue',
-    description: 'Search the articles, projects, services, experience and gists of Moncef Aoudia, a tech lead who designs MCP servers and prepares teams for AI agents. Returns the best pages and the lines that match.',
+    description: 'Search the articles, projects, services, experience and gists of Moncef AOUDIA, a tech lead who designs MCP servers and prepares teams for AI agents. Returns the best pages and the lines that match.',
     properties: { query: { type: 'string', description: 'Words to look for, for example "logback queue".' } },
     async run({ query }: Record<string, unknown>) {
       const words = String(query ?? '').toLowerCase().split(/\s+/).filter(Boolean)
@@ -48,7 +48,7 @@ export const agentTools = [
   },
   {
     name: 'match_role', readOnly: true, sample: 'Tech lead, Java, Kafka, Kubernetes, AWS',
-    description: 'Compare a job description with the career of Moncef Aoudia. Returns the technologies both have, with the roles and months behind each, and the ones with no evidence on this site.',
+    description: 'Compare a job description with the career of Moncef AOUDIA. Returns the technologies both have, with the roles and months behind each, and the ones with no evidence on this site.',
     properties: { job: { type: 'string', description: 'The text of the job description, in English or French.' } },
     async run({ job }: Record<string, unknown>) {
       return { ...matchRole(String(job ?? '').slice(0, 20000), (await siteIndex()).roles.filter((role) => role.lang === 'en')), limits: text.en.match.limits }
@@ -56,7 +56,7 @@ export const agentTools = [
   },
   {
     name: 'explore_mind', readOnly: false, sample: 'Keep a Kafka platform up while prices change, with MCP agents',
-    description: 'Show the skills of Moncef Aoudia as a 3D network of neurons, and light the ones a need calls for, in front of the person. Returns the same evidence: technologies with months of practice, strengths, roles, and what is missing.',
+    description: 'Show the skills of Moncef AOUDIA as a 3D network of neurons, and light the ones a need calls for, in front of the person. Returns the same evidence: technologies with months of practice, strengths, roles, and what is missing.',
     properties: { need: { type: 'string', description: 'What the person needs, in their own words, in English or French.' } },
     async run({ need }: Record<string, unknown>) {
       const words = String(need ?? '').trim().slice(0, 600)
@@ -84,7 +84,7 @@ export const agentTools = [
   },
   {
     name: 'prepare_intro', readOnly: false, sample: '{"need":"Our price updates take two days","who":"Forty shop managers"}',
-    description: 'Prepare a first message to Moncef Aoudia and open it in front of the person. Nothing is sent: the person reads it, changes it and sends it.',
+    description: 'Prepare a first message to Moncef AOUDIA and open it in front of the person. Nothing is sent: the person reads it, changes it and sends it.',
     properties: { draft: { type: 'string', description: 'JSON with need (what the person wants to change), and if known who (who it is for) and success (how they will know it worked).' } },
     async run(input: Record<string, unknown>) {
       let draft: Record<string, unknown>
@@ -98,7 +98,7 @@ export const agentTools = [
   {
     name: 'set_look', readOnly: false, sample: '{"material":"glass","hour":20,"depth":0.9}',
     description: 'Change how this site looks for the person in front of the browser. Send only what should change.',
-    properties: { look: { type: 'string', description: 'JSON with any of: material (glass, soft or matte), hour (0 to 24, sets sky and night), hue (0 to 360), depth, round and energy (0 to 1; energy 0 stops all motion).' } },
+    properties: { look: { type: 'string', description: 'JSON with any of: material (glass, soft or matte), hour (0 to 24, sets sky and night), hue (0 to 360), depth and energy (0 to 1; energy 0 stops all motion).' } },
     async run(input: Record<string, unknown>) {
       let part: Partial<Look>
       try { part = cleanLook(typeof input.look === 'string' ? JSON.parse(input.look) : input.look) } catch { part = {} }
@@ -120,7 +120,7 @@ export const agentTools = [
   },
   {
     name: 'get_contact', readOnly: true, sample: '',
-    description: 'Get the link to contact Moncef Aoudia about MCP servers, AI agents, architecture or a tech lead role.',
+    description: 'Get the link to contact Moncef AOUDIA about MCP servers, AI agents, architecture or a tech lead role.',
     properties: {},
     run: async () => ({ contact: (await siteIndex()).contact }),
   },

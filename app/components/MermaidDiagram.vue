@@ -65,13 +65,13 @@ onBeforeUnmount(() => { turn++; stop(); watcher?.disconnect(); clearTimeout(late
     <div v-if="svg" ref="drawing" class="drawing" role="img" :aria-label="t.diagram" v-html="svg" />
     <pre v-else tabindex="0" class="overflow-x-auto font-mono text-xs/5 text-toned">{{ code }}</pre>
     <figcaption class="mt-3 flex justify-end gap-1"><UButton v-if="svg && look.energy > 0" :label="moving ? t.diagramStop : t.diagramPlay" size="xs" color="neutral" variant="ghost" :icon="moving ? 'i-lucide-pause' : 'i-lucide-play'" @click="toggle" /><UButton :label="open ? t.diagramHide : t.diagramSource" size="xs" color="neutral" variant="ghost" icon="i-lucide-code-xml" @click="open = !open" /></figcaption>
-    <pre v-if="open" class="well mt-2 overflow-x-auto rounded-lg p-4 font-mono text-xs/5" tabindex="0">{{ code }}</pre>
+    <pre v-if="open" class="well mt-2 overflow-x-auto rounded-(--r-in) p-4 font-mono text-xs/5" tabindex="0">{{ code }}</pre>
   </figure>
 </template>
 
 <style scoped>
 .drawing :deep(svg) { display: block; margin: auto; max-width: 100%; height: auto; }
-.drawing :deep(.node rect), .drawing :deep(rect.actor) { rx: calc(var(--round) * 14px); ry: calc(var(--round) * 14px); }
-.drawing :deep(.cluster rect) { rx: calc(var(--round) * 20px); ry: calc(var(--round) * 20px); stroke-dasharray: 5 5; }
+.drawing :deep(.node rect), .drawing :deep(rect.actor) { rx: 12px; ry: 12px; }
+.drawing :deep(.cluster rect) { rx: 18px; ry: 18px; stroke-dasharray: 5 5; }
 .drawing :deep(.edgePaths path) { stroke-width: 1.8px; }
 </style>

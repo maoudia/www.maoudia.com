@@ -29,7 +29,7 @@ usePageSeo({ title: t.value.hello.title, description: t.value.hello.text, other:
       <form class="pane r-pane space-y-6 p-5 sm:p-8" @submit.prevent>
         <div v-for="(key, i) in fields" :key="key">
           <label :for="key" class="font-semibold text-highlighted">{{ d[key] }}</label>
-          <textarea :id="key" v-model="form[key]" maxlength="600" :placeholder="d.hints[i]" class="well mt-2 block min-h-24 w-full resize-y rounded-[calc(var(--round)*1.2rem)] p-4 text-default placeholder:text-muted focus-visible:outline-2 focus-visible:outline-primary" />
+          <textarea :id="key" v-model="form[key]" maxlength="600" :placeholder="d.hints[i]" class="well mt-2 block min-h-24 w-full resize-y rounded-(--r-in) p-4 text-default placeholder:text-muted focus-visible:outline-2 focus-visible:outline-primary" />
         </div>
       </form>
       <section class="pane r-pane flex flex-col p-5 sm:p-8" :aria-label="d.message">

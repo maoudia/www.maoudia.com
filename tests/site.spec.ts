@@ -40,8 +40,9 @@ for (const material of ['glass', 'soft', 'matte'] as const) {
   }
 }
 
-test('the dials change the whole site, and it remembers', async ({ page }) => {
+test('the dials change the whole site, and it remembers', async ({ page, isMobile }) => {
   await page.goto('/'); await ready(page)
+  if (isMobile) await page.getByRole('button', { name: 'Look of the site' }).click()
   expect(await look(page)).toEqual({ material: 'glass', dark: false })
   await page.getByRole('radio', { name: 'Soft' }).click()
   const time = page.getByRole('slider', { name: 'Time' })
@@ -68,24 +69,49 @@ test('the journey can be played to the end', async ({ page }) => {
   await expect(game.getByText('The next stop is open')).toBeVisible({ timeout: 30_000 })
 })
 
-test('the systems: one purchase is paid once, an order survives a crash', async ({ page }) => {
+test('the systems: a price shows its profit, a payment is taken once, a false transaction is refused, an order changes owner', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/experience/'); await ready(page)
+  await page.getByRole('slider', { name: 'Price' }).first().focus()
+  for (let i = 0; i < 40; i++) await page.keyboard.press('ArrowLeft')
+  await expect(page.getByText(/^-€[\d,]+$/).first()).toBeVisible()
   await page.getByRole('button', { name: 'Payments' }).click()
-  const pay = page.getByRole('button', { name: 'Pay €59.00' })
-  await pay.click(); await pay.click()
-  await expect(page.getByText('Paid 2 times.')).toBeVisible()
-  await page.getByRole('switch', { name: 'One key per purchase' }).click()
-  await pay.click(); await pay.click()
-  await expect(page.getByText('Paid once.')).toBeVisible()
+  await page.getByRole('button', { name: 'You click twice' }).click()
+  await page.getByRole('button', { name: /Signed message/ }).click()
+  await expect(page.getByText('Authorised once')).toBeVisible()
   await page.getByRole('button', { name: 'Crypto' }).click()
-  await page.getByRole('button', { name: 'Send a transaction' }).click()
-  await expect(page.getByText('34 of 34 machines have it')).toBeVisible()
+  await page.getByRole('button', { name: /Change 25/ }).click()
+  await expect(page.locator('.ticket.refused')).toBeVisible()
+  await page.getByRole('button', { name: 'Start again' }).click()
+  await page.getByRole('button', { name: 'Sign and send' }).click()
+  await expect(page.locator('.ticket.done')).toBeVisible()
   await page.getByRole('button', { name: 'Orders' }).click()
-  await page.getByRole('button', { name: 'Place the order' }).click()
-  await page.getByRole('button', { name: 'Pull the plug' }).click()
-  await page.getByRole('button', { name: 'Restart' }).click()
-  await expect(page.getByText('Order complete, each step once.')).toBeVisible()
+  await page.getByRole('button', { name: 'At the till' }).click()
+  await page.getByRole('button', { name: /One less on the shelf/ }).click()
+  await expect(page.getByText('11 on the shelf')).toBeVisible()
+})
+
+test('the menu opens the rooms, a situation gets an answer, and each agent gets its command', async ({ page, isMobile }) => {
+  await page.goto('/'); await ready(page)
+  if (isMobile) await page.locator('header button').last().click()
+  await page.getByRole('button', { name: 'For you', exact: true }).click()
+  await page.getByRole('link', { name: 'Tech radar 2027', exact: true }).first().click()
+  await expect(page).toHaveURL(/\/radar\//)
+  await page.goto('/'); await ready(page)
+  await expect(page.locator('#brief').getByText('Lille, France')).toBeVisible()
+  await page.getByRole('button', { name: 'An old system slows us down' }).click()
+  await expect(page.getByRole('heading', { name: 'Modernisation of critical code' })).toBeVisible()
+  await page.getByRole('button', { name: 'Codex' }).click()
+  await expect(page.getByText('codex mcp add moncef --url')).toBeVisible()
+})
+
+test('the cycle: each step says what the person, the agents and the company get', async ({ page }) => {
+  await page.goto('/'); await ready(page)
+  await page.getByRole('button', { name: 'Scale, Scalability' }).click()
+  await expect(page.getByText('Growth without a rewrite')).toBeVisible()
+  await expect(page.getByText('They write the load tests')).toBeHidden()
+  await page.getByRole('button', { name: 'AI-DLC' }).click()
+  await expect(page.getByText('They write the load tests')).toBeVisible()
 })
 
 test('the radar shows the note of the icon that is picked', async ({ page }) => {
@@ -101,6 +127,30 @@ test('the mind lights the neurons of a need', async ({ page }) => {
   await page.getByRole('button', { name: 'Light it up' }).click()
   await expect(page.locator('.answer').getByText('Kafka')).toBeVisible()
   await expect(page.locator('.answer').getByText('AWS')).toBeVisible()
+})
+
+test('the mind zooms, takes the whole window and comes back', async ({ page }) => {
+  await page.goto('/mind/'); await ready(page)
+  await page.getByRole('button', { name: 'People', exact: true }).click()
+  await expect(page.locator('.answer').getByText('Mentoring', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Zoom in' }).click()
+  await expect(page.locator('.tools')).toContainText('150%')
+  await page.getByRole('button', { name: 'Full screen', exact: true }).click()
+  expect(await page.locator('.mind').boundingBox()).toMatchObject({ x: 0, y: 0, width: page.viewportSize()!.width, height: page.viewportSize()!.height })
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: 'Full screen', exact: true })).toBeVisible()
+})
+
+test('a person moves the line of Fusion', async ({ page }) => {
+  await page.goto('/'); await ready(page)
+  await page.getByRole('radio', { name: 'Fusion' }).first().check({ force: true })
+  const line = page.getByLabel('Move the line between the person and the agent'), box = (await line.boundingBox())!
+  await expect(line).toHaveValue('50')
+  await line.click({ position: { x: box.width * 0.7, y: box.height / 2 } })
+  expect(Number(await line.inputValue())).toBeCloseTo(70, -0.5)
+  await line.press('Home')
+  await expect(page.getByText('0 human intervention')).toBeVisible()
+  await expect(page.getByText('Agents deliver alone.')).toBeVisible()
 })
 
 test('the guide finds a page, can be hidden and comes back', async ({ page }) => {

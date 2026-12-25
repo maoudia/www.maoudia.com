@@ -1,4 +1,4 @@
-// The books Moncef recommends. To add one, add one line and run `node scripts/covers.mjs | sh`: the 3D library, the pages and the agents follow.
+// The books Moncef AOUDIA recommends. To add one, add one line and run `node scripts/covers.mjs | sh`: the 3D library, the pages and the agents follow.
 export const shelves = {
   architecture: { en: 'Architecture', fr: 'Architecture', color: '#c2410c' },
   craft: { en: 'Craft', fr: 'Métier', color: '#475569' },

@@ -43,8 +43,12 @@ A generalist, on purpose: understand a need, design a pragmatic solution, build 
 
 I maintain [Apollo Client Maven Plugin](https://github.com/aoudiamoncef/apollo-client-maven-plugin). I have contributed to Quarkus, Apollo Kotlin, GraphQL Java, Massa and gRPC for Rust. The [projects page](/projects/) has the details.
 
-## Education and languages
+## Education and community
 
-- **Master's degree in computer science**, E-Services, Université de Lille, 2018, with honours
+::education-list
+::
+
+## Languages
+
 - **French**: native
 - **English**: upper intermediate, used in a developer relations role at Massa Labs

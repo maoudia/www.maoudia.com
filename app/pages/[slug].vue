@@ -11,7 +11,7 @@ const cards = /\/(projects|gists|radar|mind)$/.test(path)
 
 <template>
   <UContainer v-if="page" class="pb-24">
-    <p class="hidden text-lg font-semibold print:block">Moncef Aoudia, www.maoudia.com</p>
+    <p class="hidden text-lg font-semibold print:block">Moncef AOUDIA, www.maoudia.com</p>
     <UPageHeader :title="page.title" :description="page.description" :ui="{ title: 'display text-5xl sm:text-6xl', root: 'border-0 pb-2', description: 'max-w-2xl text-lg text-toned' }">
       <div v-if="forAgent" class="mt-6 flex flex-wrap gap-3 print:hidden"><ForAgent /><UButton v-if="path.endsWith('experience')" :label="t.print" icon="i-lucide-printer" color="neutral" variant="outline" @click="print" /></div>
     </UPageHeader>

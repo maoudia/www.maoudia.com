@@ -7,7 +7,7 @@ function theme() {
   const css = getComputedStyle(document.documentElement), hex = (name: string) => `#${cssHex(name)}`
   // On opaque colors only: these variables are transparent on the page.
   const text = hex('--ui-text-highlighted'), soft = hex('--ui-text-toned'), card = hex('--ui-bg'), inset = hex('--ui-bg-muted'), line = hex('--ui-bg-accented')
-  const link = hex('--ui-primary'), round = (Number(css.getPropertyValue('--round')) * 16).toFixed(0)
+  const link = hex('--ui-primary')
   const colors = {
     'fg-default': text, 'fg-muted': soft, 'fg-subtle': soft, 'canvas-default': card, 'canvas-overlay': card, 'canvas-inset': inset, 'canvas-subtle': inset, 'border-default': line, 'border-muted': line, 'accent-fg': link, 'accent-emphasis': link, 'accent-muted': link, 'accent-subtle': inset,
     'btn-text': text, 'btn-bg': card, 'btn-border': line, 'btn-hover-bg': inset, 'btn-hover-border': line, 'btn-active-bg': inset, 'btn-selected-bg': inset,
@@ -15,7 +15,7 @@ function theme() {
     'segmented-control-bg': inset, 'segmented-control-button-bg': card, 'segmented-control-button-selected-border': line, 'social-reaction-bg-hover': inset, 'social-reaction-bg-reacted-hover': line,
   }
   const style = `@import url(https://giscus.app/themes/${night.value ? 'dark' : 'light'}.css);main{${Object.entries(colors).map(([name, value]) => `--color-${name}:${value}!important`).join(';')};font-family:system-ui,sans-serif}`
-    + `.gsc-comment-box,.gsc-comment>:not(.gsc-replies),.gsc-comment-box-textarea{border-radius:${round}px!important}.btn,.gsc-social-reaction-summary-item,.gsc-reactions-button,.gsc-emoji-button{border-radius:99px!important}.gsc-comment-box-preview,.gsc-comment-box-tabs{border-radius:${round}px ${round}px 0 0!important}`
+    + `.gsc-comment-box,.gsc-comment>:not(.gsc-replies),.gsc-comment-box-textarea{border-radius:18px!important}.btn,.gsc-social-reaction-summary-item,.gsc-reactions-button,.gsc-emoji-button{border-radius:99px!important}.gsc-comment-box-preview,.gsc-comment-box-tabs{border-radius:18px 18px 0 0!important}`
   return `data:text/css,${encodeURIComponent(style)}`
 }
 onMounted(() => {

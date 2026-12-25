@@ -1,6 +1,6 @@
 ---
 title: "Dans ma tête"
-description: "Huit ans d'outils, de rôles et de qualités, reliés entre eux. Écrivez un besoin et regardez quels neurones s'allument."
+description: "La valeur livrée, l'humain, l'agilité, puis les outils : huit ans reliés entre eux. Écrivez un besoin et regardez quels neurones s'allument."
 translation: "/mind/"
 ---
 

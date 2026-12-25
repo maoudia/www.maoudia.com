@@ -40,7 +40,7 @@ const ended = computed(() => shown.value >= side.value.calls.length)
       <div class="border-b border-default p-4 sm:p-6 lg:border-r lg:border-b-0">
         <p class="text-sm font-medium text-highlighted">{{ d.tools }}</p>
         <ul class="mt-3 flex flex-wrap gap-2 lg:flex-col lg:items-start">
-          <li v-for="tool in side.tools" :key="tool" class="rounded-md bg-default px-2 py-1 font-mono text-xs ring ring-default" :class="side.calls.slice(0, shown).some((call) => call.tool === tool) ? 'text-highlighted ring-(--agent)' : 'text-muted'">{{ tool }}</li>
+          <li v-for="tool in side.tools" :key="tool" class="rounded-full bg-default px-3 py-1 font-mono text-xs ring ring-default" :class="side.calls.slice(0, shown).some((call) => call.tool === tool) ? 'text-highlighted ring-(--agent)' : 'text-muted'">{{ tool }}</li>
         </ul>
       </div>
 
@@ -50,7 +50,7 @@ const ended = computed(() => shown.value >= side.value.calls.length)
           <div class="min-w-0 flex-1">
             <p class="font-mono text-[13px] break-words text-highlighted">{{ call.tool }}<span class="text-muted">({{ call.input }})</span></p>
             <p class="mt-1 text-sm" :class="call.bad ? 'text-error' : 'text-toned'">{{ call.result }}</p>
-            <div v-if="call.ask" class="mt-3 rounded-xl border-2 p-4 transition-colors" :class="answer ? 'border-default' : 'border-(--person)'">
+            <div v-if="call.ask" class="mt-3 rounded-(--r-in) border-2 p-4 transition-colors" :class="answer ? 'border-default' : 'border-(--person)'">
               <p class="font-medium text-highlighted">{{ call.ask }}</p>
               <div v-if="!answer" class="mt-3 flex flex-wrap gap-2">
                 <UButton :label="d.approve" icon="i-lucide-check" color="neutral" @click="answer = 'yes'" />
