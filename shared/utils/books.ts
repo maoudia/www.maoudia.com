@@ -1,7 +1,7 @@
-// The books Moncef recommends. To add one, add one line: the 3D library, the pages and the agents follow.
+// The books Moncef recommends. To add one, add one line and run `node scripts/covers.mjs | sh`: the 3D library, the pages and the agents follow.
 export const shelves = {
   architecture: { en: 'Architecture', fr: 'Architecture', color: '#c2410c' },
-  craft: { en: 'Craft', fr: 'Métier', color: '#1f2937' },
+  craft: { en: 'Craft', fr: 'Métier', color: '#475569' },
   java: { en: 'Java and Spring', fr: 'Java et Spring', color: '#15803d' },
   kotlin: { en: 'Kotlin', fr: 'Kotlin', color: '#6d28d9' },
   data: { en: 'Data and streaming', fr: 'Données et flux', color: '#0e7490' },
@@ -44,6 +44,8 @@ export const books: Book[] = [
   book('rust', 'Rust for Rustaceans', 'Jon Gjengset', 58244064),
 ]
 
+/** The real cover. `node scripts/covers.mjs | sh` finds the missing ones. */
+export const coverOf = (one: Book) => `/images/books/${one.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '')}.jpg`
 export const bookUrl = (one: Book) => one.goodreads ? `https://www.goodreads.com/book/show/${one.goodreads}` : undefined
 const byShelf = () => (Object.keys(shelves) as Shelf[]).map((key) => ({ key, ...shelves[key], books: books.filter((one) => one.shelf === key) })).filter((one) => one.books.length)
 export const library = byShelf

@@ -7,7 +7,7 @@ const views = computed(() => d.value.views)
 const view = ref<Arrangement>('shelf'), subject = ref<Shelf>(), picked = ref(-1), flat = ref(false)
 const book = computed(() => books[picked.value])
 const canvas = useTemplateRef('canvas')
-let scene: ReturnType<typeof createLibrary>, stops: (() => void)[] = []
+let scene: Awaited<ReturnType<typeof createLibrary>>, stops: (() => void)[] = [], gone = false
 
 const inView = () => books.map((one, i) => ({ one, i })).filter(({ one }) => !subject.value || one.shelf === subject.value)
 function step(by: number) {
@@ -17,7 +17,9 @@ function step(by: number) {
 
 onMounted(async () => {
   await document.fonts.ready
-  scene = createLibrary(canvas.value!, books, lang.value, still, (index) => { picked.value = index })
+  if (gone) return
+  scene = await createLibrary(canvas.value!, books, lang.value, still, (index) => { picked.value = index })
+  if (gone) { scene?.destroy(); return }
   if (!scene) { flat.value = true; return }
   stops = [
     watch(view, (value) => { picked.value = -1; scene!.arrange(value) }),
@@ -26,7 +28,7 @@ onMounted(async () => {
     watch(look, () => requestAnimationFrame(() => scene!.dress())),
   ]
 })
-onBeforeUnmount(() => { stops.forEach((stop) => stop()); scene?.destroy() })
+onBeforeUnmount(() => { gone = true; stops.forEach((stop) => stop()); scene?.destroy() })
 </script>
 
 <template>
@@ -37,9 +39,9 @@ onBeforeUnmount(() => { stops.forEach((stop) => stop()); scene?.destroy() })
         <UButton v-for="shelf in library()" :key="shelf.key" :label="`${shelf[lang]} ${shelf.books.length}`" size="sm" color="neutral" :variant="subject === shelf.key ? 'solid' : 'outline'" :aria-pressed="subject === shelf.key" @click="subject = subject === shelf.key ? undefined : shelf.key" />
       </div>
     </div>
-    <div class="pane r-pane relative mt-5 h-[68svh] min-h-96 overflow-hidden">
+    <div class="room r-pane relative mt-5 h-[74svh] min-h-112 overflow-hidden">
       <canvas ref="canvas" class="absolute inset-0 h-full w-full cursor-grab touch-pan-y active:cursor-grabbing" role="img" :aria-label="d.alt(books.length)" />
-      <p v-if="!book" class="pointer-events-none absolute inset-x-0 top-3 text-center text-sm text-muted">{{ d.hint }}</p>
+      <p v-if="!book" class="pointer-events-none absolute inset-x-0 top-4 text-center text-sm text-[#c3cee6]">{{ d.hint }}</p>
       <div class="absolute inset-x-3 bottom-3 flex items-end gap-2">
         <UButton icon="i-lucide-arrow-left" color="neutral" variant="outline" :aria-label="d.previous" @click="step(-1)" />
         <div class="min-w-0 flex-1" aria-live="polite">
@@ -55,3 +57,8 @@ onBeforeUnmount(() => { stops.forEach((stop) => stop()); scene?.destroy() })
     </div>
   </div>
 </template>
+
+<style scoped>
+/* Always evening in here, as on the Mind page. */
+.room { background: radial-gradient(70% 60% at 50% 38%, #2a1a14 0%, transparent 75%), radial-gradient(60% 80% at 85% 80%, #10275c 0%, transparent 75%), #060a18; box-shadow: inset 0 0 0 1px #ffffff1c, 0 2rem 4rem -2rem #060a1899; }
+</style>

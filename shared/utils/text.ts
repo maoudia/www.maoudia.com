@@ -59,9 +59,9 @@ const en = {
     note: 'A simulation with made-up rates. Putting these safeguards in place is my job.',
   },
   library: {
-    title: 'My library', text: 'The books I recommend, in three dimensions. Turn them, pick one, or look at one subject.', hint: 'Drag to turn. Click a book.', all: 'All of them, as a list', subjects: 'Subjects', previous: 'Previous book', next: 'Next book',
+    title: 'My library', text: 'The books I recommend, in three dimensions. Turn them, open one, or look at one subject.', hint: 'Drag to turn. Click a book.', all: 'All of them, as a list', subjects: 'Subjects', previous: 'Previous book', next: 'Next book',
     alt: (count: number) => `${count} books in three dimensions. The list below has the same books.`,
-    views: [{ label: 'Bookcase', value: 'shelf' }, { label: 'Constellations', value: 'galaxy' }, { label: 'Tower', value: 'tower' }],
+    views: [{ label: 'Bookcase', value: 'shelf' }, { label: 'Constellations', value: 'galaxy' }, { label: 'DNA', value: 'helix' }],
   },
   mind: {
     nav: 'Inside my mind', enter: 'Explore the mind behind all this', label: 'What do you need?', go: 'Light it up', hint: 'Drag to turn. Pick a neuron, or write what you need.', again: 'Clear',
@@ -234,9 +234,9 @@ const fr: typeof en = {
     note: 'Une simulation avec des taux inventés. Mettre ces garde-fous en place, c\'est mon métier.',
   },
   library: {
-    title: 'Ma bibliothèque', text: 'Les livres que je recommande, en trois dimensions. Faites-les tourner, prenez-en un, ou regardez un seul sujet.', hint: 'Glissez pour tourner. Cliquez sur un livre.', all: 'Tous les livres, en liste', subjects: 'Sujets', previous: 'Livre précédent', next: 'Livre suivant',
+    title: 'Ma bibliothèque', text: 'Les livres que je recommande, en trois dimensions. Faites-les tourner, ouvrez-en un, ou regardez un seul sujet.', hint: 'Glissez pour tourner. Cliquez sur un livre.', all: 'Tous les livres, en liste', subjects: 'Sujets', previous: 'Livre précédent', next: 'Livre suivant',
     alt: (count: number) => `${count} livres en trois dimensions. La liste en dessous contient les mêmes livres.`,
-    views: [{ label: 'Bibliothèque', value: 'shelf' }, { label: 'Constellations', value: 'galaxy' }, { label: 'Tour', value: 'tower' }],
+    views: [{ label: 'Bibliothèque', value: 'shelf' }, { label: 'Constellations', value: 'galaxy' }, { label: 'ADN', value: 'helix' }],
   },
   mind: {
     nav: 'Dans ma tête', enter: 'Explorer ce qu\'il y a dans ma tête', label: 'De quoi avez-vous besoin ?', go: 'Allumer', hint: 'Glissez pour tourner. Touchez un neurone, ou écrivez votre besoin.', again: 'Effacer',

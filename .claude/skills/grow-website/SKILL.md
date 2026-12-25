@@ -82,4 +82,4 @@ When Moncef makes a new decision about the site, add it here in the same pull re
 
 ## Library
 
-- A book is one line in `shared/utils/books.ts`. The 3D views, `/library/`, the About page and the Markdown for agents all read it. Only add books Moncef names; covers are drawn, never downloaded.
+- A book is one line in `shared/utils/books.ts`, then `node scripts/covers.mjs | sh` for its real cover in `public/images/books` (look at it: a title page or a tiny image has to be replaced). Moncef wants real covers, never a drawn one. The 3D views, `/library/`, the About page and the Markdown for agents all read it. Only add books Moncef names.
