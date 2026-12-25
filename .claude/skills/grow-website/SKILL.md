@@ -13,7 +13,7 @@ It has to make a company want to work with Moncef AOUDIA in 2027. The visitor is
 2. **Human qualities lead**: taking decisions, keeping distributed and sensitive systems up, pragmatic architecture, DevOps from end to end, leading people. Process, agility and security count as much as code.
 3. **Three ways to work live side by side**: craft, « Savoir-faire » in French (no AI, never « by hand »), boosted (a person with AI), fusion (a software factory with people in charge). Never present full automation as the goal for everyone. The need decides. The rule is in `shared/utils/method.ts`: change it there and nowhere else.
 4. **Every claim has evidence** a reader can open. No invented figure, client, quote or event. A game or an example made up for the page says so. A word in fashion (software factory, app builder, SDD, AI-DLC, context engineering) needs a line that says where it was done, or that it was not.
-5. **It is not a CV site, but a recruiter has thirty seconds.** `RecruiterBrief` gives the essential right under the first screen, nothing to open. The roles exist, on one page.
+5. **It is not a CV site, but a recruiter has thirty seconds.** `RecruiterBrief` gives the essential right under the first screen, nothing to open. No activity count there (pull requests, tests, commits): say what changed for the company. The roles exist, on one page.
 6. **Never one vendor only.** Agents, clients and commands come as a list, the generic one first (`shared/utils/clients.ts`).
 
 ## Voice

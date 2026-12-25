@@ -7,7 +7,7 @@ const jobs = computed(() => (data.value ?? []).filter((role) => role.world !== '
 const STACK = ['java', 'kotlin', 'spring', 'rust', 'kafka', 'postgresql', 'kubernetes', 'google-cloud', 'terraform', 'mcp']
 const copied = ref(false)
 async function copy() {
-  await navigator.clipboard.writeText([`Moncef AOUDIA, ${t.value.role}`, ...d.value.facts.map((fact) => `${fact.name}${lang.value === 'fr' ? ' :' : ':'} ${fact.value}`), '', ...jobs.value.map((job) => `${period(job, lang.value)}  ${job.title}, ${job.company}`), '', ...d.value.proofs.map((proof) => `${proof.value} ${proof.name}`), `${t.value.strengths.people}${lang.value === 'fr' ? ' :' : ':'} ${t.value.strengths.list.map((one) => one.name.toLowerCase()).join(', ')}`, '', site.linkedin, `${site.url}${to('experience/')}`].join('\n'))
+  await navigator.clipboard.writeText([`Moncef AOUDIA, ${t.value.role}`, ...d.value.facts.map((fact) => `${fact.name}${lang.value === 'fr' ? ' :' : ':'} ${fact.value}`), '', ...jobs.value.map((job) => `${period(job, lang.value)}  ${job.title}, ${job.company}`), '', ...d.value.proofs.map((proof) => `${proof.name}${lang.value === 'fr' ? ' :' : ':'} ${proof.text}`), `${t.value.strengths.people}${lang.value === 'fr' ? ' :' : ':'} ${t.value.strengths.list.map((one) => one.name.toLowerCase()).join(', ')}`, '', site.linkedin, `${site.url}${to('experience/')}`].join('\n'))
   copied.value = true; setTimeout(() => { copied.value = false }, 2000)
 }
 </script>
@@ -26,7 +26,7 @@ async function copy() {
       </ol>
 
       <div class="mt-8 grid gap-8 border-t border-default pt-7 lg:grid-cols-[1.35fr_1fr]">
-        <dl class="grid grid-cols-3 gap-4"><div v-for="proof in d.proofs" :key="proof.name" class="flex flex-col"><dd class="display text-3xl text-(--person) sm:text-4xl">{{ proof.value }}</dd><dt class="order-last mt-1 text-sm text-toned">{{ proof.name }}</dt></div></dl>
+        <div><p class="text-sm text-muted">{{ d.changed }}</p><ul class="mt-4 space-y-4"><li v-for="proof in d.proofs" :key="proof.name" class="flex gap-4"><img :src="`/images/companies/${proof.mark}.webp`" alt="" width="40" height="40" class="size-10 shrink-0"><div><p class="font-semibold text-highlighted">{{ proof.name }}</p><p class="text-toned">{{ proof.text }}</p></div></li></ul></div>
         <div><p class="text-sm text-muted">{{ t.strengths.people }}</p><ul class="mt-3 mb-6 flex flex-wrap gap-1.5"><li v-for="one in t.strengths.list" :key="one.name"><UBadge :label="one.name" :icon="one.icon" color="secondary" variant="subtle" class="text-highlighted" /></li></ul><p class="text-sm text-muted">{{ d.stack }}</p><ul class="mt-3 flex flex-wrap gap-2"><li v-for="name in STACK" :key="name" class="grid size-10 place-items-center rounded-[23%] bg-white ring ring-default"><img :src="`/images/logos/${name}.svg`" :alt="name.replace('-', ' ')" :title="name.replace('-', ' ')" width="30" height="30" loading="lazy"></li></ul></div>
       </div>
 
