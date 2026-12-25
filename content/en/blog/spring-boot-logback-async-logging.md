@@ -25,7 +25,25 @@ Contrary to the default Spring Boot configuration, file logging (ASYNC_FILE) is 
 
 Understanding the fundamental difference between synchronous and asynchronous logging is crucial for making the right choice for your application.
 
-![Diagram: sync vs async](/images/blog/spring-boot-logback-async-logging/sync-vs-async.svg)
+```mermaid
+flowchart LR
+  subgraph sync [Synchronous: the thread waits]
+    direction TB
+    t1[Application thread] -- "1: log" --> l1[Logger]
+    l1 -- "2: write" --> io1[(Disk or console)]
+    io1 -- "3: done" --> l1
+    l1 -- "4: return" --> t1
+  end
+  subgraph async [Asynchronous: the thread goes on]
+    direction TB
+    t2[Application thread] -- "1: log" --> q[Queue]
+    q -. "2: return at once" .-> t2
+    q -- "3: take" --> w[Worker thread]
+    w -- "4: write" --> io2[(Disk or console)]
+  end
+  classDef hot stroke:#f97316,stroke-width:2px
+  class io1,io2 hot
+```
 
 ### Key Differences
 

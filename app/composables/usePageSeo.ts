@@ -1,7 +1,7 @@
 interface Seo { title: string, description: string, other?: string, og?: string, home?: boolean, article?: { date: string, updated?: string, tags: string[] }, markdown?: boolean }
 
 const person = {
-  '@type': 'Person', '@id': `${site.url}/#moncef`, name: 'Moncef Aoudia', url: `${site.url}/`, image: `${site.url}/images/logo.png`,
+  '@type': 'Person', '@id': `${site.url}/#moncef`, name: 'Moncef Aoudia', url: `${site.url}/`, image: `${site.url}/images/favicons/icon-512.png`,
   jobTitle: 'Tech lead', address: { '@type': 'PostalAddress', addressLocality: 'Lille', addressCountry: 'FR' },
   knowsAbout: ['AI agents', 'Model Context Protocol', 'Software architecture', 'Java', 'Kotlin', 'Rust', 'Spring Boot', 'Quarkus', 'Kubernetes'],
   sameAs: [site.github, site.linkedin, ...site.profiles],

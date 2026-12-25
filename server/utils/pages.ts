@@ -18,6 +18,7 @@ export function plainMarkdown(raw: string, lang: Lang) {
     })
     .replace(/^::mcp-demo\n::$/gm, () => demo(lang))
     .replace(/^::method-levels\n::$/gm, () => methodMarkdown(lang))
+    .replace(/^::radar-list\n::$/gm, () => radarMarkdown(lang))
     .replace(/^::book-list\n::$/gm, () => booksMarkdown(lang))
     .replace(/^::code-steps\n([\s\S]*?)\n::$/gm, '$1')
     .replace(/^::(?:tool-review|review-demo|role-match|agent-team)\n::\n+/gm, '')
@@ -28,8 +29,8 @@ export function plainMarkdown(raw: string, lang: Lang) {
 
 export const roleSlug = (path: string) => path.split('/').pop()!
 
-export async function allRoles(event: H3Event): Promise<(Role & { body: string })[]> {
-  const rows = await queryCollection(event, 'journey').order('stem', 'ASC').select('path', 'title', 'company', 'start', 'end', 'stack', 'summary', 'rawbody').all()
+export async function allRoles(event: H3Event): Promise<(MindRole & { body: string })[]> {
+  const rows = await queryCollection(event, 'journey').order('stem', 'ASC').select('path', 'title', 'company', 'start', 'end', 'stack', 'summary', 'brings', 'rawbody').all()
   return rows.map(({ path, rawbody, end, ...role }) => {
     const lang = path.startsWith('/journey/fr') ? 'fr' : 'en'
     return { ...role, end: end ?? undefined, lang, url: `${site.url}${lang === 'fr' ? '/fr' : ''}/experience/#${roleSlug(path)}`, body: plainMarkdown(rawbody, lang) }
@@ -40,9 +41,10 @@ export async function allPages(event: H3Event) {
   const roles = await allRoles(event)
   const career = (lang: Lang) => roles.filter((role) => role.lang === lang).reverse()
     .map((role) => `### ${role.title}, ${role.company}\n\n${period(role, lang)}\n\n${role.summary}\n\n${role.body}\n\nStack: ${role.stack.join(', ')}`).join('\n\n')
+  const mind = (lang: Lang) => mindMarkdown(roles.filter((role) => role.lang === lang), lang)
   const rows = await queryCollection(event, 'content').select('path', 'title', 'description', 'date', 'updated', 'tags', 'translation', 'rawbody').all()
   return rows
-    .map(({ rawbody, ...page }) => ({ ...page, url: `${site.url}${page.path}/`, lang: langOf(page.path), markdown: plainMarkdown(rawbody, langOf(page.path)).replace(/^::journey-roles\n::$/m, () => career(langOf(page.path))) }))
+    .map(({ rawbody, ...page }) => ({ ...page, url: `${site.url}${page.path}/`, lang: langOf(page.path), markdown: plainMarkdown(rawbody, langOf(page.path)).replace(/^::journey-roles\n::$/m, () => career(langOf(page.path))).replace(/^::mind-graph\n::$/m, () => mind(langOf(page.path))) }))
     .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '') || a.path.localeCompare(b.path))
 }
 

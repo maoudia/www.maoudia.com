@@ -14,7 +14,7 @@ icon: i-lucide-messages-square
 to: https://retroboard.maoudia.com
 target: _blank
 ---
-Un tableau chiffré de bout en bout pour les rétrospectives d'équipe, en version 1.108 en décembre 2026. Je le construis avec des agents et une spécification OpenSpec complète pour chaque fonctionnalité : les agents ont écrit environ 85 % des commits, et plus de 8 000 tests automatisés vérifient leur travail. Un agent de votre navigateur peut y participer avec 12 outils WebMCP. Le code est lisible sur [GitHub](https://github.com/maoudia/RetroBoard), sous une licence non commerciale.
+Un tableau chiffré de bout en bout pour les rétrospectives d'équipe, en version 1.108 en décembre 2026. Je n'écris que la spécification OpenSpec de chaque fonctionnalité. Les agents écrivent tout le code, aucun commit n'est humain, et plus de 8 000 tests automatisés vérifient leur travail. Un agent de votre navigateur peut y participer avec 12 outils WebMCP. Le code est lisible sur [GitHub](https://github.com/maoudia/RetroBoard), sous une licence non commerciale.
 :::
 :::card
 ---
@@ -32,7 +32,7 @@ icon: i-simple-icons-rust
 to: https://github.com/maoudia/litertlm-tools
 target: _blank
 ---
-Une application de bureau et une ligne de commande, écrites en Rust, pour faire tourner des modèles de langage sur sa propre machine. Elle a des outils avec quatre niveaux d'accord et un client MCP. Des agents l'écrivent sans OpenSpec : un plan court, puis des tests très stricts. [Je compare les deux méthodes](/fr/blog/des-agents-avec-et-sans-openspec/).
+Une application de bureau et une ligne de commande, écrites en Rust, pour faire tourner des modèles de langage sur sa propre machine. Elle a des outils avec quatre niveaux d'accord et un client MCP. Des agents en écrivent tout le code, sans OpenSpec : je donne des instructions en mode exploration, et des tests très stricts jugent le résultat. [Je compare les deux méthodes](/fr/blog/des-agents-avec-et-sans-openspec/).
 :::
 :::card
 ---

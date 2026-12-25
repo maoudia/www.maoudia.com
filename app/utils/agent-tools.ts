@@ -55,8 +55,22 @@ export const agentTools = [
     },
   },
   {
+    name: 'explore_mind', readOnly: false, sample: 'Keep a Kafka platform up while prices change, with MCP agents',
+    description: 'Show the skills of Moncef Aoudia as a 3D network of neurons, and light the ones a need calls for, in front of the person. Returns the same evidence: technologies with months of practice, strengths, roles, and what is missing.',
+    properties: { need: { type: 'string', description: 'What the person needs, in their own words, in English or French.' } },
+    async run({ need }: Record<string, unknown>) {
+      const words = String(need ?? '').trim().slice(0, 600)
+      if (!words) return { error: 'The need is empty. Ask the person what they want to change.' }
+      const lang = langOf(location.pathname), roles = (await siteIndex()).roles.filter((role) => role.lang === lang)
+      const { found, strengths, roles: close, missing } = recall(words, roles)
+      useState('need', () => '').value = words
+      await navigateTo(lang === 'fr' ? '/fr/mind/' : '/mind/')
+      return { technologies: found.map(({ skill, months }) => ({ skill, months })), strengths, roles: close, missing, limits: text.en.match.limits }
+    },
+  },
+  {
     name: 'assess_need', readOnly: true, sample: '{"clear":true,"checkable":true,"often":true,"costly":false}',
-    description: 'Say how much AI one task needs: by hand, a person helped by AI, or a software factory of agents. Ask the person the four questions first. The rings and the guide of the page show the answer.',
+    description: 'Say how much AI one task needs: craft (people only), a person helped by AI, or a software factory of agents. Ask the person the four questions first. The portrait and the guide of the page show the answer.',
     properties: { task: { type: 'string', description: 'JSON with four booleans: clear (the expected result is clear), checkable (a test or a person can check it), often (it comes back often), costly (a mistake costs a lot).' } },
     async run(input: Record<string, unknown>) {
       let need: Partial<Need>

@@ -20,7 +20,7 @@ const look = (page: Page) => page.evaluate(() => ({ material: document.documentE
 /** Nuxt marks the page once it is interactive. */
 const ready = (page: Page) => page.waitForFunction(() => (window as any).useNuxtApp?.()?.isHydrating === false || !!document.querySelector('#__nuxt')?.hasAttribute('data-v-app'))
 
-const pages = ['/', '/fr/', '/blog/', '/blog/pipeline-for-agent-code/', '/fr/experience/', '/agents/', '/connect/', '/software-factory/', '/fr/hello/', '/projects/', '/uses/', '/fr/library/']
+const pages = ['/', '/fr/', '/blog/', '/blog/pipeline-for-agent-code/', '/fr/experience/', '/agents/', '/connect/', '/software-factory/', '/fr/hello/', '/projects/', '/uses/', '/fr/library/', '/fr/radar/', '/mind/', '/work-with-me/']
 for (const material of ['glass', 'soft', 'matte'] as const) {
   for (const hour of [10, 23]) {
     test(`accessible and no overflow: ${material} at ${hour}:00`, async ({ page }) => {
@@ -57,6 +57,7 @@ test('the journey can be played to the end', async ({ page }) => {
   await allowSoftware(page)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/experience/'); await ready(page)
+  await page.getByRole('tab', { name: 'The road' }).click()
   await page.getByRole('button', { name: 'Play', exact: true }).click()
   const game = page.getByRole('region', { name: 'Roll through my career' })
   await game.getByRole('button', { name: '2022 – 2023' }).click()
@@ -67,16 +68,53 @@ test('the journey can be played to the end', async ({ page }) => {
   await expect(game.getByText('The next stop is open')).toBeVisible({ timeout: 30_000 })
 })
 
-test('the right call: five decisions, then a result', async ({ page }) => {
+test('the systems: one purchase is paid once, an order survives a crash', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/experience/'); await ready(page)
-  await page.getByRole('tab', { name: 'The right call' }).click()
-  const game = page.getByRole('region', { name: 'The right call' })
-  for (const text of ['Hold the feature', 'Add a new version', 'Move one part', 'Agree on a short', 'The need, the rules']) {
-    await game.getByRole('button', { name: text }).click()
-    await expect(game.locator('.choice.good')).toHaveCount(1)
-    await game.getByRole('button', { name: /Next situation|See the result/ }).click()
-  }
-  await expect(game.getByText('5 good calls out of 5')).toBeVisible()
+  await page.getByRole('button', { name: 'Payments' }).click()
+  const pay = page.getByRole('button', { name: 'Pay €59.00' })
+  await pay.click(); await pay.click()
+  await expect(page.getByText('Paid 2 times.')).toBeVisible()
+  await page.getByRole('switch', { name: 'One key per purchase' }).click()
+  await pay.click(); await pay.click()
+  await expect(page.getByText('Paid once.')).toBeVisible()
+  await page.getByRole('button', { name: 'Crypto' }).click()
+  await page.getByRole('button', { name: 'Send a transaction' }).click()
+  await expect(page.getByText('34 of 34 machines have it')).toBeVisible()
+  await page.getByRole('button', { name: 'Orders' }).click()
+  await page.getByRole('button', { name: 'Place the order' }).click()
+  await page.getByRole('button', { name: 'Pull the plug' }).click()
+  await page.getByRole('button', { name: 'Restart' }).click()
+  await expect(page.getByText('Order complete, each step once.')).toBeVisible()
+})
+
+test('the radar shows the note of the icon that is picked', async ({ page }) => {
+  await page.goto('/radar/'); await ready(page)
+  await page.getByRole('button', { name: 'Tools', exact: true }).click()
+  await page.getByRole('button', { name: 'Terraform' }).click()
+  await expect(page.getByText('The infrastructure in the same review as the code.')).toBeVisible()
+})
+
+test('the mind lights the neurons of a need', async ({ page }) => {
+  await page.goto('/mind/'); await ready(page)
+  await page.getByLabel('What do you need?').fill('Kafka events and AWS')
+  await page.getByRole('button', { name: 'Light it up' }).click()
+  await expect(page.locator('.answer').getByText('Kafka')).toBeVisible()
+  await expect(page.locator('.answer').getByText('AWS')).toBeVisible()
+})
+
+test('the guide finds a page, can be hidden and comes back', async ({ page }) => {
+  await page.goto('/'); await ready(page)
+  await page.getByRole('button', { name: 'Open the guide' }).click()
+  await page.getByLabel('What are you looking for?').fill('logback')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#guide-panel').getByRole('link', { name: /Logback/ }).first()).toBeVisible()
+  await page.getByRole('button', { name: 'Hide the guide' }).click()
+  await page.reload(); await ready(page)
+  await expect(page.getByRole('button', { name: 'Show the guide' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Open the guide' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Show the guide' }).click()
+  await expect(page.getByRole('button', { name: 'Open the guide' })).toBeVisible()
 })
 
 test('the factory: each need goes to a way of working', async ({ page }) => {
@@ -84,7 +122,7 @@ test('the factory: each need goes to a way of working', async ({ page }) => {
   await page.goto('/experience/'); await ready(page)
   await page.getByRole('tab', { name: 'The factory' }).click()
   const game = page.getByRole('region', { name: 'The factory' })
-  for (const way of ['Boosted', 'Fusion', 'By hand', 'Fusion', 'Boosted', 'By hand', 'Boosted', 'By hand']) {
+  for (const way of ['Boosted', 'Fusion', 'Craft', 'Fusion', 'Boosted', 'Craft', 'Boosted', 'Craft']) {
     await game.getByRole('button', { name: way }).click()
     await game.getByRole('button', { name: /Next need|See the result/ }).click()
   }
@@ -97,7 +135,7 @@ test('four answers choose a way of working', async ({ page }) => {
   await page.getByRole('switch', { name: 'Does a mistake cost a lot?' }).click()
   await expect(page.getByRole('radio', { name: 'Fusion' })).toBeChecked()
   await page.getByRole('switch', { name: 'Can a test or a person check it?' }).click()
-  await expect(page.getByRole('radio', { name: 'By hand' })).toBeChecked()
+  await expect(page.getByRole('radio', { name: 'Craft' })).toBeChecked()
 })
 
 test('an agent prepares a message, and nothing is sent', async ({ page }) => {
@@ -143,7 +181,10 @@ test('agents get Markdown, tools and old addresses', async ({ page, request }) =
   expect((await request.get('/author/x/', { maxRedirects: 0 })).status()).toBe(301)
   await page.addInitScript(() => { (window as any).tools = []; Object.defineProperty(document, 'modelContext', { value: { registerTool: (tool: unknown) => (window as any).tools.push(tool) } }) })
   await page.goto('/'); await ready(page)
-  await page.waitForFunction(() => (window as any).tools.length === 9)
+  await page.waitForFunction(() => (window as any).tools.length === 10)
+  const mind = await page.evaluate(() => (window as any).tools.find((tool: any) => tool.name === 'explore_mind').execute({ need: 'Kafka and AWS' }))
+  expect(mind.content[0].text).toContain('Kafka')
+  await expect(page).toHaveURL(/\/mind\/$/); await expect(page.locator('.answer').getByText('AWS')).toBeVisible()
   const answer = await page.evaluate(() => (window as any).tools.find((tool: any) => tool.name === 'set_look').execute({ look: '{"material":"matte","hour":22}' }))
   expect(answer.content[0].text).toContain('"material":"matte"')
   expect(await look(page)).toEqual({ material: 'matte', dark: true })

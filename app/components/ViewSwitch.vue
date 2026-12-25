@@ -22,7 +22,7 @@ async function show(value: boolean, event: MouseEvent) {
     <button v-for="value in [false, true]" :key="String(value)" type="button" :aria-pressed="agent === value"
       class="relative flex cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 py-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-primary"
       :class="agent === value ? 'text-highlighted' : 'text-toned hover:text-highlighted'" @click="show(value, $event)">
-      <span class="size-1.5 rounded-full" :class="value ? 'bg-(--agent)' : 'bg-(--person)'" aria-hidden="true" />
+      <UIcon :name="value ? 'i-lucide-bot' : 'i-lucide-user-round'" class="size-4" :class="value ? 'text-(--agent)' : 'text-(--person)'" />
       {{ value ? t.agent : t.human }}
     </button>
   </div>

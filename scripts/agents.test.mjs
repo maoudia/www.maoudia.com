@@ -7,6 +7,7 @@ import { onRequest as markdown, wantsMarkdown } from '../functions/_middleware.t
 import { onRequest as mcp } from '../functions/mcp.ts'
 import { onRequestGet as card } from '../functions/mcp/server-card.ts'
 import { matchRole, monthsOf } from '../shared/utils/match.ts'
+import { buildMind, recall } from '../shared/utils/mind.ts'
 import { assessNeed, whoDoes } from '../shared/utils/method.ts'
 import { reviewTools } from '../shared/utils/review.ts'
 
@@ -116,4 +117,14 @@ test('the checker finds what is wrong', () => {
   assert.deepEqual(rules([{ ...good, name: 'deleteOrder' }]), ['wrongHint'])
   assert.deepEqual(rules([{ ...good, inputSchema: { properties: { body: { type: 'object' } } } }]), ['openInput', 'inputs'])
   assert.deepEqual(rules([{ ...good, description: '' }, { ...good, name: 'list_orders' }, { ...good, name: 'check-order', annotations: {} }]), ['noDescription', 'noHint', 'mirror'])
+})
+
+test('the mind links only what a role proves', () => {
+  const role = (title, brings, ...stack) => ({ title, company: 'A', start: '2020-01', end: '2020-12', stack, brings, summary: '', url: '/x', lang: 'en' })
+  const roles = [role('Dev', ['Reliable payments'], 'Java', 'Kafka'), role('Lead', ['Mentoring'], 'Kafka', 'MCP')]
+  const { neurons, synapses } = buildMind(roles)
+  assert.equal(neurons.length, 7); assert.equal(synapses.length, 7, 'six links to roles, and one from a role to the next')
+  assert.ok(neurons.every(({ at }) => at.every(Number.isFinite)))
+  const answer = recall('A payment service on Kafka and AWS', roles)
+  assert.deepEqual(answer.found.map((one) => one.skill), ['Kafka']); assert.deepEqual(answer.strengths, ['Reliable payments']); assert.deepEqual(answer.missing, ['AWS'])
 })

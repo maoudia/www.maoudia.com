@@ -19,7 +19,14 @@ I suggest you check the **resources** section.
 
 ## EIP content enricher
 
-![eip content enricher](/images/blog/bulk-update-with-spring-data-mongodb-reactive/content-enricher.svg)
+```mermaid
+flowchart LR
+  before([Message]) --> work[Content enricher] --> after([Enriched message])
+  work -- needs --> source[(Resource)]
+  source -- data --> work
+  classDef hot stroke:#f97316,stroke-width:2px
+  class source hot
+```
 
 Enterprise Integration Pattern _Content Enricher_ appends information to an existing message from an external source.
 It uses information inside the incoming message to perform the enrichment operation.
@@ -33,7 +40,16 @@ We will implement a simplified version of the EIP :
 
 ### Integration flow
 
-![integration flow schema](/images/blog/bulk-update-with-spring-data-mongodb-reactive/integration-flow.svg)
+```mermaid
+sequenceDiagram
+  participant db as MongoDB
+  participant app as Application
+  participant api as Product API
+  db->>app: 1. read addresses
+  app->>api: 2. ask for the product
+  api-->>app: 3. product
+  app->>db: 4. save the enriched addresses
+```
 
 The application will read the address documents, add the product and save the enriched documents to the MongoDB database.
 

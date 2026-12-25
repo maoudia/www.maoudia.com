@@ -21,7 +21,17 @@ The `ReactorFileUtils` class demonstrates practical implementations of both stra
 
 Breadth-first traversal explores a tree structure level by level, processing all nodes at the current depth before moving to the next level.
 
-![Diagram: breadth first tree](/images/blog/reactor-expand-vs-expanddeep/breadth-first-tree.svg)
+```mermaid
+flowchart TB
+  A((A)) -- 1 --> B((B))
+  A -- 2 --> C((C))
+  B -- 3 --> D((D))
+  B -- 4 --> E((E))
+  C -- 5 --> F((F))
+  C -- 6 --> G((G))
+  classDef hot stroke:#f97316,stroke-width:2px
+  class A hot
+```
 
 #### Characteristics
 
@@ -42,7 +52,17 @@ In the tree above, the exploration order is:
 
 Depth-first traversal explores a tree structure by going as deep as possible along each branch before backtracking.
 
-![Diagram: depth first tree](/images/blog/reactor-expand-vs-expanddeep/depth-first-tree.svg)
+```mermaid
+flowchart TB
+  A((A)) -- 1 --> B((B))
+  B -- 2 --> D((D))
+  B -- 3 --> E((E))
+  A -- 4 --> C((C))
+  C -- 5 --> F((F))
+  C -- 6 --> G((G))
+  classDef hot stroke:#f97316,stroke-width:2px
+  class A hot
+```
 
 #### Characteristics
 

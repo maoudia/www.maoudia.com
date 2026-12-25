@@ -1,0 +1,16 @@
+// The product behind a name, for the radar and the diagrams. The files come from scripts/logo.mjs. The first match wins.
+const LOGOS: [RegExp, string][] = [
+  [/livebox/i, 'orange'], [/udm|unifi/i, 'unifi'], [/github actions/i, 'github-actions'], [/copilot/i, 'copilot'], [/pull request|github/i, 'github'], [/^git\b/i, 'git'], [/argo ?cd/i, 'argo-cd'], [/^(k3s|master node|worker \d)/i, 'k3s'],
+  [/browser tests|navigateur|playwright/i, 'playwright'], [/unit tests|tests unitaires/i, 'vitest'], [/^(deploy|déploiement|déployer|mise en ligne)$|cloudflare/i, 'cloudflare-workers'],
+  [/mcp/i, 'mcp'], [/promtail/i, 'loki'], [/uptime ?kuma/i, 'uptime-kuma'], [/durable|temporal/i, 'temporal'], [/^java\b(?!script)/i, 'java'], [/gitlab/i, 'gitlab'], [/webflux/i, 'spring'], [/vue\.js/i, 'vue'], [/google cloud/i, 'google-cloud'], [/pub\/sub/i, 'pubsub'],
+  ...['angular', 'ansible', 'authentik', 'datadog', 'dell', 'elasticsearch', 'grafana', 'graphql', 'grpc', 'heimdall', 'helm', 'kafka', 'kotlin', 'kubernetes', 'lenovo', 'loki', 'longhorn', 'metallb', 'mongodb', 'mysql', 'nextcloud', 'nuxt', 'opencode', 'photoprism', 'pi-hole', 'plex', 'portainer', 'postgresql', 'prometheus', 'proxmox', 'python', 'quarkus', 'rancher', 'redis', 'rocksdb', 'rust', 'spring', 'supabase', 'syncthing', 'terraform', 'traefik', 'truenas', 'typescript', 'vault', 'valkey', 'wireguard']
+    .map((name): [RegExp, string] => [new RegExp(`\\b${name}\\b`, 'i'), name]),
+]
+export const logoOf = (name: string) => { const found = LOGOS.find(([pattern]) => pattern.test(name)); return found && `/images/logos/${found[1]}.svg` }
+
+/** Mermaid source where each block named after a product shows its logo. The Markdown stays simple. */
+export function withLogos(code: string) {
+  if (!/^\s*(graph|flowchart)\b/.test(code)) return code
+  const nodes = [...code.matchAll(/(?<![\w"])(\w+)(?:\[\(|\[)([^[\](){}"]+)\)?\]/g)].flatMap(([, id, label]) => { const logo = logoOf(label!); return logo ? [`  ${id}@{ img: "${logo}", label: "${label}", pos: "b", w: 60, h: 60, constraint: "on" }`] : [] })
+  return [code.trimEnd(), ...nodes].join('\n')
+}

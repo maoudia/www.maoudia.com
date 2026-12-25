@@ -14,7 +14,7 @@ icon: i-lucide-messages-square
 to: https://retroboard.maoudia.com
 target: _blank
 ---
-An end-to-end encrypted board for team retrospectives, at version 1.108 in December 2026. I build it with agents and a full OpenSpec specification for every feature: agents wrote about 85% of the commits, and more than 8,000 automated tests check their work. An agent in your browser can take part through 12 WebMCP tools. The code is readable on [GitHub](https://github.com/maoudia/RetroBoard), under a noncommercial license.
+An end-to-end encrypted board for team retrospectives, at version 1.108 in December 2026. I only write the OpenSpec specification of each feature. Agents write all the code, no commit is human, and more than 8,000 automated tests check their work. An agent in your browser can take part through 12 WebMCP tools. The code is readable on [GitHub](https://github.com/maoudia/RetroBoard), under a noncommercial license.
 :::
 :::card
 ---

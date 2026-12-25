@@ -6,7 +6,7 @@ if (!page.value) throw createError({ statusCode: 404, fatal: true })
 usePageSeo({ title: page.value.title, description: page.value.description, other: page.value.translation, markdown: true })
 const forAgent = /\/(agents|connect|experience|software-factory)$/.test(path)
 const print = () => window.print()
-const cards = /\/(projects|gists)$/.test(path)
+const cards = /\/(projects|gists|radar|mind)$/.test(path)
 </script>
 
 <template>
@@ -16,8 +16,8 @@ const cards = /\/(projects|gists)$/.test(path)
       <div v-if="forAgent" class="mt-6 flex flex-wrap gap-3 print:hidden"><ForAgent /><UButton v-if="path.endsWith('experience')" :label="t.print" icon="i-lucide-printer" color="neutral" variant="outline" @click="print" /></div>
     </UPageHeader>
     <CareerGames v-if="path.endsWith('experience')" class="mt-10" />
-    <LazyPortrait v-if="path.endsWith('about')" hydrate-on-visible class="pane r-pane mt-8 h-96 overflow-hidden lg:max-w-[52rem]" />
-    <div class="grid gap-x-14 lg:grid-cols-[minmax(0,1fr)_16rem]">
+    <Portrait v-if="path.endsWith('about')" class="mt-8 h-112 lg:max-w-[52rem]" />
+    <div class="grid gap-x-14" :class="page.body.toc?.links?.length ? 'lg:grid-cols-[minmax(0,1fr)_16rem]' : ''">
       <UContentToc v-if="page.body.toc?.links?.length" :links="page.body.toc.links" :title="t.toc" highlight class="lg:order-2 print:hidden" />
       <ContentRenderer :value="page" class="article min-w-0" :class="cards ? 'pt-6' : 'sheet pane r-pane mt-8 px-5 pt-2 pb-10 sm:px-10 lg:max-w-[52rem]'" />
     </div>

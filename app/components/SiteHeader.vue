@@ -9,7 +9,7 @@ const items = computed(() => Object.entries(t.value.nav).map(([slug, label]) => 
   <UHeader :ui="{ center: 'hidden lg:flex', left: 'lg:flex-none', right: 'lg:flex-none' }">
     <template #left>
       <NuxtLink :to="to()" class="flex shrink-0 items-center gap-2.5 rounded-full font-semibold tracking-tight text-highlighted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
-        <SiteMark class="h-6" /><span class="max-sm:sr-only">Moncef Aoudia</span>
+        <img src="/images/avatar.webp" alt="" width="36" height="36" class="size-9"><span class="max-sm:sr-only">Moncef Aoudia</span>
       </NuxtLink>
     </template>
     <UNavigationMenu aria-label="Menu" :items="items" variant="link" color="neutral" :ui="{ link: 'max-xl:px-1.5 text-toned' }" />

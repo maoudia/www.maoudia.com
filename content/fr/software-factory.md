@@ -40,7 +40,7 @@ flowchart LR
 Une expérience sur un [vrai produit](https://retroboard.maoudia.com), aussi automatique que possible :
 
 - 175 changements sont passés par une spécification écrite entre octobre et décembre 2026
-- des agents ont écrit environ 85 % des commits, et plus de 8 000 tests les vérifient
+- des agents ont écrit tout le code : aucun commit n'est humain, et plus de 8 000 tests les vérifient
 - un agent écrit, un autre relit, et le pipeline a le dernier mot
 - un changement vert est fusionné, livré et versionné tout seul, et un déploiement raté revient en arrière de lui-même
 - une personne tient le besoin, l'architecture et les règles, avec 55 décisions écrites
@@ -53,7 +53,7 @@ Une entreprise aux systèmes critiques ne commence pas par là. En tant que tech
 
 ### LMKit Studio : un autre chemin
 
-Une application de bureau en Rust que des agents construisent sans spécification écrite, tenue par des tests qui doivent attraper chaque erreur volontaire dans son cœur. [Les deux méthodes comparées](/fr/blog/des-agents-avec-et-sans-openspec/).
+Une application de bureau en Rust, écrite entièrement par des agents elle aussi. Pas de spécification : une personne donne des instructions en mode exploration, et l'ensemble est tenu par des tests qui doivent attraper chaque erreur volontaire dans le cœur. [Les deux méthodes comparées](/fr/blog/des-agents-avec-et-sans-openspec/).
 
 ## Le travail autour du code
 
@@ -96,4 +96,4 @@ Des tableaux de bord qui montrent ce que vivent les utilisateurs, des alertes su
 
 ## Par où commencer
 
-Prenez une tâche qui revient souvent, qu'un test peut vérifier, et qui coûte peu si elle tourne mal. Faites-la une fois de plus à la main et notez chaque étape. Cette page est votre première spécification. [On peut le faire ensemble](/fr/work-with-me/).
+Prenez une tâche qui revient souvent, qu'un test peut vérifier, et qui coûte peu si elle tourne mal. Faites-la une fois de plus vous-même et notez chaque étape. Cette page est votre première spécification. [On peut le faire ensemble](/fr/work-with-me/).

@@ -21,7 +21,12 @@ This tutorial demonstrates practical usage of these disposables in a Spring Boot
 
 Represents a single resource that can be disposed of when it's no longer needed, typically used for cleanup purposes.
 
-![Diagram: disposable single resource](/images/blog/reactor-disposable-management/disposable-single-resource.svg)
+```mermaid
+flowchart LR
+  create[Create the subscription] --> active([Active]) -- "dispose()" --> released([Released])
+  classDef hot stroke:#f97316,stroke-width:2px
+  class released hot
+```
 
 #### Real-World Usage
 
@@ -46,7 +51,17 @@ subscription.dispose();
 
 Represents a collection of disposables that can be managed as a single unit, allowing for the disposal of multiple resources at once.
 
-![Diagram: disposable composite multiple resources](/images/blog/reactor-disposable-management/disposable-composite-multiple-resources.svg)
+```mermaid
+flowchart LR
+  all[Disposable.Composite] --> one([Subscription 1])
+  all --> two([Subscription 2])
+  all --> three([Subscription 3])
+  one -- "dispose()" --> done([All released])
+  two --> done
+  three --> done
+  classDef hot stroke:#f97316,stroke-width:2px
+  class done hot
+```
 
 #### Real-World Usage
 
@@ -70,7 +85,14 @@ composite.dispose();
 
 Allows for the dynamic replacement of one disposable with another, enabling seamless transitions between different resources or actions.
 
-![Diagram: disposable swap dynamic replacement](/images/blog/reactor-disposable-management/disposable-swap-dynamic-replacement.svg)
+```mermaid
+flowchart LR
+  one([Subscription 1]) -- "update()" --> two([Subscription 2]) -- "update()" --> three([Subscription 3])
+  one -. disposed .-> gone1([Released])
+  two -. disposed .-> gone2([Released])
+  classDef hot stroke:#f97316,stroke-width:2px
+  class gone1,gone2 hot
+```
 
 #### Real-World Usage
 

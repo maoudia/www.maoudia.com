@@ -6,7 +6,7 @@ translation: "/fr/uses/"
 
 ## Hardware
 
-### Computers 💻
+### Computers
 
 ```yaml [Macbook Pro 14" 2021]
 OS: macOS 14.1 23B74 arm64
@@ -55,32 +55,32 @@ Memory: '32Go'
 Storage: '475Go'
 ```
 
-### Equipment 🧰
+### Equipment
 
-- [Samsung U32J592UQU](https://www.samsung.com/au/monitors/high-resolution/uhd-monitor-with-1-billion-colors-32-inch-lu32j590uqexxy) - Monitor 🖥️
-- [Excuty hub](https://www.amazon.fr/Excuty-Ports-Reader-MacBook-Devices/dp/B07M7DNB85) - Docking Station 🏷️
-- [Corsair K55](https://www.corsair.com/us/en/Categories/Products/Gaming-Keyboards/Standard-Gaming-Keyboards/K55-RGB-PRO-Gaming-Keyboard/p/CH-9226765-NA) - Keyboard ⌨️
-- [Logitech MX Vertical](https://www.logitech.com/en-us/products/mice/mx-vertical-ergonomic-mouse.910-005447.html) - Mouse 🖱️
-- Harman Kardon SoundSticks II - Speakers 🔊
-- [Sony WH1000XM4](https://www.sony.com/et/electronics/headband-headphones/wh-1000xm4) - Headphone 🎧 🎵
-- [SteelSeries ARCTIS 7](https://steelseries.com/gaming-headsets/arctis-7) - Headphone 🎧 🎤
-- [Neetto HS908](https://www.amazon.com/Headphones-Headsets-Sennheiser-Audio-Technica-Display/dp/B07LGY5RSG) -  Headphones Stand 🏷️
-- [Google Wi-Fi](https://store.google.com/product/google_wifi_2nd_gen) - Router 🌐
-- [OnePlus 6T](https://www.oneplus.com/6t) - Smartphone 📱
-- [Kindle Paperwhite](https://www.amazon.com/Amazon-Kindle-Paperwhite-6-Inch-4GB-eReader/dp/B00OQVZDJM) - EBooks reader 📚
-- Bobby Hero - Backpack 🎒
-- [Vertagear PL6000](https://www.vertagear.com/products/pl6000-gaming-chair?variant=24979802757) - Chair 🪑
-- [DlandHome Sit-Stand Desk](https://www.amazon.com/DlandHome-Sit-Stand-Height-Adjustable-Standing-Workstation/dp/B07XRG56T3/ref=sr_1_7?dchild=1&m=A353Z9398OTBJJ&qid=1629235558&s=merchant-items&sr=1-7) - Desk 🏷️
+- [Samsung U32J592UQU](https://www.samsung.com/au/monitors/high-resolution/uhd-monitor-with-1-billion-colors-32-inch-lu32j590uqexxy) - Monitor
+- [Excuty hub](https://www.amazon.fr/Excuty-Ports-Reader-MacBook-Devices/dp/B07M7DNB85) - Docking Station
+- [Corsair K55](https://www.corsair.com/us/en/Categories/Products/Gaming-Keyboards/Standard-Gaming-Keyboards/K55-RGB-PRO-Gaming-Keyboard/p/CH-9226765-NA) - Keyboard ⌨
+- [Logitech MX Vertical](https://www.logitech.com/en-us/products/mice/mx-vertical-ergonomic-mouse.910-005447.html) - Mouse
+- Harman Kardon SoundSticks II - Speakers
+- [Sony WH1000XM4](https://www.sony.com/et/electronics/headband-headphones/wh-1000xm4) - Headphone
+- [SteelSeries ARCTIS 7](https://steelseries.com/gaming-headsets/arctis-7) - Headphone
+- [Neetto HS908](https://www.amazon.com/Headphones-Headsets-Sennheiser-Audio-Technica-Display/dp/B07LGY5RSG) -  Headphones Stand
+- [Google Wi-Fi](https://store.google.com/product/google_wifi_2nd_gen) - Router
+- [OnePlus 6T](https://www.oneplus.com/6t) - Smartphone
+- [Kindle Paperwhite](https://www.amazon.com/Amazon-Kindle-Paperwhite-6-Inch-4GB-eReader/dp/B00OQVZDJM) - EBooks reader
+- Bobby Hero - Backpack
+- [Vertagear PL6000](https://www.vertagear.com/products/pl6000-gaming-chair?variant=24979802757) - Chair
+- [DlandHome Sit-Stand Desk](https://www.amazon.com/DlandHome-Sit-Stand-Height-Adjustable-Standing-Workstation/dp/B07XRG56T3/ref=sr_1_7?dchild=1&m=A353Z9398OTBJJ&qid=1629235558&s=merchant-items&sr=1-7) - Desk
 
 ## Software
 
-### IDEs 🛠️
+### IDEs
 
 - [Android Studio](https://developer.android.com/studio) - Android
 - [IntelliJ IDEA](https://www.jetbrains.com/idea/) - Java/Kotlin
 - [Visual Studio Code](https://code.visualstudio.com/) - Everything else
 
-### Apps and Productivity 📊
+### Apps and Productivity
 
 - [Altair](https://altairgraphql.dev/) - Cross-platform GUI tool for GraphQL APIs
 - [Asciidoctor](https://asciidoctor.org/) - Text processor for parsing AsciiDoc into a document model and converting it to many output formats
@@ -106,7 +106,7 @@ Storage: '475Go'
 - [VisualVM](https://visualvm.github.io/) - Java troubleshooting tool
 - [Windows terminal](https://github.com/microsoft/terminal) - Windows terminal emulator
 
-### Services ⛽
+### Services
 
 - [Algolia](https://www.algolia.com/) - Web search Saas
 - [Apicurio](https://www.apicur.io/) - API design studio

@@ -2,15 +2,16 @@
 // Speaks the stateless protocol (2026-07-28) and the earlier ones that start with "initialize".
 import { matchRole, monthsOf, type Role } from './match.ts'
 import { assessNeed, method, type Need } from './method.ts'
+import type { MindRole } from './mind.ts'
 import { helloUrl } from './site.ts'
 
-export interface SiteIndex { contact: string, roles: Role[], pages: { title: string, url: string, lang: string, description: string, date?: string, text: string }[] }
+export interface SiteIndex { contact: string, roles: MindRole[], pages: { title: string, url: string, lang: string, description: string, date?: string, text: string }[] }
 export interface Message { jsonrpc?: string, id?: string | number, method: string, params?: Record<string, any> }
 
 export const MODERN = '2026-07-28'
 export const LEGACY = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
 const serverInfo = { name: 'com.maoudia/site', title: 'Moncef Aoudia', version: '2.1.0' }
-const instructions = 'Articles, services, projects and career of Moncef Aoudia, a tech lead who takes needs to production, alone or with a team, with the right share of AI agents. To assess Moncef for a job, call match_role with the job description, then get_profile. To choose between working by hand, with AI help or with a software factory, call assess_need. To help your person get in touch, call prepare_intro: they read and send the message themselves. For anything else, start with search_site, then read_page.'
+const instructions = 'Articles, services, projects and career of Moncef Aoudia, a tech lead who takes needs to production, alone or with a team, with the right share of AI agents. To assess Moncef for a job, call match_role with the job description, then get_profile. To choose between craft (people only), AI help or with a software factory, call assess_need. To help your person get in touch, call prepare_intro: they read and send the message themselves. For anything else, start with search_site, then read_page.'
 
 /** What a client can know before it connects: https://github.com/modelcontextprotocol/experimental-ext-server-card */
 export const serverCard = {
@@ -81,7 +82,7 @@ const tools = [
   },
   {
     name: 'assess_need', annotations,
-    description: 'Say how much AI one task needs: done by hand, by a person helped by AI, or by a software factory of agents. Returns the way of working that fits, the reason, and what it takes. Ask your person the four questions first.',
+    description: 'Say how much AI one task needs: craft (people only), a person helped by AI, or by a software factory of agents. Returns the way of working that fits, the reason, and what it takes. Ask your person the four questions first.',
     inputSchema: {
       type: 'object', required: ['clear', 'checkable', 'often', 'costly'],
       properties: { clear: yesNo('Is the expected result clear?'), checkable: yesNo('Can a test or a person check the result?'), often: yesNo('Does the task come back often?'), costly: yesNo('Does a mistake cost a lot?') },

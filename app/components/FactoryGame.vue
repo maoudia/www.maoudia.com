@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The third game: the visitor sends each need to the way of working that fits. The rule is the one of the guide (shared/utils/method.ts).
+// The visitor sends each need to the way of working that fits. The rule is the one of the guide (shared/utils/method.ts).
 import type { Factory } from '~/utils/factory'
 
 const { lang, t } = useSite()
@@ -34,17 +34,17 @@ async function send(level: Level) {
   if (moving.value || sent.value || !job.value) return
   const gap = LEVELS.indexOf(level) - LEVELS.indexOf(job.value.level), result = gap === 0 ? 'good' : gap > 0 ? 'fault' : 'slow'
   sent.value = level; moving.value = true
-  await factory?.route(level, result === 'good')
+  await factory?.route(level, result)
   if (gone) return
   results.value.push(result); moving.value = false
 }
 async function next() { at.value++; sent.value = undefined; if (job.value) factory?.bring(); await nextTick(); card.value?.focus({ preventScroll: true }) }
-function restart() { at.value = 0; sent.value = undefined; results.value = []; factory?.bring() }
+function restart() { at.value = 0; sent.value = undefined; results.value = []; factory?.clear(); factory?.bring() }
 </script>
 
 <template>
   <section class="pane r-pane overflow-hidden" :aria-label="d.title">
-    <div ref="box" class="relative h-72 sm:h-96"><canvas ref="canvas" class="absolute inset-0 h-full w-full" aria-hidden="true" /></div>
+    <div ref="box" class="relative h-80 sm:h-112"><canvas ref="canvas" class="absolute inset-0 h-full w-full" aria-hidden="true" /></div>
     <div ref="card" class="border-t border-default p-5 outline-none sm:p-8 lg:min-h-80" tabindex="-1">
       <div v-if="job" class="grid gap-x-12 gap-y-6 lg:grid-cols-[1fr_1.15fr]">
         <div>
@@ -56,7 +56,7 @@ function restart() { at.value = 0; sent.value = undefined; results.value = []; f
           <template v-if="!sent">
             <p class="font-medium text-highlighted">{{ d.ask }}</p>
             <div class="mt-3 grid gap-3 sm:grid-cols-3">
-              <button v-for="level in LEVELS" :key="level" type="button" class="route" @click="send(level)"><RingMark :level="level" class="h-7" /><strong>{{ m.levels[level].name }}</strong><small>{{ m.levels[level].short }}</small></button>
+              <button v-for="level in LEVELS" :key="level" type="button" class="route" @click="send(level)"><LevelMark :level="level" class="h-7" /><span class="flex gap-1 text-toned" aria-hidden="true"><UIcon v-if="level !== 'fusion'" name="i-lucide-user-round" /><UIcon v-if="level !== 'hand'" name="i-lucide-bot" /></span><strong>{{ m.levels[level].name }}</strong><small>{{ m.levels[level].short }}</small></button>
             </div>
           </template>
           <p v-else-if="moving" class="text-toned">{{ d.working }}</p>
@@ -70,7 +70,7 @@ function restart() { at.value = 0; sent.value = undefined; results.value = []; f
       <div v-else aria-live="polite">
         <h3 class="display text-3xl sm:text-4xl">{{ d.done(count('good'), jobs.length) }}</h3>
         <p class="mt-3 max-w-2xl text-lg text-toned">{{ d.sum(count('fault'), count('slow')) }} {{ d.doneText }}</p>
-        <UButton :label="t.call.again" icon="i-lucide-rotate-ccw" color="neutral" variant="outline" size="lg" class="mt-6" @click="restart" />
+        <UButton :label="t.games.again" icon="i-lucide-rotate-ccw" color="neutral" variant="outline" size="lg" class="mt-6" @click="restart" />
       </div>
     </div>
   </section>

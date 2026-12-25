@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// The three ways to work. The rings of the hero, the guide and this switch share one state.
+// The three ways to work. The portrait of the hero, the guide and this switch share one state.
 defineProps<{ line?: boolean }>()
 const { lang } = useSite()
 const level = useLevel()
@@ -12,7 +12,7 @@ const id = useId()
     <div class="well inline-flex rounded-[calc(var(--round)*1.4rem)] p-1" role="radiogroup" :aria-label="m.pick">
       <label v-for="item in LEVELS" :key="item" :class="level === item && 'on'">
         <input v-model="level" type="radio" :name="id" :value="item" class="sr-only">
-        <RingMark :level="item" class="h-4" />{{ m.levels[item].name }}
+        <LevelMark :level="item" class="h-4" />{{ m.levels[item].name }}
       </label>
     </div>
     <p v-if="line" class="mt-2.5 min-h-10 text-sm text-balance text-toned" aria-live="polite">{{ m.levels[level].line }}</p>

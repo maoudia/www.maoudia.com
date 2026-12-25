@@ -16,7 +16,7 @@ export default defineNuxtConfig({
     build: { markdown: { toc: { depth: 3 }, highlight: { theme: { light: 'github-light-high-contrast', default: 'github-light-high-contrast', dark: 'github-dark' }, langs: ['typescript', 'java', 'kotlin', 'xml', 'yaml', 'json', 'bash'] } } },
   },
   experimental: { viewTransition: true, defaults: { nuxtLink: { trailingSlash: 'append' } } },
-  app: { head: { link: [{ rel: 'icon', href: '/favicon.ico' }, { rel: 'apple-touch-icon', href: '/images/favicons/apple-touch-icon-180x180.webp' }] } },
+  app: { head: { link: [{ rel: 'icon', href: '/favicon.ico', sizes: '48x48' }, { rel: 'icon', type: 'image/png', sizes: '96x96', href: '/images/favicons/favicon-96x96.png' }, { rel: 'apple-touch-icon', href: '/images/favicons/apple-touch-icon.png' }, { rel: 'manifest', href: '/site.webmanifest' }] } },
   nitro: {
     prerender: {
       crawlLinks: true,

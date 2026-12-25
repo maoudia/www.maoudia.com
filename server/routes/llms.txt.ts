@@ -15,7 +15,7 @@ ${t.strengths.list.map((one) => `- ${one.name}: ${one.text}`).join('\n')}
 
 ## ${t.offersTitle}
 
-${t.offers.map((offer) => `- ${offer.name}: ${offer.text}`).join('\n')}
+${t.offers.map((offer) => `- ${offer.name}: ${offer.list.map((one) => one.name).join(', ')}. ${offer.text}`).join('\n')}
 
 ## ${t.proofTitle}
 

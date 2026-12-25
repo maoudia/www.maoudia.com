@@ -8,7 +8,7 @@ cover: pipeline
 translation: "/blog/pipeline-for-agent-code/"
 ---
 
-Des agents ont écrit environ 85 % des commits de [RetroBoard](https://github.com/maoudia/RetroBoard). Je ne peux pas lire chaque ligne à la vitesse où ils écrivent. Le dépôt doit donc refuser seul les mauvais changements, et garder mon attention pour les décisions.
+Des agents écrivent tout le code de [RetroBoard](https://github.com/maoudia/RetroBoard) : aucun commit n'est humain, je n'écris que les spécifications. Je ne peux pas lire chaque ligne à la vitesse où ils écrivent. Le dépôt doit donc refuser seul les mauvais changements, et garder mon attention pour les décisions.
 
 Tout ce qui suit se trouve dans les [workflows du dépôt](https://github.com/maoudia/RetroBoard/tree/main/.github/workflows).
 

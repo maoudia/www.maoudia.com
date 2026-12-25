@@ -8,7 +8,7 @@ cover: pipeline
 translation: "/fr/blog/un-pipeline-pour-le-code-des-agents/"
 ---
 
-Agents wrote about 85% of the commits of [RetroBoard](https://github.com/maoudia/RetroBoard). I cannot read every line at the speed they write. So the repository has to refuse bad changes by itself, and keep my attention for the decisions.
+Agents write all the code of [RetroBoard](https://github.com/maoudia/RetroBoard): no commit is human, I only write the specifications. I cannot read every line at the speed they write. So the repository has to refuse bad changes by itself, and keep my attention for the decisions.
 
 Everything below is in the [workflows of the repository](https://github.com/maoudia/RetroBoard/tree/main/.github/workflows).
 

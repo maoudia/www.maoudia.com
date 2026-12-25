@@ -19,7 +19,14 @@ je suggère de consulter la section **ressources**.
 
 ## EIP enrichisseur de contenu
 
-![eip enrichisseur de contenu](/images/blog/bulk-update-with-spring-data-mongodb-reactive/content-enricher-fr.svg)
+```mermaid
+flowchart LR
+  before([Message]) --> work[Enrichisseur] --> after([Message enrichi])
+  work -- demande --> source[(Ressource)]
+  source -- données --> work
+  classDef hot stroke:#f97316,stroke-width:2px
+  class source hot
+```
 
 Le modèle d'intégration d'entreprise _enrichisseur de contenu_ permet d'ajouter des informations à un message existant depuis une source externe.
 Il utilise les informations contenues dans le message entrant pour effectuer l'opération d'enrichissement.
@@ -33,7 +40,16 @@ On va implémenter une version simplifiée de l'_EIP_ :
 
 ### Flux d'intégration
 
-![schema du flux d'intégration](/images/blog/bulk-update-with-spring-data-mongodb-reactive/integration-flow.svg)
+```mermaid
+sequenceDiagram
+  participant db as MongoDB
+  participant app as Application
+  participant api as API produit
+  db->>app: 1. lire les adresses
+  app->>api: 2. demander le produit
+  api-->>app: 3. produit
+  app->>db: 4. enregistrer les adresses enrichies
+```
 
 L'application va lire les documents adresse, ajouter le produit et sauvegarder les documents enrichis dans la base MongoDB.
 

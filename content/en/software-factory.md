@@ -40,7 +40,7 @@ flowchart LR
 An experiment with a [real product](https://retroboard.maoudia.com), as automatic as possible:
 
 - 175 changes went through a written specification between October and December 2026
-- agents wrote about 85% of the commits, and more than 8,000 tests check them
+- agents wrote all the code: no commit is human, and more than 8,000 tests check them
 - one agent writes, another one reviews, and the pipeline has the last word
 - a green change merges, ships and gets its version number on its own, and a failed deployment goes back by itself
 - a person holds the need, the architecture and the rules, with 55 written decisions
@@ -53,7 +53,7 @@ A company with critical systems does not start there. As a tech lead on pricing 
 
 ### LMKit Studio: another road
 
-A desktop app in Rust that agents build without written specifications, held by tests that must catch every deliberate error in its core. [The two methods compared](/blog/agents-with-and-without-openspec/).
+A desktop app in Rust, also written entirely by agents. No specification: a person gives instructions while exploring, and the whole is held by tests that must catch every deliberate error in its core. [The two methods compared](/blog/agents-with-and-without-openspec/).
 
 ## The work around the code
 
@@ -96,4 +96,4 @@ Dashboards that show what users feel, alerts that someone can act on, and incide
 
 ## Where to start
 
-Take one task that comes back often, that a test can check, and that costs little if it goes wrong. Run it by hand once more and write down each step. That page is your first specification. [We can do it together](/work-with-me/).
+Take one task that comes back often, that a test can check, and that costs little if it goes wrong. Do it yourself once more and write down each step. That page is your first specification. [We can do it together](/work-with-me/).

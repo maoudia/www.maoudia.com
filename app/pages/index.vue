@@ -5,19 +5,14 @@ const tour = useState('tour', () => false)
 const { data } = await useArticles()
 const shelf = computed(() => (data.value ?? []).filter((article) => langOf(article.path) === lang.value || !article.translation)
   .sort((a, b) => Number(langOf(b.path) === lang.value) - Number(langOf(a.path) === lang.value)))
-const bent = ref(false)
-// The scene is not in the first load: the page is complete without it.
-const idle = ref(false)
-onMounted(() => onNuxtReady(() => { idle.value = true }))
 usePageSeo({ title: t.value.headline.join(' '), description: t.value.intro, other: lang.value === 'fr' ? '/' : '/fr/', home: true, markdown: true })
 </script>
 
 <template>
   <div>
     <section class="hero">
-      <LazyHeroRings v-if="idle" @ready="bent = $event" />
       <UContainer class="w-full">
-        <h1 class="text-[clamp(3.2rem,8.6vw,7.8rem)]" :class="bent && 'bent'"><span>{{ t.headline[0] }}</span> <span>{{ t.headline[1] }}</span> <span class="agent">{{ t.headline[2] }}</span></h1>
+        <h1 class="text-[clamp(3.2rem,8vw,7.2rem)]"><span>{{ t.headline[0] }}</span> <span>{{ t.headline[1] }}</span> <span class="agent">{{ t.headline[2] }}</span></h1>
         <p class="mt-6 max-w-lg text-lg text-toned">{{ t.intro }}</p>
         <div class="mt-7 flex flex-wrap gap-3">
           <UButton :to="to('work-with-me/')" :label="t.seeWork" size="xl" color="neutral" trailing-icon="i-lucide-arrow-right" />
@@ -25,7 +20,12 @@ usePageSeo({ title: t.value.headline.join(' '), description: t.value.intro, othe
         </div>
       </UContainer>
       <UContainer class="w-full">
-        <div class="relative"><EraSwitch line class="levels" /></div>
+        <div class="relative">
+          <div class="side">
+            <Portrait eager class="me" />
+            <EraSwitch line />
+          </div>
+        </div>
         <div class="desk-pane pane r-pane px-4 py-5 sm:px-7"><LookDesk /></div>
       </UContainer>
     </section>
@@ -34,16 +34,14 @@ usePageSeo({ title: t.value.headline.join(' '), description: t.value.intro, othe
       <section>
         <h2 class="display max-w-3xl text-4xl sm:text-5xl">{{ t.strengths.title }}</h2>
         <p class="mt-5 max-w-2xl text-lg text-toned">{{ t.strengths.text }}</p>
-        <div class="mt-10 grid gap-x-14 gap-y-8 lg:grid-cols-[21rem_minmax(0,1fr)]">
-          <LazyPortrait hydrate-on-visible class="pane r-pane h-88 overflow-hidden lg:self-start" />
-          <dl class="grid gap-x-10 gap-y-9 sm:grid-cols-2">
+        <dl class="mt-10 grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
             <div v-for="one in t.strengths.list" :key="one.name">
-              <dt class="display text-xl">{{ one.name }}</dt>
+              <dt class="display flex items-center gap-2.5 text-xl"><UIcon :name="one.icon" class="size-5 shrink-0 text-(--person)" />{{ one.name }}</dt>
               <dd class="mt-2 text-toned">{{ one.text }}</dd>
               <dd class="mt-2"><ULink :to="/^(https|\/)/.test(one.to) ? one.to : to(one.to)" class="text-sm font-medium text-primary underline underline-offset-4">{{ one.proof }}</ULink></dd>
             </div>
-          </dl>
-        </div>
+        </dl>
+        <UButton :to="to('mind/')" :label="t.mind.enter" icon="i-lucide-brain" size="xl" color="neutral" variant="outline" class="mt-10" />
       </section>
 
       <section>
@@ -57,15 +55,21 @@ usePageSeo({ title: t.value.headline.join(' '), description: t.value.intro, othe
 
       <section>
         <h2 class="display text-4xl sm:text-5xl">{{ t.offersTitle }}</h2>
-        <div class="mt-10 grid gap-6 md:grid-cols-6">
-          <UPageCard v-for="(offer, i) in t.offers" :key="offer.art" :title="offer.name" :description="offer.text" :to="to('work-with-me/')" class="rise" :class="i < 2 ? 'md:col-span-3' : 'md:col-span-2'" :ui="{ title: 'display text-2xl', container: 'gap-y-6', description: 'text-toned' }">
-            <template #header><OfferArt :kind="offer.art" /></template>
-          </UPageCard>
+        <div class="mt-10 grid gap-6 lg:grid-cols-3">
+          <div v-for="offer in t.offers" :key="offer.art" class="pane r-pane rise flex flex-col p-6 sm:p-7">
+            <OfferArt :kind="offer.art" />
+            <h3 class="display mt-6 text-2xl">{{ offer.name }}</h3>
+            <p class="mt-2 text-toned">{{ offer.text }}</p>
+            <ul class="mt-5 space-y-3">
+              <li v-for="one in offer.list" :key="one.name" class="flex items-center gap-3 font-medium text-highlighted"><UIcon :name="one.icon" class="size-5 shrink-0 text-(--person)" />{{ one.name }}</li>
+            </ul>
+          </div>
         </div>
+        <UButton :to="to('work-with-me/')" :label="t.offersLink" color="neutral" size="lg" trailing-icon="i-lucide-arrow-right" class="mt-8" />
       </section>
     </UContainer>
 
-    <section class="overflow-hidden">
+    <section class="overflow-x-clip">
       <UContainer class="flex flex-wrap items-end justify-between gap-4">
         <div><h2 class="display text-4xl sm:text-5xl">{{ t.latest }}</h2><p class="mt-3 max-w-2xl text-lg text-toned">{{ t.blogText }}</p></div>
         <UButton :to="to('blog/')" :label="t.allArticles" variant="link" color="neutral" trailing-icon="i-lucide-arrow-right" class="px-0" />
@@ -121,13 +125,13 @@ usePageSeo({ title: t.value.headline.join(' '), description: t.value.intro, othe
 <style scoped>
 .hero { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; gap: 2.5rem; min-height: 100svh; margin-top: calc(var(--ui-header-height) * -1); padding: calc(var(--ui-header-height) + 3.5vh) 0 1.5rem; }
 h1 { font-weight: 760; letter-spacing: -0.045em; line-height: 0.95; word-spacing: 0.06em; }
-h1 span { display: block; width: fit-content; --ink: var(--ui-text-highlighted); color: var(--ink); }
+h1 span { display: block; width: fit-content; color: var(--ui-text-highlighted); }
 .agent { font-family: var(--font-agent); }
-/* The scene draws the same words, bent by the glass. The text stays here to be read, selected and found. */
-h1.bent span { color: transparent; }
-h1.bent ::selection { background: var(--person-soft); }
-/* The three levels stand under the rings: beside the text on a wide screen, above the desk on a small one. */
-.levels { text-align: center; margin-bottom: 1.5rem; }
-@media (min-width: 1024px) { .levels { position: absolute; right: 0; bottom: 0; width: min(44%, 31rem); } }
-@media (max-width: 1023px) { .hero { gap: 14.5rem; } }
+/* The person and the three levels: beside the text on a wide screen, under it on a small one. */
+.side { text-align: center; margin-bottom: 1.5rem; }
+.me { height: 20rem; max-width: 26rem; margin: 0 auto 1rem; }
+@media (min-width: 1024px) {
+  .side { position: absolute; right: 0; bottom: 0; width: min(44%, 31rem); }
+  .me { max-width: none; height: clamp(15rem, 100svh - 26.5rem, 32rem); }
+}
 </style>

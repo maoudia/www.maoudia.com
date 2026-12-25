@@ -15,7 +15,28 @@ The foundation of this homelab consists of three physical machines connected thr
 
 The Dell PowerEdge T330 serves as the primary compute node, while two Lenovo ThinkCentre M715Q mini PCs provide additional compute capacity in a compact form factor. All machines are connected through a Ubiquiti UDM PRO SE.
 
-![Diagram: homelab hardware](/images/page/homelab/homelab-hardware.svg)
+```mermaid
+graph TB
+    subgraph Internet["Internet"]
+        ISP[Internet Service Provider]
+    end
+    subgraph Network["Network Layer"]
+        LB[Orange Livebox 6<br/>WAN Gateway]
+        UDM[Ubiquiti UDM PRO SE<br/>Network Manager]
+    end
+    subgraph Compute["Compute Resources"]
+        DELL[Dell PowerEdge T330<br/>Proxmox Host 1<br/>Modified for Silent Operation]
+        LENOVO1[Lenovo ThinkCentre M715Q<br/>Proxmox Host 2]
+        LENOVO2[Lenovo ThinkCentre M715Q<br/>Proxmox Host 3]
+    end
+    ISP --> LB
+    LB --> UDM
+    UDM --> DELL
+    UDM --> LENOVO1
+    UDM --> LENOVO2
+  classDef hot stroke:#f97316,stroke-width:2px
+  class ISP hot
+```
 
 ### Hardware Specifications
 
@@ -44,7 +65,43 @@ The virtualization layer is built on a 3-node Proxmox VE cluster, providing high
 
 Infrastructure as Code principles are applied using Terraform with the Proxmox Provider, allowing VM creation and configuration to be version-controlled and reproducible. Shared storage is provided by a TrueNAS SCALE VM, offering NFS and iSCSI protocols for VM disks and data storage. This architecture enables live migration of VMs between hosts and provides a solid foundation for the Kubernetes cluster running on top.
 
-![Diagram: homelab proxmox cluster](/images/page/homelab/homelab-proxmox-cluster.svg)
+```mermaid
+graph TB
+    subgraph Cluster["Proxmox HA Cluster"]
+        subgraph Node1["Dell PowerEdge T330"]
+            PVE1[Proxmox VE 1<br/>Cluster Node 1]
+            VM1[VMs]
+            CT1[Containers]
+        end
+        subgraph Node2["Lenovo M715Q #1"]
+            PVE2[Proxmox VE 2<br/>Cluster Node 2]
+            VM2[VMs]
+            CT2[Containers]
+        end
+        subgraph Node3["Lenovo M715Q #2"]
+            PVE3[Proxmox VE 3<br/>Cluster Node 3]
+            VM3[VMs]
+            CT3[Containers]
+        end
+    end
+    subgraph Storage["Network Storage"]
+        TRUENAS[TrueNAS SCALE<br/>NFS/iSCSI]
+    end
+    subgraph IaC["Infrastructure as Code"]
+        TERRAFORM[Terraform<br/>Proxmox Provider]
+    end
+    TERRAFORM --> PVE1
+    TERRAFORM --> PVE2
+    TERRAFORM --> PVE3
+    PVE1<-.HA Sync.-> PVE2
+    PVE2<-.HA Sync.-> PVE3
+    PVE3<-.HA Sync.-> PVE1
+    VM1 --> TRUENAS
+    VM2 --> TRUENAS
+    VM3 --> TRUENAS
+  classDef hot stroke:#f97316,stroke-width:2px
+  class TRUENAS hot
+```
 
 ### Cluster Features
 
@@ -60,7 +117,50 @@ K3S, a lightweight Kubernetes distribution, forms the container orchestration la
 
 The entire cluster deployment is automated using Ansible playbooks, from initial node provisioning to K3S installation and configuration. Applications are deployed using Helm charts and managed through ArgoCD following GitOps principles—all application configurations are stored in Git repositories, and ArgoCD continuously synchronizes the desired state to the cluster. Longhorn provides distributed block storage for persistent volumes, while MetalLB enables LoadBalancer services on bare-metal, and Traefik handles ingress traffic and TLS termination.
 
-![Diagram: homelab k3s architecture](/images/page/homelab/homelab-k3s-architecture.svg)
+```mermaid
+graph TB
+    subgraph K3S["K3S Cluster - High Availability"]
+        subgraph Control["Control Plane"]
+            MASTER1[Master Node 1]
+            MASTER2[Master Node 2]
+            MASTER3[Master Node 3]
+            KUBEVIP[KubeVIP<br/>VIP Management]
+        end
+        subgraph Workers["Worker Nodes"]
+            WORKER1[Worker 1]
+            WORKER2[Worker 2]
+            WORKER3[Worker 3]
+        end
+    end
+    subgraph Storage["Storage Layer"]
+        LONGHORN[Longhorn<br/>Distributed Storage]
+    end
+    subgraph Ingress["Ingress & Load Balancing"]
+        TRAEFIK[Traefik<br/>Ingress Controller]
+        METALLB[MetalLB<br/>Load Balancer]
+    end
+    subgraph Deployment["Deployment Tools"]
+        ANSIBLE[Ansible<br/>Cluster Provisioning]
+        ARGOCD[ArgoCD<br/>GitOps CD]
+        HELM[Helm Charts]
+    end
+    ANSIBLE --> Control
+    ANSIBLE --> Workers
+    MASTER1<-.Cluster Sync.-> MASTER2
+    MASTER2<-.Cluster Sync.-> MASTER3
+    MASTER3<-.Cluster Sync.-> MASTER1
+    KUBEVIP --> MASTER1
+    KUBEVIP --> MASTER2
+    KUBEVIP --> MASTER3
+    Control --> Workers
+    Workers --> LONGHORN
+    Workers --> TRAEFIK
+    Workers --> METALLB
+    ARGOCD --> Workers
+    HELM --> ARGOCD
+  classDef hot stroke:#f97316,stroke-width:2px
+  class LONGHORN hot
+```
 
 ### Kubernetes Components
 
@@ -93,7 +193,47 @@ The homelab implements modern CI/CD practices using GitOps methodology. Develope
 
 Code changes pushed to Git repositories trigger CI pipelines that build container images and push them to a container registry. ArgoCD monitors Git repositories containing Helm chart configurations and automatically synchronizes any changes to the K3S cluster. This declarative approach means the cluster state always matches what's defined in Git, providing a single source of truth. All deployments are automatically integrated with the observability stack, sending logs to Loki and metrics to Prometheus for comprehensive monitoring via Grafana dashboards.
 
-![Diagram: homelab deployment flow](/images/page/homelab/homelab-deployment-flow.svg)
+```mermaid
+graph TB
+    subgraph Development["Development"]
+        DEV[Developer]
+        GIT[Git Repository]
+    end
+    subgraph CI["CI Pipeline"]
+        BUILD[Build & Test]
+        IMAGE[Container Image]
+        REGISTRY[Container Registry]
+    end
+    subgraph CD["Continuous Deployment"]
+        ARGOCD[ArgoCD<br/>GitOps]
+        HELM[Helm Charts]
+    end
+    subgraph K8S["K3S Cluster"]
+        DEPLOY[Deployment]
+        SERVICE[Service]
+        INGRESS[Traefik Ingress]
+    end
+    subgraph Monitoring["Observability"]
+        LOGS[Logs - Loki]
+        METRICS[Metrics - Prometheus]
+        VIZ[Visualization - Grafana]
+    end
+    DEV --> GIT
+    GIT --> BUILD
+    BUILD --> IMAGE
+    IMAGE --> REGISTRY
+    REGISTRY --> ARGOCD
+    HELM --> ARGOCD
+    ARGOCD --> DEPLOY
+    DEPLOY --> SERVICE
+    SERVICE --> INGRESS
+    DEPLOY --> LOGS
+    DEPLOY --> METRICS
+    LOGS --> VIZ
+    METRICS --> VIZ
+  classDef hot stroke:#f97316,stroke-width:2px
+  class DEV hot
+```
 
 ## Monitoring & Observability Stack (PLG)
 
@@ -101,7 +241,46 @@ Comprehensive observability is crucial for maintaining a complex infrastructure.
 
 Promtail agents collect logs from all sources and forward them to Loki for aggregation, while Prometheus scrapes metrics from exporters on every component. Grafana serves as the unified interface, combining logs and metrics in cohesive dashboards that provide real-time insights into system health and performance. UptimeKuma monitors service availability and provides status pages, while Rancher and OpenLens offer specialized Kubernetes cluster management interfaces for operational tasks.
 
-![Diagram: homelab monitoring stack](/images/page/homelab/homelab-monitoring-stack.svg)
+```mermaid
+graph TB
+    subgraph Sources["Data Sources"]
+        K3S[K3S Cluster<br/>Applications]
+        PROXMOX[Proxmox Hosts]
+        SERVICES[Services & VMs]
+    end
+    subgraph Collection["Collection Layer"]
+        PROMTAIL[Promtail<br/>Log Collector]
+        PROM[Prometheus<br/>Metrics Collector]
+    end
+    subgraph Storage["Storage Layer"]
+        LOKI[Loki<br/>Log Aggregation]
+        PROMDB[(Prometheus DB<br/>Time Series)]
+    end
+    subgraph Visualization["Visualization & Alerting"]
+        GRAFANA[Grafana<br/>Dashboards]
+        UPTIME[UptimeKuma<br/>Service Monitoring]
+    end
+    subgraph Management["Management Tools"]
+        RANCHER[Rancher<br/>K8S Management]
+        OPENLENS[OpenLens<br/>K8S IDE]
+    end
+    K3S --> PROMTAIL
+    PROXMOX --> PROMTAIL
+    SERVICES --> PROMTAIL
+    K3S --> PROM
+    PROXMOX --> PROM
+    SERVICES --> PROM
+    PROMTAIL --> LOKI
+    PROM --> PROMDB
+    LOKI --> GRAFANA
+    PROMDB --> GRAFANA
+    K3S --> UPTIME
+    SERVICES --> UPTIME
+    K3S --> RANCHER
+    K3S --> OPENLENS
+  classDef hot stroke:#f97316,stroke-width:2px
+  class GRAFANA,UPTIME hot
+```
 
 ### Monitoring Components
 
@@ -123,7 +302,40 @@ The homelab hosts a diverse collection of self-hosted applications spanning auth
 
 Authentik serves as the central identity provider, enabling Single Sign-On (SSO) across all applications for streamlined authentication. High-availability database clusters (PostgreSQL and Redis) provide robust data persistence, while media services like Plex and PhotoPrism deliver personal streaming and photo management. Pi-hole offers network-wide ad blocking and DNS management, and management dashboards like Heimdall and Portainer simplify day-to-day operations across the entire infrastructure.
 
-![Diagram: homelab services](/images/page/homelab/homelab-services.svg)
+```mermaid
+graph LR
+    subgraph Auth["Authentication & Security"]
+        AUTHENTIK[Authentik<br/>SSO/Identity Provider]
+        PIHOLE[Pi-hole<br/>DNS & Ad Blocking]
+    end
+    subgraph Media["Media Services"]
+        PLEX[Plex<br/>Media Server]
+        PHOTOPRISM[PhotoPrism<br/>Photo Management]
+    end
+    subgraph Productivity["Productivity"]
+        NEXTCLOUD[Nextcloud<br/>File Sync & Share]
+        SYNCTHING[Syncthing<br/>P2P File Sync]
+    end
+    subgraph Data["Data Services"]
+        POSTGRES[PostgreSQL HA<br/>Database Cluster]
+        REDIS[Redis HA<br/>Cache Cluster]
+        SUPABASE[Supabase<br/>Backend as a Service]
+    end
+    subgraph Network["Network Services"]
+        UNIFI[Unifi Network<br/>Controller]
+        WIREGUARD[WireGuard<br/>VPN]
+    end
+    subgraph Management["Management Dashboards"]
+        HEIMDAL[Heimdall<br/>Application Dashboard]
+        PORTAINER[Portainer<br/>Docker Management]
+    end
+    AUTHENTIK --> Media
+    AUTHENTIK --> Productivity
+    AUTHENTIK --> Data
+    PIHOLE --> Network
+  classDef hot stroke:#f97316,stroke-width:2px
+  class AUTHENTIK,PIHOLE hot
+```
 
 ### Service Categories
 

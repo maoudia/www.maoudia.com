@@ -30,9 +30,9 @@ const en = {
   pick: 'Way of working', who: { person: 'A person', both: 'Together', agent: 'Agents' },
   steps: ['Need', 'Specification', 'Architecture', 'Build', 'Test', 'Secure', 'Release', 'Run and learn'],
   levels: {
-    hand: { name: 'By hand', short: 'No AI', line: 'One ring: people do it all.', text: 'People do every step. It is slower, and it is the right choice when nobody can check the answer, or when a mistake costs too much and the need is still vague.' },
-    boosted: { name: 'Boosted', short: 'A person with AI', line: 'Two linked rings: agents help, a person leads.', text: 'Agents draft the specification, write code and look for faults. A person makes the choices and reads every change. This fits most teams today.' },
-    fusion: { name: 'Fusion', short: 'Software factory', line: 'One inside the other: agents run the line, a person holds the need and the rules.', text: 'Agents take a reviewed specification all the way to a tested release. People set the need, the rules and the limits, and can stop the line at any time. It takes strong tests and a fast way back.' },
+    hand: { name: 'Craft', short: 'No AI', line: 'People do it all, from the idea to production.', text: 'People do every step. It is slower, and it is the right choice when nobody can check the answer, or when a mistake costs too much and the need is still vague.' },
+    boosted: { name: 'Boosted', short: 'A person with AI', line: 'An agent works beside the person, who leads.', text: 'Agents draft the specification, write code and look for faults. A person makes the choices and reads every change. This fits most teams today.' },
+    fusion: { name: 'Fusion', short: 'Software factory', line: 'Agents carry the work. The person keeps the need and the rules.', text: 'Agents take a reviewed specification all the way to a tested release. People set the need, the rules and the limits, and can stop the line at any time. It takes strong tests and a fast way back.' },
   },
   checkTitle: 'Which one fits your need?', checkText: 'Think of one task your team does, and answer four questions.',
   questions: { clear: 'Is the expected result clear?', checkable: 'Can a test or a person check it?', often: 'Does it come back often?', costly: 'Does a mistake cost a lot?' },
@@ -49,13 +49,13 @@ const en = {
 }
 const fr: typeof en = {
   title: 'Trois façons de travailler. Votre besoin décide',
-  text: "Une même entreprise peut utiliser les trois en même temps. Le savoir-faire, c'est de reconnaître celle qui convient, et de faire passer une tâche à la suivante seulement quand c'est sûr.",
+  text: "Une même entreprise peut utiliser les trois en même temps. L'essentiel, c'est de reconnaître celle qui convient, et de faire passer une tâche à la suivante seulement quand c'est sûr.",
   pick: 'Façon de travailler', who: { person: 'Une personne', both: 'Ensemble', agent: 'Des agents' },
   steps: ['Besoin', 'Spécification', 'Architecture', 'Construction', 'Tests', 'Sécurité', 'Livraison', 'Production et retours'],
   levels: {
-    hand: { name: 'À la main', short: 'Sans IA', line: 'Un anneau : les humains font tout.', text: "Des personnes font chaque étape. C'est plus lent, et c'est le bon choix quand personne ne peut vérifier la réponse, ou quand une erreur coûte trop cher et que le besoin reste flou." },
-    boosted: { name: 'Boosté', short: "Une personne avec l'IA", line: 'Deux anneaux liés : les agents aident, une personne mène.', text: "Des agents préparent la spécification, écrivent du code et cherchent les défauts. Une personne fait les choix et lit chaque changement. C'est ce qui convient à la plupart des équipes aujourd'hui." },
-    fusion: { name: 'Fusion', short: 'Software factory', line: "L'un dans l'autre : les agents tiennent la chaîne, une personne tient le besoin et les règles.", text: "Des agents mènent une spécification relue jusqu'à une version testée et livrée. Des personnes fixent le besoin, les règles et les limites, et peuvent arrêter la chaîne à tout moment. Il faut des tests solides et un retour arrière rapide." },
+    hand: { name: 'Savoir-faire', short: 'Sans IA', line: "Les humains font tout, de l'idée à la production.", text: "Des personnes font chaque étape. C'est plus lent, et c'est le bon choix quand personne ne peut vérifier la réponse, ou quand une erreur coûte trop cher et que le besoin reste flou." },
+    boosted: { name: 'Boosté', short: "Une personne avec l'IA", line: "Un agent travaille à côté de la personne, qui mène.", text: "Des agents préparent la spécification, écrivent du code et cherchent les défauts. Une personne fait les choix et lit chaque changement. C'est ce qui convient à la plupart des équipes aujourd'hui." },
+    fusion: { name: 'Fusion', short: 'Software factory', line: "Les agents portent le travail. La personne garde le besoin et les règles.", text: "Des agents mènent une spécification relue jusqu'à une version testée et livrée. Des personnes fixent le besoin, les règles et les limites, et peuvent arrêter la chaîne à tout moment. Il faut des tests solides et un retour arrière rapide." },
   },
   checkTitle: 'Laquelle convient à votre besoin ?', checkText: 'Pensez à une tâche de votre équipe, et répondez à quatre questions.',
   questions: { clear: 'Le résultat attendu est-il clair ?', checkable: 'Un test ou une personne peut-il le vérifier ?', often: 'Revient-elle souvent ?', costly: 'Une erreur coûte-t-elle cher ?' },

@@ -2,6 +2,9 @@
 import { en, fr } from '@nuxt/ui/locale'
 const { lang, t } = useSite()
 const agent = useState('agent', () => false)
+// The companion comes once the page is ready.
+const idle = ref(false)
+onMounted(() => onNuxtReady(() => { idle.value = true }))
 const tour = useState('tour', () => false)
 // The chosen look is on the page before the first paint.
 useHead({ script: [{ innerHTML: lookScript, tagPosition: 'head', tagPriority: 'critical' }], htmlAttrs: { 'class': 'light', 'data-material': 'glass' } })
@@ -18,5 +21,6 @@ useHead({ script: [{ innerHTML: lookScript, tagPosition: 'head', tagPriority: 'c
     </UMain>
     <SiteFooter />
     <LazyAgentTour v-if="tour" />
+    <LazySiteGuide v-if="idle" />
   </UApp>
 </template>

@@ -61,7 +61,7 @@ As a tech lead on pricing platforms, I am designing an MCP server that lets agen
 
 ### RetroBoard
 
-My own product, a board for team retrospectives, built with OpenSpec from end to end: every feature has a specification I review before the code. Agents wrote about 85% of the commits. More than 8,000 automated tests check their work, and more than 50 [architecture decisions](https://github.com/maoudia/RetroBoard/tree/main/docs/adr) are published with the code.
+My own product, a board for team retrospectives, built with OpenSpec from end to end: every feature has a specification I review before the code. Agents write all the code: no commit is human. More than 8,000 automated tests check their work, and more than 50 [architecture decisions](https://github.com/maoudia/RetroBoard/tree/main/docs/adr) are published with the code.
 
 An agent in your browser can take part in a retro through 12 WebMCP tools. It reads the board and writes private drafts freely. It asks you before it publishes, votes or adds an action. The board is end-to-end encrypted, and the server never reads it.
 

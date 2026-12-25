@@ -11,7 +11,7 @@ It has to make a company want to work with Moncef in 2027. The visitor is a mana
 
 1. **The client need comes first, the value second, the technology last.** A section that only names tools does not ship. Say what changes for the client, then how.
 2. **Human qualities lead**: taking decisions, keeping distributed and sensitive systems up, pragmatic architecture, DevOps from end to end, leading people. Process, agility and security count as much as code.
-3. **Three ways to work live side by side**: by hand (no AI), boosted (a person with AI), fusion (a software factory with people in charge). Never present full automation as the goal for everyone. The need decides. The rule is in `shared/utils/method.ts`: change it there and nowhere else.
+3. **Three ways to work live side by side**: craft, « Savoir-faire » in French (no AI, never « by hand »), boosted (a person with AI), fusion (a software factory with people in charge). Never present full automation as the goal for everyone. The need decides. The rule is in `shared/utils/method.ts`: change it there and nowhere else.
 4. **Every claim has evidence** a reader can open. No invented figure, client, quote or event. A game or an example made up for the page says so. A word in fashion (software factory, app builder, SDD, AI-DLC, context engineering) needs a line that says where it was done, or that it was not.
 5. **It is not a CV site.** The roles exist, on one page.
 
@@ -21,32 +21,37 @@ It has to make a company want to work with Moncef in 2027. The visitor is a mana
 - Plain words, short sentences, no hype, no em dash. Explain a term the first time.
 - **Roles never use the first person**: "Design of the API", "Conception de l'API", not "I designed", "J'ai conçu". This covers `content/journey/` and the strengths. Elsewhere "I" is fine in small doses.
 - Do not name client teams or internal products. The employer can be named when its role page already does.
-- RetroBoard has a noncommercial license: say "readable code", not "open source". It is an experiment in full automation: a person holds the need, the architecture and the rules, and a green change ships by itself. Do not write that a person approves each of its releases.
+- RetroBoard has a noncommercial license: say "readable code", not "open source". RetroBoard and LMKit Studio are written 100% by agents, no commit is human. RetroBoard is an experiment in full automation: a person holds the need, the architecture and the rules, and a green change ships by itself. Do not write that a person approves each of its releases.
 
 ## Look
 
 - Two colors with a meaning: **blue is the agent, orange is the person**. Two typefaces with the same meaning: Hubot Sans and Mona Sans. Never use them the other way round.
-- Two linked rings are the mark. One ring, two linked rings, or one inside the other: `RingMark.vue`, `HeroRings.vue`, `useLevel()`.
+- The three levels are one disc (person), a disc and a rounded square (agent), or half of each: `LevelMark.vue`, `useLevel()`.
+- Never an emoji, anywhere: `i-lucide-*` icons, or the real logo of a product. `node scripts/logo.mjs <name>` adds a logo, `shared/utils/logos.ts` links it to a name. The radar, the mind and the Mermaid diagrams then show it by themselves.
 - The visitor chooses material, hour, color, depth, corners and motion (`app/utils/look.ts`). Everything new must follow: use `.pane`, `.well`, `.r-pane`, `--round`, `--agent`, `--person`, and the `--ui-*` colors. No fixed color except in a 3D scene.
 - The first screen is light and generous. No dark "AI" gradient, no wall of cards, no icon on every line.
 - 3D (`createRenderer`, `skyLight`, `sunDirection` in `app/utils/stage.ts`) loads after the page, stops off screen, respects `still()`, and has an equivalent in HTML when WebGL is missing.
-- The portrait (`public/images/moncef.webp`) is the real profile photo, cut out. Only the layers behind it move: never redraw or retouch the face, and do not replace it with a 3D model (tried, rejected as ugly).
+- The portrait (`public/images/moncef.webp`) is the real profile photo, cut out. It is on the first screen, framed like the profile pictures: head and shoulders, the whole head, hair included. It works like a layered app icon (tile, plates of glass, person out of the tile, name in front) with a parallax. `Portrait.vue` adds the twin made of points: beside the person when boosted, one half in fusion. Never redraw the face. Rejected: a modelled 3D bust, a ring around the head, points over the face.
 - Motion explains something: order, cause, or what changed. `still()` is true when the motion dial is at zero or the system asks for less motion.
 
 ## Recipes
 
 **An article.** `content/en/blog/<slug>.md`, and its French version in `content/fr/blog/`, linked by `translation`. The code comes from a real project and has been run. Open with the problem. Then use what helps the reader:
-- a `mermaid` block for a flow. It draws itself and a dot follows the arrows
+- a `mermaid` block for a flow. It draws itself, a dot follows the arrows, a reader can pause it, and a block named after a product shows its logo
 - `::code-steps` around several code blocks, each with a `[name]`, when code changes from one version to the next. Two to five versions, short, with most tokens in common
 - one share image of 1200 by 630 in `public/og/<slug>.png`
 
-**A role.** One file per language in `content/journey/`, same name in both. `summary` says the value, `brings` lists three to six strengths of at most three words (they land on the road of the game), `stack` feeds the job matcher. Add a scene to `app/utils/decisions.ts` in both languages.
+**A role.** One file per language in `content/journey/`, same name in both. `summary` says the value, `brings` lists three to six strengths of at most three words (they land on the road of the game), `stack` feeds the job matcher. The brain of `/mind/` wires it by itself; a new technology gets its lobe in `shared/utils/mind.ts`.
 
 **A page.** Markdown in `content/en` and `content/fr`, same slug when it is in the menu. Six items at most in the menu. A new `::component` also needs its plain version in `plainMarkdown` (`server/utils/pages.ts`): agents read that one, and `npm test` fails when the syntax leaks.
 
 **A text of the interface.** `shared/utils/text.ts`, both languages. Types fail when one is missing.
 
-**A game.** Three candidates are in `CareerGames.vue`: the road, the right call, the factory. When Moncef picks one, delete the other two, the tabs and their tests. A game is about choices, not names of tools, and its rules work without WebGL.
+**The radar.** One line in `shared/utils/radar.ts` is one icon. The placements speak for Moncef: ask before you move one.
+
+**The mind.** `/mind/` is built from the roles only: no neuron without a role behind it. `recall` compares words and says what is missing. `explore_mind` does the same for an agent, in front of the person.
+
+**A game.** `CareerGames.vue` has the systems (prices, payments, a network, orders), the factory and the road. A quiz was rejected. A game is about choices, not names of tools, and its rules work without WebGL.
 
 ## Agents
 
