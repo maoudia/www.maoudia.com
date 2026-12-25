@@ -110,10 +110,10 @@ onBeforeUnmount(() => cleanup())
 </script>
 
 <template>
-  <figure class="pane r-pane py-5 sm:py-7">
-    <canvas ref="canvas" class="block h-52 w-full sm:h-72" role="img" :aria-label="d.alt" />
+  <figure class="not-prose well r-pane my-8 py-5 sm:py-7">
+    <canvas ref="canvas" class="block h-48 w-full sm:h-64" role="img" :aria-label="d.alt" />
     <div class="mt-5 grid grid-cols-3 gap-y-5 text-center max-sm:px-[20%] sm:grid-cols-5">
-      <div class="max-sm:hidden"><p class="font-medium text-highlighted">{{ d.agents }}</p><p class="text-sm text-muted">{{ d.agentsText }}</p></div>
+      <div class="px-3 max-sm:hidden"><p class="font-medium text-highlighted">{{ d.agents }}</p><p class="text-sm text-muted">{{ d.agentsText }}</p></div>
       <label v-for="(gate, i) in d.gates" :key="gate.name" class="flex cursor-pointer flex-col items-center gap-1.5 px-1">
         <USwitch v-model="gates[i]" :color="i === 2 ? 'secondary' : 'neutral'" :aria-label="gate.name" />
         <span class="font-medium text-highlighted max-sm:text-xs">{{ gate.name }}</span>

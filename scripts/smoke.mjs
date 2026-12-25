@@ -12,7 +12,8 @@ const checks = {
   'HTML for browsers': async () => (await get('/about/', { headers: { accept: 'text/html,application/xhtml+xml,*/*;q=0.8' } })).headers.get('content-type')?.startsWith('text/html'),
   'old addresses': async () => { const response = await get('/author/moncef-aoudia/'); return response.status === 301 && response.headers.get('location')?.endsWith('/about/') },
   'a missing page': async () => (await get('/no-such-page/')).status === 404,
-  'the MCP server': async () => (await (await mcp({ method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {} } })).json()).result.serverInfo.name === 'maoudia',
+  'the MCP server': async () => (await (await mcp({ method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {} } })).json()).result.serverInfo.name === 'com.maoudia/site',
+  'the server card': async () => (await (await get('/mcp/server-card')).json()).remotes[0].type === 'streamable-http',
   'a call of match_role': async () => (await (await mcp({ method: 'tools/call', params: { name: 'match_role', arguments: { job: 'Java, Kafka and AWS' } } })).json()).result.content[0].text.includes('- AWS'),
 }
 

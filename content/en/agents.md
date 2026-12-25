@@ -38,6 +38,13 @@ Most teams start with the agent. I start with the repository, so that a change g
 ::review-demo
 ::
 
+### Three safeguards
+
+Agents are fast, and speed alone only ships mistakes sooner. Switch a safeguard off and see what reaches production.
+
+::agent-team
+::
+
 What it takes:
 
 - **Instructions** that are short, kept next to the code, and corrected when an agent gets something wrong

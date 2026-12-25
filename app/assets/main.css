@@ -125,7 +125,9 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* The header floats. */
 .dock { top: 0; padding-top: 0.75rem; pointer-events: none; }
-.dock-bar { pointer-events: auto; height: 3.5rem; border-radius: calc(var(--round) * 1.75rem); max-width: min(var(--ui-container), calc(100vw - 1.5rem)); padding-inline: 0.75rem 0.5rem; }
+.dock-bar { pointer-events: auto; height: 3.5rem; border-radius: calc(var(--round) * 1.75rem); padding-inline: 1.15rem 0.6rem; }
+/* The header and the footer end where the content ends. */
+.dock-bar, .dock-width { width: calc(100% - 1.5rem); max-width: calc(var(--ui-container) - 4rem); }
 
 /* The body of an article sits on one sheet, so that long text never depends on what is behind it. */
 .sheet { --bg: color-mix(in oklab, var(--tint) 90%, transparent); }

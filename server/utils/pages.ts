@@ -17,7 +17,9 @@ export function plainMarkdown(raw: string, lang: Lang) {
       return `- ${get('to') ? `[${get('title')}](${get('to')})` : get('title')}: ${body.trim()}`
     })
     .replace(/^::mcp-demo\n::$/gm, () => demo(lang))
-    .replace(/^::(?:tool-review|review-demo|role-match)\n::\n+/gm, '')
+    .replace(/^::method-levels\n::$/gm, () => methodMarkdown(lang))
+    .replace(/^::code-steps\n([\s\S]*?)\n::$/gm, '$1')
+    .replace(/^::(?:tool-review|review-demo|role-match|agent-team)\n::\n+/gm, '')
     .replace(/^::(note|tip|warning|caution)\n([\s\S]*?)\n::$/gm, (_, kind: string, body: string) => `> **${kind}**\n${body.trim().replace(/^/gm, '> ')}`)
     .replace(/^::::(card-group)?\n/gm, '')
     .trim()

@@ -1,4 +1,7 @@
+# Search engines and assistants may read this site and quote it, with a link.
+# https://contentsignals.org/
 User-agent: *
+Content-Signal: search=yes, ai-input=yes
 Allow: /
 
 Sitemap: https://www.maoudia.com/sitemap.xml

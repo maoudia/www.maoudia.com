@@ -11,6 +11,7 @@ const { data } = await useRoles()
         <h3 class="display text-xl">{{ role.title }}</h3>
         <p class="mt-0.5 text-toned">{{ role.company }}</p>
         <p class="mt-3 font-medium text-highlighted">{{ role.summary }}</p>
+        <ul class="mt-3 flex flex-wrap gap-1.5"><li v-for="item in role.brings" :key="item"><UBadge :label="item" color="secondary" variant="subtle" /></li></ul>
         <ContentRenderer :value="role" />
         <ul class="mt-4 flex flex-wrap gap-1.5"><li v-for="item in role.stack" :key="item"><UBadge :label="item" color="neutral" variant="soft" /></li></ul>
       </div>

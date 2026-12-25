@@ -1,0 +1,76 @@
+---
+name: grow-website
+description: Decisions and recipes behind www.maoudia.com. Use before you add or change an article, a role, a page, a text, a 3D scene, a game, a style, an agent tool or a workflow of this site.
+---
+
+# Grow www.maoudia.com
+
+## What the site is for
+
+It has to make a company want to work with Moncef in 2027. The visitor is a manager, a recruiter, a tech lead, or an agent sent by one of them.
+
+1. **The client need comes first, the value second, the technology last.** A section that only names tools does not ship. Say what changes for the client, then how.
+2. **Human qualities lead**: taking decisions, keeping distributed and sensitive systems up, pragmatic architecture, DevOps from end to end, leading people. Process, agility and security count as much as code.
+3. **Three ways to work live side by side**: by hand (no AI), boosted (a person with AI), fusion (a software factory with people in charge). Never present full automation as the goal for everyone. The need decides. The rule is in `shared/utils/method.ts`: change it there and nowhere else.
+4. **Every claim has evidence** a reader can open. No invented figure, client, quote or event. A game or an example made up for the page says so. A word in fashion (software factory, app builder, SDD, AI-DLC, context engineering) needs a line that says where it was done, or that it was not.
+5. **It is not a CV site.** The roles exist, on one page.
+
+## Voice
+
+- English and French, always both. Write each one naturally, do not translate word for word.
+- Plain words, short sentences, no hype, no em dash. Explain a term the first time.
+- **Roles never use the first person**: "Design of the API", "Conception de l'API", not "I designed", "J'ai conçu". This covers `content/journey/` and the strengths. Elsewhere "I" is fine in small doses.
+- Do not name client teams or internal products. The employer can be named when its role page already does.
+- RetroBoard has a noncommercial license: say "readable code", not "open source". It is an experiment in full automation: a person holds the need, the architecture and the rules, and a green change ships by itself. Do not write that a person approves each of its releases.
+
+## Look
+
+- Two colors with a meaning: **blue is the agent, orange is the person**. Two typefaces with the same meaning: Hubot Sans and Mona Sans. Never use them the other way round.
+- Two linked rings are the mark. One ring, two linked rings, or one inside the other: `RingMark.vue`, `HeroRings.vue`, `useLevel()`.
+- The visitor chooses material, hour, color, depth, corners and motion (`app/utils/look.ts`). Everything new must follow: use `.pane`, `.well`, `.r-pane`, `--round`, `--agent`, `--person`, and the `--ui-*` colors. No fixed color except in a 3D scene.
+- The first screen is light and generous. No dark "AI" gradient, no wall of cards, no icon on every line.
+- 3D (`createRenderer`, `skyLight`, `sunDirection` in `app/utils/stage.ts`) loads after the page, stops off screen, respects `still()`, and has an equivalent in HTML when WebGL is missing.
+- The character (`app/utils/avatar.ts`) is a drawing, never a realistic portrait. It has a gold finish.
+- Motion explains something: order, cause, or what changed. `still()` is true when the motion dial is at zero or the system asks for less motion.
+
+## Recipes
+
+**An article.** `content/en/blog/<slug>.md`, and its French version in `content/fr/blog/`, linked by `translation`. The code comes from a real project and has been run. Open with the problem. Then use what helps the reader:
+- a `mermaid` block for a flow. It draws itself and a dot follows the arrows
+- `::code-steps` around several code blocks, each with a `[name]`, when code changes from one version to the next. Two to five versions, short, with most tokens in common
+- one share image of 1200 by 630 in `public/og/<slug>.png`
+
+**A role.** One file per language in `content/journey/`, same name in both. `summary` says the value, `brings` lists three to six strengths of at most three words (they land on the road of the game), `stack` feeds the job matcher. Add a scene to `app/utils/decisions.ts` in both languages.
+
+**A page.** Markdown in `content/en` and `content/fr`, same slug when it is in the menu. Six items at most in the menu. A new `::component` also needs its plain version in `plainMarkdown` (`server/utils/pages.ts`): agents read that one, and `npm test` fails when the syntax leaks.
+
+**A text of the interface.** `shared/utils/text.ts`, both languages. Types fail when one is missing.
+
+**A game.** Three candidates are in `CareerGames.vue`: the road, the right call, the factory. When Moncef picks one, delete the other two, the tabs and their tests. A game is about choices, not names of tools, and its rules work without WebGL.
+
+## Agents
+
+- MCP server: tools and prompts in `shared/utils/mcp.ts`, transport in `functions/mcp.ts`. Card at `/mcp/server-card`, catalog at `/.well-known/ai-catalog.json`. The version is in one place, `serverInfo`: raise it when a tool changes.
+- WebMCP: `app/utils/agent-tools.ts`. The Agent view shows the same list. Keep both servers in step, with `llms.txt`, the Connect page and the counts in the tests.
+- Rules for a tool: one tool per task, a description that says what comes back and when to use it, every input described, errors that name the next step, `readOnlyHint` always set. `npm test` runs our own checker on our own tools.
+- An agent never sends a message, books or pays. `prepare_intro` opens a draft, a person sends it. The draft stays behind the `#` of the address.
+- The server is stateless: no account, no cookie, no storage. The Workers free plan gives 10 ms of CPU per request. Ask Moncef before adding a model, a database or anything that can cost money or invent an answer in their name.
+
+## Checks
+
+```bash
+npm run build
+npm test             # pages, links, images, 360 kB for the first load, agents, matcher
+npm run typecheck && npm run knip
+npm run e2e          # axe in 3 materials, day and night, phone and desktop, the games
+```
+
+Look at the result too: 390, 1024 and 1440 pixels wide, day and night, glass and matte. Lighthouse must stay above the budget of `scripts/lighthouse.mjs`.
+
+## Shipping
+
+- A branch, Conventional Commits, a pull request. `Preview` writes its address in a comment. Moncef merges.
+- Production needs the variable `CLOUDFLARE_DEPLOY`. Do not set it, and do not log in to Cloudflare from a machine: the workflows do the work.
+- Do not dismiss a security alert to get a green check. Fix it, or explain and ask.
+
+When Moncef makes a new decision about the site, add it here in the same pull request.

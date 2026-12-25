@@ -39,14 +39,19 @@ translation: "/fr/blog/le-slug-francais/"
 ----
 
 * `cover` is one of `tree`, `swap`, `queue`, `error`, `enrich`, `gate`, `readers`, `pipeline` or `paths`, drawn in `app/components/ArticleCover.vue`.
-* A code block marked `mermaid` becomes a diagram in the colors of the site. Agents receive its source.
+* A code block marked `mermaid` becomes a diagram in the colors of the site, with a dot that follows the arrows. Agents receive its source.
+* `::code-steps` around several code blocks, each with a `[name]`, shows how the code moves from one version to the next.
 * The image for social networks is `public/og/<slug>.png`, 1200 by 630. `npm test` says when it is missing.
 
 == Add a role
 
 One file per role in `content/journey/en` and `content/journey/fr`, with the same name in both. The number at the start of the name gives the order.
 
-The game, the timeline, `/resume.json` and the MCP server all read these files. `world` chooses what stands beside the road: `fiber`, `chain`, `store`, `team` or `board`. The first eight items of `stack` land on the road.
+The games, the timeline, `/resume.json` and the MCP server all read these files. `world` chooses what stands beside the road: `fiber`, `chain`, `store`, `team` or `board`. The items of `brings` land on the road: what the role taught, in the words of a client, not names of tools.
+
+== Grow the site
+
+Every decision behind this site, from its voice to its checks, is in `.claude/skills/grow-website/SKILL.md`. Agents load it before they change something. People can read it too.
 
 == The look
 
@@ -59,17 +64,15 @@ The game, the timeline, `/resume.json` and the MCP server all read these files. 
 
 * `/mcp`: an MCP server over HTTP (`functions/mcp.ts`, tools in `shared/utils/mcp.ts`).
 * Every page answers in Markdown when the request says `Accept: text/markdown` (`functions/_middleware.ts`).
+* `/mcp/server-card` and `/.well-known/ai-catalog.json` let agents find that server.
 * `/llms.txt`, `/index.json`, `/resume.json` and `/.well-known/agent-skills/`.
 * `app/utils/agent-tools.ts` defines the https://webmachinelearning.github.io/webmcp/[WebMCP] tools.
 
 == Deployment
 
-Pull requests run `Checks` and `Security`. When `Checks` is green on `main`, `Deploy` publishes to Cloudflare Pages, tests the live site, and puts the previous version back if a test fails.
+Pull requests run `Checks`, `Security` and `Preview`. `Preview` gives each one its own address and writes it in a comment. When `Checks` is green on `main`, `Deploy` publishes to Cloudflare Pages, tests the live site, and puts the previous version back if a test fails.
 
-Publishing is off until you have:
-
-. a Pages project. Its name goes in the repository variable `CLOUDFLARE_PROJECT`, or call it `maoudia`
-. the secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`, with the permission _Cloudflare Pages: Edit_
-. the repository variable `CLOUDFLARE_DEPLOY` set to `true`
+. Add the secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`, with the permission _Cloudflare Pages: Edit_. Previews start to work. The Pages project is created if it does not exist: `maoudia`, or the name in the repository variable `CLOUDFLARE_PROJECT`.
+. Set the repository variable `CLOUDFLARE_DEPLOY` to `true` when the site can go live from `main`.
 
 If the project is connected to Git in the Cloudflare dashboard, turn its automatic deployments off, or it publishes twice.

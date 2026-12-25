@@ -1,24 +1,34 @@
 ---
 title: "Journey"
-description: "Tech lead. Eight years in telecom, payment, blockchain and retail, in Java, Kotlin and Rust."
+description: "Tech lead. Eight years of critical and distributed systems in telecom, payment, blockchain and retail, from the need to production."
 translation: "/fr/experience/"
 ---
 
-I am a generalist. I can take a need, design the solution, build it with a team, run it in production and explain it to the people who pay for it. Since agents write much of the code, that range matters more than before.
+A generalist, on purpose: understand a need, design a pragmatic solution, build it with a team, run it in production and explain it to the people who pay for it. Since agents write much of the code, that range matters more than before.
 
-## My roles
+## Roles
 
 ::journey-roles
 ::
 
+## Around the code
+
+- **Decisions**: options, costs and reasons written down, then a choice the team can stand behind
+- **Agility**: planning, refinement, daily, retrospective, and a product made for them, [RetroBoard](https://retroboard.maoudia.com)
+- **Security**: access rights, secrets, dependencies and hardened repositories
+- **Process**: definition of ready, code review, automatic releases, lessons from incidents
+- **People**: mentoring, technical support, talks inside the company and at meetups
+
+[How it all fits in a software factory](/software-factory/).
+
 ## Agents and AI
 
-- An MCP server for pricing decisions, and specification-driven development with a whole team, in my current role
+- An MCP server for pricing decisions, and specification-driven development with a whole team, in the current role
 - WebMCP tools with human approval, in production on [RetroBoard](https://retroboard.maoudia.com)
 - An MCP client and a desktop app for local models, [in Rust](https://github.com/maoudia/litertlm-tools)
 - Repositories where agents write most of the code: instructions, specifications, tests, automatic review
 
-[More about how I work with agents](/agents/).
+[More about working with agents](/agents/).
 
 ## What I work with
 

@@ -34,12 +34,24 @@ It also says when something is hidden. During a secret vote, the counts are null
 
 ## 3. Say what to do in every error
 
-When an agent sends a column that does not exist, the tool answers:
+When an agent sends a column that does not exist, the tool can answer in three ways. RetroBoard uses the last one:
 
-```ts
+::code-steps
+```ts [The agent is lost]
+if (!columnId || !s.columns.some((c) => c.id === columnId))
+  return fail('Invalid input')
+```
+
+```ts [It knows what is wrong]
+if (!columnId || !s.columns.some((c) => c.id === columnId))
+  return fail('Unknown column.')
+```
+
+```ts [It knows what to do]
 if (!columnId || !s.columns.some((c) => c.id === columnId))
   return fail('Unknown column. Use retro_get_board to get column ids.')
 ```
+::
 
 A person would open the documentation. An agent has only the message. If the message names the next tool, it recovers without help.
 

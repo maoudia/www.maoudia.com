@@ -20,7 +20,7 @@ const look = (page: Page) => page.evaluate(() => ({ material: document.documentE
 /** Nuxt marks the page once it is interactive. */
 const ready = (page: Page) => page.waitForFunction(() => (window as any).useNuxtApp?.()?.isHydrating === false || !!document.querySelector('#__nuxt')?.hasAttribute('data-v-app'))
 
-const pages = ['/', '/fr/', '/blog/', '/blog/pipeline-for-agent-code/', '/fr/experience/', '/agents/', '/connect/', '/projects/', '/uses/']
+const pages = ['/', '/fr/', '/blog/', '/blog/pipeline-for-agent-code/', '/fr/experience/', '/agents/', '/connect/', '/software-factory/', '/fr/hello/', '/projects/', '/uses/']
 for (const material of ['glass', 'soft', 'matte'] as const) {
   for (const hour of [10, 23]) {
     test(`accessible and no overflow: ${material} at ${hour}:00`, async ({ page }) => {
@@ -67,6 +67,53 @@ test('the journey can be played to the end', async ({ page }) => {
   await expect(game.getByText('The next stop is open')).toBeVisible({ timeout: 30_000 })
 })
 
+test('the right call: five decisions, then a result', async ({ page }) => {
+  await page.goto('/experience/'); await ready(page)
+  await page.getByRole('tab', { name: 'The right call' }).click()
+  const game = page.getByRole('region', { name: 'The right call' })
+  for (const text of ['Hold the feature', 'Add a new version', 'Move one part', 'Agree on a short', 'The need, the rules']) {
+    await game.getByRole('button', { name: text }).click()
+    await expect(game.locator('.choice.good')).toHaveCount(1)
+    await game.getByRole('button', { name: /Next situation|See the result/ }).click()
+  }
+  await expect(game.getByText('5 good calls out of 5')).toBeVisible()
+})
+
+test('the factory: each need goes to a way of working', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/experience/'); await ready(page)
+  await page.getByRole('tab', { name: 'The factory' }).click()
+  const game = page.getByRole('region', { name: 'The factory' })
+  for (const way of ['Boosted', 'Fusion', 'By hand', 'Fusion', 'Boosted', 'By hand', 'Boosted', 'By hand']) {
+    await game.getByRole('button', { name: way }).click()
+    await game.getByRole('button', { name: /Next need|See the result/ }).click()
+  }
+  await expect(game.getByText('7 of 8 needs well routed')).toBeVisible()
+  await expect(game.getByText('Slower than needed: 1.')).toBeVisible()
+})
+
+test('four answers choose a way of working', async ({ page }) => {
+  await page.goto('/software-factory/'); await ready(page)
+  await page.getByRole('switch', { name: 'Does a mistake cost a lot?' }).click()
+  await expect(page.getByRole('radio', { name: 'Fusion' })).toBeChecked()
+  await page.getByRole('switch', { name: 'Can a test or a person check it?' }).click()
+  await expect(page.getByRole('radio', { name: 'By hand' })).toBeChecked()
+})
+
+test('an agent prepares a message, and nothing is sent', async ({ page }) => {
+  await page.goto('/hello/#need%3DPrices%2B%2526%2Bmargins%26who%3DShops'); await ready(page)
+  await expect(page.getByLabel('What do you want to change?')).toHaveValue('Prices & margins')
+  await expect(page.getByText('nothing has been sent')).toBeVisible()
+})
+
+test('code moves from one version to the next', async ({ page }) => {
+  await page.goto('/blog/designing-mcp-tools/'); await ready(page)
+  await expect(page.getByText("'Invalid input'")).toBeVisible()
+  await page.getByRole('button', { name: 'It knows what to do' }).click()
+  await expect(page.getByText('Use retro_get_board to get column ids.')).toBeVisible()
+  await expect(page.getByText("'Invalid input'")).toBeHidden()
+})
+
 test('a job description gets an honest answer', async ({ page }) => {
   await page.goto('/'); await ready(page)
   await page.getByLabel('Job description').fill('A Rust developer who knows gRPC and Azure')
@@ -88,7 +135,7 @@ test('agents get Markdown, tools and old addresses', async ({ page, request }) =
   expect((await request.get('/author/x/', { maxRedirects: 0 })).status()).toBe(301)
   await page.addInitScript(() => { (window as any).tools = []; Object.defineProperty(document, 'modelContext', { value: { registerTool: (tool: unknown) => (window as any).tools.push(tool) } }) })
   await page.goto('/'); await ready(page)
-  await page.waitForFunction(() => (window as any).tools.length === 7)
+  await page.waitForFunction(() => (window as any).tools.length === 9)
   const answer = await page.evaluate(() => (window as any).tools.find((tool: any) => tool.name === 'set_look').execute({ look: '{"material":"matte","hour":22}' }))
   expect(answer.content[0].text).toContain('"material":"matte"')
   expect(await look(page)).toEqual({ material: 'matte', dark: true })

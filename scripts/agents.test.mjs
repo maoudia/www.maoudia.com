@@ -5,7 +5,9 @@ import { existsSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { onRequest as markdown, wantsMarkdown } from '../functions/_middleware.ts'
 import { onRequest as mcp } from '../functions/mcp.ts'
+import { onRequestGet as card } from '../functions/mcp/server-card.ts'
 import { matchRole, monthsOf } from '../shared/utils/match.ts'
+import { assessNeed, whoDoes } from '../shared/utils/method.ts'
 import { reviewTools } from '../shared/utils/review.ts'
 
 const out = '.output/public'
@@ -20,7 +22,7 @@ test('2026 protocol: discover, list, search, read', async () => {
   const { result } = await (await modern('server/discover')).json()
   assert.equal(result.resultType, 'complete'); assert.equal(result.supportedVersions[0], '2026-07-28')
   const list = (await (await modern('tools/list')).json()).result
-  assert.deepEqual(list.tools.map((tool) => tool.name), ['match_role', 'get_profile', 'search_site', 'read_page']); assert.ok(list.ttlMs)
+  assert.deepEqual(list.tools.map((tool) => tool.name), ['match_role', 'get_profile', 'search_site', 'read_page', 'assess_need', 'prepare_intro']); assert.ok(list.ttlMs)
   assert.equal(reviewTools(JSON.stringify(list)).findings.length, 0, 'our own tools follow our own rules')
   const found = (await (await modern('tools/call', { name: 'search_site', arguments: { query: 'MCP tools' } })).json()).result.content[0].text
   const page = await (await modern('tools/call', { name: 'read_page', arguments: { url: found.match(/https:\S+/)[0] } })).json()
@@ -60,6 +62,35 @@ test('the matcher says what is there and what is missing', () => {
   assert.deepEqual(matchRole('C# and C++, .NET, Node', roles).missing, ['.NET', 'C#', 'C++'])
   assert.deepEqual(matchRole('We will spark joy, take a rest and be swift.', roles), { found: [], listed: [], missing: [] })
   assert.deepEqual(matchRole('REST API, RESTful services', roles).listed.map((item) => item.skill), ['REST'])
+})
+
+test('the way of working follows from four answers', () => {
+  const fits = (clear, checkable, often, costly) => assessNeed({ clear, checkable, often, costly }).level
+  assert.equal(fits(true, true, true, false), 'fusion')
+  assert.equal(fits(true, true, false, false), 'boosted'); assert.equal(fits(false, true, true, false), 'boosted'); assert.equal(fits(true, true, true, true), 'boosted')
+  assert.equal(fits(true, false, true, false), 'hand', 'nobody can check it'); assert.equal(fits(false, true, true, true), 'hand', 'costly and vague')
+  for (const level of ['hand', 'boosted', 'fusion']) assert.equal(whoDoes(level)[0], 'person', 'the need always starts with a person')
+})
+
+test('new tools: how much AI, and a draft that nobody sends', async () => {
+  const call = async (name, args) => (await legacy('tools/call', { name, arguments: args })).result
+  assert.match((await call('assess_need', { clear: true, checkable: true, often: true, costly: false })).content[0].text, /^Fusion/)
+  const asked = await call('assess_need', { clear: true }); assert.ok(asked.isError); assert.match(asked.content[0].text, /checkable, often, costly/)
+  const { content: [{ text }] } = await call('prepare_intro', { need: 'Prices & margins, 50% slower', lang: 'fr' })
+  const link = new URL(text.match(/https:\S+/)[0])
+  assert.equal(link.pathname, '/fr/hello/'); assert.equal(link.search, ''); assert.equal(new URLSearchParams(decodeURIComponent(link.hash.slice(1))).get('need'), 'Prices & margins, 50% slower')
+  assert.ok((await call('prepare_intro', { need: ' ' })).isError)
+})
+
+test('discovery: prompts, server card and catalog agree with the server', async () => {
+  const { result } = await (await modern('prompts/list')).json(); assert.deepEqual(result.prompts.map((one) => one.name), ['check_fit', 'choose_way_of_working'])
+  assert.match((await (await modern('prompts/get', { name: 'check_fit', arguments: { job: 'Java' } })).json()).result.messages[0].content.text, /Java$/)
+  assert.equal((await legacy('prompts/get', { name: 'check_fit' })).error.code, -32602)
+  const response = card(), about = await response.json(), { serverInfo } = (await legacy('initialize', {})).result
+  assert.equal(response.headers.get('content-type'), 'application/mcp-server-card+json')
+  assert.equal(about.name, serverInfo.name); assert.equal(about.version, serverInfo.version); assert.match(about.name, /^[\w.-]+\/[\w.-]+$/); assert.ok(about.description.length <= 100)
+  const { entries } = JSON.parse(readFileSync(`${out}/.well-known/ai-catalog.json`, 'utf8'))
+  assert.equal(entries[0].url, `${about.remotes[0].url}/server-card`)
 })
 
 test('a page answers in Markdown when it is asked to', async () => {

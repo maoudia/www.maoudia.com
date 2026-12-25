@@ -5,18 +5,43 @@ import type { Lang } from './site'
 interface Call { tool: string, input: string, result: string, ask?: string, bad?: boolean }
 
 const en = {
-  tagline: 'Tech lead for teams that work with AI agents',
-  headline: ['People', 'and agents,', 'one team.'],
-  intro: "I'm Moncef, a tech lead in Lille, France. I design the tools, the rules and the tests that let AI agents do real work, with a person in charge.",
+  tagline: 'Tech lead, from the need to production, with AI agents',
+  headline: ['Build', 'what counts', 'with AI.'],
+  intro: "Moncef Aoudia, tech lead in Lille, France. It starts with what your customers need. Then comes the simplest system that delivers it, and the right share of AI to build and run it.",
   seeWork: 'How I can help', watch: 'Watch an agent use this site',
   look: {
     title: 'Look of the site', material: 'Material', materials: { glass: 'Glass', soft: 'Soft', matte: 'Matte' },
     hour: 'Time', hue: 'Color', depth: 'Depth', round: 'Corners', energy: 'Motion', still: 'Still', surprise: 'Surprise me',
     presets: { day: 'Day', dawn: 'Dawn', dusk: 'Dusk', night: 'Night', clay: 'Clay', paper: 'Paper' },
   },
+  avatar: { alt: 'Moncef as a 3D character, with round glasses and a beard', gold: 'Cast me in gold', color: 'Back to color' },
+  strengths: {
+    title: 'Agents write code. The hard part is still human', text: 'Knowing what to build, choosing, keeping it running and bringing people along: that is where a tech lead makes the difference in 2027.',
+    list: [
+      { name: 'Start from the need', text: 'The first question is what should change for your customers. The technology comes last.', proof: 'Five ways to work together', to: 'work-with-me/' },
+      { name: 'Take decisions', text: 'A clear choice, made with the team, written down with its reasons, and open to change when the facts do.', proof: 'More than 50 decisions, published', to: 'https://github.com/maoudia/RetroBoard/tree/main/docs/adr' },
+      { name: 'Keep sensitive systems up', text: 'Payments, prices, a network built for thousands of nodes: distributed systems where an outage is noticed at once.', proof: 'Eight years of roles', to: 'experience/' },
+      { name: 'Keep it simple', text: 'Architecture that fits the problem and the budget. Sometimes that means buying, waiting, or ten lines and no AI.', proof: 'When not to use an agent', to: 'agents/' },
+      { name: 'Go all the way', text: 'Process, security, delivery, monitoring, incidents: the work around the code that decides if a product lives.', proof: 'A pipeline for the code of agents', to: '/blog/pipeline-for-agent-code/' },
+      { name: 'Lead people', text: 'Mentoring, reviews, retrospectives and talks. A good team ends up not needing its lead for everything.', proof: 'A free course in seven labs', to: 'https://maoudia.github.io/la-brigade-du-code/' },
+    ],
+  },
+  games: { title: 'Play through the career', text: 'Three short games about the same path. What counts in them is the choices, not the names of tools.', list: [{ label: 'The road', value: 'road' }, { label: 'The right call', value: 'call' }, { label: 'The factory', value: 'factory' }] },
+  call: {
+    title: 'The right call', meters: { value: 'Value for customers', trust: 'Trust', pace: 'Pace' }, next: 'Next situation', end: 'See the result', again: 'Play again', read: 'Read the real roles',
+    note: 'Simplified situations inspired by each role, not real events.',
+    done: (good: number, all: number) => `${good} good calls out of ${all}`, doneText: 'No answer named a technology. The good ones protect customers, keep people informed and leave room to go fast later.',
+  },
+  factory: {
+    title: 'The factory', ask: 'Where do you send it?', working: 'At work…', next: 'Next need', end: 'See the result', better: 'A better fit:',
+    traits: { clear: ['Clear result', 'Still vague'], checkable: ['Can be checked', 'Nobody can check it'], often: ['Comes back often', 'One-off'], costly: ['A mistake costs a lot', 'A mistake is cheap'] },
+    results: { good: 'Delivered, at the right effort', slow: 'Delivered, with more effort than needed', fault: 'A fault reached the customers' },
+    done: (good: number, all: number) => `${good} of ${all} needs well routed`, sum: (faults: number, slow: number) => `Faults that got out: ${faults}. Slower than needed: ${slow}.`,
+    doneText: 'The needs are examples inspired by each role. The three ways of working live side by side in the same company, and choosing between them is the job.',
+  },
   journey: {
-    title: 'Roll through my career', text: 'From a fiber provider to a team of agents. Collect the skills on the way, and open the last gate.',
-    play: 'Play', watch: 'Just watch', start: 'Start', next: 'Next', open: 'Open the gate', skills: 'skills', helpers: '3 agents joined you', more: 'Read about this role', stops: 'Stops of the journey',
+    title: 'Roll through my career', text: 'From a fiber provider to a team of agents. Collect what each step taught, and open the last gate.',
+    play: 'Play', watch: 'Just watch', start: 'Start', next: 'Next', open: 'Open the gate', skills: 'strengths', helpers: '3 agents joined you', more: 'Read about this role', stops: 'Stops of the journey',
     help: 'Game: arrow keys to roll, space to jump. The same content is in the list of roles on the Journey page.', keys: 'Arrow keys to roll, space to jump. Or drag.', touch: 'Drag to roll.',
     gateTitle: 'The agents wait for you', gateText: 'They collected the work. Opening the gate is a decision, so it stays with a person.',
     doneTitle: 'The next stop is open', doneText: 'It could be your team.', none: 'Your browser cannot draw this game. The roles are listed on the Journey page.',
@@ -37,6 +62,11 @@ const en = {
     missing: ['Without clear tools, agents make more mistakes, and the tests work harder.', 'Without tests, a person has to find every fault alone.', 'Without a person, what the tests miss goes straight to your users.'],
     two: 'One safeguard cannot hold everything. Faults get through.', none: 'Nothing stops a fault now. Speed alone only ships mistakes sooner.',
     note: 'A simulation with made-up rates. Putting these safeguards in place is my job.',
+  },
+  hello: {
+    title: 'Say hello', text: 'Three lines are enough. They stay in your browser until you send the message yourself.', drafted: 'Your agent prepared this message. Read it and change what you want: nothing has been sent.',
+    need: 'What do you want to change?', who: 'For whom?', success: 'How will you know it worked?', hints: ['Our price updates take two days and customers notice.', 'Forty shop managers.', 'An update takes an hour, with no more mistakes than today.'],
+    message: 'Your message', copy: 'Copy the message', copied: 'Copied. Now paste it on LinkedIn', open: 'Open LinkedIn', opening: 'Hello Moncef,',
   },
   tour: {
     title: 'An agent visits this site', request: 'Someone asked: who can help us open our systems to agents?', note: "A scripted visit that calls this site's real tools. Escape stops it.",
@@ -67,9 +97,6 @@ const en = {
     { icon: 'i-lucide-book-open-check', name: 'A skill to take home', text: 'My rules for MCP tools, as a skill your agent loads when it writes or reviews them.' },
     { icon: 'i-lucide-bot', name: 'Browser agents', text: 'WebMCP tools on every page, and a Markdown version of everything at the same address.' },
   ],
-  mcpTitle: 'I design MCP servers that agents use well',
-  mcpText: 'MCP is how an agent reaches your systems. Copying an API into tools rarely works: the agent gets lost, and nobody is asked before something changes. I start from the task, and I keep a person in charge of what matters.',
-  mcpLink: 'How I design them',
   mcp: {
     request: 'Order 1042 arrived late. Refund it.', tools: 'What the agent can call', approve: 'Approve the refund', decline: 'Decline',
     yes: 'Refunded. The approval is recorded with your name.', no: 'Declined. No money moved, and the agent knows why it stopped.',
@@ -114,8 +141,9 @@ const en = {
   ctaTitle: 'A project to lead, or agents to put to work?', ctaText: 'Tell me what your team works on and what you want to change.', contact: 'Write to me',
   notFound: 'This page does not exist', notFoundText: 'The link may be old. The home page and the blog list everything on this site.', home: 'Home',
   license: 'Articles are under CC BY-SA 4.0', skip: 'Skip to content',
-  nav: { 'blog': 'Blog', 'experience': 'Journey', 'work-with-me': 'Work with me', 'agents': 'AI agents', 'projects': 'Projects', 'connect': 'Connect' }, about: 'About', gists: 'Gists', print: 'Print or save as PDF', uses: 'Uses', homelab: 'Homelab',
+  nav: { 'experience': 'Journey', 'work-with-me': 'Work with me', 'software-factory': 'Software factory', 'agents': 'AI agents', 'projects': 'Projects', 'blog': 'Blog' }, connectNav: 'Connect your agent', about: 'About', gists: 'Gists', print: 'Print or save as PDF', uses: 'Uses', homelab: 'Homelab',
   search: 'Search', searchHint: 'Search articles, projects, gists', noResult: 'Nothing matches these words.', diagram: 'Diagram', diagramSource: 'Show the source', diagramHide: 'Hide the source', otherLang: 'Français',
+  steps: { title: 'Versions of this code', next: 'Next change', again: 'From the start' },
   copy: 'Copy as Markdown', copied: 'Copied', view: 'Open the Markdown', askClaude: 'Ask Claude about it', askChatgpt: 'Ask ChatGPT about it', forAgent: 'For your agent',
   askPrompt: 'Read this page, then answer my questions about it:',
   human: 'Human', agent: 'Agent', viewAs: 'View this page as',
@@ -130,18 +158,43 @@ const en = {
 }
 
 const fr: typeof en = {
-  tagline: 'Tech lead pour les équipes qui travaillent avec des agents IA',
-  headline: ['Humains', 'et agents,', 'une équipe.'],
-  intro: "Je suis Moncef, tech lead à Lille. Je conçois les outils, les règles et les tests qui permettent aux agents IA de faire un vrai travail, avec une personne aux commandes.",
+  tagline: 'Tech lead, du besoin à la production, avec des agents IA',
+  headline: ['Bâtir', "l'essentiel", "avec l'IA."],
+  intro: "Moncef Aoudia, tech lead à Lille. Tout part du besoin de vos clients. Viennent ensuite le système le plus simple qui y répond, et la juste part d'IA pour le construire et le faire tourner.",
   seeWork: 'Comment je peux aider', watch: 'Voir un agent utiliser ce site',
   look: {
     title: 'Apparence du site', material: 'Matière', materials: { glass: 'Verre', soft: 'Relief', matte: 'Mat' },
     hour: 'Heure', hue: 'Couleur', depth: 'Épaisseur', round: 'Angles', energy: 'Mouvement', still: 'Immobile', surprise: 'Surprenez-moi',
     presets: { day: 'Jour', dawn: 'Aube', dusk: 'Crépuscule', night: 'Nuit', clay: 'Argile', paper: 'Papier' },
   },
+  avatar: { alt: 'Moncef en personnage 3D, avec des lunettes rondes et une barbe', gold: 'Me couler dans l\'or', color: 'Revenir en couleur' },
+  strengths: {
+    title: 'Les agents écrivent le code. Le plus dur reste humain', text: "Savoir quoi construire, choisir, tenir la production et embarquer les gens : c'est là qu'un tech lead fait la différence en 2027.",
+    list: [
+      { name: 'Partir du besoin', text: 'La première question : que doit-il changer pour vos clients ? La technologie vient en dernier.', proof: 'Cinq façons de travailler ensemble', to: 'work-with-me/' },
+      { name: 'Prendre des décisions', text: "Un choix clair, fait avec l'équipe, écrit avec ses raisons, et révisé quand les faits changent.", proof: 'Plus de 50 décisions publiées', to: 'https://github.com/maoudia/RetroBoard/tree/main/docs/adr' },
+      { name: 'Tenir des systèmes sensibles', text: "Paiements, prix, réseau conçu pour des milliers de nœuds : des systèmes distribués où une panne se voit tout de suite.", proof: 'Huit ans de missions', to: 'experience/' },
+      { name: 'Rester simple', text: "Une architecture à la mesure du problème et du budget. Parfois, c'est acheter, attendre, ou dix lignes sans IA.", proof: "Quand se passer d'un agent", to: 'agents/' },
+      { name: "Aller jusqu'au bout", text: "Processus, sécurité, livraison, supervision, incidents : tout ce travail autour du code qui décide si un produit vit.", proof: 'Un pipeline pour le code des agents', to: '/fr/blog/un-pipeline-pour-le-code-des-agents/' },
+      { name: 'Mener des humains', text: "Accompagnement, relectures, rétrospectives et présentations. Une bonne équipe finit par ne plus avoir besoin de son lead pour tout.", proof: 'Une formation gratuite en sept ateliers', to: 'https://maoudia.github.io/la-brigade-du-code/' },
+    ],
+  },
+  games: { title: 'Jouez le parcours', text: "Trois petits jeux sur le même chemin. Ce qui y compte, ce sont les choix, pas les noms d'outils.", list: [{ label: 'La route', value: 'road' }, { label: 'Le bon choix', value: 'call' }, { label: "L'usine", value: 'factory' }] },
+  call: {
+    title: 'Le bon choix', meters: { value: 'Valeur pour les clients', trust: 'Confiance', pace: 'Rythme' }, next: 'Situation suivante', end: 'Voir le résultat', again: 'Rejouer', read: 'Lire les vraies missions',
+    note: 'Des situations simplifiées, inspirées de chaque mission, pas des faits réels.',
+    done: (good, all) => `${good} ${good > 1 ? 'bons choix' : 'bon choix'} sur ${all}`, doneText: "Aucune réponse ne nommait une technologie. Les bonnes protègent les clients, tiennent les gens informés et permettent d'aller vite ensuite.",
+  },
+  factory: {
+    title: "L'usine", ask: "Où l'envoyez-vous ?", working: 'Au travail…', next: 'Besoin suivant', end: 'Voir le résultat', better: 'Plus adapté :',
+    traits: { clear: ['Résultat clair', 'Encore flou'], checkable: ['Vérifiable', 'Personne ne peut vérifier'], often: ['Revient souvent', 'Unique'], costly: ['Une erreur coûte cher', 'Une erreur coûte peu'] },
+    results: { good: 'Livré, avec le bon effort', slow: "Livré, avec plus d'effort que nécessaire", fault: 'Un défaut est arrivé chez les clients' },
+    done: (good, all) => `${good} ${good > 1 ? 'besoins bien orientés' : 'besoin bien orienté'} sur ${all}`, sum: (faults, slow) => `Défauts sortis : ${faults}. Plus lents que nécessaire : ${slow}.`,
+    doneText: "Les besoins sont des exemples inspirés de chaque mission. Les trois façons de travailler cohabitent dans la même entreprise, et choisir entre elles, c'est le métier.",
+  },
   journey: {
-    title: 'Parcourez ma carrière en roulant', text: "D'un fournisseur de fibre à une équipe d'agents. Ramassez les compétences en route, et ouvrez la dernière porte.",
-    play: 'Jouer', watch: 'Regarder', start: 'Départ', next: 'Suite', open: 'Ouvrir la porte', skills: 'compétences', helpers: '3 agents vous ont rejoint', more: 'Lire ce rôle', stops: 'Étapes du parcours',
+    title: 'Parcourez ma carrière en roulant', text: "D'un fournisseur de fibre à une équipe d'agents. Ramassez ce que chaque étape a apporté, et ouvrez la dernière porte.",
+    play: 'Jouer', watch: 'Regarder', start: 'Départ', next: 'Suite', open: 'Ouvrir la porte', skills: 'atouts', helpers: '3 agents vous ont rejoint', more: 'Lire ce rôle', stops: 'Étapes du parcours',
     help: 'Jeu : flèches pour rouler, espace pour sauter. Le même contenu est dans la liste des rôles de la page Parcours.', keys: 'Flèches pour rouler, espace pour sauter. Ou glissez.', touch: 'Glissez pour rouler.',
     gateTitle: 'Les agents vous attendent', gateText: "Ils ont ramassé le travail. Ouvrir la porte est une décision : elle revient à une personne.",
     doneTitle: 'La prochaine étape est ouverte', doneText: 'Ce pourrait être votre équipe.', none: 'Votre navigateur ne peut pas afficher ce jeu. Les rôles sont listés sur la page Parcours.',
@@ -162,6 +215,11 @@ const fr: typeof en = {
     missing: ['Sans outils clairs, les agents se trompent plus, et les tests ont plus de travail.', 'Sans tests, une personne doit trouver chaque défaut seule.', 'Sans personne, ce que les tests ratent arrive directement chez vos utilisateurs.'],
     two: 'Un seul garde-fou ne peut pas tout retenir. Des défauts passent.', none: "Plus rien n'arrête un défaut. La vitesse seule livre les erreurs plus tôt.",
     note: 'Une simulation avec des taux inventés. Mettre ces garde-fous en place, c\'est mon métier.',
+  },
+  hello: {
+    title: 'Prenez contact', text: "Trois lignes suffisent. Elles restent dans votre navigateur jusqu'à ce que vous envoyiez le message vous-même.", drafted: "Votre agent a préparé ce message. Lisez-le et changez ce que vous voulez : rien n'a été envoyé.",
+    need: 'Que voulez-vous changer ?', who: 'Pour qui ?', success: 'Comment saurez-vous que ça marche ?', hints: ['Nos mises à jour de prix prennent deux jours et les clients le voient.', 'Quarante responsables de magasin.', "Une mise à jour prend une heure, sans plus d'erreurs qu'aujourd'hui."],
+    message: 'Votre message', copy: 'Copier le message', copied: 'Copié. Collez-le sur LinkedIn', open: 'Ouvrir LinkedIn', opening: 'Bonjour Moncef,',
   },
   tour: {
     title: 'Un agent visite ce site', request: "Quelqu'un a demandé : qui peut nous aider à ouvrir nos systèmes aux agents ?", note: 'Une visite écrite à l\'avance, avec les vrais outils du site. Échap pour arrêter.',
@@ -192,9 +250,6 @@ const fr: typeof en = {
     { icon: 'i-lucide-book-open-check', name: 'Un skill à emporter', text: 'Mes règles pour les outils MCP, dans un skill que votre agent charge quand il en écrit ou en relit.' },
     { icon: 'i-lucide-bot', name: 'Agents du navigateur', text: 'Des outils WebMCP sur chaque page, et une version Markdown de tout, à la même adresse.' },
   ],
-  mcpTitle: 'Je conçois des serveurs MCP que les agents savent utiliser',
-  mcpText: "MCP, c'est la façon dont un agent accède à vos systèmes. Recopier une API en outils marche rarement : l'agent se perd, et personne n'est consulté avant un changement. Je pars de la tâche, et une personne garde la main sur ce qui compte.",
-  mcpLink: 'Comment je les conçois',
   mcp: {
     request: 'La commande 1042 est arrivée en retard. Rembourse-la.', tools: "Ce que l'agent peut appeler", approve: 'Approuver le remboursement', decline: 'Refuser',
     yes: "Remboursé. L'accord est enregistré à votre nom.", no: "Refusé. Aucun argent n'est parti, et l'agent sait pourquoi il s'est arrêté.",
@@ -239,8 +294,9 @@ const fr: typeof en = {
   ctaTitle: 'Un projet à mener, ou des agents à mettre au travail ?', ctaText: 'Dites-moi sur quoi travaille votre équipe et ce que vous voulez changer.', contact: 'Écrivez-moi',
   notFound: "Cette page n'existe pas", notFoundText: "Le lien est peut-être ancien. L'accueil et le blog donnent accès à tout le site.", home: 'Accueil',
   license: 'Articles sous licence CC BY-SA 4.0', skip: 'Aller au contenu',
-  nav: { 'blog': 'Blog', 'experience': 'Parcours', 'work-with-me': 'Travailler ensemble', 'agents': 'Agents IA', 'projects': 'Projets', 'connect': 'Connecter' }, about: 'À propos', gists: 'Gists', print: 'Imprimer ou enregistrer en PDF', uses: 'Usages', homelab: 'Homelab',
+  nav: { 'experience': 'Parcours', 'work-with-me': 'Travailler ensemble', 'software-factory': 'Software factory', 'agents': 'Agents IA', 'projects': 'Projets', 'blog': 'Blog' }, connectNav: 'Connecter votre agent', about: 'À propos', gists: 'Gists', print: 'Imprimer ou enregistrer en PDF', uses: 'Usages', homelab: 'Homelab',
   search: 'Rechercher', searchHint: 'Chercher un article, un projet, un gist', noResult: 'Rien ne correspond à ces mots.', diagram: 'Schéma', diagramSource: 'Voir la source', diagramHide: 'Masquer la source', otherLang: 'English',
+  steps: { title: 'Versions de ce code', next: 'Changement suivant', again: 'Revenir au début' },
   copy: 'Copier en Markdown', copied: 'Copié', view: 'Ouvrir le Markdown', askClaude: 'Demander à Claude', askChatgpt: 'Demander à ChatGPT', forAgent: 'Pour votre agent',
   askPrompt: 'Lis cette page, puis réponds à mes questions :',
   human: 'Humain', agent: 'Agent', viewAs: 'Voir cette page en tant que',

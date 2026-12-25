@@ -34,12 +34,24 @@ Il dit aussi quand quelque chose est caché. Pendant un vote secret, les compteu
 
 ## 3. Dire quoi faire dans chaque erreur
 
-Quand un agent envoie une colonne qui n'existe pas, l'outil répond :
+Quand un agent envoie une colonne qui n'existe pas, l'outil peut répondre de trois façons. RetroBoard utilise la dernière :
 
-```ts
+::code-steps
+```ts [L'agent est perdu]
+if (!columnId || !s.columns.some((c) => c.id === columnId))
+  return fail('Invalid input')
+```
+
+```ts [Il sait ce qui cloche]
+if (!columnId || !s.columns.some((c) => c.id === columnId))
+  return fail('Unknown column.')
+```
+
+```ts [Il sait quoi faire]
 if (!columnId || !s.columns.some((c) => c.id === columnId))
   return fail('Unknown column. Use retro_get_board to get column ids.')
 ```
+::
 
 Une personne ouvrirait la documentation. Un agent n'a que le message. Si le message nomme l'outil suivant, il se rattrape sans aide.
 

@@ -55,6 +55,33 @@ export const agentTools = [
     },
   },
   {
+    name: 'assess_need', readOnly: true, sample: '{"clear":true,"checkable":true,"often":true,"costly":false}',
+    description: 'Say how much AI one task needs: by hand, a person helped by AI, or a software factory of agents. Ask the person the four questions first. The rings and the guide of the page show the answer.',
+    properties: { task: { type: 'string', description: 'JSON with four booleans: clear (the expected result is clear), checkable (a test or a person can check it), often (it comes back often), costly (a mistake costs a lot).' } },
+    async run(input: Record<string, unknown>) {
+      let need: Partial<Need>
+      try { need = (typeof input.task === 'string' ? JSON.parse(input.task) : input.task) ?? {} } catch { need = {} }
+      const missing = (['clear', 'checkable', 'often', 'costly'] as const).filter((key) => typeof need[key] !== 'boolean')
+      if (missing.length) return { error: `Send true or false for: ${missing.join(', ')}. Ask the person when you do not know.` }
+      const { level, reason } = assessNeed(need as Need), m = method.en
+      useLevel().value = level
+      return { fits: m.levels[level].name, why: m.reasons[reason], how: m.levels[level].text, limits: m.limits }
+    },
+  },
+  {
+    name: 'prepare_intro', readOnly: false, sample: '{"need":"Our price updates take two days","who":"Forty shop managers"}',
+    description: 'Prepare a first message to Moncef Aoudia and open it in front of the person. Nothing is sent: the person reads it, changes it and sends it.',
+    properties: { draft: { type: 'string', description: 'JSON with need (what the person wants to change), and if known who (who it is for) and success (how they will know it worked).' } },
+    async run(input: Record<string, unknown>) {
+      let draft: Record<string, unknown>
+      try { draft = (typeof input.draft === 'string' ? JSON.parse(input.draft) : input.draft) ?? {} } catch { draft = {} }
+      if (!String(draft.need ?? '').trim()) return { error: 'The need is empty. Ask the person what they want to change.' }
+      const { pathname, hash } = new URL(helloUrl({ ...draft, lang: langOf(location.pathname) }))
+      await navigateTo(pathname + hash)
+      return { opened: pathname, sent: false, next: 'The person reads the draft and sends it.' }
+    },
+  },
+  {
     name: 'set_look', readOnly: false, sample: '{"material":"glass","hour":20,"depth":0.9}',
     description: 'Change how this site looks for the person in front of the browser. Send only what should change.',
     properties: { look: { type: 'string', description: 'JSON with any of: material (glass, soft or matte), hour (0 to 24, sets sky and night), hue (0 to 360), depth, round and energy (0 to 1; energy 0 stops all motion).' } },

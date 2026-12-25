@@ -277,50 +277,60 @@ The key difference is `b`: it comes third in breadth-first, and after everything
 
 ## Best Practices
 
-### Error Handling
+The chain grows one need at a time. Go through the steps to see what each one adds:
 
-Add proper error handling to the reactive chain:
-
-```java
+::code-steps
+```java [Start]
 ReactorFileUtils.expand(path)
-    .onErrorResume(IOException.class, e -> { // from Files.list, for example on a directory we cannot read
-        log.error("Failed to traverse directory", e);
-        return Flux.empty();
-    })
-    .subscribe();
+    .subscribe(System.out::println);
 ```
 
-### Backpressure
-
-Both operators only list a directory when the subscriber asks for more elements. Use `limitRate` to set the size of the requests:
-
-```java
-ReactorFileUtils.expand(path)
-    .limitRate(100)
-    .subscribe();
-```
-
-### Resource Management
-
-Ensure proper resource cleanup when working with file streams:
-
-```java
-ReactorFileUtils.expand(path)
-    .doOnCancel(() -> log.info("Traversal cancelled"))
-    .doFinally(signalType -> log.info("Traversal completed: {}", signalType))
-    .subscribe();
-```
-
-### Filtering and Transformation
-
-Combine traversal with filtering and transformation:
-
-```java
+```java [Filter]
 ReactorFileUtils.expand(path)
     .filter(p -> p.toString().endsWith(".txt"))
     .map(Path::getFileName)
     .subscribe(System.out::println);
 ```
+
+```java [Backpressure]
+ReactorFileUtils.expand(path)
+    .filter(p -> p.toString().endsWith(".txt"))
+    .map(Path::getFileName)
+    .limitRate(100)
+    .subscribe(System.out::println);
+```
+
+```java [Errors]
+ReactorFileUtils.expand(path)
+    .filter(p -> p.toString().endsWith(".txt"))
+    .map(Path::getFileName)
+    .limitRate(100)
+    .onErrorResume(IOException.class, e -> { // from Files.list, for example on a directory we cannot read
+        log.error("Failed to traverse directory", e);
+        return Flux.empty();
+    })
+    .subscribe(System.out::println);
+```
+
+```java [End]
+ReactorFileUtils.expand(path)
+    .filter(p -> p.toString().endsWith(".txt"))
+    .map(Path::getFileName)
+    .limitRate(100)
+    .onErrorResume(IOException.class, e -> { // from Files.list, for example on a directory we cannot read
+        log.error("Failed to traverse directory", e);
+        return Flux.empty();
+    })
+    .doOnCancel(() -> log.info("Traversal cancelled"))
+    .doFinally(signalType -> log.info("Traversal completed: {}", signalType))
+    .subscribe(System.out::println);
+```
+::
+
+- **Filter**: keep the files you want and transform them on the way.
+- **Backpressure**: both operators only list a directory when the subscriber asks for more elements. `limitRate` sets the size of the requests.
+- **Errors**: a directory that cannot be read ends the traversal with a message, not with an exception in your caller.
+- **End**: know when the traversal is cancelled or finished, to release what you opened.
 
 ## Performance Considerations
 

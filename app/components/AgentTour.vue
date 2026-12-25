@@ -73,7 +73,7 @@ onBeforeUnmount(() => { alive = false; clearTimeout(timer); removeEventListener(
       <div v-if="asking" class="m-3 mt-0 rounded-xl border-2 border-(--person) p-3">
         <p class="font-medium text-highlighted">{{ d.ask }}</p>
         <div class="mt-3 flex flex-wrap gap-2">
-          <UButton :to="contact" target="_blank" :label="d.yes" color="neutral" @click="close" />
+          <UButton :to="to('hello/')" :label="d.yes" color="neutral" @click="close" />
           <UButton :label="d.no" color="neutral" variant="outline" @click="close" />
         </div>
       </div>

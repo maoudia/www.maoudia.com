@@ -44,7 +44,7 @@ const ended = computed(() => shown.value >= side.value.calls.length)
         </ul>
       </div>
 
-      <ol class="space-y-3 p-4 sm:p-6 lg:min-h-[27rem]" aria-live="polite">
+      <ol class="space-y-3 p-4 sm:p-6 lg:min-h-[22rem]" aria-live="polite">
         <li v-for="(call, i) in side.calls.slice(0, shown)" :key="`${mode}${i}`" class="call flex gap-3">
           <span class="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-(--agent-soft) font-mono text-xs text-primary">{{ i + 1 }}</span>
           <div class="min-w-0 flex-1">

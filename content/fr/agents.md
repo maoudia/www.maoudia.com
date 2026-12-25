@@ -38,6 +38,13 @@ La plupart des équipes commencent par l'agent. Je commence par le dépôt, pour
 ::review-demo
 ::
 
+### Trois garde-fous
+
+Les agents vont vite, et la vitesse seule livre les erreurs plus tôt. Coupez un garde-fou et voyez ce qui arrive en production.
+
+::agent-team
+::
+
 Ce qu'il faut :
 
 - **des consignes** courtes, rangées à côté du code, et corrigées quand un agent se trompe

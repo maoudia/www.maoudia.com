@@ -1,8 +1,8 @@
-// The journey: a ball rolls along a career. It collects skills, meets agents, and opens the last gate itself.
+// The journey: a ball rolls along a career. It collects what each role taught, meets agents, and opens the last gate itself.
 import { BufferGeometry, CanvasTexture, CapsuleGeometry, CatmullRomCurve3, Color, CylinderGeometry, DirectionalLight, DoubleSide, DynamicDrawUsage, Float32BufferAttribute, Fog, Group, HemisphereLight, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, PCFShadowMap, PerspectiveCamera, Quaternion, Scene, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector3, type Material, type Texture } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
-export interface Stop { id: string, title: string, years: string, world: 'start' | 'fiber' | 'chain' | 'store' | 'team' | 'board' | 'gate', stack: string[] }
+export interface Stop { id: string, title: string, years: string, world: 'start' | 'fiber' | 'chain' | 'store' | 'team' | 'board' | 'gate', gems: string[] }
 export interface JourneyState { stop: number, collected: string[], helpers: boolean, atGate: boolean, done: boolean, progress: number }
 export interface JourneyControls { x: number, y: number, jump: boolean }
 
@@ -138,7 +138,7 @@ export function createJourney(canvas: HTMLCanvasElement, stops: Stop[], report: 
   add(links, link, blueMat, -1.9); add(links, link, orangeMat, 1.9).rotation.x = Math.PI / 2
   const spinner = new Group(); spinner.add(...links.children); links.add(spinner); spinner.rotation.x = 0.35; scene.add(links); turning.push({ mesh: spinner, speed: 0.5 })
 
-  // Skills on the road. After the agents join, tasks fill all lanes: too many for one ball.
+  // Strengths on the road. After the agents join, tasks fill all lanes: too many for one ball.
   interface Orb { s: number, x: number, name: string, skill: boolean, mesh: Group, taken: number, from?: Vector3 }
   const orbs: Orb[] = [], gem = new IcosahedronGeometry(0.5, 0), dot = new SphereGeometry(0.42, 20, 14)
   const place = (s: number, x: number, name: string, skill: boolean, material: Material) => {
@@ -150,8 +150,8 @@ export function createJourney(canvas: HTMLCanvasElement, stops: Stop[], report: 
   }
   const helpersFrom = stops.findIndex((stop) => stop.world === HELPERS_AT)
   stops.forEach((stop, i) => {
-    if (!i || !stop.stack.length) return
-    const names = stop.stack.slice(0, 8), room = at[i]! - at[i - 1]!
+    if (!i || !stop.gems.length) return
+    const names = stop.gems.slice(0, 8), room = at[i]! - at[i - 1]!
     names.forEach((name, k) => place(at[i - 1]! + room * (0.2 + 0.7 * k / names.length), [-2, 0.2, 2, 0, -2.2, 1.8, -0.4, 2.2][k % 8]!, name, true, k % 2 ? blueMat : orangeMat))
   })
   if (helpersFrom > 0) for (let i = 0; i < 24; i++) place(at[helpersFrom]! + 9 + Math.floor(i / 3) * 4.3, (i % 3 - 1) * 2.5, '', false, glassMat)

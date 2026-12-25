@@ -1,7 +1,7 @@
 export default defineEventHandler(async (event) => {
   const pages = await allPages(event)
   const urls = [
-    { loc: '/', other: '/fr/' }, { loc: '/fr/', other: '/' }, { loc: '/blog/', other: '/fr/blog/' }, { loc: '/fr/blog/', other: '/blog/' },
+    { loc: '/', other: '/fr/' }, { loc: '/fr/', other: '/' }, { loc: '/blog/', other: '/fr/blog/' }, { loc: '/fr/blog/', other: '/blog/' }, { loc: '/hello/', other: '/fr/hello/' }, { loc: '/fr/hello/', other: '/hello/' },
     ...pages.map((page) => ({ loc: `${page.path}/`, other: page.translation, mod: page.updated })),
   ]
   setHeader(event, 'content-type', 'application/xml; charset=utf-8')

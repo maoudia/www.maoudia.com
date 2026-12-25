@@ -7,9 +7,9 @@ const { data: roles } = await useRoles()
 const d = computed(() => t.value.journey)
 const years = (role: RolePage) => { const [a, b] = [role.start.slice(0, 4), role.end?.slice(0, 4)]; return !b ? `${new Intl.DateTimeFormat(lang.value === 'fr' ? 'fr-FR' : 'en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${role.start}-01`))} →` : a === b ? a : `${a} – ${b}` }
 const stops = computed(() => [
-  { id: 'start', title: d.value.start, years: d.value.start, world: 'start' as const, stack: [] },
-  ...(roles.value ?? []).map((role) => ({ id: roleId(role.path), title: role.title, years: years(role), world: role.world, stack: role.stack })),
-  { id: 'next', title: d.value.next, years: d.value.next, world: 'gate' as const, stack: [] },
+  { id: 'start', title: d.value.start, years: d.value.start, world: 'start' as const, gems: [] },
+  ...(roles.value ?? []).map((role) => ({ id: roleId(role.path), title: role.title, years: years(role), world: role.world, gems: role.brings })),
+  { id: 'next', title: d.value.next, years: d.value.next, world: 'gate' as const, gems: [] },
 ])
 const state = ref<JourneyState>({ stop: 0, collected: [], helpers: false, atGate: false, done: false, progress: 0 })
 const status = ref<'idle' | 'loading' | 'on' | 'none'>('idle')

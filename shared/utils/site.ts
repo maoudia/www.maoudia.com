@@ -8,6 +8,13 @@ export const site = {
 }
 export const contact = site.email ? `mailto:${site.email}` : site.linkedin
 
+/** Opens /hello/ with a draft. The draft is behind the #, so it never reaches the server. Encoded twice: the router decodes it once. */
+export function helloUrl(draft: Record<string, unknown>) {
+  const parts = new URLSearchParams()
+  for (const key of ['need', 'who', 'success']) { const value = String(draft[key] ?? '').trim().slice(0, 600); if (value) parts.set(key, value) }
+  return `${site.url}${draft.lang === 'fr' ? '/fr' : ''}/hello/#${encodeURIComponent(String(parts))}`
+}
+
 export type Lang = 'en' | 'fr'
 export const langOf = (path: string): Lang => /^\/fr(\/|$)/.test(path) ? 'fr' : 'en'
 /** Where the Markdown version of a page lives: /blog/x/ is at /raw/blog/x.md. The home page has llms.txt. */

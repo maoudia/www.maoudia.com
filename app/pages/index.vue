@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const { lang, t, to } = useSite()
+const m = computed(() => method[lang.value])
 const tour = useState('tour', () => false)
 const { data } = await useArticles()
 const shelf = computed(() => (data.value ?? []).filter((article) => langOf(article.path) === lang.value || !article.translation)
@@ -16,7 +17,7 @@ usePageSeo({ title: t.value.headline.join(' '), description: t.value.intro, othe
     <section class="hero">
       <LazyHeroRings v-if="idle" @ready="bent = $event" />
       <UContainer class="w-full">
-        <h1 class="text-[clamp(3.2rem,8.6vw,7.8rem)]" :class="bent && 'bent'"><span>{{ t.headline[0] }}</span> <span class="agent">{{ t.headline[1] }}</span> <span>{{ t.headline[2] }}</span></h1>
+        <h1 class="text-[clamp(3.2rem,8.6vw,7.8rem)]" :class="bent && 'bent'"><span>{{ t.headline[0] }}</span> <span>{{ t.headline[1] }}</span> <span class="agent">{{ t.headline[2] }}</span></h1>
         <p class="mt-6 max-w-lg text-lg text-toned">{{ t.intro }}</p>
         <div class="mt-7 flex flex-wrap gap-3">
           <UButton :to="to('work-with-me/')" :label="t.seeWork" size="xl" color="neutral" trailing-icon="i-lucide-arrow-right" />
@@ -24,40 +25,35 @@ usePageSeo({ title: t.value.headline.join(' '), description: t.value.intro, othe
         </div>
       </UContainer>
       <UContainer class="w-full">
+        <div class="relative"><EraSwitch line class="levels" /></div>
         <div class="desk-pane pane r-pane px-4 py-5 sm:px-7"><LookDesk /></div>
       </UContainer>
     </section>
 
-    <UContainer class="pt-20 lg:pt-28">
-      <JourneyGame />
-    </UContainer>
-
-    <section class="overflow-hidden pt-24 lg:pt-32">
-      <UContainer class="flex flex-wrap items-end justify-between gap-4">
-        <div><h2 class="display text-4xl sm:text-5xl">{{ t.latest }}</h2><p class="mt-3 max-w-2xl text-lg text-toned">{{ t.blogText }}</p></div>
-        <UButton :to="to('blog/')" :label="t.allArticles" variant="link" color="neutral" trailing-icon="i-lucide-arrow-right" class="px-0" />
-      </UContainer>
-      <ArticleShelf :articles="shelf" />
-    </section>
-
-    <UContainer class="space-y-28 py-20 lg:space-y-36 lg:py-28">
+    <UContainer class="space-y-24 py-20 lg:space-y-32 lg:py-28">
       <section>
-        <h2 class="display max-w-3xl text-4xl sm:text-5xl">{{ t.match.title }}</h2>
-        <p class="mt-5 max-w-2xl text-lg text-toned">{{ t.match.text }}</p>
-        <RoleMatch class="mt-10" />
+        <h2 class="display max-w-3xl text-4xl sm:text-5xl">{{ t.strengths.title }}</h2>
+        <p class="mt-5 max-w-2xl text-lg text-toned">{{ t.strengths.text }}</p>
+        <div class="mt-10 grid gap-x-14 gap-y-8 lg:grid-cols-[21rem_minmax(0,1fr)]">
+          <LazyAvatarScene hydrate-on-visible class="pane r-pane h-88 overflow-hidden lg:h-full" />
+          <dl class="grid gap-x-10 gap-y-9 sm:grid-cols-2">
+            <div v-for="one in t.strengths.list" :key="one.name">
+              <dt class="display text-xl">{{ one.name }}</dt>
+              <dd class="mt-2 text-toned">{{ one.text }}</dd>
+              <dd class="mt-2"><ULink :to="/^(https|\/)/.test(one.to) ? one.to : to(one.to)" class="text-sm font-medium text-primary underline underline-offset-4">{{ one.proof }}</ULink></dd>
+            </div>
+          </dl>
+        </div>
       </section>
 
       <section>
-        <h2 class="display max-w-3xl text-4xl sm:text-5xl">{{ t.team.title }}</h2>
-        <AgentTeam class="mt-10" />
+        <h2 class="display max-w-3xl text-4xl sm:text-5xl">{{ m.title }}</h2>
+        <p class="mt-5 max-w-2xl text-lg text-toned">{{ m.text }}</p>
+        <MethodLevels class="mt-10" />
+        <UButton :to="to('software-factory/')" :label="t.nav['software-factory']" variant="link" color="neutral" trailing-icon="i-lucide-arrow-right" class="mt-6 px-0" />
       </section>
 
-      <section>
-        <h2 class="display max-w-3xl text-4xl sm:text-5xl">{{ t.mcpTitle }}</h2>
-        <p class="mt-5 max-w-3xl text-lg text-toned">{{ t.mcpText }}</p>
-        <McpDemo class="mt-10" />
-        <UButton :to="to('agents/')" :label="t.mcpLink" variant="link" color="neutral" trailing-icon="i-lucide-arrow-right" class="mt-6 px-0" />
-      </section>
+      <CareerGames />
 
       <section>
         <h2 class="display text-4xl sm:text-5xl">{{ t.offersTitle }}</h2>
@@ -67,7 +63,17 @@ usePageSeo({ title: t.value.headline.join(' '), description: t.value.intro, othe
           </UPageCard>
         </div>
       </section>
+    </UContainer>
 
+    <section class="overflow-hidden">
+      <UContainer class="flex flex-wrap items-end justify-between gap-4">
+        <div><h2 class="display text-4xl sm:text-5xl">{{ t.latest }}</h2><p class="mt-3 max-w-2xl text-lg text-toned">{{ t.blogText }}</p></div>
+        <UButton :to="to('blog/')" :label="t.allArticles" variant="link" color="neutral" trailing-icon="i-lucide-arrow-right" class="px-0" />
+      </UContainer>
+      <ArticleShelf :articles="shelf" />
+    </section>
+
+    <UContainer class="space-y-24 py-20 lg:space-y-32 lg:py-28">
       <section>
         <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <div>
@@ -93,6 +99,12 @@ usePageSeo({ title: t.value.headline.join(' '), description: t.value.intro, othe
       </section>
 
       <section>
+        <h2 class="display max-w-3xl text-4xl sm:text-5xl">{{ t.match.title }}</h2>
+        <p class="mt-5 max-w-2xl text-lg text-toned">{{ t.match.text }}</p>
+        <RoleMatch class="mt-10" />
+      </section>
+
+      <section>
         <div class="flex flex-wrap items-end justify-between gap-4">
           <h2 class="display text-4xl sm:text-5xl">{{ t.connectTitle }}</h2>
           <UButton :to="to('connect/')" :label="t.connectLink" variant="link" color="neutral" trailing-icon="i-lucide-arrow-right" class="px-0" />
@@ -108,11 +120,14 @@ usePageSeo({ title: t.value.headline.join(' '), description: t.value.intro, othe
 
 <style scoped>
 .hero { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; gap: 2.5rem; min-height: 100svh; margin-top: calc(var(--ui-header-height) * -1); padding: calc(var(--ui-header-height) + 3.5vh) 0 1.5rem; }
-h1 { font-weight: 760; letter-spacing: -0.045em; line-height: 0.95; }
+h1 { font-weight: 760; letter-spacing: -0.045em; line-height: 0.95; word-spacing: 0.06em; }
 h1 span { display: block; width: fit-content; --ink: var(--ui-text-highlighted); color: var(--ink); }
 .agent { font-family: var(--font-agent); }
 /* The scene draws the same words, bent by the glass. The text stays here to be read, selected and found. */
 h1.bent span { color: transparent; }
 h1.bent ::selection { background: var(--person-soft); }
+/* The three levels stand under the rings: beside the text on a wide screen, above the desk on a small one. */
+.levels { text-align: center; margin-bottom: 1.5rem; }
+@media (min-width: 1024px) { .levels { position: absolute; right: 0; bottom: 0; width: min(44%, 31rem); } }
 @media (max-width: 1023px) { .hero { gap: 14.5rem; } }
 </style>

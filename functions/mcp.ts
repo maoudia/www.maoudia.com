@@ -13,7 +13,7 @@ const refuse = (status: number, code: number, message: string, id: Message['id']
 function mismatch(headers: Headers, { method, params }: Message) {
   const version = params?._meta?.['io.modelcontextprotocol/protocolVersion']
   if (!version && headers.get('mcp-protocol-version') !== MODERN) return
-  const expected: Record<string, string | undefined> = { 'MCP-Protocol-Version': version, 'Mcp-Method': method, ...(method === 'tools/call' && { 'Mcp-Name': params?.name }) }
+  const expected: Record<string, string | undefined> = { 'MCP-Protocol-Version': version, 'Mcp-Method': method, ...(['tools/call', 'prompts/get'].includes(method) && { 'Mcp-Name': params?.name }) }
   for (const [name, value] of Object.entries(expected)) if (headers.get(name) !== (value ?? null)) return `Header mismatch: ${name} is '${headers.get(name)}' and the body says '${value}'`
 }
 

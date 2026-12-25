@@ -1,24 +1,34 @@
 ---
 title: "Parcours"
-description: "Tech lead. Huit ans dans les télécoms, le paiement, la blockchain et la distribution, en Java, Kotlin et Rust."
+description: "Tech lead. Huit ans de systèmes critiques et distribués dans les télécoms, le paiement, la blockchain et la distribution, du besoin à la production."
 translation: "/experience/"
 ---
 
-Je suis un généraliste. Je peux partir d'un besoin, concevoir la solution, la construire avec une équipe, la faire tourner en production et l'expliquer à ceux qui la financent. Depuis que les agents écrivent une grande partie du code, cette étendue compte encore plus.
+Un généraliste, par choix : comprendre un besoin, concevoir une solution pragmatique, la construire avec une équipe, la faire tourner en production et l'expliquer à ceux qui la financent. Depuis que les agents écrivent une grande partie du code, cette étendue compte encore plus.
 
-## Mes rôles
+## Missions
 
 ::journey-roles
 ::
 
+## Autour du code
+
+- **Décisions** : les options, les coûts et les raisons par écrit, puis un choix que l'équipe peut porter
+- **Agilité** : planification, affinage, daily, rétrospective, et un produit fait pour elles, [RetroBoard](https://retroboard.maoudia.com)
+- **Sécurité** : droits d'accès, secrets, dépendances et dépôts durcis
+- **Processus** : définition de « prêt », relecture du code, versions automatiques, leçons des incidents
+- **Personnes** : accompagnement, appui technique, présentations en interne et en meetup
+
+[Comment tout cela tient dans une software factory](/fr/software-factory/).
+
 ## Agents et IA
 
-- Un serveur MCP pour les décisions de prix et le développement guidé par les spécifications avec toute une équipe, dans mon rôle actuel
+- Un serveur MCP pour les décisions de prix et le développement guidé par les spécifications avec toute une équipe, dans la mission actuelle
 - Des outils WebMCP avec accord humain, en production sur [RetroBoard](https://retroboard.maoudia.com)
 - Un client MCP et une application de bureau pour modèles locaux, [en Rust](https://github.com/maoudia/litertlm-tools)
 - Des dépôts où des agents écrivent la plus grande partie du code : consignes, spécifications, tests, relecture automatique
 
-[En savoir plus sur ma façon de travailler avec des agents](/fr/agents/).
+[En savoir plus sur le travail avec des agents](/fr/agents/).
 
 ## Ce que j'utilise
 

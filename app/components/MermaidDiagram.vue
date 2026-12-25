@@ -1,12 +1,14 @@
 <script setup lang="ts">
 // The source is in the page for agents and search engines. The drawing replaces it in the browser, in the colors of the look.
 const props = defineProps<{ code: string }>()
-const { look, night } = useLook()
+const { look, night, still } = useLook()
 const { t } = useSite()
 const svg = ref('')
 const open = ref(false)
 const id = `diagram-${useId().replace(/\W/g, '')}`
 let turn = 0
+const drawing = useTemplateRef('drawing')
+let visible = false, stop = () => {}, watcher: IntersectionObserver | undefined
 
 async function draw() {
   const now = ++turn
@@ -22,20 +24,32 @@ async function draw() {
       actorBkg: dark ? '#1e3a6e' : '#dbeafe', actorBorder: '#3b82f6', actorTextColor: ink, signalColor: line, signalTextColor: ink, labelBoxBkgColor: hex('--ui-bg'), labelTextColor: ink, loopTextColor: ink, activationBkgColor: dark ? '#6b3413' : '#fed7aa', activationBorderColor: '#f97316',
     },
   })
-  try { const result = await mermaid.render(`${id}-${now}`, props.code); if (now === turn) svg.value = result.svg.replace(/ (?:role|aria-roledescription)="[^"]*"/, '').replace('<svg ', '<svg aria-hidden="true" ') }
+  try { const result = await mermaid.render(`${id}-${now}`, props.code); if (now !== turn) return; svg.value = result.svg.replace(/ (?:role|aria-roledescription)="[^"]*"/, '').replace('<svg ', '<svg aria-hidden="true" '); await nextTick(); play() }
   catch (error) { console.error('Mermaid', error) }
 }
+/** Starts when the drawing is on the screen, and rests when it leaves. */
+function play() {
+  stop(); watcher?.disconnect()
+  if (still() || !drawing.value) return
+  let started = false
+  watcher = new IntersectionObserver(([entry]) => {
+    visible = entry!.isIntersecting
+    if (visible && !started && drawing.value) { started = true; stop = animateDiagram(drawing.value, () => visible && !document.hidden) }
+  }, { threshold: 0.25 })
+  watcher.observe(drawing.value)
+}
+watch(() => look.value.energy === 0, play)
 onMounted(draw)
 watch(() => night.value, draw)
 watch(() => look.value.hue, () => { clearTimeout(later); later = setTimeout(draw, 300) })
 let later: ReturnType<typeof setTimeout> | undefined
-onBeforeUnmount(() => { turn++; clearTimeout(later) })
+onBeforeUnmount(() => { turn++; stop(); watcher?.disconnect(); clearTimeout(later) })
 </script>
 
 <template>
   <figure class="diagram pane r-pane not-prose relative my-8 p-4 sm:p-6">
     <!-- eslint-disable-next-line vue/no-v-html -- Mermaid cleans what it draws (securityLevel: strict), and the source is our own Markdown. -->
-    <div v-if="svg" class="drawing" role="img" :aria-label="t.diagram" v-html="svg" />
+    <div v-if="svg" ref="drawing" class="drawing" role="img" :aria-label="t.diagram" v-html="svg" />
     <pre v-else tabindex="0" class="overflow-x-auto font-mono text-xs/5 text-toned">{{ code }}</pre>
     <figcaption class="mt-3 flex justify-end"><UButton :label="open ? t.diagramHide : t.diagramSource" size="xs" color="neutral" variant="ghost" icon="i-lucide-code-xml" @click="open = !open" /></figcaption>
     <pre v-if="open" class="well mt-2 overflow-x-auto rounded-lg p-4 font-mono text-xs/5" tabindex="0">{{ code }}</pre>

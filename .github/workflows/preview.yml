@@ -1,7 +1,8 @@
 name: Preview
 
 # Each pull request of this repository gets its own address on Cloudflare Pages. Forks get no secrets, so no preview.
-# Off until the variable CLOUDFLARE_DEPLOY is "true" and both Cloudflare secrets exist (README).
+# It needs two repository secrets: CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN (README). Without them it says so and stops.
+# It never touches production: deploy.yml does, and stays off until the variable CLOUDFLARE_DEPLOY is "true".
 on:
   pull_request:
 
@@ -15,36 +16,51 @@ permissions:
 jobs:
   preview:
     name: Preview
-    if: vars.CLOUDFLARE_DEPLOY == 'true' && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
       pull-requests: write
+    env:
+      PROJECT: ${{ vars.CLOUDFLARE_PROJECT || 'maoudia' }}
     steps:
+      - name: Look for the Cloudflare secrets
+        id: secrets
+        env:
+          READY: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        run: |
+          echo "ready=$READY" >> "$GITHUB_OUTPUT"
+          if [ "$READY" != true ]; then echo "::notice title=No preview::Add the repository secrets CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN (Cloudflare Pages: Edit), then run this job again."; fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.secrets.outputs.ready == 'true'
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
+        if: steps.secrets.outputs.ready == 'true'
         with:
           build: true
       - name: Upload
         id: upload
+        if: steps.secrets.outputs.ready == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          PROJECT: ${{ vars.CLOUDFLARE_PROJECT || 'maoudia' }}
           PR: ${{ github.event.pull_request.number }}
           SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
+          projects=$(npx wrangler pages project list)
+          grep -qw -- "$PROJECT" <<< "$projects" || npx wrangler pages project create "$PROJECT" --production-branch main
           npx wrangler pages deploy --project-name "$PROJECT" --branch "pr-$PR" --commit-hash "$SHA" | tee upload.log
           echo "url=$(grep -oE 'https://[a-z0-9.-]+\.pages\.dev' upload.log | head -1)" >> "$GITHUB_OUTPUT"
       - name: Check the preview
+        if: steps.secrets.outputs.ready == 'true'
         env:
           URL: ${{ steps.upload.outputs.url }}
         run: node scripts/smoke.mjs "$URL"
       - name: Comment the address
+        if: steps.secrets.outputs.ready == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}

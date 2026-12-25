@@ -1,0 +1,4 @@
+// https://github.com/modelcontextprotocol/experimental-ext-server-card/blob/main/docs/discovery.md
+import { serverCard } from '../../shared/utils/mcp.ts'
+
+export const onRequestGet = () => new Response(JSON.stringify(serverCard), { headers: { 'content-type': 'application/mcp-server-card+json', 'access-control-allow-origin': '*', 'cache-control': 'public, max-age=3600', 'x-content-type-options': 'nosniff' } })

@@ -20,6 +20,10 @@ With another client, give it the address `https://www.maoudia.com/mcp`.
 | `get_profile` | Returns my roles with dates and stack |
 | `search_site` | Finds pages and the lines that match |
 | `read_page` | Returns a page as Markdown |
+| `assess_need` | Four questions about a task, then how much AI it needs |
+| `prepare_intro` | Drafts a first message. You read it and send it yourself |
+
+Two ready-made requests come with it: `check_fit` for a job, and `choose_way_of_working` for a task.
 
 Then ask: "Here is a job description. Is Moncef a good fit, and what is missing?"
 
@@ -49,6 +53,8 @@ In a browser with WebMCP, an agent gets these tools on every page:
 | `read_page` | Returns a page as Markdown |
 | `open_page` | Shows a page to the person |
 | `match_role` | Compares a job description with my roles |
+| `assess_need` | Says how much AI a task needs, and shows it on the page |
+| `prepare_intro` | Opens a draft message in front of you. It sends nothing |
 | `set_look` | Changes the material, the light and the motion of the site |
 | `review_mcp_tools` | Checks the definitions of MCP tools |
 | `get_contact` | Gives the link to write to me |
@@ -59,6 +65,7 @@ You see a message each time an agent uses one. Choose Agent at the top of any pa
 
 - [llms.txt](https://www.maoudia.com/llms.txt) lists every page with a short description.
 - Every page answers in Markdown when the request says `Accept: text/markdown`. The same text has [its own address](https://www.maoudia.com/raw/connect.md).
+- [ai-catalog.json](https://www.maoudia.com/.well-known/ai-catalog.json) and the [server card](https://www.maoudia.com/mcp/server-card) let an agent find the MCP server by itself.
 - [resume.json](https://www.maoudia.com/resume.json) holds my career in the JSON Resume format.
 - [index.json](https://www.maoudia.com/index.json) holds the text of the whole site.
 
