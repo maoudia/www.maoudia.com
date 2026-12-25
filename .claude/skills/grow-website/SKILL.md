@@ -27,7 +27,7 @@ It has to make a company want to work with Moncef in 2027. The visitor is a mana
 
 - Two colors with a meaning: **blue is the agent, orange is the person**. Two typefaces with the same meaning: Hubot Sans and Mona Sans. Never use them the other way round.
 - The three levels are one disc (person), a disc and a rounded square (agent), or half of each: `LevelMark.vue`, `useLevel()`.
-- Never an emoji, anywhere: `i-lucide-*` icons, or the real logo of a product. `node scripts/logo.mjs <name>` adds a logo, `shared/utils/logos.ts` links it to a name. The radar, the mind and the Mermaid diagrams then show it by themselves.
+- Never an emoji, anywhere: `i-lucide-*` icons, or the real logo of a product. `curl -sf <svg> | node scripts/logo.mjs <name>` adds a logo, `shared/utils/logos.ts` links it to a name. The radar, the mind and the Mermaid diagrams then show it by themselves.
 - The visitor chooses material, hour, color, depth, corners and motion (`app/utils/look.ts`). Everything new must follow: use `.pane`, `.well`, `.r-pane`, `--round`, `--agent`, `--person`, and the `--ui-*` colors. No fixed color except in a 3D scene.
 - The first screen is light and generous. No dark "AI" gradient, no wall of cards, no icon on every line.
 - 3D (`createRenderer`, `skyLight`, `sunDirection` in `app/utils/stage.ts`) loads after the page, stops off screen, respects `still()`, and has an equivalent in HTML when WebGL is missing.
