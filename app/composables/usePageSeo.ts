@@ -31,6 +31,7 @@ export function usePageSeo({ title, description, other, og = 'home', home, artic
       ...(other ? [path, other].map((href) => ({ rel: 'alternate' as const, hreflang: langOf(href), href: site.url + href })) : []),
       ...(markdown ? [{ rel: 'alternate' as const, type: 'text/markdown', href: rawOf(path) }] : []),
       { rel: 'alternate', type: 'application/rss+xml', href: lang.value === 'fr' ? '/fr/index.xml' : '/index.xml', title: 'Moncef AOUDIA' },
+      { rel: 'alternate', type: 'application/feed+json', href: lang.value === 'fr' ? '/fr/feed.json' : '/feed.json', title: 'Moncef AOUDIA' },
     ],
     script: data ? [{ type: 'application/ld+json', innerHTML: JSON.stringify({ '@context': 'https://schema.org', ...data }) }] : [],
   })

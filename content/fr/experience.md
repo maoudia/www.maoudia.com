@@ -43,6 +43,13 @@ Un généraliste, par choix : comprendre un besoin, concevoir une solution pragm
 
 Je maintiens [Apollo Client Maven Plugin](https://github.com/aoudiamoncef/apollo-client-maven-plugin). J'ai contribué à Quarkus, Apollo Kotlin, GraphQL Java, Massa et gRPC pour Rust. Le détail est sur la [page des projets](/fr/projects/).
 
+## Certifications
+
+Chacune mène à sa page officielle.
+
+::cert-list
+::
+
 ## Formation et communauté
 
 ::education-list

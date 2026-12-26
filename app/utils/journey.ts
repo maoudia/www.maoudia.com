@@ -1,16 +1,16 @@
 // The journey: a ball rolls along a career. It collects what each role taught, meets agents, and opens the last gate itself.
-import { BufferGeometry, CanvasTexture, CapsuleGeometry, CatmullRomCurve3, Color, CylinderGeometry, DirectionalLight, DoubleSide, DynamicDrawUsage, Float32BufferAttribute, Fog, Group, HemisphereLight, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, PCFShadowMap, PerspectiveCamera, Quaternion, Scene, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector3, type Material, type Texture } from 'three'
+import { BufferGeometry, CapsuleGeometry, CatmullRomCurve3, Color, CylinderGeometry, DirectionalLight, DoubleSide, DynamicDrawUsage, Float32BufferAttribute, Fog, Group, HemisphereLight, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, PCFShadowMap, PerspectiveCamera, Quaternion, Scene, SphereGeometry, type Sprite, type SpriteMaterial, TorusGeometry, TubeGeometry, Vector3, type Material, type Texture } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
-export interface Stop { id: string, title: string, years: string, world: 'start' | 'fiber' | 'chain' | 'store' | 'team' | 'board' | 'gate', gems: string[] }
-export interface JourneyState { stop: number, collected: string[], helpers: boolean, atGate: boolean, done: boolean, progress: number }
+export interface Stop { id: string, title: string, years: string, world: 'start' | 'fiber' | 'chain' | 'store' | 'team' | 'board' | 'local' | 'gate', gems: string[] }
+export interface JourneyState { stop: number, collected: string[], helpers: boolean, atGate: boolean, dusk: boolean, done: boolean, progress: number }
 export interface JourneyControls { x: number, y: number, jump: boolean }
 
 const GAP = 52, HALF = 3.6, RADIUS = 0.85
 /** Where the agents join: from there they collect too. */
 const HELPERS_AT = 'board'
 
-export function createJourney(canvas: HTMLCanvasElement, stops: Stop[], report: (state: JourneyState) => void, still: () => boolean) {
+export function createJourney(canvas: HTMLCanvasElement, stops: Stop[], sentence: string[], report: (state: JourneyState) => void, still: () => boolean) {
   const renderer = createRenderer(canvas)
   if (!renderer) return
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap
@@ -18,7 +18,7 @@ export function createJourney(canvas: HTMLCanvasElement, stops: Stop[], report: 
   const orange = new Color('#ff6a13'), blue = new Color('#2f7cf6')
 
   // The road.
-  const count = stops.length, bends = [0, 9, -11, 10, -9, 8, 0, 0]
+  const count = stops.length, bends = [0, 9, -11, 10, -9, 8, -8, 0]
   const points = [new Vector3(0, 0, 22)]
   for (let i = 0; i < count; i++) points.push(new Vector3(bends[i % bends.length], [0, 2.4, 0.5, 3.2, 1, 2.6][i % 6], -i * GAP), new Vector3((bends[i % bends.length]! + bends[(i + 1) % bends.length]!) / 2 + (i % 2 ? 7 : -7), 1 + (i % 3) * 1.4, -(i + 0.5) * GAP))
   points.pop(); points.push(new Vector3(0, 1, -(count - 1) * GAP - 26))
@@ -51,18 +51,25 @@ export function createJourney(canvas: HTMLCanvasElement, stops: Stop[], report: 
     add(scene, new TubeGeometry(new CatmullRomCurve3(line), line.length * 3, 0.17, 10), material)
   }
 
-  // Words in the scene.
-  function label(text: string, height: number, color: string, pill?: string) {
-    const board = document.createElement('canvas'), pen = board.getContext('2d')!, font = '650 64px "Mona Sans Variable", sans-serif'
-    pen.font = font
-    board.width = Math.ceil(pen.measureText(text).width) + (pill ? 72 : 12); board.height = 100
-    pen.font = font; pen.textBaseline = 'middle'; pen.textAlign = 'center'
-    if (pill) { pen.fillStyle = pill; pen.beginPath(); pen.roundRect(2, 2, board.width - 4, 96, 48); pen.fill() }
-    pen.fillStyle = color; pen.fillText(text, board.width / 2, 54)
-    const map = new CanvasTexture(board); map.colorSpace = SRGBColorSpace
-    const sprite = new Sprite(new SpriteMaterial({ map, transparent: true, depthWrite: false, toneMapped: false }))
-    sprite.scale.set(height * board.width / 100, height, 1)
-    return sprite
+  // The road lights up behind the ball: dashes in the middle, lamps on the sides, and an arch at each stop.
+  const dark = new Color('#9fb0cf'), lit = { dash: -1, lamp: -1 }
+  const glowing = (geometry: BufferGeometry, total: number) => { const mesh = new InstancedMesh(geometry, new MeshStandardMaterial({ roughness: 0.4, emissive: 'white', emissiveIntensity: 0.12 }), total); for (let i = 0; i < total; i++) mesh.setColorAt(i, dark); mesh.frustumCulled = false; scene.add(mesh); return mesh }
+  const DASH = 2.6, LAMP = 8, spot = new Object3D()
+  const dashes = glowing(new RoundedBoxGeometry(0.22, 0.08, 1.35, 2, 0.04), Math.floor(LENGTH / DASH)), lamps = glowing(new SphereGeometry(0.3, 20, 14), Math.floor(LENGTH / LAMP) * 2)
+  const posts = new InstancedMesh(new CylinderGeometry(0.05, 0.08, 1.7, 8), stone, lamps.count); posts.frustumCulled = false; scene.add(posts)
+  for (let i = 0; i < dashes.count; i++) { const { at: p, ahead } = frame(i * DASH); spot.position.set(p.x, p.y + 0.03, p.z); spot.lookAt(p.clone().add(ahead).setY(p.y + 0.03 + ahead.y)); spot.updateMatrix(); dashes.setMatrixAt(i, spot.matrix) }
+  spot.rotation.set(0, 0, 0)
+  for (let i = 0; i < lamps.count; i++) { const { at: p, side } = frame(Math.floor(i / 2) * LAMP + 3), x = (i % 2 ? 1 : -1) * (HALF + 0.75); spot.position.set(p.x + side.x * x, p.y + 1.75, p.z + side.z * x); spot.updateMatrix(); lamps.setMatrixAt(i, spot.matrix); spot.position.y -= 0.95; spot.updateMatrix(); posts.setMatrixAt(i, spot.matrix) }
+  const arches = stops.slice(1, -1).map((_, i) => {
+    const { at: p, ahead } = frame(at[i + 1]! - 9), paint = new MeshPhysicalMaterial({ color: dark, roughness: 0.3, clearcoat: 1, emissive: dark, emissiveIntensity: 0.05 }), arch = new Group()
+    arch.position.copy(p); arch.lookAt(p.clone().add(ahead)); add(arch, new TorusGeometry(4.7, 0.16, 16, 90, Math.PI), paint); scene.add(arch)
+    return { s: at[i + 1]! - 9, paint, on: false, color: i % 2 ? blue : orange }
+  })
+  function shine(s: number) {
+    const dash = Math.floor(s / DASH), lamp = Math.floor((s - 3) / LAMP) * 2 + 1
+    for (let i = lit.dash + 1; i <= Math.min(dash, dashes.count - 1); i++) { dashes.setColorAt(i, i % 2 ? blue : orange); dashes.instanceColor!.needsUpdate = true; lit.dash = i }
+    for (let i = lit.lamp + 1; i <= Math.min(lamp, lamps.count - 1); i++) { lamps.setColorAt(i, i % 2 ? blue : orange); lamps.instanceColor!.needsUpdate = true; lit.lamp = i }
+    for (const arch of arches) if (!arch.on && s > arch.s) { arch.on = true; arch.paint.color.copy(arch.color); arch.paint.emissive.copy(arch.color); arch.paint.emissiveIntensity = 0.5 }
   }
 
   // What stands beside the road at each stop.
@@ -112,6 +119,16 @@ export function createJourney(canvas: HTMLCanvasElement, stops: Stop[], report: 
       for (let i = 0; i < 9; i++) { const note = add(g, new RoundedBoxGeometry(1.5, 1.2, 0.14, 3, 0.06), [orangeMat, blueMat, glassMat][(i * 2 + Math.floor(i / 3)) % 3]!, -2.8 + (i % 3) * 2.8, 6.4 - Math.floor(i / 3) * 1.8, 0.35 - Math.floor(i / 3) * -0.1); note.rotation.z = ((i * 37) % 10 - 5) / 60; if (i % 4 === 0) pulsing.push(note) }
       for (const x of [-3, 3]) add(g, new CylinderGeometry(0.14, 0.14, 2.4, 12), ink, x, 0.8, 0)
     },
+    local: (g) => {
+      // A computer that needs no cloud: the model turns above its own keyboard.
+      add(g, new RoundedBoxGeometry(8, 0.4, 5, 4, 0.18), stone, 0, 0.7, 1.4)
+      for (let i = 0; i < 24; i++) add(g, new RoundedBoxGeometry(0.72, 0.14, 0.72, 2, 0.06), i === 9 ? orangeMat : white, -3.15 + (i % 8) * 0.9, 0.95, 0.4 + Math.floor(i / 8) * 0.95)
+      const lid = add(g, new RoundedBoxGeometry(8, 5.2, 0.35, 4, 0.18), ink, 0, 3.4, -1.5); lid.rotation.x = -0.16
+      const glow = add(g, new RoundedBoxGeometry(7.3, 4.5, 0.1, 3, 0.05), blueMat, 0, 3.45, -1.3); glow.rotation.x = -0.16
+      const model = new Group(); model.position.set(0, 3.7, 0.6); g.add(model); turning.push({ mesh: model, speed: 0.7 })
+      const chip = new RoundedBoxGeometry(0.62, 0.62, 0.62, 3, 0.14)
+      for (let i = 0; i < 14; i++) { const y = 1 - (i + 0.5) / 14 * 2, r = Math.sqrt(1 - y * y), a = i * 2.39996; add(model, chip, [orangeMat, glassMat, white][i % 3]!, Math.cos(a) * r * 1.7, y * 1.7, Math.sin(a) * r * 1.7) }
+    },
     gate: () => {},
   }
   const plate = new CylinderGeometry(7.6, 6.6, 1.2, 72), names: Sprite[] = []
@@ -137,6 +154,9 @@ export function createJourney(canvas: HTMLCanvasElement, stops: Stop[], report: 
   const link = new TorusGeometry(3.6, 1.15, 40, 120)
   add(links, link, blueMat, -1.9); add(links, link, orangeMat, 1.9).rotation.x = Math.PI / 2
   const spinner = new Group(); spinner.add(...links.children); links.add(spinner); spinner.rotation.x = 0.35; scene.add(links); turning.push({ mesh: spinner, speed: 0.5 })
+
+  const finale = createFinale(sentence)
+  finale.group.position.copy(links.position).addScaledVector(end.ahead, 12).setY(links.position.y + 11); finale.group.lookAt(end.at.x, finale.group.position.y, end.at.z); scene.add(finale.group)
 
   // Strengths on the road. After the agents join, tasks fill all lanes: too many for one ball.
   interface Orb { s: number, x: number, name: string, skill: boolean, mesh: Group, taken: number, from?: Vector3 }
@@ -179,28 +199,29 @@ export function createJourney(canvas: HTMLCanvasElement, stops: Stop[], report: 
   Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 120 })
   scene.add(sun, sun.target, sky)
   let light: Texture | undefined
-  const toSun = new Vector3(0, 1, 0)
+  const toSun = new Vector3(0, 1, 0), dayFog = new Color(), nightFog = new Color('#0a1130'), base = { sun: 1, sky: 1, room: 0.4 }
   function dress(night: boolean) {
     const ground = cssColor('--ground')
-    scene.background = null; scene.fog = new Fog(ground, 60, 190)
+    scene.background = null; scene.fog = new Fog(ground, 60, 190); dayFog.copy(ground)
     light?.dispose(); light = skyLight(renderer!); scene.environment = light; scene.environmentIntensity = night ? 0.6 : 0.42
     white.color.set(night ? '#8f9cc0' : '#eceff6'); stone.color.set(night ? '#5d6b92' : '#b9c4d8'); ink.color.set(night ? '#c4cee8' : '#2b3a5c')
     toSun.copy(sunDirection()); toSun.y = Math.max(0.45, toSun.y); toSun.normalize()
     sun.intensity = night ? 1 : 1.9; sky.color.copy(cssColor('--sky-a')).lerp(new Color('white'), 0.5); sky.groundColor.copy(cssColor('--sky-b')); sky.intensity = night ? 0.6 : 0.95
     for (const mat of [orangeMat, blueMat]) { mat.emissive.copy(mat.color); mat.emissiveIntensity = night ? 0.45 : 0.06 }
+    Object.assign(base, { sun: sun.intensity, sky: sky.intensity, room: scene.environmentIntensity })
     if (!running) draw(0)
   }
 
   // State.
-  let s = Math.max(0, at[0]! - 9), x = 0, v = 0, vx = 0, y = 0, vy = 0, goal: number | undefined, joined = false, opened = 0, opening = false, celebrating = 0, running = false, raf = 0, before = 0
+  let s = Math.max(0, at[0]! - 9), x = 0, v = 0, vx = 0, y = 0, vy = 0, goal: number | undefined, joined = false, opened = 0, opening = false, dusk = 0, celebrating = 0, running = false, raf = 0, before = 0
   const controls: JourneyControls = { x: 0, y: 0, jump: false }
   const collected: string[] = []
   const eye = new Vector3(), focus = new Vector3(), roll = new Quaternion(), axis = new Vector3(), burst: { p: Vector3, v: Vector3 }[] = []
   let told = ''
   function tell() {
     const stop = at.reduce((best, d, i) => Math.abs(d - s) < Math.abs(at[best]! - s) ? i : best, 0)
-    const state = { stop: Math.abs(at[stop]! - s) < 13 ? stop : -1, collected: [...collected], helpers: joined, atGate: s > last - 8 && !opening, done: opening && s > last + 1, progress: s / LENGTH }
-    const now = `${state.stop}${collected.length}${joined}${state.atGate}${state.done}${Math.round(state.progress * 200)}`
+    const state = { stop: Math.abs(at[stop]! - s) < 13 ? stop : -1, collected: [...collected], helpers: joined, atGate: s > last - 8 && !opening, dusk: opening, done: opening && s > last + 1, progress: s / LENGTH }
+    const now = `${state.stop}${collected.length}${joined}${state.atGate}${state.dusk}${state.done}${Math.round(state.progress * 200)}`
     if (now !== told) { told = now; report(state) }
   }
   const take = (orb: Orb) => { orb.taken = 0.001; orb.from = orb.mesh.position.clone(); if (orb.skill) collected.push(orb.name) }
@@ -252,7 +273,7 @@ export function createJourney(canvas: HTMLCanvasElement, stops: Stop[], report: 
   const gatePoint = (d: number): [number, number, number] => { const p = pointAt(d, 8); return [p.x, p.y + 5, p.z] }
 
   function draw(dt: number, time = performance.now() / 1000) {
-    const here = frame(s), old = ball.position.clone()
+    const here = frame(s), old = ball.position.clone(); shine(s)
     ball.position.copy(here.at).addScaledVector(here.side, x); ball.position.y += RADIUS + y
     const step = ball.position.clone().sub(old).setY(0), size = step.length()
     if (dt && size > 0.0001 && size < 5) { axis.set(step.z, 0, -step.x).normalize(); ball.quaternion.premultiply(roll.setFromAxisAngle(axis, size / RADIUS)) }
@@ -260,6 +281,15 @@ export function createJourney(canvas: HTMLCanvasElement, stops: Stop[], report: 
     const near = at.findIndex((d) => Math.abs(d - s) < 11), calm = Math.max(0, 1 - Math.abs(v) / 9), tall = camera.aspect < 0.8
     const back = pointAt(s - (tall ? 15 : 12), x * 0.55).setY(here.at.y + (tall ? 8.5 : 6.2) + calm * 1.2), look = pointAt(s + 7, x * 0.4).setY(here.at.y + 2.2)
     if (near > 0 && near < count - 1) { look.addScaledVector(here.side, 3.4 * calm); back.addScaledVector(here.side, -2.6 * calm) }
+    // Night falls behind the gate, and the camera looks up at the sky.
+    if (opening) {
+      dusk = still() ? 1 : Math.min(1, dusk + dt * 0.45); (scene.fog as Fog).color.lerpColors(dayFog, nightFog, dusk)
+      sun.intensity = base.sun * (1 - dusk * 0.82); sky.intensity = base.sky * (1 - dusk * 0.7); scene.environmentIntensity = base.room * (1 - dusk * 0.5)
+      for (const mat of [orangeMat, blueMat]) mat.emissiveIntensity = Math.max(mat.emissiveIntensity, dusk * 0.6)
+      finale.group.visible = true; finale.draw(dt, time, renderer!.domElement.height * 0.9, still())
+      const up = Math.min(1, Math.max(0, (s - last) / (LENGTH - 8 - last))) ** 2
+      back.lerp(end.at.clone().addScaledVector(end.ahead, tall ? -40 : -15).setY(end.at.y + 5), up); look.lerp(finale.group.position.clone().setY(links.position.y + (tall ? 5 : 5.5)), up)
+    }
     const ease = dt ? 1 - Math.exp(-dt * 4.2) : 1
     eye.lerp(back, ease); focus.lerp(look, ease)
     camera.position.copy(eye); camera.lookAt(focus)
@@ -294,8 +324,10 @@ export function createJourney(canvas: HTMLCanvasElement, stops: Stop[], report: 
       if (opening) return
       opening = true; goal = LENGTH - 8
       if (!still()) { celebrating = 4.5; for (let i = 0; i < 160; i++) burst.push({ p: gateFrame.at.clone().setY(gateFrame.at.y + 4), v: new Vector3(Math.random() - 0.5, Math.random() * 0.9 + 0.35, Math.random() - 0.5).multiplyScalar(17) }) }
-      else opened = 1
+      else { opened = 1; s = LENGTH - 8; goal = undefined }
     },
+    /** One more round of fireworks. */
+    again: () => finale.again(),
     view: () => ({ s, v, running }),
     destroy() {
       running = false; cancelAnimationFrame(raf)

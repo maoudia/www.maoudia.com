@@ -1,8 +1,9 @@
 name: Deploy
 
 # 1. Gate: Checks succeeded for this commit, and it is still the newest one of main.
-# 2. Deploy to Cloudflare Pages.
-# 3. Smoke test the live site. If it fails, the previous deployment comes back and the run stays red.
+# 2. Deploy the Worker with wrangler.jsonc: pages, functions, logs and the address of the site.
+# 3. Smoke test the live site. If it fails, the previous version comes back and the run stays red.
+# 4. Send the pages to the Algolia index of the site. Its name, records and secrets are the ones of the former site.
 # Off until the variable CLOUDFLARE_DEPLOY is "true" and both Cloudflare secrets exist (README).
 on:
   # Builds the commit of a successful run on main, never the code of a pull request.
@@ -21,7 +22,7 @@ permissions:
 
 jobs:
   deploy:
-    name: Deploy to Cloudflare Pages
+    name: Deploy to Cloudflare Workers
     if: vars.CLOUDFLARE_DEPLOY == 'true' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -34,7 +35,6 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      PROJECT: ${{ vars.CLOUDFLARE_PROJECT || 'maoudia' }}
     steps:
       - name: Gate
         id: gate
@@ -57,22 +57,26 @@ jobs:
         if: steps.gate.outputs.sha
         with:
           build: true
-      - name: Remember the live deployment
-        id: before
-        if: steps.gate.outputs.sha
-        run: echo "id=$(node scripts/rollback.mjs --current)" >> "$GITHUB_OUTPUT"
       - name: Deploy
         id: deploy
         if: steps.gate.outputs.sha
         env:
           SHA: ${{ steps.gate.outputs.sha }}
-        run: npx wrangler pages deploy --project-name "$PROJECT" --branch main --commit-hash "$SHA"
+        run: npx wrangler deploy --env production --message "$SHA"
       - name: Smoke test
         id: smoke
         if: steps.gate.outputs.sha
         run: node scripts/smoke.mjs https://www.maoudia.com
       - name: Roll back
-        if: failure() && steps.deploy.outcome == 'success' && steps.before.outputs.id
-        env:
-          BEFORE: ${{ steps.before.outputs.id }}
-        run: node scripts/rollback.mjs "$BEFORE"
+        if: failure() && steps.deploy.outcome == 'success' && steps.smoke.outcome == 'failure'
+        run: npx wrangler rollback --env production --message "The smoke test failed" --yes
+      - name: Update the search
+        if: steps.gate.outputs.sha
+        uses: aoudiamoncef/hugo-algolia-uploader@1919d935f6c43f6b27f99d5c402899c2dabd7973 # main
+        with:
+          app_id: ${{ secrets.HUGOXPARAMSXALGOLIA_APPID }}
+          admin_key: ${{ secrets.HUGO_ALGOLIA_ADMIN_APIKEY }}
+          index_name: ${{ secrets.HUGOXPARAMSXALGOLIA_INDEXNAME }}
+          index_file_directory: .output/public
+          index_file_name: algolia.json
+          index_languages: en,fr

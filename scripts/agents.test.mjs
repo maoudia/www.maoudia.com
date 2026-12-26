@@ -3,17 +3,18 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { test } from 'node:test'
-import { onRequest as markdown, wantsMarkdown } from '../functions/_middleware.ts'
-import { onRequest as mcp } from '../functions/mcp.ts'
-import { onRequestGet as card } from '../functions/mcp/server-card.ts'
+import worker from '../worker/index.ts'
+import { wantsMarkdown } from '../worker/markdown.ts'
 import { matchRole, monthsOf } from '../shared/utils/match.ts'
 import { buildMind, recall } from '../shared/utils/mind.ts'
 import { assessNeed, whoDoes } from '../shared/utils/method.ts'
 import { reviewTools } from '../shared/utils/review.ts'
 
 const out = '.output/public'
-const ASSETS = { fetch: async (url) => { const file = out + new URL(url).pathname; return existsSync(file) ? new Response(readFileSync(file)) : new Response('', { status: 404 }) } }
-const post = (body, headers = {}) => mcp({ env: { ASSETS }, request: new Request('https://www.maoudia.com/mcp', { method: 'POST', headers, body: typeof body === 'string' ? body : JSON.stringify(body) }) })
+/** The files of the build, as Cloudflare serves them. A page that is asked in HTML is only the word page. */
+const ASSETS = { fetch: async (url) => { const { pathname } = new URL(url.url ?? url), file = out + pathname; if (pathname.endsWith('/')) return new Response('page', { headers: { 'content-type': 'text/html' } }); return existsSync(file) ? new Response(readFileSync(file)) : new Response('', { status: 404 }) } }
+const call = (path, options) => worker.fetch(new Request(`https://www.maoudia.com${path}`, options), { ASSETS })
+const post = (body, headers = {}) => call('/mcp', { method: 'POST', headers, body: typeof body === 'string' ? body : JSON.stringify(body) })
 const VERSION = 'io.modelcontextprotocol/protocolVersion'
 /** A call as a 2026 client sends it: the headers repeat the body. */
 const modern = (method, params = {}, headers = {}) => post({ jsonrpc: '2.0', id: 1, method, params: { ...params, _meta: { [VERSION]: '2026-07-28' } } }, { 'MCP-Protocol-Version': '2026-07-28', 'Mcp-Method': method, ...(params.name && { 'Mcp-Name': params.name }), ...headers })
@@ -39,7 +40,7 @@ test('2026 protocol: what has to be refused', async () => {
   await expect(await post('{'), 400, -32700)
   await expect(await post('x'.repeat(100_001)), 413, -32600)
   await expect(await post('null'), 400, -32600)
-  assert.equal((await mcp({ env: { ASSETS }, request: new Request('https://www.maoudia.com/mcp') })).status, 405)
+  assert.equal((await call('/mcp')).status, 405)
   assert.equal((await post({ jsonrpc: '2.0', method: 'notifications/initialized' })).status, 202)
 })
 
@@ -87,7 +88,7 @@ test('discovery: prompts, server card and catalog agree with the server', async 
   const { result } = await (await modern('prompts/list')).json(); assert.deepEqual(result.prompts.map((one) => one.name), ['check_fit', 'choose_way_of_working'])
   assert.match((await (await modern('prompts/get', { name: 'check_fit', arguments: { job: 'Java' } })).json()).result.messages[0].content.text, /Java$/)
   assert.equal((await legacy('prompts/get', { name: 'check_fit' })).error.code, -32602)
-  const response = card(), about = await response.json(), { serverInfo } = (await legacy('initialize', {})).result
+  const response = await call('/mcp/server-card'), about = await response.json(), { serverInfo } = (await legacy('initialize', {})).result
   assert.equal(response.headers.get('content-type'), 'application/mcp-server-card+json')
   assert.equal(about.name, serverInfo.name); assert.equal(about.version, serverInfo.version); assert.match(about.name, /^[\w.-]+\/[\w.-]+$/); assert.ok(about.description.length <= 100)
   const { entries } = JSON.parse(readFileSync(`${out}/.well-known/ai-catalog.json`, 'utf8'))
@@ -97,7 +98,7 @@ test('discovery: prompts, server card and catalog agree with the server', async 
 test('a page answers in Markdown when it is asked to', async () => {
   assert.ok(wantsMarkdown('text/markdown')); assert.ok(wantsMarkdown('text/html;q=0.5, text/markdown'))
   assert.ok(!wantsMarkdown('text/html, text/markdown;q=0.5')); assert.ok(!wantsMarkdown('text/html,*/*;q=0.8')); assert.ok(!wantsMarkdown(null)); assert.ok(!wantsMarkdown('text/markdown;q=0'))
-  const ask = (path, accept) => markdown({ env: { ASSETS }, request: new Request(`https://www.maoudia.com${path}`, { headers: { accept } }), next: async () => new Response('page', { headers: { 'content-type': 'text/html' } }) })
+  const ask = (path, accept) => call(path, { headers: { accept } })
   const answer = await ask('/fr/experience/', 'text/markdown')
   assert.match(answer.headers.get('content-type'), /^text\/markdown/); assert.equal(answer.headers.get('vary'), 'Accept'); assert.match(await answer.text(), /### Tech lead/)
   assert.equal(await (await ask('/fr/experience/', 'text/html')).text(), 'page')

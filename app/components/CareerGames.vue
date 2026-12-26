@@ -12,7 +12,7 @@ const game = ref('labs')
       <UTabs v-model="game" :items="d.list" :content="false" color="neutral" class="max-sm:w-full" :ui="{ trigger: 'data-[state=inactive]:text-toned' }" />
     </div>
     <SystemLabs v-if="game === 'labs'" class="mt-8" />
-    <FactoryGame v-else-if="game === 'factory'" class="mt-8" />
-    <JourneyGame v-else class="mt-8" />
+    <LazyJourneyGame v-else-if="game === 'road'" class="mt-8" />
+    <LazyFactoryGame v-else class="mt-8" />
   </div>
 </template>

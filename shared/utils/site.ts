@@ -4,6 +4,8 @@ export const site = {
   email: '',
   github: 'https://github.com/aoudiamoncef',
   linkedin: 'https://www.linkedin.com/in/moncef-aoudia-7723b311b',
+  // The search key is public: it was already in every page of the former site, and it can only search.
+  algolia: { app: 'LISTPBXYVO', key: 'bbc1ce51dc8fb4a88eb8bfb3b6949b0e', index: 'prod_maoudia.com' },
   profiles: ['https://stackoverflow.com/users/8126192/moncef-aoudia', 'https://gitlab.com/aoudiamoncef', 'https://dev.to/aoudiamoncef', 'https://medium.com/@aoudiamoncef'],
 }
 export const contact = site.email ? `mailto:${site.email}` : site.linkedin

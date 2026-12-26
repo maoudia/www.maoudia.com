@@ -3,7 +3,7 @@
 const { t, lang, to } = useSite()
 const { still } = useLook()
 const { data: pages } = await useRoles()
-const d = computed(() => t.value.mind)
+const d = computed(() => pageText[lang.value].mind)
 const roles = (pages.value ?? []).map((role) => ({ ...role, end: role.end ?? undefined, lang: lang.value, url: `${to('experience/')}#${roleId(role.path)}` }))
 const mind = buildMind(roles), { neurons, synapses } = mind
 const need = useState('need', () => ''), words = ref(need.value)

@@ -3,7 +3,7 @@ import { execFileSync, spawn } from 'node:child_process'
 import { chromium } from '@playwright/test'
 
 const BUDGET = { 'performance': 0.8, 'accessibility': 1, 'best-practices': 0.95, 'seo': 1 }
-const server = spawn('npx', ['wrangler', 'pages', 'dev', '--port', '8799'], { stdio: 'ignore', detached: true })
+const server = spawn('npx', ['wrangler', 'dev', '--port', '8799'], { stdio: 'ignore', detached: true })
 let failed = false
 try {
   for (let i = 0; ; i++) { try { if ((await fetch('http://localhost:8799/')).ok) break } catch { /* not yet */ } if (i > 60) throw new Error('The server did not start'); await new Promise((resolve) => setTimeout(resolve, 1000)) }

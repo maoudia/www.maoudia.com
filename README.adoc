@@ -5,7 +5,7 @@
 </h1>
 ++++
 
-This repo contains the source code of https://www.maoudia.com[maoudia.com]: a static site built with https://nuxt.com/[Nuxt], https://ui.nuxt.com/[Nuxt UI] and https://content.nuxt.com/[Nuxt Content], two functions on https://developers.cloudflare.com/pages/[Cloudflare Pages], and 3D scenes in https://threejs.org/[three.js].
+This repo contains the source code of https://www.maoudia.com[maoudia.com]: a static site built with https://nuxt.com/[Nuxt], https://ui.nuxt.com/[Nuxt UI] and https://content.nuxt.com/[Nuxt Content], one https://developers.cloudflare.com/workers/static-assets/[Cloudflare Worker], and 3D scenes in https://threejs.org/[three.js].
 
 == Run it
 
@@ -16,7 +16,7 @@ It needs Node.js 24 or later.
 npm install
 npm run dev              # the site, while you edit
 npm run build            # writes .output/public
-npm run preview          # the built site with its functions, on port 8788
+npm run preview          # the built site with its Worker, on port 8788
 npm test                 # links, titles, images, size, MCP server, job matcher
 npm run e2e -- --project=desktop
 ----
@@ -62,17 +62,22 @@ Every decision behind this site, from its voice to its checks, is in `.claude/sk
 
 == For agents
 
-* `/mcp`: an MCP server over HTTP (`functions/mcp.ts`, tools in `shared/utils/mcp.ts`).
-* Every page answers in Markdown when the request says `Accept: text/markdown` (`functions/_middleware.ts`).
+* `/mcp`: an MCP server over HTTP (`worker/mcp.ts`, tools in `shared/utils/mcp.ts`).
+* Every page answers in Markdown when the request says `Accept: text/markdown` (`worker/markdown.ts`).
 * `/mcp/server-card` and `/.well-known/ai-catalog.json` let agents find that server.
 * `/llms.txt`, `/index.json`, `/resume.json` and `/.well-known/agent-skills/`.
 * `app/utils/agent-tools.ts` defines the https://webmachinelearning.github.io/webmcp/[WebMCP] tools.
 
 == Deployment
 
-Pull requests run `Checks`, `Security` and `Preview`. `Preview` gives each one its own address and writes it in a comment. When `Checks` is green on `main`, `Deploy` publishes to Cloudflare Pages, tests the live site, and puts the previous version back if a test fails.
+Everything is in `wrangler.jsonc`: the pages, the Worker, the logs and traces, the previews and the address of the site. Pull requests run `Checks`, `Security` and `Preview`. `Preview` uploads a version of the Worker without deploying it, and writes its address in a comment. When `Checks` is green on `main`, `Deploy` publishes, tests the live site, puts the previous version back if a test fails, then sends the pages to the Algolia index.
 
-. Add the secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`, with the permission _Cloudflare Pages: Edit_. Previews start to work. The Pages project is created if it does not exist: `maoudia`, or the name in the repository variable `CLOUDFLARE_PROJECT`.
-. Set the repository variable `CLOUDFLARE_DEPLOY` to `true` when the site can go live from `main`.
+What wrangler cannot do, once, in the dashboards:
 
-If the project is connected to Git in the Cloudflare dashboard, turn its automatic deployments off, or it publishes twice.
+. GitHub, _Settings > Secrets and variables > Actions_ of *this* repository: add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. The token needs _Workers Scripts: Edit_ on the account and _Workers Routes: Edit_ on the zone `maoudia.com`. Previews start to work.
+. Cloudflare, just before the first publication: open the Pages project that serves `www.maoudia.com` today, _Custom domains_, and remove `www.maoudia.com`. An address has one owner, and wrangler refuses to take it from another project.
+. GitHub: set the repository variable `CLOUDFLARE_DEPLOY` to `true`, then merge.
+
+== Search
+
+The search asks the Algolia index of the site, with its public search key (`shared/utils/site.ts`), and adds what the page index (`/index.json`) finds. If Algolia does not answer, the page index does the work alone. `/algolia.json` holds the records, in the format of the former Hugo site.

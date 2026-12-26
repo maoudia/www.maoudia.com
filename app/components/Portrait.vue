@@ -10,7 +10,14 @@ const split = useSplit(), held = ref(false)
 const alone = computed(() => level.value === 'fusion' && split.value < 8)
 /** Near an edge, the line goes all the way. */
 function settle() { if (split.value < 8) split.value = 0; else if (split.value > 92) split.value = 100 }
-watch(level, () => { split.value = 50; held.value = false })
+const show = useState('show', () => false)
+watch(level, () => { split.value = 50; held.value = false; document.documentElement.classList.remove('fused') })
+// The line follows a mouse at once. A finger may only want to scroll: it moves the line once it goes sideways, or on a tap.
+const line = useTemplateRef('line'); let from: number | undefined
+function put(event: PointerEvent) { const box = (event.currentTarget as HTMLElement).getBoundingClientRect(); held.value = true; split.value = Math.round(Math.max(0, Math.min(100, (event.clientX - box.x) / box.width * 100)) * 2) / 2 }
+function press(event: PointerEvent) { if (event.button) return; from = event.clientX; (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId); if (event.pointerType === 'mouse') { put(event); line.value?.focus({ preventScroll: true }) } }
+function drag(event: PointerEvent) { if (from !== undefined && (held.value || Math.abs(event.clientX - from) > 4)) put(event) }
+function drop(event: PointerEvent) { if (from === undefined) return; if (event.type === 'pointerup') { put(event); settle() } from = undefined; held.value = false }
 const canvas = useTemplateRef('canvas')
 let cleanup = () => {}, gone = false
 
@@ -76,7 +83,9 @@ onBeforeUnmount(() => { gone = true; cleanup() })
     <AutoPilot v-if="alone" />
     <template v-if="level === 'fusion'">
       <span class="seam" aria-hidden="true"><i><UIcon name="i-lucide-chevrons-left-right" /></i></span>
-      <input v-model.number="split" type="range" min="0" max="100" step="0.5" :aria-label="t.avatar.split" class="slide" @input="held = true" @change="settle">
+      <div class="grab" @pointerdown="press" @pointermove="drag" @pointerup="drop" @pointercancel="drop" />
+      <input ref="line" v-model.number="split" type="range" min="0" max="100" step="0.5" :aria-label="t.avatar.split" class="slide" @change="settle">
+      <button type="button" class="launch" :aria-label="t.show.launch" @click="show = true"><UIcon name="i-lucide-sparkles" /><b>{{ t.show.launch }}</b></button>
     </template>
     <figcaption class="name">
       <span class="block text-lg font-semibold leading-tight">Moncef AOUDIA</span><span class="text-sm">{{ t.role }}</span>
@@ -101,11 +110,15 @@ img { position: absolute; bottom: 0; left: 50%; height: 100%; width: auto; max-w
 .edge .seam { background: none; }
 .seam i { position: absolute; top: 72%; left: clamp(1.7rem - var(--split) * 100cqw, 50%, 100cqw - var(--split) * 100cqw - 1.7rem); display: grid; place-items: center; width: 2.75rem; height: 2.75rem; translate: -50% -50%; border-radius: 50%; font-size: 1.25rem; color: #0f172a; background: #fffffff0; box-shadow: 0 0.6rem 1.4rem -0.4rem #0009, inset 0 0 0 1px #fff; }
 @keyframes arrive { from { opacity: 0; } }
-/* The native slider is on top, invisible: mouse, finger and keyboard work, and the thumb is one pixel so that the line is under the pointer. */
-.slide { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; appearance: none; cursor: ew-resize; touch-action: pan-y; }
-.slide::-webkit-slider-thumb { appearance: none; width: 1px; height: 100%; }
-.slide::-moz-range-thumb { width: 1px; height: 100%; border: 0; }
-.seam:has(+ .slide:focus-visible) i { outline: 3px solid var(--ui-primary); outline-offset: 2px; }
+/* The native slider keeps the keyboard and screen readers. The mouse and the finger go through .grab: on a phone, a native slider only moves by its thumb. */
+.grab { position: absolute; inset: 0; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.slide { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.seam:has(~ .slide:focus-visible) i { outline: 3px solid var(--ui-primary); outline-offset: 2px; }
+/* It opens the show. */
+.launch { position: absolute; right: 1rem; bottom: 1rem; display: flex; align-items: center; gap: 0.6rem; padding: 0.8rem 1.4rem; border-radius: 99px; font-weight: 640; color: #0f172a; background: #fff; box-shadow: 0 1rem 2rem -0.8rem #0008; cursor: pointer; transition: scale 0.3s cubic-bezier(0.2, 1.7, 0.4, 1); }
+.launch:hover { scale: 1.05; } .launch:focus-visible { outline: 3px solid var(--ui-primary); outline-offset: 3px; } .launch .iconify { font-size: 1.2rem; color: #c2410c; }
+.launch::before { content: ''; position: absolute; inset: -4px; border-radius: inherit; border: 2px solid #fff; opacity: 0; }
+@media (prefers-reduced-motion: no-preference) { .launch::before { animation: call 2.4s ease-out infinite; } @keyframes call { 0% { opacity: 0.9; } 70%, 100% { opacity: 0; inset: -14px; } } }
 .name { transition: opacity 0.3s; pointer-events: none; position: absolute; left: 1rem; bottom: 1rem; padding: 0.7rem 1.6rem; border-radius: 99px; color: #fff; background: linear-gradient(140deg, #33415599, #0f172acc); border: 1px solid #ffffff45; box-shadow: 0 1rem 2rem -0.8rem #0008, inset 0 1px 0 #ffffff55; backdrop-filter: blur(14px) saturate(1.6); translate: calc(var(--x) * 16px) calc(var(--y) * 10px); }
-@container (max-width: 26rem) { .seam i { top: 70%; } .alone .name { opacity: 0; } .name { left: 0.75rem; bottom: 0.75rem; padding: 0.45rem 1.15rem; font-size: 0.8125rem; line-height: 1.3; } }
+@container (max-width: 26rem) { .seam i { top: 70%; } .launch { right: 0.75rem; bottom: auto; top: 18%; padding: 0.7rem; } .launch b { display: none; } .name { left: 0.75rem; bottom: 0.75rem; padding: 0.45rem 1.15rem; font-size: 0.8125rem; line-height: 1.3; } }
 </style>

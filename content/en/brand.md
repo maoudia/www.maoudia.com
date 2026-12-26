@@ -1,0 +1,35 @@
+---
+title: "Brand kit"
+description: "The logo, the colours, the letters, the shapes and the animations of this site, ready to reuse."
+translation: "/fr/brand/"
+---
+
+## The marks
+
+::brand-kit{part="marks"}
+::
+
+## The colours
+
+::brand-kit{part="colors"}
+::
+
+## The letters
+
+::brand-kit{part="letters"}
+::
+
+## Three materials
+
+::brand-kit{part="materials"}
+::
+
+## The voice
+
+::brand-kit{part="voice"}
+::
+
+## In motion
+
+::brand-kit{part="motion"}
+::

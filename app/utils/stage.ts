@@ -1,5 +1,5 @@
 // What the hero and the journey share: a renderer lit by the look of the site.
-import { BackSide, Color, Mesh, MeshBasicMaterial, NoToneMapping, PMREMGenerator, Scene, SphereGeometry, SRGBColorSpace, Vector3, WebGLRenderer, type Texture } from 'three'
+import { BackSide, CanvasTexture, Color, Mesh, MeshBasicMaterial, NoToneMapping, PMREMGenerator, Scene, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, Vector3, WebGLRenderer, type Texture } from 'three'
 
 /** Reads any CSS color, whatever its notation, as three.js needs it. */
 const pen = () => { const canvas = document.createElement('canvas'); canvas.width = canvas.height = 1; return canvas.getContext('2d', { willReadFrequently: true })! }
@@ -48,4 +48,18 @@ export function skyLight(renderer: WebGLRenderer): Texture {
   maker.dispose()
   scene.traverse((item) => { if (item instanceof Mesh) { item.geometry.dispose(); (item.material as MeshBasicMaterial).dispose() } })
   return texture
+}
+
+/** Words in a scene, with or without a capsule behind them. */
+export function label(text: string, height: number, color: string, pill?: string) {
+  const board = document.createElement('canvas'), pen = board.getContext('2d')!, font = '650 64px "Mona Sans Variable", sans-serif'
+  pen.font = font
+  board.width = Math.ceil(pen.measureText(text).width) + (pill ? 72 : 12); board.height = 100
+  pen.font = font; pen.textBaseline = 'middle'; pen.textAlign = 'center'
+  if (pill) { pen.fillStyle = pill; pen.beginPath(); pen.roundRect(2, 2, board.width - 4, 96, 48); pen.fill() }
+  pen.fillStyle = color; pen.fillText(text, board.width / 2, 54)
+  const map = new CanvasTexture(board); map.colorSpace = SRGBColorSpace
+  const sprite = new Sprite(new SpriteMaterial({ map, transparent: true, depthWrite: false, toneMapped: false }))
+  sprite.scale.set(height * board.width / 100, height, 1)
+  return sprite
 }

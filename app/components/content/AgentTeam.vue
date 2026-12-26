@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // Agents send changes to production through three safeguards. The visitor switches them off and sees what ships.
 // Circles are sound changes, squares are faults. The rates are made up.
-const { t } = useSite()
-const d = computed(() => t.value.team)
+const { lang } = useSite()
+const d = computed(() => pageText[lang.value].team)
 const gates = reactive([true, true, true])
 const AT = [0.3, 0.5, 0.7]
 const CATCH = [0.6, 0.85, 0.75]

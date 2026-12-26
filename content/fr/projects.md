@@ -14,12 +14,12 @@ icon: i-lucide-messages-square
 to: https://retroboard.maoudia.com
 target: _blank
 ---
-Un tableau chiffré de bout en bout pour les rétrospectives d'équipe, en version 1.108 en décembre 2026. Je n'écris que la spécification OpenSpec de chaque fonctionnalité. Les agents écrivent tout le code, aucun commit n'est humain, et plus de 8 000 tests automatisés vérifient leur travail. Un agent de votre navigateur peut y participer avec 12 outils WebMCP. Le code est lisible sur [GitHub](https://github.com/maoudia/RetroBoard), sous une licence non commerciale.
+Un tableau chiffré de bout en bout pour les rétrospectives d'équipe. Chaque fonctionnalité part d'une spécification OpenSpec, des agents la construisent, et elle est souvent en ligne le jour même. Un agent de votre navigateur peut participer à une rétro, et demande avant de publier. Le code est lisible sur [GitHub](https://github.com/maoudia/RetroBoard), sous une licence non commerciale.
 :::
 :::card
 ---
 title: "Apollo Client Maven Plugin"
-icon: i-simple-icons-apollographql
+icon: i-logo-apollo
 to: https://github.com/aoudiamoncef/apollo-client-maven-plugin
 target: _blank
 ---
@@ -28,7 +28,7 @@ Génère des clients GraphQL typés à partir d'un schéma et de requêtes, pour
 :::card
 ---
 title: "LMKit Studio"
-icon: i-simple-icons-rust
+icon: i-logo-rust
 to: https://github.com/maoudia/litertlm-tools
 target: _blank
 ---
@@ -37,7 +37,7 @@ Une application de bureau et une ligne de commande, écrites en Rust, pour faire
 :::card
 ---
 title: "ubuntu-sshd"
-icon: i-simple-icons-docker
+icon: i-logo-docker
 to: https://github.com/aoudiamoncef/ubuntu-sshd
 target: _blank
 ---
@@ -60,7 +60,7 @@ Une formation gratuite en sept ateliers pour installer son environnement de dév
 :::card
 ---
 title: "Quarkus"
-icon: i-simple-icons-quarkus
+icon: i-logo-quarkus
 to: https://github.com/quarkusio/quarkus/pulls?q=is%3Apr+author%3Aaoudiamoncef+is%3Amerged
 target: _blank
 ---
@@ -69,7 +69,7 @@ Les logs asynchrones et syslog, en 2019.
 :::card
 ---
 title: "Apollo Kotlin"
-icon: i-simple-icons-kotlin
+icon: i-logo-kotlin
 to: https://github.com/apollographql/apollo-kotlin/pulls?q=is%3Apr+author%3Aaoudiamoncef+is%3Amerged
 target: _blank
 ---
@@ -82,12 +82,12 @@ icon: i-lucide-blocks
 to: https://github.com/massalabs/massa/pulls?q=is%3Apr+author%3Aaoudiamoncef+is%3Amerged
 target: _blank
 ---
-Une blockchain écrite en Rust. J'ai conçu son API gRPC. 188 de mes pull requests sont fusionnées dans ses dépôts, jusqu'en avril 2024.
+Une blockchain écrite en Rust. J'ai conçu son API publique gRPC et entretenu celle dont dépendent les programmes existants, jusqu'en avril 2024.
 :::
 :::card
 ---
 title: "gRPC pour Rust"
-icon: i-simple-icons-rust
+icon: i-logo-rust
 to: https://github.com/grpc/grpc-rust/pull/1274
 target: _blank
 ---
@@ -96,7 +96,7 @@ Une limite sur la taille des messages reçus dans Tonic, en 2023.
 :::card
 ---
 title: "GraphQL Java"
-icon: i-simple-icons-graphql
+icon: i-logo-graphql
 to: https://github.com/graphql-java/graphql-java/pulls?q=is%3Apr+author%3Aaoudiamoncef+is%3Amerged
 target: _blank
 ---

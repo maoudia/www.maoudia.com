@@ -1,19 +1,39 @@
 <script setup lang="ts">
-const { t, lang } = useSite()
-const open = ref(false)
+// Algolia ranks, with its typo tolerance. The index of the build completes: a page Algolia does not know yet is found too,
+// a page that is gone is never shown, and the search still works when Algolia does not answer.
+const { t, lang, to } = useSite()
+const open = ref(false), words = ref(''), ranked = ref<{ path: string, snippet: string }[]>([]), live = ref(false)
 const { data, status, execute } = useAsyncData('search', siteIndex, { server: false, immediate: false })
-watch(open, (value) => { if (value && !data.value) execute() })
-defineShortcuts({ meta_k: () => { open.value = !open.value } })
+watch(open, (value) => { if (value && !data.value) execute(); if (!value) words.value = '' })
+defineShortcuts({ meta_k: () => { open.value = !open.value }, '/': () => { open.value = true } })
 
+let asked = 0, timer: ReturnType<typeof setTimeout> | undefined
+watch(words, (value) => {
+  clearTimeout(timer); const turn = ++asked, query = value.trim()
+  if (query.length < 2) { ranked.value = []; live.value = false; return }
+  timer = setTimeout(async () => {
+    const hits = await searchAlgolia(query, lang.value).catch(() => undefined)
+    if (turn !== asked) return
+    live.value = !!hits; ranked.value = hits ?? []
+  }, 140)
+})
+const pathOf = (url: string) => new URL(url).pathname
+const pages = computed(() => {
+  const all = (data.value?.pages ?? []).map((page) => ({ ...page, path: pathOf(page.url) })), query = words.value.trim().toLowerCase()
+  if (query.length < 2) return all.filter((page) => page.lang === lang.value).map((page) => ({ page, snippet: '' }))
+  const first = ranked.value.flatMap(({ path, snippet }) => { const page = all.find((one) => one.path === path); return page ? [{ page, snippet }] : [] })
+  const terms = query.split(/\s+/), score = (page: typeof all[number]) => { const [title, text] = [page.title.toLowerCase(), `${page.description} ${page.text}`.toLowerCase()]; return terms.every((term) => title.includes(term) || text.includes(term)) ? terms.filter((term) => title.includes(term)).length * 10 + Number(page.lang === lang.value) * 5 + 1 : 0 }
+  const rest = all.filter((page) => !first.some((one) => one.page.path === page.path)).map((page) => ({ page, score: score(page) })).filter((one) => one.score).sort((a, b) => b.score - a.score)
+  return [...first, ...rest.map(({ page }) => { const at = page.text.toLowerCase().indexOf(terms[0]!); return { page, snippet: at < 0 ? '' : `…${page.text.slice(Math.max(0, at - 30), at + 90).replace(/[*_`#>|\n[\]]+/g, ' ').replace(/\([^)]*\)/g, ' ')}…` } })].slice(0, 14)
+})
+const item = ({ page, snippet }: typeof pages.value[number], icon: string) => ({ label: page.title, description: snippet || page.description, icon, suffix: page.lang === lang.value ? '' : page.lang.toUpperCase(), to: page.path, onSelect: () => { open.value = false } })
 const groups = computed(() => {
-  const pages = (data.value?.pages ?? []).toSorted((a, b) => Number(b.lang === lang.value) - Number(a.lang === lang.value))
-  const group = (id: string, label: string, icon: string, article: boolean) => ({
-    id, label,
-    items: pages.filter((page) => !!page.date === article).map((page) => ({
-      label: page.title, suffix: page.description, text: page.text, icon, to: new URL(page.url).pathname, onSelect: () => { open.value = false },
-    })),
-  })
-  return [group('articles', t.value.blogTitle, 'i-lucide-file-text', true), group('pages', 'Pages', 'i-lucide-panels-top-left', false)]
+  const list = [
+    { id: 'articles', label: t.value.blogTitle, ignoreFilter: true, items: pages.value.filter(({ page }) => page.date).slice(0, 7).map((one) => item(one, 'i-lucide-file-text')) },
+    { id: 'pages', label: 'Pages', ignoreFilter: true, items: pages.value.filter(({ page }) => !page.date).slice(0, 8).map((one) => item(one, 'i-lucide-panels-top-left')) },
+  ]
+  const needs = { id: 'needs', label: t.value.searchNeeds, ignoreFilter: true, items: t.value.finder.list.map((one) => ({ label: one.say, icon: one.icon, to: `${to()}#services`, onSelect: () => { open.value = false } })) }
+  return words.value.trim().length < 2 ? [needs, list[0]!] : list.filter((one) => one.items.length)
 })
 </script>
 
@@ -21,9 +41,11 @@ const groups = computed(() => {
   <UModal v-model:open="open" :title="t.search" :description="t.searchHint" :ui="{ content: 'sm:max-w-2xl' }">
     <UButton icon="i-lucide-search" color="neutral" variant="ghost" size="sm" :aria-label="t.search" class="max-[379px]:hidden" />
     <template #content>
-      <UCommandPalette :groups="groups" :loading="status === 'pending'" :placeholder="t.searchHint" close class="h-96"
-        :fuse="{ fuseOptions: { ignoreLocation: true, threshold: 0.2, keys: [{ name: 'label', weight: 5 }, { name: 'suffix', weight: 2 }, 'text'] } }" @update:open="open = $event">
+      <UCommandPalette v-model:search-term="words" :groups="groups" :loading="status === 'pending'" :placeholder="t.searchHint" close class="h-[min(34rem,80svh)]" :ui="{ itemDescription: 'line-clamp-1' }" @update:open="open = $event">
         <template #empty>{{ t.noResult }}</template>
+        <template #footer>
+          <div class="flex items-center justify-between gap-4 text-xs text-muted"><span class="max-sm:hidden"><UKbd value="meta" /> <UKbd value="K" /></span><a href="https://www.algolia.com" target="_blank" rel="noopener" class="ml-auto flex items-center gap-1.5" :class="!live && 'opacity-60'">{{ t.searchBy }} <UIcon name="i-simple-icons-algolia" class="size-4 text-[#003dff] dark:text-white" /> Algolia</a></div>
+        </template>
       </UCommandPalette>
     </template>
   </UModal>

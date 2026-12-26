@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // Three ways to walk the same books. One of them may stay later: remove the other two from `views`.
-const { lang, t } = useSite()
+const { lang } = useSite()
 const { look, still } = useLook()
-const d = computed(() => t.value.library)
+const d = computed(() => pageText[lang.value].library)
 const views = computed(() => d.value.views)
 const view = ref<Arrangement>('shelf'), subject = ref<Shelf>(), picked = ref(-1), flat = ref(false)
 const book = computed(() => books[picked.value])

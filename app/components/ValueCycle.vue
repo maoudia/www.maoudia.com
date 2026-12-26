@@ -1,14 +1,14 @@
 <script setup lang="ts">
-// The product cycle as a wheel of human qualities. SDLC shows the person, AI-DLC adds what agents take on: the person stays.
+// The product cycle as a wheel of human qualities. First what a team does, then what agents add to it.
 const { t, to } = useSite()
 const { still } = useLook()
 const d = computed(() => t.value.strengths)
-const at = ref(0), agents = ref(false), playing = ref(false), one = computed(() => d.value.list[at.value]!)
+const at = ref(0), agents = ref(true), playing = ref(false), one = computed(() => d.value.list[at.value]!)
 const box = useTemplateRef('box')
 const place = (i: number) => { const angle = (i / d.value.list.length - 0.25) * 2 * Math.PI; return { left: `${50 + 42 * Math.cos(angle)}%`, top: `${50 + 42 * Math.sin(angle)}%` } }
 let timer: ReturnType<typeof setInterval> | undefined, watcher: IntersectionObserver | undefined
 function run(on: boolean) { clearInterval(timer); playing.value = on; if (on) timer = setInterval(() => { at.value = (at.value + 1) % d.value.list.length }, 4500) }
-function pick(i: number) { run(false); at.value = i }
+function pick(i: number) { watcher?.disconnect(); run(false); at.value = i }
 /** It turns by itself once, when it comes into view, until somebody takes over. */
 onMounted(() => { if (still()) return; watcher = new IntersectionObserver(([entry]) => { if (entry!.isIntersecting) { run(true); watcher!.disconnect() } }, { threshold: 0.4 }); watcher.observe(box.value!) })
 onBeforeUnmount(() => { clearInterval(timer); watcher?.disconnect() })
@@ -18,7 +18,7 @@ onBeforeUnmount(() => { clearInterval(timer); watcher?.disconnect() })
   <section>
     <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
       <div><h2 class="display max-w-3xl text-4xl sm:text-5xl">{{ d.title }}</h2><p class="mt-5 max-w-2xl text-lg text-toned">{{ d.text }}</p></div>
-      <div class="flex rounded-full bg-elevated p-1" role="group" :aria-label="d.cycle"><UButton v-for="ai in [false, true]" :key="String(ai)" :label="ai ? 'AI-DLC' : 'SDLC'" :icon="ai ? 'i-lucide-bot' : 'i-lucide-user-round'" color="neutral" :variant="agents === ai ? 'solid' : 'ghost'" :aria-pressed="agents === ai" @click="agents = ai" /></div>
+      <div class="flex rounded-full bg-elevated p-1" role="group" :aria-label="d.cycle"><UButton v-for="ai in [false, true]" :key="String(ai)" :label="ai ? d.now : d.before" :icon="ai ? 'i-lucide-bot' : 'i-lucide-users-round'" color="neutral" :variant="agents === ai ? 'solid' : 'ghost'" :aria-pressed="agents === ai" @click="agents = ai" /></div>
     </div>
     <div ref="box" class="pane r-pane mt-10 grid items-center gap-8 p-5 sm:p-8 lg:grid-cols-[27rem_minmax(0,1fr)] lg:gap-14">
       <div class="wheel" role="group" :aria-label="d.cycle" :class="agents && 'ai'">
@@ -31,14 +31,15 @@ onBeforeUnmount(() => { clearInterval(timer); watcher?.disconnect() })
         <div :key="at" class="told">
           <h3 class="display text-3xl sm:text-4xl">{{ one.name }}</h3>
           <dl class="mt-6 space-y-5">
-            <div class="line person"><dt><UIcon name="i-lucide-user-round" />{{ d.person }}</dt><dd>{{ one.text }}</dd></div>
+            <div class="line person"><dt><UIcon name="i-lucide-users-round" />{{ d.person }}</dt><dd>{{ one.text }}</dd></div>
             <div v-if="agents" class="line agent"><dt><UIcon name="i-lucide-bot" />{{ d.agent }}</dt><dd>{{ one.agent }}</dd></div>
-            <div class="line gain"><dt><UIcon name="i-lucide-trending-up" />{{ d.gain }}</dt><dd class="font-semibold text-highlighted">{{ one.gain }}</dd></div>
+            <div v-if="agents" class="line gain"><dt><UIcon name="i-lucide-trending-up" />{{ d.gain }}</dt><dd class="font-semibold text-highlighted">{{ one.gain }}</dd></div>
           </dl>
           <ULink :to="one.to.startsWith('https') ? one.to : to(one.to)" class="mt-6 inline-block font-medium text-primary underline underline-offset-4">{{ one.proof }}</ULink>
         </div>
       </div>
     </div>
+    <TeamShapes class="mt-14" />
   </section>
 </template>
 

@@ -14,12 +14,12 @@ icon: i-lucide-messages-square
 to: https://retroboard.maoudia.com
 target: _blank
 ---
-An end-to-end encrypted board for team retrospectives, at version 1.108 in December 2026. I only write the OpenSpec specification of each feature. Agents write all the code, no commit is human, and more than 8,000 automated tests check their work. An agent in your browser can take part through 12 WebMCP tools. The code is readable on [GitHub](https://github.com/maoudia/RetroBoard), under a noncommercial license.
+An end-to-end encrypted board for team retrospectives. Each feature starts from an OpenSpec specification, agents build it, and it is often live the same day. An agent in your browser can take part in a retro, and asks before it publishes. The code is readable on [GitHub](https://github.com/maoudia/RetroBoard), under a noncommercial license.
 :::
 :::card
 ---
 title: "Apollo Client Maven Plugin"
-icon: i-simple-icons-apollographql
+icon: i-logo-apollo
 to: https://github.com/aoudiamoncef/apollo-client-maven-plugin
 target: _blank
 ---
@@ -28,7 +28,7 @@ Generates typed GraphQL clients from a schema and queries, for Java and Kotlin p
 :::card
 ---
 title: "LMKit Studio"
-icon: i-simple-icons-rust
+icon: i-logo-rust
 to: https://github.com/maoudia/litertlm-tools
 target: _blank
 ---
@@ -37,7 +37,7 @@ A desktop app and a command line, written in Rust, to run language models on you
 :::card
 ---
 title: "ubuntu-sshd"
-icon: i-simple-icons-docker
+icon: i-logo-docker
 to: https://github.com/aoudiamoncef/ubuntu-sshd
 target: _blank
 ---
@@ -60,7 +60,7 @@ A free course in seven labs to set up a development environment with mise, inclu
 :::card
 ---
 title: "Quarkus"
-icon: i-simple-icons-quarkus
+icon: i-logo-quarkus
 to: https://github.com/quarkusio/quarkus/pulls?q=is%3Apr+author%3Aaoudiamoncef+is%3Amerged
 target: _blank
 ---
@@ -69,7 +69,7 @@ Asynchronous and syslog log handlers, in 2019.
 :::card
 ---
 title: "Apollo Kotlin"
-icon: i-simple-icons-kotlin
+icon: i-logo-kotlin
 to: https://github.com/apollographql/apollo-kotlin/pulls?q=is%3Apr+author%3Aaoudiamoncef+is%3Amerged
 target: _blank
 ---
@@ -82,12 +82,12 @@ icon: i-lucide-blocks
 to: https://github.com/massalabs/massa/pulls?q=is%3Apr+author%3Aaoudiamoncef+is%3Amerged
 target: _blank
 ---
-A blockchain written in Rust. I designed its gRPC API. 188 of my pull requests are merged across its repositories, up to April 2024.
+A blockchain written in Rust. I designed its public gRPC API and looked after the one that existing programs rely on, up to April 2024.
 :::
 :::card
 ---
 title: "gRPC for Rust"
-icon: i-simple-icons-rust
+icon: i-logo-rust
 to: https://github.com/grpc/grpc-rust/pull/1274
 target: _blank
 ---
@@ -96,7 +96,7 @@ A limit on the size of request messages in Tonic, in 2023.
 :::card
 ---
 title: "GraphQL Java"
-icon: i-simple-icons-graphql
+icon: i-logo-graphql
 to: https://github.com/graphql-java/graphql-java/pulls?q=is%3Apr+author%3Aaoudiamoncef+is%3Amerged
 target: _blank
 ---

@@ -61,7 +61,7 @@ Tech lead sur des plateformes de prix, je conçois un serveur MCP qui permet aux
 
 ### RetroBoard
 
-Mon propre produit, un tableau pour les rétrospectives d'équipe, construit avec OpenSpec de bout en bout : chaque fonctionnalité a une spécification que je relis avant le code. Des agents écrivent tout le code : aucun commit n'est humain. Plus de 8 000 tests automatisés vérifient leur travail, et plus de 50 [décisions d'architecture](https://github.com/maoudia/RetroBoard/tree/main/docs/adr) sont publiées avec le code.
+Mon propre produit, un tableau pour les rétrospectives d'équipe, construit avec OpenSpec de bout en bout : chaque fonctionnalité a une spécification que je relis avant le code. Des agents écrivent le code, des contrôles automatiques essaient de le casser, et une idée du matin est souvent en ligne le jour même. Les [décisions d'architecture](https://github.com/maoudia/RetroBoard/tree/main/docs/adr) sont publiées avec le code.
 
 Un agent de votre navigateur peut participer à une rétro avec 12 outils WebMCP. Il lit le tableau et écrit des brouillons privés librement. Il vous demande avant de publier, de voter ou d'ajouter une action. Le tableau est chiffré de bout en bout, et le serveur ne le lit jamais.
 

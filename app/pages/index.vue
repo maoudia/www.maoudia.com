@@ -80,7 +80,7 @@ usePageSeo({ title: t.value.headline.join(' '), description: t.value.intro, othe
           </div>
           <div class="pane r-pane rise p-2.5"><img src="/images/retroboard.webp" :alt="t.proofShot" width="1280" height="800" loading="lazy" class="w-full rounded-(--r-in)"></div>
         </div>
-        <TestField class="mt-14" />
+        <SpecLine class="mt-14" />
       </section>
 
       <section class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">

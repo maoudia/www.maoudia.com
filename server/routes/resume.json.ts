@@ -11,6 +11,7 @@ export default defineEventHandler(async (event) => {
     work: roles.map((role) => ({ name: role.company, position: role.title, startDate: role.start, ...(role.end && { endDate: role.end }), summary: role.summary, keywords: role.stack, url: role.url })),
     skills: [...new Set(roles.flatMap((role) => role.stack))].map((name) => ({ name })),
     education: [{ institution: 'Université de Lille', area: 'Computer science, E-Services', studyType: 'Master', endDate: '2018' }],
+    certificates: certs.map(({ name, by, date, to }) => ({ name, issuer: by, date, url: to })),
     languages: [{ language: 'French', fluency: 'Native' }, { language: 'English', fluency: 'Upper intermediate' }],
   }
 })

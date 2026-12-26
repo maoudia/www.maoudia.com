@@ -48,6 +48,7 @@ ${pages.filter((page) => page.lang === 'fr').map(line).join('\n')}
 
 Every page answers in Markdown when the request says Accept: text/markdown. It also links that version with rel="alternate" type="text/markdown".
 Browsers with WebMCP also get tools on every page: search_site, read_page, open_page, match_role, assess_need, prepare_intro, set_look, review_mcp_tools and get_contact.
+The articles are also feeds: [RSS](${site.url}/index.xml), [JSON Feed](${site.url}/feed.json), and one RSS feed per tag, for example ${site.url}/tags/java/index.xml. In French, the same addresses start with /fr.
 The text of the whole site is in [index.json](${site.url}/index.json).
 `
 })

@@ -5,6 +5,7 @@ function showGuide() { guideHidden.value = false; try { localStorage.removeItem(
 const links = computed(() => [
   { label: 'LinkedIn', icon: 'i-simple-icons-linkedin', to: site.linkedin }, { label: 'GitHub', icon: 'i-simple-icons-github', to: site.github },
   { label: 'RSS', icon: 'i-lucide-rss', to: lang.value === 'fr' ? '/fr/index.xml' : '/index.xml', external: true }, { label: 'llms.txt', icon: 'i-lucide-bot', to: '/llms.txt', external: true },
+  { label: lang.value === 'fr' ? 'Charte graphique' : 'Brand kit', icon: 'i-lucide-palette', to: to('brand/') },
   { label: t.value.license, icon: 'i-simple-icons-creativecommons', to: 'https://creativecommons.org/licenses/by-sa/4.0/' },
 ])
 </script>

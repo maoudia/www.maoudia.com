@@ -39,11 +39,11 @@ flowchart LR
 
 An experiment with a [real product](https://retroboard.maoudia.com), as automatic as possible:
 
-- 175 changes went through a written specification between October and December 2026
-- agents wrote all the code: no commit is human, and more than 8,000 tests check them
+- every change starts from a written specification: people discuss the behaviour, not the code
+- agents write the code from it, and an idea in the morning is often live the same day
 - one agent writes, another one reviews, and the pipeline has the last word
 - a green change merges, ships and gets its version number on its own, and a failed deployment goes back by itself
-- a person holds the need, the architecture and the rules, with 55 written decisions
+- a person holds the need, the architecture and the rules, and each big decision is written with its reasons
 
 [The pipeline, gate by gate](/blog/pipeline-for-agent-code/).
 
@@ -90,7 +90,7 @@ Dashboards that show what users feel, alerts that someone can act on, and incide
 | Context engineering | Give an agent what it needs to know, and nothing more | Shared skills and instructions, at ADEO and in public projects |
 | Harness engineering | The tools, permissions and tests around the model | [A pipeline that can say no](/blog/pipeline-for-agent-code/) |
 | Human in the loop | A person approves what matters | [Rules for MCP tools](/blog/designing-mcp-tools/) |
-| SDD | The specification before the code | 175 changes on RetroBoard, a team at ADEO |
+| SDD | The specification before the code | RetroBoard, and a team at ADEO |
 | AI-DLC | AI plans and builds, people approve at each gate | Same principles, applied with OpenSpec |
 | DevSecOps, platform engineering | Delivery, security and operations as one job | Terraform, Kubernetes, CI/CD, at ADEO and in public projects |
 

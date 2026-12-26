@@ -13,6 +13,12 @@
 /llms.txt
   Content-Type: text/plain; charset=utf-8
   Access-Control-Allow-Origin: *
+/feed.json
+  Access-Control-Allow-Origin: *
+/fr/feed.json
+  Access-Control-Allow-Origin: *
+/sw.js
+  Cache-Control: no-cache
 /index.json
   Access-Control-Allow-Origin: *
 /resume.json

@@ -1,7 +1,6 @@
 // The career as a network of neurons. Nothing is drawn by hand: a role is a big neuron, each technology and strength it names is a small one. What people bring comes first: value, team, agility.
 import { matchRole, monthsOf, type Role } from './match.ts'
 import type { Lang } from './site.ts'
-import { text } from './text.ts'
 
 export const LOBES = ['value', 'people', 'agile', 'agents', 'code', 'data', 'platform'] as const
 export type Lobe = (typeof LOBES)[number]
@@ -58,9 +57,4 @@ export function recall(need: string, roles: MindRole[]) {
   const words = stems(need), shares = (value: string) => [...stems(value)].some((word) => words.has(word))
   const { found, missing } = matchRole(need, roles)
   return { found, missing, strengths: [...new Set(roles.flatMap((role) => role.brings).filter((one) => shares(`${one.name} ${one.proof}`)).map((one) => one.name))], roles: roles.filter((role) => shares(`${role.title} ${role.summary}`)).map((role) => `${role.title}, ${role.company}`) }
-}
-
-export function mindMarkdown(roles: MindRole[], lang: Lang) {
-  const t = text[lang], { neurons } = buildMind(roles)
-  return `${LOBES.map((lobe) => `## ${t.mind.lobes[lobe]}\n\n${neurons.filter((one) => one.lobe === lobe && one.kind !== 'role').map((one) => { const used = one.roles.map((i) => roles[i]!); return `- **${one.name}** (${t.match.time(monthsOf(used))}): ${used.map((role) => { const proof = role.brings.find(({ name }) => name === one.name)?.proof; return `${role.title}, ${role.company}${proof ? `. ${proof}` : ''}` }).join('; ')}` }).join('\n')}`).join('\n\n')}\n\n${t.mind.source}`
 }

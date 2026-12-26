@@ -39,11 +39,11 @@ flowchart LR
 
 Une expérience sur un [vrai produit](https://retroboard.maoudia.com), aussi automatique que possible :
 
-- 175 changements sont passés par une spécification écrite entre octobre et décembre 2026
-- des agents ont écrit tout le code : aucun commit n'est humain, et plus de 8 000 tests les vérifient
+- chaque changement part d'une spécification écrite : on discute du comportement, pas du code
+- des agents écrivent le code à partir d'elle, et une idée du matin est souvent en ligne le jour même
 - un agent écrit, un autre relit, et le pipeline a le dernier mot
 - un changement vert est fusionné, livré et versionné tout seul, et un déploiement raté revient en arrière de lui-même
-- une personne tient le besoin, l'architecture et les règles, avec 55 décisions écrites
+- une personne tient le besoin, l'architecture et les règles, et chaque grande décision est écrite avec ses raisons
 
 [Le pipeline, contrôle par contrôle](/fr/blog/un-pipeline-pour-le-code-des-agents/).
 
@@ -90,7 +90,7 @@ Des tableaux de bord qui montrent ce que vivent les utilisateurs, des alertes su
 | Context engineering | Donner à un agent ce qu'il doit savoir, et rien de plus | Skills et consignes partagés, chez ADEO et dans des projets publics |
 | Harness engineering | Les outils, les droits et les tests autour du modèle | [Un pipeline qui sait dire non](/fr/blog/un-pipeline-pour-le-code-des-agents/) |
 | Human in the loop | Une personne approuve ce qui compte | [Règles pour les outils MCP](/fr/blog/concevoir-des-outils-mcp/) |
-| SDD | La spécification avant le code | 175 changements sur RetroBoard, une équipe chez ADEO |
+| SDD | La spécification avant le code | RetroBoard, et une équipe chez ADEO |
 | AI-DLC | L'IA planifie et construit, des personnes approuvent à chaque passage | Les mêmes principes, appliqués avec OpenSpec |
 | DevSecOps, platform engineering | Livraison, sécurité et exploitation comme un seul métier | Terraform, Kubernetes, CI/CD, chez ADEO et dans des projets publics |
 

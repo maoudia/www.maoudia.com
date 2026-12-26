@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // A dial over a native range input: the input brings the keyboard and screen readers, the dial brings the hand.
-const props = defineProps<{ label: string, min?: number, max: number, step: number, value: string, icon?: string, endless?: boolean }>()
+const props = defineProps<{ label: string, min?: number, max: number, step: number, value: string, icon?: string, endless?: boolean, tone?: string }>()
 const model = defineModel<number>({ required: true })
 const ring = useTemplateRef('ring')
 const min = computed(() => props.min ?? 0)
@@ -35,11 +35,13 @@ const wheel = (event: WheelEvent) => { if (document.activeElement?.id === id) { 
 
 <template>
   <div class="dial flex flex-col items-center gap-1.5 select-none" @wheel="wheel">
-    <div ref="ring" class="ring-zone" @pointerdown="grab" @pointermove="drag">
+    <div ref="ring" class="ring-zone" :class="tone === 'rainbow' && 'rainbow'" :style="{ '--at': `${angle}deg`, '--from': endless ? '0deg' : '-140deg', '--arc': `${share * (endless ? 360 : 280)}deg`, ...(tone && tone !== 'rainbow' && { '--tone': tone }) }" @pointerdown="grab" @pointermove="drag">
       <svg viewBox="0 0 100 100" aria-hidden="true">
-        <line v-for="n in 29" :key="n" x1="50" y1="3" x2="50" :y2="n % 7 === 1 ? 9 : 7" :transform="`rotate(${endless ? (n - 1) * 360 / 28 : (n - 1) * 10 - 140} 50 50)`" :class="(endless ? Math.abs((n - 1) / 28 - share) < 0.02 : (n - 1) / 28 <= share + 0.001) && 'on'" />
+        <g :transform="`rotate(${endless ? -90 : 130} 50 50)`"><circle class="rail" cx="50" cy="50" r="46.5" pathLength="360" :stroke-dasharray="endless ? undefined : '280 80'" /><circle class="fill" cx="50" cy="50" r="46.5" pathLength="360" :stroke-dasharray="`${share * (endless ? 360 : 280)} 360`" /></g>
+        <circle v-for="n in endless ? 24 : 21" :key="n" class="led" cx="50" cy="3.6" r="1.7" :transform="`rotate(${endless ? (n - 1) * 15 : (n - 1) * 14 - 140} 50 50)`" :class="(n - 1) / (endless ? 24 : 20) <= share + 0.001 && 'on'" />
       </svg>
-      <div class="cap"><div class="mark" :style="{ transform: `rotate(${angle}deg)` }"><span /></div><UIcon v-if="icon" :name="icon" class="face" /></div>
+      <div class="cap" /><div class="mark"><span /></div><div class="bead"><span /></div>
+      <UIcon v-if="icon" :name="icon" class="face" />
       <input :id="id" v-model.number="model" type="range" :min="min" :max="max" :step="step" :aria-label="label" :aria-valuetext="value">
     </div>
     <span class="text-xs font-medium text-highlighted">{{ label }}</span>
@@ -48,21 +50,42 @@ const wheel = (event: WheelEvent) => { if (document.activeElement?.id === id) { 
 </template>
 
 <style scoped>
-.ring-zone { position: relative; width: 5rem; aspect-ratio: 1; cursor: grab; touch-action: none; border-radius: 50%; }
+/* The same dial in three materials: a drop of colour under frosted glass, a knob moulded in the wall, a printed gauge. */
+.ring-zone { --tone: var(--person); position: relative; display: grid; place-items: center; width: 5.25rem; aspect-ratio: 1; cursor: grab; touch-action: none; border-radius: 50%; }
 .ring-zone:active { cursor: grabbing; }
-svg { position: absolute; inset: 0; }
-line { stroke: var(--ui-text-dimmed); stroke-width: 1.6; stroke-linecap: round; opacity: 0.55; }
-line.on { stroke: var(--ui-secondary); stroke-width: 2.6; opacity: 1; }
-.cap {
-  position: absolute; inset: 14%; border-radius: 50%; display: grid; place-items: center;
-  background: linear-gradient(var(--sun), color-mix(in oklab, var(--tint) 70%, white), color-mix(in oklab, var(--tint) 88%, var(--shade)));
-  box-shadow: inset calc(var(--sx) * -1.5px) calc(var(--sy) * -1.5px) 1px var(--lit), inset 0 0 0 1px color-mix(in oklab, var(--lit) 60%, transparent),
-    calc(var(--sx) * -5px) calc(var(--sy) * -7px) 12px color-mix(in oklab, var(--shade) 55%, transparent), calc(var(--sx) * 3px) calc(var(--sy) * 3px) 7px var(--lit);
-}
-:global(.dark) .cap { background: linear-gradient(var(--sun), color-mix(in oklab, var(--tint) 74%, white), color-mix(in oklab, var(--tint) 92%, black)); }
-.mark { position: absolute; inset: 0; }
-.mark span { position: absolute; left: 50%; top: 7%; width: 4px; height: 22%; margin-left: -2px; border-radius: 2px; background: var(--ui-secondary); }
-.face { width: 1.1rem; height: 1.1rem; color: var(--ui-text-muted); }
+.rainbow { --tone: oklch(0.72 0.17 var(--at)); }
+svg { position: absolute; inset: 0; overflow: visible; }
+.rail, .fill { fill: none; stroke-linecap: round; } .fill { stroke: var(--tone); }
+.cap, .mark, .bead { position: absolute; border-radius: 50%; } .mark, .bead { inset: 0; rotate: var(--at); } .mark span, .bead span { position: absolute; left: 50%; border-radius: 50%; }
+.face { position: relative; width: 1.15rem; height: 1.15rem; }
 input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
-.ring-zone:has(input:focus-visible) { outline: 2px solid var(--ui-primary); outline-offset: 2px; }
+.ring-zone:has(input:focus-visible) { outline: 2px solid var(--ui-primary); outline-offset: 4px; }
+
+/* Glass */
+[data-material="glass"] .led { display: none; }
+[data-material="glass"] .rail { stroke: #fff; stroke-width: 2; opacity: 0.9; } [data-material="glass"] .fill { stroke-width: 3.4; }
+[data-material="glass"] .cap { inset: 11%; border: 2px solid #ffffffe6; background: radial-gradient(circle at 50% 50%, color-mix(in oklab, var(--tone) 60%, transparent), color-mix(in oklab, var(--tone) 16%, #ffffff66) 62%, #ffffff80); box-shadow: inset 0 0 0.7rem #ffffffb0, 0 0.7rem 1.1rem -0.45rem color-mix(in oklab, var(--tone) 55%, var(--shade)); }
+[data-material="glass"] .cap::after { content: ''; position: absolute; inset: 5% 16% 56%; border-radius: 50%; background: linear-gradient(#ffffffd9, #ffffff00); }
+[data-material="glass"] .mark span { top: 50%; width: 45%; height: 45%; margin: -22.5% 0 0 -22.5%; border-radius: 50% 0 50% 50%; rotate: -45deg; background: radial-gradient(circle at 40% 60%, color-mix(in oklab, var(--tone) 72%, white), var(--tone) 70%); box-shadow: 0 0 0.9rem color-mix(in oklab, var(--tone) 65%, transparent); }
+[data-material="glass"] .bead span { top: -2%; width: 0.7rem; height: 0.7rem; margin-left: -0.35rem; background: var(--tone); box-shadow: 0 0 0 2px #fff, 0 2px 5px color-mix(in oklab, var(--tone) 70%, black); }
+[data-material="glass"] .face { color: #fff; filter: drop-shadow(0 1px 1.5px #0f172a80); }
+.dark[data-material="glass"] .rail { opacity: 0.4; }
+.dark[data-material="glass"] .cap { border-color: #ffffff8c; background: radial-gradient(circle, color-mix(in oklab, var(--tone) 60%, transparent), color-mix(in oklab, var(--tone) 22%, #ffffff1f) 62%, #ffffff2e); box-shadow: inset 0 0 0.7rem #ffffff40, 0 0 1.4rem -0.2rem color-mix(in oklab, var(--tone) 65%, transparent); }
+.dark[data-material="glass"] .cap::after { opacity: 0.4; }
+
+/* Soft */
+[data-material="soft"] .rail, [data-material="soft"] .fill, [data-material="soft"] .bead { display: none; }
+[data-material="soft"] .led { display: inline; fill: color-mix(in oklab, var(--ground) 72%, var(--shade)); } [data-material="soft"] .led.on { fill: var(--tone); filter: drop-shadow(0 0 1.6px var(--tone)); }
+[data-material="soft"] .cap::after { content: none; }
+[data-material="soft"] .cap { inset: 13%; border: 0.3rem solid var(--ground); background: linear-gradient(var(--sun), color-mix(in oklab, var(--ground) 80%, white), color-mix(in oklab, var(--ground) 84%, var(--shade))); box-shadow: calc(var(--sx) * -5px) calc(var(--sy) * -6px) 11px color-mix(in oklab, var(--shade) 62%, transparent), calc(var(--sx) * 5px) calc(var(--sy) * 6px) 10px var(--lit), inset 0 0 0 1px color-mix(in oklab, var(--shade) 14%, transparent); }
+[data-material="soft"] .mark span { top: 21%; width: 0.6rem; height: 0.6rem; margin: 0 0 0 -0.3rem; border-radius: 50%; rotate: 0deg; background: var(--tone); box-shadow: inset 0 1.5px 2px #0f172a80, 0 1px 0 var(--lit); }
+[data-material="soft"] .face { filter: none; translate: 0 0.15rem; color: var(--ui-text-muted); }
+.dark[data-material="soft"] .cap { background: linear-gradient(var(--sun), color-mix(in oklab, var(--ground) 84%, white), color-mix(in oklab, var(--ground) 92%, black)); }
+
+/* Matte */
+[data-material="matte"] .ring-zone > svg, [data-material="matte"] .bead { display: none; }
+[data-material="matte"] .cap { inset: 5%; box-shadow: none; border: 2px solid var(--ui-text-highlighted); background: conic-gradient(from var(--from), var(--tone) var(--arc), var(--ui-bg) 0); }
+[data-material="matte"] .cap::after { content: ''; position: absolute; inset: 21%; border: 2px solid var(--ui-text-highlighted); border-radius: 50%; background: var(--ui-bg); }
+[data-material="matte"] .mark span { top: 5%; width: 3px; height: 21%; margin: 0 0 0 -1.5px; border-radius: 2px; rotate: 0deg; box-shadow: none; background: var(--ui-text-highlighted); }
+[data-material="matte"] .face { filter: none; color: var(--ui-text-highlighted); }
 </style>

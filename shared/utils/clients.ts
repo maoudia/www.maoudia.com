@@ -14,4 +14,3 @@ export const mcpClients = [
 /** The same list for a reader of the Markdown page. */
 export const clientsMarkdown = (lang: Lang) => mcpClients.map(({ name, where, code }) => `**${name || text[lang].clients.any}**${where ? ` (${where})` : ''}\n\n\`\`\`\n${code}\n\`\`\``).join('\n\n')
 
-export const educationMarkdown = (lang: Lang) => text[lang].education.map((one) => `- **${one.name}**, ${one.where}, ${one.when}`).join('\n')

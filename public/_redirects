@@ -6,6 +6,7 @@
 /tags /blog/ 301
 /page/* / 301
 /offline/ / 301
+/manifest.json /site.webmanifest 301
 /fr/author/* /fr/about/ 301
 /fr/categories/* /fr/blog/ 301
 /fr/series/* /fr/blog/ 301

@@ -1,161 +1,140 @@
-// The factory game: a belt brings a need to one of three stations. There the box bursts into cubes, they swirl, and build a product.
-// The products stay on the floor, so the visitor sees what the choices made.
-import { CanvasTexture, CapsuleGeometry, CatmullRomCurve3, Color, CylinderGeometry, DirectionalLight, DynamicDrawUsage, Group, HemisphereLight, InstancedMesh, Mesh, Object3D, MeshPhysicalMaterial, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, RepeatWrapping, Scene, SphereGeometry, TorusGeometry, Vector3, type BufferGeometry, type Material, type Texture } from 'three'
+// A software factory: an idea rolls along one line and leaves as a working app. The camera follows it from station to station.
+import { CanvasTexture, CapsuleGeometry, Color, CylinderGeometry, DirectionalLight, DynamicDrawUsage, Group, HemisphereLight, InstancedMesh, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, PCFShadowMap, PerspectiveCamera, RepeatWrapping, Scene, SphereGeometry, TorusGeometry, Vector3, type BufferGeometry, type Material, type Sprite, type Texture } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
-/** What each need becomes, drawn with cubes. The order is the one of the jobs in jobs.ts. */
-const PRODUCTS = [
-  '.......|#######|#######|.......|#.#.#.#|.......|#######', // a payment card
-  '#####..|#...##.|#.#.###|#.....#|#.###.#|#.....#|#######', // a document
-  '.##.##.|#######|#######|#######|.#####.|..###..|...#...', // a heart
-  '...#...|.##.##.|.#...#.|##.#.##|.#...#.|.##.##.|...#...', // a gear
-  '###.###|###.###|.......|#.###.#|#.###.#|.......|###.###', // bricks
-  '..#####|.#....#|#...#.#|#.....#|#....#.|#...#..|#####..', // a price tag
-  '......#|......#|..#...#|..#.#.#|#.#.#.#|#.#.#.#|#.#.#.#', // a chart
-  '...#...|...#...|..###..|#######|.#####.|.##.##.|##...##', // a star
-].map((rows) => rows.split('|').flatMap((row, y) => [...row].flatMap((cell, x) => cell === '#' ? [new Vector3((x - 3) * 0.42, (3 - y) * 0.42, 0)] : [])))
-const CUBES = 48
+/** What the agents build, block by block: H and O are orange, b is blue, w is white. */
+const SCREENS: Record<string, string> = {
+  split: 'HHHHHHH|.......|wwwwwww|.......|bb.bb.b|.......|.OOOOO.',
+  breathe: 'HHHHHHH|..bbb..|.bwwwb.|.bwOwb.|.bwwwb.|..bbb..|.......',
+  pick: 'HHHHHHH|www....|.......|OOOOOOO|.......|wwww...|wwwww..',
+}
+const CUBES = 49, GAP = 6.2
+export type Station = 0 | 1 | 2 | 3 | 4 | 5 | 6
 
-const LANES: Record<Level, number> = { hand: -5.4, boosted: 0, fusion: 5.4 }
-
-export function createFactory(canvas: HTMLCanvasElement, still: () => boolean) {
+export function createFactory(canvas: HTMLCanvasElement, names: string[], still: () => boolean) {
   const renderer = createRenderer(canvas)
   if (!renderer) return
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap
-  const scene = new Scene(), camera = new PerspectiveCamera(34, 1, 0.1, 100)
-  const paint = (color: string, roughness = 0.35) => new MeshPhysicalMaterial({ color, roughness, clearcoat: 0.5, envMapIntensity: 0.5 })
-  const orange = paint('#ff6a13'), blue = paint('#2f7cf6'), white = new MeshStandardMaterial({ roughness: 0.6 }), ink = new MeshStandardMaterial({ roughness: 0.5 }), box = paint('#ffd9b8', 0.6)
-  const glass = new MeshPhysicalMaterial({ color: '#9cc4ff', roughness: 0.08, transparent: true, opacity: 0.5, clearcoat: 1 })
+  const scene = new Scene(), camera = new PerspectiveCamera(32, 1, 0.1, 120)
+  const paint = (color: string, roughness = 0.35) => new MeshPhysicalMaterial({ color, roughness, clearcoat: 0.6, envMapIntensity: 0.5 })
+  const orange = paint('#ff6a13'), blue = paint('#2f7cf6'), white = new MeshStandardMaterial({ roughness: 0.6 }), ink = new MeshStandardMaterial({ roughness: 0.5 })
+  const signal = new MeshStandardMaterial({ color: '#8fa3c7', emissive: '#8fa3c7', emissiveIntensity: 0.5 }), glass = new MeshPhysicalMaterial({ color: '#9cc4ff', roughness: 0.08, transparent: true, opacity: 0.4, clearcoat: 1 })
   const add = (to: Group | Scene, shape: BufferGeometry, material: Material, x = 0, y = 0, z = 0) => { const mesh = new Mesh(shape, material); mesh.position.set(x, y, z); mesh.castShadow = mesh.receiveShadow = true; to.add(mesh); return mesh }
+  const X = (station: number) => (station - 3) * GAP, LONG = GAP * 7.4
 
-  add(scene, new RoundedBoxGeometry(18, 0.8, 12, 5, 0.4), white, 0, -0.6, 0.1).castShadow = false
-  // One texture for every belt: it slides.
-  const strip = document.createElement('canvas'); strip.width = 8; strip.height = 64
-  const pen = strip.getContext('2d')!; pen.fillStyle = '#33415f'; pen.fillRect(0, 0, 8, 64); pen.fillStyle = '#475777'; pen.fillRect(0, 0, 8, 10)
-  const tread = new CanvasTexture(strip); tread.wrapS = tread.wrapT = RepeatWrapping; tread.repeat.set(1, 9)
-  const belt = new MeshStandardMaterial({ map: tread, roughness: 0.8 })
-  add(scene, new RoundedBoxGeometry(2, 0.35, 8.4, 3, 0.12), belt, 0, 0, 4.2)
-  add(scene, new RoundedBoxGeometry(12.8, 0.35, 2, 3, 0.12), ink, 0, -0.02, 0.2)
-  for (const x of Object.values(LANES)) add(scene, new RoundedBoxGeometry(2, 0.35, 5.6, 3, 0.12), belt, x, 0, -2.6)
+  add(scene, new RoundedBoxGeometry(LONG + 1.6, 0.8, 8.5, 5, 0.4), white, 0, -0.75, 0).castShadow = false
+  const strip = document.createElement('canvas'); strip.width = 64; strip.height = 8
+  const pen = strip.getContext('2d')!; pen.fillStyle = '#33415f'; pen.fillRect(0, 0, 64, 8); pen.fillStyle = '#4d5f85'; pen.fillRect(0, 0, 8, 8)
+  const tread = new CanvasTexture(strip); tread.wrapS = tread.wrapT = RepeatWrapping; tread.repeat.set(LONG / 1.4, 1)
+  add(scene, new RoundedBoxGeometry(LONG, 0.4, 2.3, 3, 0.15), new MeshStandardMaterial({ map: tread, roughness: 0.8 }), 0, 0, 0)
+  for (const z of [-1.28, 1.28]) add(scene, new RoundedBoxGeometry(LONG, 0.5, 0.16, 2, 0.07), ink, 0, 0.05, z)
 
-  const stations = {} as Record<Level, Group>
-  for (const level of LEVELS) {
-    const g = stations[level] = new Group(); g.position.set(LANES[level], 0, -2.4); scene.add(g)
-    for (const side of [-1, 1]) add(g, new CylinderGeometry(0.16, 0.2, 2.2, 20), white, side * 1.45, 0.9, 0)
-    add(g, new RoundedBoxGeometry(3.7, 0.4, 1.7, 4, 0.18), level === 'hand' ? orange : level === 'fusion' ? blue : white, 0, 2.1, 0)
+  const stations = names.map((name, i) => {
+    const g = new Group(); g.position.x = X(i); scene.add(g)
+    const sign = label(name, 0.62, i === 0 || i === 5 ? '#1a0d02' : '#fff', i === 0 || i === 5 ? '#ff9a55' : i === 6 ? '#15803d' : '#1d4ed8'); sign.position.set(0, 4.55, -1.8); g.add(sign)
+    return g
+  })
+  const arms: Group[] = [], people: Group[] = [], turning: Object3D[] = []
+  const person = (g: Group, x: number, z: number) => { const one = new Group(); one.position.set(x, -0.35, z); add(one, new CapsuleGeometry(0.42, 0.75, 8, 24), orange, 0, 0.8, 0); add(one, new SphereGeometry(0.38, 24, 16), orange, 0, 1.95, 0); g.add(one); people.push(one); return one }
+  const robot = (g: Group, x: number, z: number) => {
+    const base = new Group(); base.position.set(x, -0.35, z); g.add(base); add(base, new CylinderGeometry(0.55, 0.7, 0.5, 32), ink, 0, 0.25, 0)
+    const low = new Group(); low.position.y = 0.5; base.add(low); add(low, new SphereGeometry(0.36, 24, 16), blue); add(low, new CapsuleGeometry(0.2, 1.4, 6, 20), blue, 0, 0.95, 0)
+    const high = new Group(); high.position.y = 1.9; low.add(high); add(high, new SphereGeometry(0.28, 20, 14), white); add(high, new CapsuleGeometry(0.15, 1, 6, 20), blue, 0, 0.7, 0); add(high, new RoundedBoxGeometry(0.42, 0.22, 0.42, 3, 0.08), orange, 0, 1.38, 0)
+    base.rotation.y = Math.atan2(-x, -z); low.rotation.x = 0.35; high.rotation.x = 0.9; arms.push(base)
   }
-  const mark = (g: Group) => { const m = new Group(); m.position.y = 3.75; g.add(m); return m }
-  const hand = mark(stations.hand), boosted = mark(stations.boosted), fusion = mark(stations.fusion)
-  const ring = new TorusGeometry(0.85, 0.27, 24, 80)
-  add(hand, ring, orange)
-  add(boosted, ring, blue, -0.45); add(boosted, ring, orange, 0.45).rotation.x = Math.PI / 2
-  add(fusion, new TorusGeometry(1, 0.34, 24, 80), glass); add(fusion, new TorusGeometry(1, 0.1, 16, 80), orange)
-  // Who works there.
-  const people: Group[] = []
-  const worker = (g: Group, x: number, agent: boolean) => { const one = new Group(); one.position.set(x, 0.35, 1.5); add(one, new CapsuleGeometry(0.3, 0.5, 8, 24), agent ? blue : orange, 0, 0.25, 0); if (!agent) add(one, new SphereGeometry(0.27, 24, 16), orange, 0, 1.02, 0); g.add(one); people.push(one) }
-  worker(stations.hand, -1.65, false); worker(stations.hand, 1.65, false)
-  worker(stations.boosted, -1.65, true); worker(stations.boosted, 1.65, false)
-  for (const x of [-1.9, -1.4, 1.4, 1.9]) worker(stations.fusion, x, true)
+  person(stations[0]!, -1.3, -2.4); person(stations[0]!, 0.9, -2.7)
+  { // The specification: a page between a person and an agent.
+    const g = stations[1]!; person(g, -1.9, -2.3); robot(g, 1.9, -2.4); add(g, new RoundedBoxGeometry(2.1, 2.7, 0.14, 4, 0.08), white, 0, 1.75, -2.5)
+    for (let i = 0; i < 5; i++) add(g, new RoundedBoxGeometry([1.1, 1.5, 1.3, 1.5, 0.8][i]!, 0.13, 0.06, 2, 0.03), i ? ink : orange, -0.75 + [1.1, 1.5, 1.3, 1.5, 0.8][i]! / 2, 2.65 - i * 0.42, -2.4)
+  }
+  for (const [x, z] of [[-1.7, -2.5], [1.7, -2.5], [-2.1, 2.5], [2.1, 2.5]] as const) robot(stations[2]!, x, z)
+  { const arch = add(stations[3]!, new TorusGeometry(2.05, 0.3, 24, 80, Math.PI), white, 0, 0.1, 0); arch.rotation.y = Math.PI / 2; const light = add(stations[3]!, new TorusGeometry(2.05, 0.1, 16, 80, Math.PI), signal, 0.27, 0.1, 0); light.rotation.y = Math.PI / 2; const other = add(stations[3]!, new TorusGeometry(2.05, 0.1, 16, 80, Math.PI), signal, -0.27, 0.1, 0); other.rotation.y = Math.PI / 2; robot(stations[3]!, 0, -3.1) }
+  { const shield = new Group(); shield.position.y = 1.7; stations[4]!.add(shield); for (let i = 0; i < 3; i++) { const ring = add(shield, new TorusGeometry(1.95 + i * 0.16, 0.07, 12, 80), i % 2 ? orange : blue); ring.rotation.set(i * 1.05, i * 0.8, 0) } turning.push(shield) }
+  const barrier = new Group()
+  { const g = stations[5]!; person(g, -0.9, -2.5); add(g, new CylinderGeometry(0.2, 0.26, 1.7, 20), ink, 1.7, 0.5, -1.75); barrier.position.set(1.7, 1.25, -1.75); g.add(barrier); add(barrier, new RoundedBoxGeometry(0.2, 0.2, 3.6, 3, 0.09), orange, 0, 0, 1.8) }
+  const rocket = new Group()
+  { const g = stations[6]!; add(g, new CylinderGeometry(1.9, 2.1, 0.3, 64), ink, 0, 0.25, 0); rocket.position.y = 0.5; g.add(rocket); for (const side of [-1, 1]) { add(rocket, new CapsuleGeometry(0.32, 1.5, 8, 24), white, side * 1.65, 1.2, -0.3); add(rocket, new CylinderGeometry(0.2, 0.36, 0.4, 20), orange, side * 1.65, 0.1, -0.3) } }
 
-  const cube = new RoundedBoxGeometry(0.4, 0.4, 0.4, 2, 0.07), cubePaint = paint('white', 0.4)
-  const swarm = new InstancedMesh(cube, cubePaint, CUBES); swarm.instanceMatrix.setUsage(DynamicDrawUsage); swarm.castShadow = true; swarm.frustumCulled = false; swarm.visible = false; scene.add(swarm)
-  const COLORS: Record<Level, string[]> = { hand: ['#ff6a13', '#ff8d47'], boosted: ['#ff6a13', '#2f7cf6'], fusion: ['#2f7cf6', '#69a2ff'] }
-  const dummy = new Object3D(), start = new Vector3(), end = new Vector3(), mid = new Vector3(), smooth = (v: number) => { const c = Math.min(1, Math.max(0, v)); return c * c * (3 - 2 * c) }
-  const shipped: InstancedMesh[] = []
-  let job = -1, build: { t: number, seconds: number, x: number, good: boolean, done: () => void } | undefined
-  /** The cubes at one moment: 0 is the box, 0.5 the swirl, 1 the product, or a heap when it went wrong. */
-  function pose(t: number, good: boolean) {
-    const shape = PRODUCTS[job % PRODUCTS.length]!
+  // The work in progress: an idea, then a page, then the app itself.
+  const work = new Group(); scene.add(work)
+  const idea = add(work, new SphereGeometry(0.55, 40, 28), orange), page = new Group(); work.add(page)
+  add(page, new RoundedBoxGeometry(1.7, 2.2, 0.12, 4, 0.07), white); for (let i = 0; i < 4; i++) add(page, new RoundedBoxGeometry(1.1, 0.12, 0.05, 2, 0.02), i ? ink : orange, 0, 0.65 - i * 0.4, 0.08)
+  const device = add(work, new RoundedBoxGeometry(2.5, 2.7, 0.2, 5, 0.18), ink, 0, 0, -0.18), shell = add(work, new SphereGeometry(1.85, 40, 28), glass); shell.castShadow = false
+  const swarm = new InstancedMesh(new RoundedBoxGeometry(0.3, 0.3, 0.24, 2, 0.05), new MeshPhysicalMaterial({ roughness: 0.35, clearcoat: 0.6 }), CUBES); swarm.instanceMatrix.setUsage(DynamicDrawUsage); swarm.frustumCulled = false; swarm.castShadow = true; work.add(swarm)
+  const dummy = new Object3D(), end = new Vector3(), from = new Vector3(), smooth = (v: number) => { const c = Math.min(1, Math.max(0, v)); return c * c * (3 - 2 * c) }
+  let screen = SCREENS.split!.replaceAll('|', ''), stage: 'idea' | 'page' | 'app' = 'idea', built = 0, target = 0, fault = false, safe = false, glad = 0, busy = -1, open = 0, away = 0
+  const COLORS: Record<string, string> = { H: '#ff6a13', O: '#ff8d47', b: '#2f7cf6', w: '#eef2fa' }
+  function pose(time: number) {
     for (let i = 0; i < CUBES; i++) {
-      const a = i * 2.399, late = i / CUBES * 0.18
-      start.set((i % 4 - 1.5) * 0.3, (Math.floor(i / 4) % 4 - 1.5) * 0.3, (Math.floor(i / 16) - 1) * 0.3)
-      mid.set(Math.cos(a + t * 11) * (1.3 + (i % 5) * 0.2), Math.sin(i * 1.7 + t * 5) * 1.25, Math.sin(a + t * 11) * (1.3 + (i % 5) * 0.2))
-      if (good) end.copy(shape[i % shape.length]!).setZ(i >= shape.length ? -0.4 : 0)
-      else end.set(Math.cos(a) * (0.3 + (i % 9) * 0.17), -1.75 + (i % 3) * 0.18, Math.sin(a) * (0.3 + (i % 9) * 0.13))
-      dummy.position.lerpVectors(start, mid, smooth(t * 3.2)).lerp(end, smooth((t - 0.56 - late) / 0.24))
-      const loose = Math.sin(Math.PI * Math.min(1, t)) * 5 + (good ? 0 : smooth((t - 0.6) * 3) * i)
-      dummy.rotation.set(loose * 0.6, loose, 0); dummy.scale.setScalar(good && i >= shape.length * 2 ? 0.001 : 1)
-      dummy.updateMatrix(); swarm.setMatrixAt(i, dummy.matrix)
+      const kind = screen[i]!, late = i / CUBES * 0.6, t = smooth((built - late) / 0.4), a = i * 2.4 + time * 1.6, broken = fault && i === 24
+      end.set((i % 7 - 3) * 0.32, (3 - Math.floor(i / 7)) * 0.34, broken ? 0.55 + Math.sin(time * 9) * 0.1 : 0.05); from.set(Math.cos(a) * 2.5, Math.sin(i * 1.3) * 1.1 + 0.4, Math.sin(a) * 2.5)
+      dummy.position.lerpVectors(from, end, t); dummy.rotation.set((1 - t) * a, (1 - t) * a, broken ? time * 3 : 0); dummy.scale.setScalar(kind === '.' && !broken ? 0.001 : built > 0 ? 1 : 0.001); dummy.updateMatrix(); swarm.setMatrixAt(i, dummy.matrix)
+      swarm.setColorAt(i, new Color(broken ? '#e5484d' : COLORS[kind] ?? '#fff'))
     }
-    swarm.instanceMatrix.needsUpdate = true
+    swarm.instanceMatrix.needsUpdate = true; if (swarm.instanceColor) swarm.instanceColor.needsUpdate = true
   }
-  function shade(level: Level, good: boolean) { for (let i = 0; i < CUBES; i++) swarm.setColorAt(i, new Color(good ? COLORS[level][i % 2] : i % 3 ? '#e5484d' : '#7a2a2d')); if (swarm.instanceColor) swarm.instanceColor.needsUpdate = true }
-  /** Keeps the result on the floor, on both sides of the belt. */
-  function keep() {
-    const one = new InstancedMesh(cube, cubePaint, CUBES); one.instanceMatrix.copy(swarm.instanceMatrix); one.instanceColor = (swarm.instanceColor?.clone() ?? null) as typeof swarm.instanceColor
-    const n = shipped.length, side = n % 2 ? 1 : -1
-    one.scale.setScalar(0.52); one.position.set(side * (2.4 + Math.floor(n / 2) * 1.75), 0.55, 4.1); one.castShadow = true; one.frustumCulled = false
-    shipped.push(one); scene.add(one); swarm.visible = false
-  }
-
-  const need = new Group(); add(need, new RoundedBoxGeometry(1.15, 1.15, 1.15, 5, 0.2), box); add(need, new RoundedBoxGeometry(1.19, 0.2, 1.19, 3, 0.05), orange); scene.add(need)
 
   const sun = new DirectionalLight('white', 2), sky = new HemisphereLight('white', '#c9d3ea', 1)
-  sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.normalBias = 0.04; Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 60 })
-  scene.add(sun, sky)
-  let light: Texture | undefined, frame = 0, running = false, before = 0
-  let path: CatmullRomCurve3 | undefined, along = 0, seconds = 1, arrived = () => {}, busy: Level | undefined
-  const waiting = new Vector3(0, 0.76, 1.6)
-  need.position.set(0, 0.76, 9)
-  function send(points: Vector3[], time: number) {
-    return new Promise<void>((done) => {
-      arrived(); arrived = done
-      if (still()) { path = undefined; need.position.copy(points.at(-1)!); arrived = () => {}; draw(0); return done() }
-      path = new CatmullRomCurve3(points, false, 'centripetal'); along = 0; seconds = time; wake()
-    })
-  }
+  sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.normalBias = 0.04; Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 60 }); scene.add(sun, sun.target, sky)
+  const toSun = new Vector3(0, 1, 0)
+  let light: Texture | undefined, frame = 0, running = false, before = 0, x = X(0), eye = X(0), far = 1, move: { from: number, to: number, t: number, seconds: number, done: () => void } | undefined
+  const timers = new Set<() => void>()
+
   function draw(dt: number) {
-    const time = performance.now() / 1000
-    if (path) {
-      along = Math.min(1, along + dt / seconds)
-      need.position.copy(path.getPointAt(along * along * (3 - 2 * along)))
-      if (along === 1) { path = undefined; const done = arrived; arrived = () => {}; done() }
+    const time = performance.now() / 1000, quiet = still()
+    if (move) { move.t = Math.min(1, move.t + dt / move.seconds); x = move.from + (move.to - move.from) * smooth(move.t); if (move.t === 1) { const { done } = move; move = undefined; done() } }
+    built = quiet ? target : built + Math.sign(target - built) * Math.min(Math.abs(target - built), dt * 0.55); glad = Math.max(0, glad - dt * 0.7); open += ((stage === 'app' && x > X(5) + 0.4 ? 1 : 0) - open) * (quiet ? 1 : 0.08)
+    if (away > 0 && away < 1) away = Math.min(1, away + dt * 0.45)
+    const lift = away ** 2 * 6.5
+    work.position.set(x, 1.95 + (quiet ? 0 : Math.sin(time * 2) * (away === 1 ? 0.16 : 0.06)) + lift, 0); work.rotation.y = quiet ? 0 : Math.sin(time * 0.9) * 0.16; work.rotation.z = Math.sin(glad * 12) * glad * 0.12
+    idea.visible = stage === 'idea'; page.visible = stage === 'page'; device.visible = swarm.visible = stage === 'app'; shell.visible = safe && stage === 'app'
+    if (stage === 'app') pose(quiet ? 0 : time)
+    idea.scale.setScalar(1 + (quiet ? 0 : Math.sin(time * 3) * 0.06))
+    barrier.rotation.x = -open * 1.25; rocket.position.y = 0.5 + lift
+    if (!quiet) {
+      if (move) tread.offset.x -= dt * Math.sign(move.to - move.from) * 1.6
+      arms.forEach((base, i) => { const here = base.parent === stations[busy], beat = time * (here ? 5 : 1.1) + i * 1.7; base.children[1]!.rotation.x = 0.35 + Math.sin(beat) * (here ? 0.3 : 0.08); (base.children[1] as Group).children[2]!.rotation.x = 0.9 + Math.cos(beat * 1.2) * (here ? 0.35 : 0.08) })
+      people.forEach((one, i) => { one.position.y = -0.35 + Math.abs(Math.sin(time * (one.parent === stations[busy] ? 5 : 1.8) + i)) * 0.1 })
+      turning.forEach((one) => { one.rotation.y += dt * (busy === 4 ? 3 : 0.5); one.rotation.x += dt * 0.2 })
     }
-    if (build) {
-      build.t = Math.min(1, build.t + dt / build.seconds); pose(build.t, build.good)
-      swarm.position.set(build.x, 2.5 + Math.sin(Math.PI * build.t) * 0.5, 1); swarm.rotation.y = build.good ? (1 - build.t) * 3 : 0
-      if (build.t === 1) { const { done } = build; build = undefined; done() }
-    }
-    if (!still()) {
-      shipped.forEach((one, i) => { one.rotation.y = Math.sin(time * 1.2 + i) * 0.35 })
-      tread.offset.y -= dt * 0.5
-      for (const [g, level] of [[hand, 'hand'], [boosted, 'boosted'], [fusion, 'fusion']] as const) g.rotation.y += dt * (busy === level ? 5 : 0.6)
-      people.forEach((one, i) => { one.position.y = 0.35 + Math.abs(Math.sin(time * (one.parent === stations[busy ?? 'hand'] && busy ? 9 : 2) + i)) * 0.12 })
-    }
+    eye += (x - eye) * (quiet || !dt ? 1 : 1 - Math.exp(-dt * 3.4))
+    camera.position.set(eye + 1.6 * far, 4.6 * far + lift * 0.5, 12.4 * far); camera.lookAt(eye, 1.75 + lift * 0.72, 0)
+    sun.position.set(eye, 0, 0).addScaledVector(toSun, 26); sun.target.position.set(eye, 0, 0)
     renderer!.render(scene, camera)
   }
   function tick(now: number) { const dt = Math.min(0.05, (now - before) / 1000); before = now; draw(dt); frame = running && !still() ? requestAnimationFrame(tick) : 0 }
   const wake = () => { if (!frame && running) { before = performance.now(); frame = requestAnimationFrame(tick) } }
+  const rest = (seconds: number) => still() ? (draw(0), Promise.resolve()) : new Promise<void>((done) => { const id = setTimeout(end, seconds * 1000), end_ = end; function end() { clearTimeout(id); timers.delete(end_); done() } timers.add(end) })
+  const tint = (color: string) => { signal.color.set(color); signal.emissive.set(color) }
   return {
-    /** A new need waits at the crossing. */
-    async bring() { busy = undefined; job++; swarm.visible = false; need.visible = true; need.position.set(0, 0.76, 9); await send([new Vector3(0, 0.76, 9), new Vector3(0, 0.76, 5), waiting], 1.1) },
-    async route(level: Level, result: 'good' | 'slow' | 'fault') {
-      const x = LANES[level], good = result !== 'fault'; busy = level
-      await send([waiting, new Vector3(x * 0.15, 0.76, 0.4), new Vector3(x * 0.85, 0.76, 0.2), new Vector3(x, 1.1, 0.4), new Vector3(x, 2.5, 1)], 1.3)
-      need.visible = false; swarm.visible = true; shade(level, good)
-      await new Promise<void>((done) => {
-        if (still()) { pose(1, good); return done() }
-        build = { t: 0, seconds: result === 'slow' ? 3.6 : 2.2, x, good, done }; wake()
-      })
-      if (!still()) await new Promise((done) => setTimeout(done, 900))
-      busy = undefined; keep(); draw(0)
+    rest,
+    begin(id: string) { screen = SCREENS[id]!.replaceAll('|', ''); stage = 'idea'; built = target = away = 0; fault = safe = false; x = eye = X(0); busy = 0; tint('#8fa3c7'); wake(); draw(0) },
+    /** Rolls to a station, and wakes it up. */
+    go(station: Station, seconds = 1.4) {
+      busy = -1; const to = X(station)
+      if (still()) { x = to; busy = station; draw(0); return Promise.resolve() }
+      return new Promise<void>((done) => { move = { from: x, to, t: 0, seconds, done: () => { busy = station; done() } }; wake() })
     },
-    /** Clears the floor for a new game. */
-    clear() { job = -1; for (const one of shipped.splice(0)) { scene.remove(one); one.dispose() } },
+    write() { stage = 'page'; glad = 0.6; wake(); draw(0) },
+    /** The agents assemble the app. `broken` leaves one fault in it. */
+    async build(broken: boolean) { stage = 'app'; built = 0; target = 1; fault = broken; wake(); await rest(2.2) },
+    async test() { tint('#8fa3c7'); wake(); await rest(0.9); tint(fault ? '#e5484d' : '#30a46c'); glad = fault ? 1 : 0.3; await rest(0.9); return !fault },
+    async repair() { await rest(0.8); fault = false; glad = 0.5; await rest(0.6) },
+    async protect() { await rest(0.8); safe = true; glad = 0.4; await rest(0.7) },
+    async launch() { await rest(0.5); if (still()) { away = 1; draw(0); return } away = 0.001; wake(); await rest(1.9) },
     dress(night: boolean) {
       light?.dispose(); light = skyLight(renderer); scene.environment = light; scene.environmentIntensity = night ? 0.6 : 0.45
-      white.color.set(night ? '#8f9cc0' : '#eef1f7'); ink.color.set(new Color(night ? '#46557c' : '#33415f'))
-      const to = sunDirection(); to.y = Math.max(0.6, to.y); to.z = Math.max(0.3, to.z); sun.position.copy(to.normalize().multiplyScalar(26)); sun.intensity = night ? 1 : 2
+      white.color.set(night ? '#a9b5d6' : '#eef1f7'); ink.color.set(night ? '#46557c' : '#33415f')
+      toSun.copy(sunDirection()); toSun.y = Math.max(0.6, toSun.y); toSun.z = Math.max(0.3, toSun.z); toSun.normalize(); sun.intensity = night ? 1 : 2
       if (!frame) draw(0)
     },
-    size(width: number, height: number) {
-      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.setSize(width, height, false)
-      camera.aspect = width / height
-      const far = Math.max(1, 1.9 / camera.aspect); camera.position.set(0, 7.4 * far, 14.6 * far); camera.lookAt(0, 1.15, 0); camera.updateProjectionMatrix()
-      if (!frame) draw(0)
-    },
+    size(width: number, height: number) { renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.setSize(width, height, false); camera.aspect = width / height; far = Math.max(1, 1.25 / camera.aspect); camera.updateProjectionMatrix(); if (!frame) draw(0) },
     run(value: boolean) { running = value; if (value) wake() },
-    destroy() { running = false; build?.done(); shipped.forEach((one) => one.dispose()); swarm.dispose(); cancelAnimationFrame(frame); scene.traverse((item) => { if (item instanceof Mesh) { item.geometry.dispose(); (item.material as Material).dispose() } }); tread.dispose(); light?.dispose(); renderer.dispose() },
+    destroy() {
+      running = false; cancelAnimationFrame(frame); move?.done(); timers.forEach((end) => end())
+      scene.traverse((item) => { const { geometry, material } = item as Mesh; if ((item as Sprite).isSprite) (item as Sprite).material.map?.dispose(); geometry?.dispose?.(); (material as Material | undefined)?.dispose?.() })
+      swarm.dispose(); tread.dispose(); light?.dispose(); renderer.dispose()
+    },
   }
 }
 export type Factory = NonNullable<ReturnType<typeof createFactory>>

@@ -14,7 +14,8 @@ It has to make a company want to work with Moncef AOUDIA in 2027. The visitor is
 3. **Three ways to work live side by side**: craft, « Savoir-faire » in French (no AI, never « by hand »), boosted (a person with AI), fusion (a software factory with people in charge). Never present full automation as the goal for everyone. The need decides. The rule is in `shared/utils/method.ts`: change it there and nowhere else.
 4. **Every claim has evidence** a reader can open. No invented figure, client, quote or event. A game or an example made up for the page says so. A word in fashion (software factory, app builder, SDD, AI-DLC, context engineering) needs a line that says where it was done, or that it was not.
 5. **It is not a CV site, but a recruiter has thirty seconds.** `RecruiterBrief` gives the essential right under the first screen, nothing to open. No activity count there (pull requests, tests, commits): say what changed for the company. The roles exist, on one page.
-6. **Never one vendor only.** Agents, clients and commands come as a list, the generic one first (`shared/utils/clients.ts`).
+6. **Modest, no dream for sale.** No count of tests, commits or pull requests, no "one person does it all", no verdict on how teams must work. Show several team shapes and what each one asks for (`TeamShapes`).
+7. **Never one vendor only.** Agents, clients and commands come as a list, the generic one first (`shared/utils/clients.ts`).
 
 ## Voice
 
@@ -30,6 +31,8 @@ It has to make a company want to work with Moncef AOUDIA in 2027. The visitor is
 - The three levels are one disc (person), a disc and a rounded square (agent), or half of each: `LevelMark.vue`, `useLevel()`.
 - Never an emoji, anywhere: `i-lucide-*` icons, or the real logo of a product. `curl -sf <svg> | node scripts/logo.mjs <name>` adds a logo, `shared/utils/logos.ts` links it to a name. The radar, the mind and the Mermaid diagrams then show it by themselves.
 - The visitor chooses material, hour, color, depth and motion (`app/utils/look.ts`). Everything new must follow: use `.pane`, `.well`, `.r-pane`, `--agent`, `--person`, and the `--ui-*` colors. No fixed color except in a 3D scene.
+- The three materials must be told apart at a glance: glass is a drop of color behind a frosted plate, soft is one surface shaped by light, matte is ink on paper with a flat shadow. A new knob, slider or button gets its version for each in `main.css`.
+- Icons have no plate of glass over them.
 - One shape everywhere, not a visitor choice: controls are capsules (`rounded-full`), panels take `--r`, what sits inside a panel takes `--r-in`. Never a square corner.
 - The portrait photo stays flat and whole: it slides as a layer, never in relief, never turned. In Fusion the line starts in the middle of the nose, and a person can move it.
 - The name is written Moncef AOUDIA, never Moncef alone. The title is `role` in `text.ts`: « Tech Lead boosté à l'IA ». Bigger titles were rejected.
@@ -37,6 +40,7 @@ It has to make a company want to work with Moncef AOUDIA in 2027. The visitor is
 - The first screen is light and generous. No dark "AI" gradient, no wall of cards, no icon on every line.
 - 3D (`createRenderer`, `skyLight`, `sunDirection` in `app/utils/stage.ts`) loads after the page, stops off screen, respects `still()`, and has an equivalent in HTML when WebGL is missing.
 - The portrait (`public/images/moncef.webp`) is the real profile photo, cut out. It is on the first screen, framed like the profile pictures: head and shoulders, the whole head, hair included. It works like a layered app icon (tile, plates of glass, person out of the tile, name in front) with a parallax. `Portrait.vue` adds the twin made of points: beside the person when boosted, one half in fusion. Never redraw the face. Rejected: a modelled 3D bust, a ring around the head, points over the face.
+- The guide (`guide-body.ts`) is the Avataaars head Moncef chose, in 3D: orange and blue glasses. Never a realistic face.
 - Motion explains something: order, cause, or what changed. `still()` is true when the motion dial is at zero or the system asks for less motion.
 
 ## Recipes
@@ -60,11 +64,15 @@ It has to make a company want to work with Moncef AOUDIA in 2027. The visitor is
 
 **A company logo.** 160 by 160 webp in `public/images/companies/`, then its name in `app/utils/companies.ts`.
 
-**A game.** `CareerGames.vue` has the systems (prices, payments, a network, orders), the factory and the road. A quiz was rejected. A game is about choices, not names of tools, and its rules work without WebGL. The four systems are concrete: green and red for profit, a payment step by step, a signed transaction with fake addresses, an order from the web to the till.
+**A game.** `CareerGames.vue` has the systems (prices, payments, a network, orders), the road and the factory, which comes last. A quiz was rejected. A game is about choices, not names of tools, and its rules work without WebGL. The four systems are concrete: green and red for profit, a payment step by step, a signed transaction with fake addresses, an order from the web to the till.
+
+**The guide.** It searches the pages (`GuidePanel.vue`). On a desktop Chrome that has a built-in model (`local-model.ts`), a person can let that model answer: it runs on their device, from passages of the site, and nothing is sent. The download starts only on their click. No model on a server without asking Moncef.
+
+**A banner or a brand asset.** `/brand/` shares them (`shared/utils/brand.ts`). `node scripts/banners.mjs <folder>` draws the banners of the social networks from `brand/banner.html`.
 
 ## Agents
 
-- MCP server: tools and prompts in `shared/utils/mcp.ts`, transport in `functions/mcp.ts`. Card at `/mcp/server-card`, catalog at `/.well-known/ai-catalog.json`. The version is in one place, `serverInfo`: raise it when a tool changes.
+- MCP server: tools and prompts in `shared/utils/mcp.ts`, transport in `worker/mcp.ts`. Card at `/mcp/server-card`, catalog at `/.well-known/ai-catalog.json`. The version is in one place, `serverInfo`: raise it when a tool changes.
 - WebMCP: `app/utils/agent-tools.ts`. The Agent view shows the same list. Keep both servers in step, with `llms.txt`, the Connect page and the counts in the tests.
 - Rules for a tool: one tool per task, a description that says what comes back and when to use it, every input described, errors that name the next step, `readOnlyHint` always set. `npm test` runs our own checker on our own tools.
 - An agent never sends a message, books or pays. `prepare_intro` opens a draft, a person sends it. The draft stays behind the `#` of the address.

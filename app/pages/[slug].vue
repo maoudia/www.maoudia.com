@@ -5,8 +5,11 @@ const { data: page } = await useAsyncData(path, () => queryCollection('content')
 if (!page.value) throw createError({ statusCode: 404, fatal: true })
 usePageSeo({ title: page.value.title, description: page.value.description, other: page.value.translation, markdown: true })
 const forAgent = /\/(agents|connect|experience|software-factory)$/.test(path)
+/** Pages made of scenes take the whole width. */
+const wide = /\/(uses|brand)$/.test(path)
+const toc = page.value.body.toc?.links?.length && !wide
 const print = () => window.print()
-const cards = /\/(projects|gists|radar|mind)$/.test(path)
+const cards = /\/(projects|gists|radar|mind|uses|brand)$/.test(path)
 </script>
 
 <template>
@@ -17,8 +20,8 @@ const cards = /\/(projects|gists|radar|mind)$/.test(path)
     </UPageHeader>
     <CareerGames v-if="path.endsWith('experience')" class="mt-10" />
     <Portrait v-if="path.endsWith('about')" class="mt-8 h-112 lg:max-w-[52rem]" />
-    <div class="grid gap-x-14" :class="page.body.toc?.links?.length ? 'lg:grid-cols-[minmax(0,1fr)_16rem]' : ''">
-      <UContentToc v-if="page.body.toc?.links?.length" :links="page.body.toc.links" :title="t.toc" highlight class="lg:order-2 print:hidden" />
+    <div class="grid gap-x-14" :class="toc ? 'lg:grid-cols-[minmax(0,1fr)_16rem]' : ''">
+      <UContentToc v-if="toc" :links="page.body.toc!.links" :title="t.toc" highlight class="lg:order-2 print:hidden" />
       <ContentRenderer :value="page" class="article min-w-0" :class="cards ? 'pt-6' : 'sheet pane r-pane mt-8 px-5 pt-2 pb-10 sm:px-10 lg:max-w-[52rem]'" />
     </div>
   </UContainer>

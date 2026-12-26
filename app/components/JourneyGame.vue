@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import type { Journey, JourneyState } from '~/utils/journey'
 
-const { t, lang } = useSite()
+const { t, lang, to } = useSite()
 const { look, night, still } = useLook()
 const { data: roles } = await useRoles()
-const d = computed(() => t.value.journey)
+const d = computed(() => pageText[lang.value].journey)
 const years = (role: RolePage) => { const [a, b] = [role.start.slice(0, 4), role.end?.slice(0, 4)]; return !b ? `${new Intl.DateTimeFormat(lang.value === 'fr' ? 'fr-FR' : 'en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${role.start}-01`))} →` : a === b ? a : `${a} – ${b}` }
 const stops = computed(() => [
   { id: 'start', title: d.value.start, years: d.value.start, world: 'start' as const, gems: [] },
   ...(roles.value ?? []).map((role) => ({ id: roleId(role.path), title: role.title, years: years(role), world: role.world, gems: role.brings.map((one) => one.name) })),
   { id: 'next', title: d.value.next, years: d.value.next, world: 'gate' as const, gems: [] },
 ])
-const state = ref<JourneyState>({ stop: 0, collected: [], helpers: false, atGate: false, done: false, progress: 0 })
+const state = ref<JourneyState>({ stop: 0, collected: [], helpers: false, atGate: false, dusk: false, done: false, progress: 0 })
 const status = ref<'idle' | 'loading' | 'on' | 'none'>('idle')
 const auto = ref(false)
 const total = ref(0)
@@ -28,7 +28,7 @@ async function start(watching: boolean) {
   const { createJourney } = await import('~/utils/journey')
   await document.fonts.ready
   if (gone) return
-  game = createJourney(canvas.value!, stops.value, (value) => { state.value = value }, still) ?? undefined
+  game = createJourney(canvas.value!, stops.value, d.value.sky, (value) => { state.value = value }, still) ?? undefined
   if (!game) { status.value = 'none'; return }
   total.value = game.total
   const size = new ResizeObserver(() => game?.size(box.value!.clientWidth, box.value!.clientHeight)); size.observe(box.value!)
@@ -74,7 +74,7 @@ onBeforeUnmount(() => { gone = true; clearTimeout(pause); cancelAnimationFrame(w
 </script>
 
 <template>
-  <section ref="box" class="game r-pane no-print" :class="status" :aria-label="d.title">
+  <section ref="box" class="game r-pane no-print" :class="[status, state.dusk && 'dusk']" :aria-label="d.title">
     <canvas ref="canvas" :tabindex="status === 'on' ? 0 : -1" :aria-label="d.help" role="application" @keydown="key($event, true)" @keyup="key($event, false)" @blur="blur"
       @pointerdown="drag($event, 'down')" @pointermove="drag($event, 'move')" @pointerup="drag($event, 'up')" @pointercancel="drag($event, 'up')" />
     <template v-if="status !== 'on'">
@@ -96,7 +96,7 @@ onBeforeUnmount(() => { gone = true; clearTimeout(pause); cancelAnimationFrame(w
           <div v-if="state.done" key="done" class="pane pane-thick r-pane w-72 p-5 sm:w-88">
             <p class="display text-2xl">{{ d.doneTitle }}</p>
             <p class="mt-2 text-sm text-toned">{{ d.doneText }}</p>
-            <UButton :to="contact" target="_blank" :label="t.contact" color="secondary" class="mt-4 text-(--ui-color-neutral-950)" trailing-icon="i-lucide-arrow-up-right" />
+            <div class="mt-4 flex flex-wrap gap-2"><UButton :to="to('hello/')" :label="t.contact" color="secondary" size="lg" class="text-(--ui-color-neutral-950)" trailing-icon="i-lucide-arrow-right" /><UButton :label="d.encore" icon="i-lucide-sparkles" color="neutral" variant="ghost" size="lg" @click="game?.again()" /></div>
           </div>
           <div v-else-if="state.atGate" key="gate" class="pane pane-thick r-pane w-72 p-5 sm:w-88">
             <p class="display text-2xl">{{ d.gateTitle }}</p>
@@ -113,7 +113,7 @@ onBeforeUnmount(() => { gone = true; clearTimeout(pause); cancelAnimationFrame(w
           <p v-else key="help" class="pane pane-thick r-pane px-4 py-2.5 text-sm text-toned"><span class="max-sm:hidden">{{ d.keys }}</span><span class="sm:hidden">{{ d.touch }}</span></p>
         </Transition>
       </div>
-      <div class="hud top-3 right-3 text-right sm:top-4 sm:right-4">
+      <div class="hud right-3 bottom-16 text-right sm:top-4 sm:right-4 sm:bottom-auto">
         <p class="pane pane-thick inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm tabular-nums"><strong class="text-highlighted">{{ state.collected.length }}</strong>/ {{ total }} {{ d.skills }}</p>
         <p v-if="state.helpers" class="pane pane-thick mt-2 ml-auto w-fit rounded-full px-3.5 py-1.5 font-agent text-sm font-medium text-primary">{{ d.helpers }}</p>
       </div>
@@ -127,6 +127,7 @@ onBeforeUnmount(() => { gone = true; clearTimeout(pause); cancelAnimationFrame(w
 
 <style scoped>
 .game { position: relative; height: min(78svh, 46rem); min-height: 30rem; overflow: hidden; isolation: isolate; background: linear-gradient(var(--sky-a), var(--ground) 75%); box-shadow: inset 0 0 0 1px var(--ui-border); }
+.game::before { content: ''; position: absolute; inset: 0; opacity: 0; background: linear-gradient(#050a1f, #16224f 70%, #4a2a4f); transition: opacity 2.2s; } .dusk::before { opacity: 1; }
 canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; outline: none; }
 .on canvas { touch-action: none; cursor: grab; }
 .on canvas:focus-visible { outline: 3px solid var(--ui-primary); outline-offset: -3px; }

@@ -5,8 +5,8 @@
   "scripts": {
     "dev": "nuxt dev",
     "build": "nuxt generate",
-    "preview": "wrangler pages dev --port 8788",
-    "typecheck": "nuxt typecheck && tsc --noEmit -p functions",
+    "preview": "wrangler dev --port 8788",
+    "typecheck": "nuxt typecheck && tsc --noEmit -p worker",
     "test": "node scripts/check.mjs && node --test scripts/*.test.mjs",
     "e2e": "playwright test",
     "knip": "knip"

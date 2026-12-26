@@ -1,6 +1,6 @@
 name: Preview
 
-# Each pull request of this repository gets its own address on Cloudflare Pages. Forks get no secrets, so no preview.
+# Each pull request of this repository gets its own address: a version of the Worker that is uploaded, not deployed. Forks get no secrets, so no preview.
 # It needs two repository secrets: CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN (README). Without them it says so and stops.
 # It never touches production: deploy.yml does, and stays off until the variable CLOUDFLARE_DEPLOY is "true".
 on:
@@ -22,8 +22,6 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-    env:
-      PROJECT: ${{ vars.CLOUDFLARE_PROJECT || 'maoudia' }}
     steps:
       - name: Look for the Cloudflare secrets
         id: secrets
@@ -31,7 +29,7 @@ jobs:
           READY: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
         run: |
           echo "ready=$READY" >> "$GITHUB_OUTPUT"
-          if [ "$READY" != true ]; then echo "::notice title=No preview::Add the repository secrets CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN (Cloudflare Pages: Edit), then run this job again."; fi
+          if [ "$READY" != true ]; then echo "::notice title=No preview::Add the repository secrets CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN (Workers Scripts: Edit), then run this job again."; fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.secrets.outputs.ready == 'true'
         with:
@@ -50,10 +48,12 @@ jobs:
           SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
-          projects=$(npx wrangler pages project list)
-          grep -qw -- "$PROJECT" <<< "$projects" || npx wrangler pages project create "$PROJECT" --production-branch main
-          npx wrangler pages deploy --project-name "$PROJECT" --branch "pr-$PR" --commit-hash "$SHA" | tee upload.log
-          echo "url=$(grep -oE 'https://[a-z0-9.-]+\.pages\.dev' upload.log | head -1)" >> "$GITHUB_OUTPUT"
+          # A version needs a Worker. The first one is created on workers.dev, away from the address of the site.
+          npx wrangler versions list >/dev/null 2>&1 || npx wrangler deploy --message "First version"
+          npx wrangler versions upload --preview-alias "pr-$PR" --message "PR $PR $SHA" | tee upload.log
+          url=$(grep -oE "https://pr-$PR-[a-z0-9.-]+\.workers\.dev" upload.log | head -1)
+          [ -n "$url" ] || { echo "::error::wrangler gave no preview address"; exit 1; }
+          echo "url=$url" >> "$GITHUB_OUTPUT"
       - name: Check the preview
         if: steps.secrets.outputs.ready == 'true'
         env:

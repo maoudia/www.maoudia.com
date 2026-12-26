@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The same request through two MCP servers: one that copies an API, one designed for the task. The visitor holds the approval.
-const { t } = useSite()
-const d = computed(() => t.value.mcp)
+const { t, lang } = useSite()
+const d = computed(() => pageText[lang.value].mcp)
 const mode = ref<'task' | 'api'>('task')
 const side = computed(() => d.value[mode.value])
 const tabs = computed(() => [{ label: d.value.task.tab, value: 'task' }, { label: d.value.api.tab, value: 'api' }])

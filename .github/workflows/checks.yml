@@ -29,8 +29,8 @@ jobs:
       - run: npm run knip
       # Every page, link, redirect, feed and share image, the size of the home page, the MCP server and the job matcher.
       - run: npm test
-      - name: The Cloudflare functions compile
-        run: npx wrangler pages functions build --outdir /tmp/functions
+      - name: The Worker compiles
+        run: npx wrangler deploy --dry-run --env production --outdir /tmp/worker
 
   browser:
     name: Browser (${{ matrix.project }})

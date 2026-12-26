@@ -3,7 +3,7 @@
 const { t, lang, to } = useSite()
 const { data } = await useRoles()
 const d = computed(() => t.value.brief)
-const jobs = computed(() => (data.value ?? []).filter((role) => role.world !== 'board').map((role) => ({ ...role, end: role.end ?? undefined })).toReversed())
+const jobs = computed(() => (data.value ?? []).filter((role) => role.world !== 'board' && role.world !== 'local').map((role) => ({ ...role, end: role.end ?? undefined })).toReversed())
 const STACK = ['java', 'kotlin', 'spring', 'rust', 'kafka', 'postgresql', 'kubernetes', 'google-cloud', 'terraform', 'mcp']
 const copied = ref(false)
 async function copy() {

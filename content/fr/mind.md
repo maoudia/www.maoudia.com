@@ -1,6 +1,6 @@
 ---
-title: "Dans ma tête"
-description: "La valeur livrée, l'humain, l'agilité, puis les outils : huit ans reliés entre eux. Écrivez un besoin et regardez quels neurones s'allument."
+title: "Carte des compétences"
+description: "La valeur livrée, l'humain, l'agilité, puis les outils : huit ans de compétences, reliées entre elles. Écrivez un besoin et voyez lesquelles y répondent."
 translation: "/mind/"
 ---
 

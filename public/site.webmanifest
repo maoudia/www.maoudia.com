@@ -1,10 +1,21 @@
 {
+  "id": "/",
   "name": "Moncef AOUDIA",
+  "short_name": "maoudia",
+  "description": "AI-Boosted Tech Lead: career, articles, projects, and tools for agents.",
   "start_url": "/",
-  "display": "browser",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#dbe7fb",
+  "background_color": "#dbe7fb",
   "icons": [
     { "src": "/images/favicons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/images/favicons/icon-512.png", "sizes": "512x512", "type": "image/png" },
     { "src": "/images/favicons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Blog", "url": "/blog/" },
+    { "name": "Journey", "url": "/experience/" },
+    { "name": "Write to me", "url": "/hello/" }
   ]
 }
