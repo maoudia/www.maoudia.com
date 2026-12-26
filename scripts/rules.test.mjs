@@ -1,0 +1,249 @@
+// The small rules, to the letter: files that other tools open, lists that people read, limits that must not move.
+import * as fc from 'fast-check'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { expect, test, vi } from 'vitest'
+import { fileIcon, readTree } from '../app/utils/file-tree.ts'
+import { ico } from '../app/utils/ico.ts'
+import { drawName, shareBill } from '../app/utils/mini.ts'
+import { paintText } from '../app/utils/paint.ts'
+import { zip } from '../app/utils/zip.ts'
+import { matchRole, monthsOf, sinceOf } from '../shared/utils/match.ts'
+import { assessNeed, method, methodMarkdown, whoDoes } from '../shared/utils/method.ts'
+import { BRAIN, buildMind, recall } from '../shared/utils/mind.ts'
+import { mindMarkdown } from '../shared/utils/mind-markdown.ts'
+import { reviewTools } from '../shared/utils/review.ts'
+import { findStars, starsMarkdown, starsText } from '../shared/utils/stars.ts'
+import worker from '../worker/index.ts'
+import { wantsMarkdown } from '../worker/markdown.ts'
+
+const role = (title, start, end, stack, brings = [], summary = '') => ({ title, company: 'A', start, end, stack, brings, summary, url: `/${title}`, lang: 'en' })
+
+test('a bill: for any amount, any number of people, nothing is lost', () => {
+  fc.assert(fc.property(fc.nat(1e7), fc.integer({ min: 1, max: 50 }), fc.constantFrom(0, 1), (total, people, option) => {
+    const { each, first, tip } = shareBill(total, people, option)
+    expect(first + each * (people - 1)).toBe(total + tip)
+    if (option) { expect(each % 100).toBe(0); expect(each).toBe(first); expect(tip).toBeLessThan(people * 100) } else { expect(tip).toBe(0); expect(first - each).toBeLessThan(people) }
+  }))
+  expect(shareBill(5000, 3, 0)).toEqual({ each: 1666, first: 1668, tip: 0 }); expect(shareBill(5000, 3, 1)).toEqual({ each: 1700, first: 1700, tip: 100 })
+})
+
+test('a draw: everybody can be picked, and the last one only with the first rule', () => {
+  expect([0, 0.34, 0.67].map((dice) => drawName(['a', 'b', 'c'], 'b', 0, dice))).toEqual(['a', 'b', 'c'])
+  expect([0, 0.34, 0.67].map((dice) => drawName(['a', 'b', 'c'], 'b', 1, dice))).toEqual(['a', 'a', 'c'])
+  expect(drawName(['a', 'b'], 'a', 1, 0)).toBe('b')
+})
+
+test('a tree: folders, notes, and what is not a tree', () => {
+  const file = (name) => ({ name, folder: false, children: [] })
+  expect(readTree('app/\n├── a.ts\n└── lib/\n    ├── b.ts\n    └── empty/')).toEqual([{ name: 'app', folder: true, children: [file('a.ts'), { name: 'lib', folder: true, children: [file('b.ts'), { name: 'empty', folder: true, children: [] }] }] }])
+  expect(readTree('.\n\n├── a\n└── b')).toEqual([file('a'), file('b')])
+  expect(readTree('one/\n├── a\ntwo/\n└── b').map((one) => one.name)).toEqual(['one', 'two'])
+  // A folder that holds only a folder is read with it, a folder that holds only a file is not.
+  expect(readTree('x/\n└── y/\n    └── z/\n        └── f')).toEqual([{ name: 'x/y/z', folder: true, children: [file('f')] }])
+  expect(readTree('a\n├── b')).toBeUndefined(); expect(readTree('a\n\n\n├── b')).toBeUndefined(); expect(readTree('a\nb\nc')).toBeUndefined()
+  // `tree /f` writes the files of a folder without a branch.
+  expect(readTree('C:.\n├───src\n│       a.txt\n│       b.txt\n└───out\n        c.txt')).toEqual([{ name: 'C:.', folder: true, children: [{ name: 'src', folder: true, children: [file('a.txt'), file('b.txt')] }, { name: 'out', folder: true, children: [file('c.txt')] }] }])
+  // A line of the drawing without a name is only a space.
+  expect(readTree('a/\n│\n├── b\n│   \n└── c')).toEqual([{ name: 'a', folder: true, children: [file('b'), file('c')] }])
+})
+
+test('a file has its logo, or a plain drawing', () => {
+  const logos = { 'A.java': 'java', 'b.kts': 'kotlin', 'b.kt': 'kotlin', 'c.rs': 'rust', 'Cargo.toml': 'rust', 'd.tsx': 'typescript', 'd.ts': 'typescript', 'e.py': 'python', 'f.vue': 'vue', 'g.tf': 'terraform', 'h.proto': 'protobuf', 'i.adoc': 'asciidoctor', 'pom.xml': 'maven', 'docker-compose.yml': 'docker', 'compose.yaml': 'docker', 'Dockerfile': 'docker', '.gitignore': 'git' }
+  for (const [name, logo] of Object.entries(logos)) expect(fileIcon(name), name).toEqual({ logo: `/images/logos/${logo}.svg` })
+  for (const name of ['a.json', 'a.ndjson']) expect(fileIcon(name)).toEqual({ icon: 'i-lucide-file-braces' })
+  for (const name of ['a.yml', 'a.yaml', 'a.toml', 'a.properties', 'a.conf']) expect(fileIcon(name)).toEqual({ icon: 'i-lucide-file-cog' })
+  for (const name of ['a.txt', 'my-pom.xml', 'pom.xml.bak', 'a.java.bak', 'a.json.bak', 'a.yml.bak', 'ajson', 'x.git', 'my-cargo.x', 'a.adoc2', 'a.tfx']) expect(fileIcon(name), name).toEqual({ icon: 'i-lucide-file-text' })
+})
+
+test('colours: any text comes back whole, and marks stay in their place', () => {
+  fc.assert(fc.property(fc.string({ unit: fc.constantFrom('"', '`', '*', '#', ' ', '\n', '-', ':', '{', 'a', '1', '.', '\\', 'é') }), fc.constantFrom('json', 'shell', 'markdown', undefined), (text, language) => {
+    const pieces = paintText(text, language); expect(pieces.map((one) => one.text).join('')).toBe(text); expect(pieces.every((one) => one.text)).toBe(true)
+  }))
+  const marks = (text, language) => paintText(text, language).filter((one) => one.paint).map(({ text, paint }) => `${paint}:${text}`)
+  expect(marks('{"a\\"b" : "c\\"d", "n": -1.5, "t": true, "z": null1}')).toEqual(['soft:{', 'name:"a\\"b"', 'soft::', 'string:"c\\"d"', 'soft:,', 'name:"n"', 'soft::', 'number:-1.5', 'soft:,', 'name:"t"', 'soft::', 'key:true', 'soft:,', 'name:"z"', 'soft::', 'soft:}'])
+  expect(marks('  [1]')).toEqual(['soft:[', 'number:1', 'soft:]'])
+  expect(marks("code -v --add-mcp '{}' \"x\" https://a.b/c d")).toEqual(['key:code', 'name:-v', 'name:--add-mcp', "string:'{}'", 'string:"x"', 'string:https://a.b/c'])
+  expect(marks('a-b --c\nd', 'shell')).toEqual(['key:a-b', 'name:--c', 'key:d'])
+  expect(marks('###### T [x]\n####### no\nurl: 1\nkey:x\n---\n---x\n```ts\n> q\n * a\n12. b\na - b\n**bold** *no*\n`c`', 'markdown')).toEqual(['key:###### T ', 'name:url:', 'soft:---', 'soft:```ts', 'soft:> ', 'soft: * ', 'soft:12. ', 'name:**bold**', 'string:`c`'])
+})
+
+test('a ZIP that a real tool opens, with names in any language', async () => {
+  const files = [{ name: 'dossier/été.txt', bytes: new TextEncoder().encode('bonjour') }, { name: 'b.bin', bytes: new Uint8Array(70_000).fill(7) }, { name: 'empty', bytes: new Uint8Array() }]
+  const blob = zip(files), at = join(mkdtempSync(join(tmpdir(), 'zip-')), 'a.zip'); expect(blob.type).toBe('application/zip'); writeFileSync(at, new Uint8Array(await blob.arrayBuffer()))
+  const seen = JSON.parse(execFileSync('python3', ['-I', '-c', 'import json,sys,zipfile\nz=zipfile.ZipFile(sys.argv[1])\nassert z.testzip() is None\nprint(json.dumps([[i.filename,i.file_size,i.compress_size,i.CRC,list(i.date_time),i.flag_bits,i.create_version,i.extract_version] for i in z.infolist()]))', at], { encoding: 'utf8' }))
+  expect(seen.map((one) => one.slice(0, 3))).toEqual(files.map(({ name, bytes }) => [name, bytes.length, bytes.length])); for (const one of seen) expect(one.slice(4)).toEqual([[1980, 1, 1, 0, 0, 0], 0x800, 20, 20])
+  // The end of the file tells where the list is, and how long.
+  const bytes = new DataView(await blob.arrayBuffer()), end = bytes.byteLength - 22, [size, start] = [bytes.getUint32(end + 12, true), bytes.getUint32(end + 16, true)]
+  expect([bytes.getUint32(end, true), bytes.getUint16(end + 8, true), bytes.getUint16(end + 10, true), start + size]).toEqual([0x06054b50, 3, 3, end]); expect(bytes.getUint32(start, true)).toBe(0x02014b50)
+})
+
+test('a favicon, byte by byte', () => {
+  expect([...ico([{ size: 16, bytes: new Uint8Array([9, 8]) }, { size: 256, bytes: new Uint8Array([7]) }])]).toEqual([0, 0, 1, 0, 2, 0, 16, 16, 0, 0, 1, 0, 32, 0, 2, 0, 0, 0, 38, 0, 0, 0, 0, 0, 0, 0, 1, 0, 32, 0, 1, 0, 0, 0, 40, 0, 0, 0, 9, 8, 7])
+})
+
+test('the matcher: years, months, order and other ways to write a name', () => {
+  const roles = [role('Dev', '2019-11', '2020-02', ['Java', 'Kafka']), role('Lead', '2021-01', undefined, ['Java', 'Vue.js', 'NestJS', 'Micro-frontends', 'ADR', 'C4 model'])]
+  expect(monthsOf(roles, '2021-03')).toBe(7); expect(monthsOf([], '2021-03')).toBe(0)
+  const { found } = matchRole('Kafka, Java, Vue', roles, '2021-03')
+  expect(found).toEqual([{ skill: 'Java', months: 7, since: 2019, roles: ['Dev, A', 'Lead, A'], url: '/Lead' }, { skill: 'Kafka', months: 4, since: 2019, roles: ['Dev, A'], url: '/Dev' }, { skill: 'Vue.js', months: 3, since: 2021, roles: ['Lead, A'], url: '/Lead' }])
+  expect(sinceOf('Kafka', [{ start: '2025-01' }])).toBe(2023); expect(sinceOf('Java', [{ start: '2025-01' }, { start: '2020-01' }])).toBe(2020)
+  const names = (job) => matchRole(job, roles).found.map((one) => one.skill)
+  for (const [job, name] of [['microfrontend', 'Micro-frontends'], ['micro front-ends', 'Micro-frontends'], ['Nest.js', 'NestJS'], ['C4', 'C4 model'], ['architecture decision records', 'ADR'], ['VUEJS', 'Vue.js']]) expect(names(job), job).toEqual([name])
+  for (const job of ['nest', 'the best nest of all', 'adrift', 'xjava', 'java+', 'a.java']) expect(names(job), job).toEqual([])
+  expect(matchRole('SCRUM, k8s, clean architecture', roles).listed).toEqual([{ skill: 'Hexagonal architecture', url: '/experience/' }, { skill: 'Agile and Scrum', url: '/software-factory/' }])
+  expect(matchRole('react, reactive, reactor, Next.js', roles).missing).toEqual(['Next.js', 'React'])
+})
+
+test('sixteen needs, one way of working each, and a reason', () => {
+  const answers = []; for (const clear of [true, false]) for (const checkable of [true, false]) for (const often of [true, false]) for (const costly of [true, false]) { const { level, reason } = assessNeed({ clear, checkable, often, costly }); answers.push(`${level} ${reason}`) }
+  expect(answers).toEqual(['boosted costly', 'fusion ready', 'boosted costly', 'boosted once', ...Array(4).fill('hand noCheck'), 'hand risky', 'boosted unclear', 'hand risky', 'boosted unclear', ...Array(4).fill('hand noCheck')])
+  for (const lang of ['en', 'fr']) { const said = methodMarkdown(lang).split('\n\n'); expect(said).toHaveLength(6); expect(said[1].split('\n')).toHaveLength(method[lang].steps.length); expect(said[1].split('\n')[0]).toBe(`- ${method[lang].steps[0]}: ${method[lang].who.person}`) }
+  expect(new Set(whoDoes('hand'))).toEqual(new Set(['person'])); expect(whoDoes('fusion')).toContain('agent')
+})
+
+const mindRoles = [role('Dev', '2020-01', '2020-12', ['Java', 'Kafka', 'Docker'], [{ name: 'Payments', lobe: 'value', proof: 'Seen in production.' }], 'Payments for shops'), role('Lead', '2021-01', '2021-12', ['Kafka', 'MCP'], [{ name: 'Mentoring', lobe: 'people', proof: 'Reviews every week.' }], 'Guides a crew')]
+test('the mind: who is linked to whom, and always the same drawing', () => {
+  const { neurons, synapses } = buildMind(mindRoles)
+  expect(neurons.map(({ name, kind, lobe, roles }) => [name, kind, lobe, roles.join()])).toEqual([['Dev', 'role', 'people', '0'], ['Lead', 'role', 'people', '1'], ['Java', 'skill', 'code', '0'], ['Kafka', 'skill', 'data', '0,1'], ['Docker', 'skill', 'platform', '0'], ['Payments', 'strength', 'value', '0'], ['MCP', 'skill', 'agents', '1'], ['Mentoring', 'strength', 'people', '1']])
+  expect(synapses).toEqual([[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [1, 3], [1, 6], [1, 7]])
+  expect(neurons.map(({ at }) => at.map((value) => value.toFixed(3)).join(' '))).toMatchInlineSnapshot(`
+    [
+      "-0.850 0.080 0.250",
+      "0.850 0.215 -0.126",
+      "-0.714 -0.193 -0.159",
+      "0.477 0.343 -0.176",
+      "0.633 -0.146 0.151",
+      "-1.125 0.308 0.077",
+      "0.145 -0.208 0.273",
+      "-0.198 0.542 -0.024",
+    ]
+  `)
+  expect(buildMind(mindRoles)).toEqual({ neurons, synapses }); expect(buildMind([mindRoles[0]]).neurons[0].at[0]).toBe(-0.85)
+})
+test('the mind of a long career stays in its brain, and its neurons apart', () => {
+  const { neurons } = buildMind([role('Dev', '2020-01', '2020-12', Array.from({ length: 40 }, (_, i) => `Tool ${i}`)), role('Lead', '2021-01', '2021-12', [])]), small = neurons.slice(2)
+  for (const { at } of small) expect(Math.hypot(...at.map((value, axis) => value / BRAIN[axis]))).toBeLessThan(0.8601)
+  expect(small.slice(0, 6).map(({ at }) => at.map((value) => value.toFixed(3)).join(' '))).toMatchInlineSnapshot(`
+    [
+      "0.761 0.515 0.180",
+      "0.423 0.450 0.359",
+      "0.534 0.478 -0.149",
+      "0.940 0.284 0.398",
+      "0.184 0.381 0.043",
+      "1.150 0.294 0.029",
+    ]
+  `)
+})
+test('the mind recalls by the meaning words, and writes itself for agents', () => {
+  expect(recall('payment', mindRoles)).toEqual({ found: [], missing: [], strengths: ['Payments'], roles: ['Dev, A'] })
+  expect(recall('REVIEWS', mindRoles).strengths).toEqual(['Mentoring']); expect(recall('your team with this for all, pay', mindRoles)).toMatchObject({ strengths: [], roles: [] })
+  expect(recall('withdraw seen', mindRoles).strengths).toEqual(['Payments'])
+  const said = mindMarkdown(mindRoles, 'en')
+  expect(said).toMatch(/- \*\*Kafka\*\* \(.*2020.*\): Dev, A; Lead, A\n/); expect(said).toContain('- **Payments**: Dev, A. Seen in production.\n'); expect(said.match(/^## /gm)).toHaveLength(7); expect(said).not.toContain('**Dev**')
+})
+
+test('the checker of tools: each limit, and the order of what it says', () => {
+  const good = { name: 'find_order', description: 'Find an order by its number, with its delivery and payment.', annotations: { readOnlyHint: true } }, review = (...tools) => reviewTools(JSON.stringify(tools)).findings
+  for (const bad of ['[]', '[null]', '[{"name": 1}]', '[{"name":"a"}, {}]', 'null', '{"tools": []}', '3']) expect(reviewTools(bad), bad).toBeUndefined()
+  expect(reviewTools(JSON.stringify({ result: { tools: [good] } }))).toEqual(reviewTools(JSON.stringify({ tools: [good] }))); expect(reviewTools(JSON.stringify([good]))).toEqual({ count: 1, tokens: Math.round(JSON.stringify([good]).length / 4), findings: [] })
+  const many = (count) => Array.from({ length: count }, (_, i) => ({ ...good, name: `a${i}_b${i}x` })); expect(review(...many(20))).toEqual([]); expect(review(...many(21))).toEqual([{ rule: 'many', fix: false, detail: '21' }])
+  expect(review({ ...good, description: 'x'.repeat(39) })).toEqual([{ rule: 'shortDescription', fix: false, tool: 'find_order' }]); expect(review({ ...good, description: 'x'.repeat(40) })).toEqual([])
+  expect(review({ name: 'a_b' })).toEqual([{ rule: 'noDescription', fix: true, tool: 'a_b' }, { rule: 'noHint', fix: false, tool: 'a_b' }]); expect(review({ ...good, description: '   ' })[0].rule).toBe('noDescription')
+  expect(review(good, good)).toEqual([{ rule: 'twice', fix: true, tool: 'find_order' }])
+  const inputs = { properties: { a: {}, b: null, c: { type: 'object', description: 'x' }, d: { type: 'object', description: 'x', properties: {} }, e: { type: 'object', description: 'x' } } }
+  expect(review({ ...good, inputSchema: inputs })).toEqual([{ rule: 'openInput', fix: true, tool: 'find_order', detail: 'c, e' }, { rule: 'inputs', fix: false, tool: 'find_order', detail: 'a, b' }])
+  for (const name of ['delete_order', 'orderDelete', 'user.create', 'send-mail', 'my pay', 'set', 'v2Update']) expect(review({ ...good, name }).map((one) => one.rule), name).toEqual(['wrongHint'])
+  for (const name of ['settings', 'address', 'get_updates', 'reset']) expect(review({ ...good, name }), name).toEqual([])
+  expect(review({ ...good, name: 'delete_order', annotations: { readOnlyHint: false } })).toEqual([])
+  expect(review(good, { ...good, name: 'list_orders' })).toEqual([]); expect(review(good, { ...good, name: 'listOrders' }, { ...good, name: 'readOrder' })).toEqual([{ rule: 'mirror', fix: false, detail: 'find_order, listOrders, readOrder' }])
+})
+
+const small = { date: '2026-01-01', from: 'https://github.com/x', subjects: ['data-messaging', 'agent-mcp', 'data-sql'], languages: ['Java', 'Rust'], list: [['a/last-kafka', 'A broker', 0, 5000, 202601, 0, 0, 'stream'], ['b/kafka', 'Élan', 1, 999, 202512, 0, 0, ''], ['c/mcp', 'Server', 1, 1000, 202501, 1, 0, ''], ['d/old-kafka', '', 0, 10, 202001, 0, 1, ''], ['e/e', '', 0, 7, 202002, 0, 0, ''], ['f/f', '', 0, 8, 202002, 0, 0, '']] }
+test('the stars: each filter alone, then together, and the order', () => {
+  const find = (filter) => findStars(small, filter)
+  expect(find({})).toEqual([0, 1, 2, 3, 4, 5]); expect(find({ theme: 'data' })).toEqual([0, 1, 3, 4, 5]); expect(find({ subject: 'agent-mcp' })).toEqual([2]); expect(find({ language: 0 })).toEqual([0, 3, 4, 5]); expect(find({ year: 2020 })).toEqual([3, 4, 5]); expect(find({ year: 2025, language: 1, theme: 'agents', words: 'mcp' })).toEqual(find({ words: 'mcp' }))
+  expect(find({ order: 'gems' })).toEqual([1, 4, 5]); expect(find({ order: 'top' })).toEqual([0, 2, 1, 3, 5, 4]); expect(find({ order: 'top', words: 'kafka', theme: 'data', language: 0 })).toEqual([0, 3, 5, 4])
+  expect(find({ words: ' KAFKA ' })[0]).toBe(1); expect(find({ words: 'elan' })).toEqual([1]); expect(find({ words: 'stream broker java' })).toEqual([0]); expect(find({ words: 'broker rust' })).toEqual([])
+})
+test('the stars, written for agents', () => {
+  const said = starsMarkdown(small, 'en')
+  expect(said).toContain('(5): [a/last-kafka](https://github.com/a/last-kafka), [b/kafka](https://github.com/b/kafka), [d/old-kafka](https://github.com/d/old-kafka), [f/f](https://github.com/f/f)\n'.trimEnd()); expect(said).not.toContain('e/e'); expect(said).not.toContain('(0)')
+  expect(said.startsWith('Full list: https://www.maoudia.com/stars.json (2026-01-01), from https://github.com/x.')).toBe(true); expect(starsMarkdown(small, 'fr')).toMatch(/^Liste complète/)
+  expect([0, 1, 2, 1200].map(starsText.en.found)).toEqual(['0 projects', '1 project', '2 projects', '1,200 projects']); expect([0, 1, 2].map(starsText.fr.found)).toEqual(['0 projet', '1 projet', '2 projets'])
+  expect(starsText.en.stars('5')).toBe('5 stars on GitHub'); expect(starsText.fr.stars('5')).toBe('5 étoiles sur GitHub')
+})
+
+test('the Worker: which answer for which request', async () => {
+  const seen = [], ASSETS = { fetch: async (input) => { const url = String(input.url ?? input); seen.push(url); return new Response(url.endsWith('.md') ? '# Page' : 'page', { headers: { vary: 'Origin' } }) } }
+  const ask = (path, { host = 'www.maoudia.com', ...options } = {}) => worker.fetch(new Request(`https://${host}${path}`, options), { ASSETS }), accept = 'text/markdown'
+  const text = await ask('/blog/', { headers: { accept } }); expect(await text.text()).toBe('# Page'); expect(Object.fromEntries(text.headers)).toEqual({ 'content-type': 'text/markdown; charset=utf-8', 'vary': 'Accept', 'cache-control': 'public, max-age=0, must-revalidate', 'x-content-type-options': 'nosniff' })
+  const head = await ask('/blog/', { method: 'HEAD', headers: { accept } }); expect(head.headers.get('content-type')).toMatch(/markdown/); expect(head.body).toBeNull()
+  // A file, or a request that writes, is never turned into Markdown.
+  for (const [path, options] of [['/a.png', { headers: { accept } }], ['/blog/', { method: 'POST', headers: { accept } }], ['/blog/', { headers: { accept: 'text/html' } }]]) expect(await (await ask(path, options)).text(), path).toBe('page')
+  expect((await ask('/blog/')).headers.get('vary')).toBe('Origin, Accept'); expect((await ask('/a.png')).headers.get('vary')).toBe('Origin')
+  // Only a preview hides from search engines.
+  expect((await ask('/blog/')).headers.get('x-robots-tag')).toBeNull(); expect((await ask('/blog/', { host: 'pr-8.x.workers.dev' })).headers.get('x-robots-tag')).toBe('noindex'); expect((await ask('/', { host: 'workers.dev.example' })).headers.get('x-robots-tag')).toBeNull()
+  expect((await ask('/mcp/server-card')).headers.get('content-type')).toMatch(/server-card/)
+})
+test('what a browser and an agent accept', () => {
+  for (const yes of ['text/markdown, text/html', 'TEXT/MARKDOWN', 'text/html;q=0.8,text/markdown; q=0.8', 'text/html; charset=utf-8; q=0.1, text/markdown;q=0.2']) expect(wantsMarkdown(yes), yes).toBe(true)
+  for (const no of ['', '*/*', 'text/markdownx', 'x-text/markdown', 'text/markdown;q=0.0', 'text/markdown;q=0.4, text/html;q=0.5']) expect(wantsMarkdown(no), no).toBe(false)
+})
+test('the MCP server: what it refuses, and how', async () => {
+  const VERSION = 'io.modelcontextprotocol/protocolVersion', failing = { ASSETS: { fetch: async () => { throw new Error('down') } } }, send = (options, env = failing) => worker.fetch(new Request('https://www.maoudia.com/mcp', options), env), post = (body, headers = {}, env) => send({ method: 'POST', headers, body: JSON.stringify(body) }, env)
+  const hello = await send({ method: 'OPTIONS' }); expect(hello.status).toBe(204); expect(hello.headers.get('access-control-allow-origin')).toBe('*'); expect(hello.headers.get('access-control-allow-methods')).toBe('POST, OPTIONS')
+  const get = await send({}); expect(get.headers.get('allow')).toBe('POST, OPTIONS'); expect(get.headers.get('access-control-allow-origin')).toBe('*')
+  const error = async (response) => { const { jsonrpc, id, error: { code, message } } = await response.json(); expect(jsonrpc).toBe('2.0'); return [response.status, id, code, message] }
+  const list = { jsonrpc: '2.0', id: 1, method: 'tools/list' }, meta = { _meta: { [VERSION]: '2026-07-28' } }, headers = { 'MCP-Protocol-Version': '2026-07-28', 'Mcp-Method': 'tools/list' }
+  // Exactly the limit is still read.
+  expect((await send({ method: 'POST', body: JSON.stringify(list).padEnd(100_000) })).status).toBe(200)
+  expect(await error(await post({ ...list, params: meta }))).toEqual([400, 1, -32020, "Header mismatch: MCP-Protocol-Version is 'null' and the body says '2026-07-28'"])
+  // The header alone is not enough either.
+  expect((await error(await post(list, headers)))[2]).toBe(-32020); expect((await post(list, { 'MCP-Protocol-Version': '2025-06-18' })).status).toBe(200)
+  expect((await post({ ...list, params: meta }, headers)).status).toBe(200)
+  // An older client gets its errors with a status of 200, a newer one with 404 for an unknown method.
+  expect((await post({ ...list, method: 'nothing' })).status).toBe(200); expect((await post({ ...list, method: 'nothing', params: meta }, { ...headers, 'Mcp-Method': 'nothing' })).status).toBe(404); expect((await post({ ...list, method: 'prompts/get', params: { name: 'no', ...meta } }, { ...headers, 'Mcp-Method': 'prompts/get', 'Mcp-Name': 'no' })).status).toBe(200)
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+  expect(await error(await post({ ...list, method: 'tools/call', params: { name: 'search_site', arguments: { query: 'java' } } }))).toEqual([500, 1, -32603, 'The server failed. Try again.']); expect(log).toHaveBeenCalledOnce(); log.mockRestore()
+})
+
+// The edges that the mutation tests (npm run mutation) found without a test.
+test('a tree with spaces at the end of its lines, and a drawn root', () => {
+  const file = (name) => ({ name, folder: false, children: [] })
+  expect(readTree('a/  \n  \n├── b/c.txt  \n└── d/  ')).toEqual([{ name: 'a', folder: true, children: [file('b/c.txt'), { name: 'd', folder: true, children: [] }] }])
+  expect(readTree('├── a\n├── .\n└── b')).toEqual([file('a'), { name: '.', folder: true, children: [] }, file('b')])
+  expect(readTree('.\n├── a\nb')).toHaveLength(2)
+  expect(readTree('r\n├── a\n│     x\n│     y\n    z')).toEqual([{ name: 'r', folder: true, children: [{ name: 'a', folder: true, children: [file('x'), file('y')] }, file('z')] }])
+})
+test('the matcher sorts by the first year, then by the time spent', () => {
+  const roles = [role('Now', '2024-01', '2024-02', ['MCP', 'Python']), role('Then', '2020-01', '2020-06', ['Rust', 'Java']), role('More', '2020-01', '2021-06', ['Java', 'Angular'])]
+  expect(matchRole('MCP, Python, Rust, Java, Angular', roles, '2025-01').found.map((one) => [one.skill, one.since, one.months])).toEqual([['Java', 2020, 18], ['Angular', 2020, 18], ['Rust', 2020, 6], ['MCP', 2024, 2], ['Python', 2024, 2]])
+  vi.useFakeTimers({ now: new Date('2024-05-31T10:00:00Z') }); expect(monthsOf([{ start: '2024-01' }])).toBe(5); vi.useRealTimers()
+})
+test('a strength and a technology of the same name are two neurons', () => {
+  const roles = [role('Dev', '2020-01', '2020-12', ['Security'], [{ name: 'Security', lobe: 'value', proof: 'x' }]), role('Mid', '2021-01', '2021-12', []), role('Lead', '2022-01', '2022-12', ['Security'])]
+  const { neurons } = buildMind(roles); expect(neurons.slice(3).map(({ kind, roles }) => [kind, roles])).toEqual([['skill', [0, 2]], ['strength', [0]]]); expect(neurons.slice(0, 3).map(({ at }) => at[0])).toEqual([-0.85, 0, 0.85])
+  expect(neurons.every(({ at }) => at.length === 3)).toBe(true)
+  // Six letters are the root of a word: "deployments" recalls "deploys". A plural is the same word.
+  const recalled = (need) => recall(need, [role('Dev', '2020-01', '2020-12', [], [{ name: 'Deploy often', lobe: 'agile', proof: 'Crisis calls.' }])]).strengths
+  for (const need of ['deployments', 'DEPLOY', 'crisi', 'call']) expect(recalled(need), need).toEqual(['Deploy often'])
+  for (const need of ['', 'a b', 'with this need']) expect(recalled(need), need).toEqual([]); expect(recall('team', [role('Team lead', '2020-01', '2020-12', [])]).roles).toEqual([])
+})
+test('the checker: names with one word, an s in the middle, and the serious ones first', () => {
+  const good = { description: 'Find an order by its number, with its delivery and payment.', annotations: { readOnlyHint: true } }, review = (...tools) => reviewTools(JSON.stringify(tools)).findings
+  expect(review(...['get_user_list', 'find_order_list', 'read_x_list'].map((name) => ({ ...good, name })))).toEqual([])
+  expect(review(...['get_sale', 'find_ale', 'read_sales'].map((name) => ({ ...good, name })))).toEqual([])
+  expect(review({ name: 'a_b', annotations: good.annotations, description: 'short' }, { ...good, name: 'pay' }).map((one) => [one.rule, one.fix])).toEqual([['wrongHint', true], ['shortDescription', false]])
+})
+test('the stars: spaces around the words, the place of a name, and each theme alone', () => {
+  expect(findStars(small, { words: '  mcp   server ' })).toEqual([2]); expect(findStars({ ...small, list: [['a/x-kafka', '', 0, 1, 202601, 0, 0, ''], ['b/kafka-x', '', 0, 1, 202601, 0, 0, ''], ['c/y', 'kafka', 0, 1, 202601, 0, 0, ''], ['d/kafka-y', '', 0, 1, 202601, 0, 0, '']] }, { words: 'kafka' })).toEqual([1, 3, 0, 2])
+  const said = starsMarkdown(small, 'en'), parts = said.split('\n\n**'); expect(said.match(/^- /gm)).toHaveLength(2)
+  expect(parts.find((one) => one.includes('c/mcp'))).toMatch(/\(1\): \[c\/mcp\]\(https:\/\/github\.com\/c\/mcp\)$/); expect(parts.find((one) => one.includes('kafka'))).not.toContain('c/mcp')
+})
+test('a call without parameters is refused, not a failure', async () => {
+  const answer = await worker.fetch(new Request('https://www.maoudia.com/mcp', { method: 'POST', headers: { 'MCP-Protocol-Version': '2026-07-28' }, body: '{"jsonrpc":"2.0","id":1,"method":"tools/call"}' }), {}); expect(answer.status).toBe(400)
+  expect(wantsMarkdown('text/html;q=0.1 , text/markdown ;q=0.5')).toBe(true); expect(wantsMarkdown('text/html ;q=0.9, text/markdown;q=0.5')).toBe(false)
+})

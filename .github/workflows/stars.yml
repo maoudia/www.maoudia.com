@@ -1,0 +1,42 @@
+name: Stars
+
+# Once a week, the list behind /stars/ is read again from GitHub. A change opens a pull request: nothing reaches the site alone.
+# "Allow GitHub Actions to create pull requests" has to be on in the settings of the repository.
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stars:
+    name: Read the stars
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: node scripts/stars.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: npx vitest run scripts/stars.test.mjs
+      - name: Open the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Lines that only move with the count of stars are worth a refresh too, the date alone is not.
+          if [ "$(git diff --numstat public/stars.json | cut -f1)" -le 1 ]; then echo "Nothing new"; exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -C chore/stars
+          git commit -am 'chore: refresh the list of stars'
+          git push --force "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" chore/stars
+          gh pr view chore/stars --json state --jq .state 2>/dev/null | grep -q OPEN || gh pr create --head chore/stars --title 'chore: refresh the list of stars' --body 'The weekly reading of the GitHub stars behind /stars/.'

@@ -1,0 +1,4 @@
+{
+  "compilerOptions": { "target": "ESNext", "module": "ESNext", "moduleResolution": "Bundler", "lib": ["ESNext", "WebWorker"], "strict": true, "noEmit": true, "allowImportingTsExtensions": true, "types": [] },
+  "include": ["**/*.ts"]
+}
