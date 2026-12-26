@@ -1,62 +1,82 @@
-name: Build && deploy to Github Pages
+name: Deploy
 
+# 1. Gate: Checks succeeded for this commit, and it is still the newest one of main.
+# 2. Deploy the Worker with wrangler.jsonc: pages, functions, logs and the address of the site.
+# 3. Smoke test the live site. If it fails, the previous version comes back and the run stays red.
+# 4. Send the pages to the Algolia index of the site. Its name, records and secrets are the ones of the former site.
+# Off until the variable CLOUDFLARE_DEPLOY is "true" and both Cloudflare secrets exist (README).
 on:
-  push:
-    branches:
-      - main
+  # Builds the commit of a successful run on main, never the code of a pull request.
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows: [Checks]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
 
 jobs:
   deploy:
-    environment: production
+    name: Deploy to Cloudflare Workers
+    if: vars.CLOUDFLARE_DEPLOY == 'true' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request'))
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://www.maoudia.com
+    permissions:
+      contents: read
+      actions: read
     env:
-      NODE_ENV: ${{ vars.NODE_ENV}} 
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
-      - uses: actions/checkout@v2
-        with:
-          submodules: true # Fetch Hugo themes (true OR recursive)
-          fetch-depth: 0    # Fetch all history for .GitInfo and .Lastmod
-
-      - name: Setup Hugo
-        uses: peaceiris/actions-hugo@v3
-        with:
-          hugo-version: ${{ vars.HUGO_VERSION }}
-          extended: true
+      - name: Gate
+        id: gate
         env:
-          HUGO_GOOGLEANALYTICS: ${{ secrets.HUGO_GOOGLE}} 
-          HUGOxPARAMSxALGOLIA_APPID: ${{ secrets.HUGOXPARAMSXALGOLIA_APPID }} 
-          HUGOxPARAMSxALGOLIA_APIKEY: ${{ secrets.HUGOXPARAMSXALGOLIA_APIKEY }}
-          HUGOxPARAMSxALGOLIA_INDEXNAME: ${{ secrets.HUGOXPARAMSXALGOLIA_INDEXNAME }}
-
-      - name: Setup Ruby
-        uses: ruby/setup-ruby@v1
-        with:
-         ruby-version: ${{ vars.RUBY_VERSION }} 
-      - run: gem install asciidoctor asciidoctor-html5s asciidoctor-rouge asciidoctor-diagram
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v2
-        with:
-          node-version: ${{ vars.NODE_VERSION }}
-      - run: npm install
-
-      - name: Run Hugo
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
-          hugo ${{ vars.HUGO_ARGS }}
-          cd scripts/
-          ./sw.sh
-      
-      - name: Upload Hugo Algolia Index
-        uses: aoudiamoncef/hugo-algolia-uploader@main
+          set -euo pipefail
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [ "$SHA" != "$head" ]; then echo "::notice::A newer commit of main will deploy instead"; exit 0; fi
+          green=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/checks.yml/runs?head_sha=$SHA&branch=main&per_page=20" --jq '[.workflow_runs[] | select(.conclusion == "success")] | length')
+          if [ "$green" = 0 ]; then echo "::error::Checks did not succeed for $SHA"; exit 1; fi
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.gate.outputs.sha
+        with:
+          ref: ${{ steps.gate.outputs.sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        if: steps.gate.outputs.sha
+        with:
+          build: true
+      - name: Deploy
+        id: deploy
+        if: steps.gate.outputs.sha
+        env:
+          SHA: ${{ steps.gate.outputs.sha }}
+        run: npx wrangler deploy --env production --message "$SHA"
+      - name: Smoke test
+        id: smoke
+        if: steps.gate.outputs.sha
+        run: node scripts/smoke.mjs https://www.maoudia.com
+      - name: Roll back
+        if: failure() && steps.deploy.outcome == 'success' && steps.smoke.outcome == 'failure'
+        run: npx wrangler rollback --env production --message "The smoke test failed" --yes
+      - name: Update the search
+        if: steps.gate.outputs.sha
+        uses: aoudiamoncef/hugo-algolia-uploader@1919d935f6c43f6b27f99d5c402899c2dabd7973 # main
         with:
           app_id: ${{ secrets.HUGOXPARAMSXALGOLIA_APPID }}
           admin_key: ${{ secrets.HUGO_ALGOLIA_ADMIN_APIKEY }}
           index_name: ${{ secrets.HUGOXPARAMSXALGOLIA_INDEXNAME }}
+          index_file_directory: .output/public
+          index_file_name: algolia.json
           index_languages: en,fr
-
-      - name: Deploy
-        uses: peaceiris/actions-gh-pages@v4
-        if: github.ref == 'refs/heads/main'
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}

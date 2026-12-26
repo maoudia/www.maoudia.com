@@ -1,0 +1,12 @@
+{
+  "specVersion": "0.9",
+  "host": { "displayName": "Moncef AOUDIA", "identifier": "www.maoudia.com", "documentationUrl": "https://www.maoudia.com/connect/" },
+  "entries": [
+    {
+      "identifier": "urn:air:www.maoudia.com:site:mcp",
+      "displayName": "Moncef AOUDIA",
+      "type": "application/mcp-server-card+json",
+      "url": "https://www.maoudia.com/mcp/server-card"
+    }
+  ]
+}

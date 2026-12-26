@@ -1,0 +1,181 @@
+@import "tailwindcss";
+@import "@nuxt/ui";
+
+/* Two typefaces with a meaning, drawn as a pair: Mona Sans is the person, Hubot Sans is the agent. */
+@theme static {
+  --font-sans: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-agent: "Hubot Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+}
+
+/* Two colors with the same meaning: blue is the agent, orange is the person. The rest comes from the look (utils/look.ts). */
+html:root {
+  --ui-primary: var(--ui-color-primary-700);
+  --ui-error: var(--ui-color-error-700);
+  --ui-info: var(--ui-color-info-700);
+  --ui-success: var(--ui-color-success-700);
+  --ui-warning: var(--ui-color-warning-800);
+  /* Callouts write in the 600 shade, too pale on their own tint. */
+  --ui-color-info-600: var(--ui-color-info-700);
+  --ui-color-success-600: var(--ui-color-success-700);
+  --ui-color-warning-600: var(--ui-color-warning-800);
+  --ui-color-error-600: var(--ui-color-error-700);
+  --ui-secondary: var(--ui-color-secondary-600);
+  /* One shape: controls are capsules (99px), panels take --r, what sits inside a panel takes --r-in. Never a square corner. */
+  --r: 1.5rem;
+  --r-in: 0.875rem;
+  --ui-radius: 0.5rem;
+  --ui-container: 76rem;
+  --ui-header-height: 5rem;
+  --ui-bg: color-mix(in oklab, white 78%, var(--ground));
+  --ui-bg-muted: color-mix(in oklab, white 55%, var(--ground));
+  --ui-bg-elevated: color-mix(in oklab, var(--ground) 90%, var(--ui-color-neutral-500));
+  --ui-bg-accented: color-mix(in oklab, var(--ground) 80%, var(--ui-color-neutral-500));
+  --ui-border: color-mix(in oklab, var(--ui-color-neutral-700) 14%, transparent);
+  --ui-border-accented: color-mix(in oklab, var(--ui-color-neutral-700) 26%, transparent);
+  --ui-text: var(--ui-color-neutral-800);
+  --ui-text-toned: var(--ui-color-neutral-700);
+  --ui-text-muted: var(--ui-color-neutral-600);
+  --ui-text-highlighted: var(--ui-color-neutral-950);
+  --agent: var(--ui-color-primary-500);
+  --agent-soft: color-mix(in oklab, var(--ui-color-primary-500) 18%, transparent);
+  --person: var(--ui-color-secondary-500);
+  --person-soft: color-mix(in oklab, var(--ui-color-secondary-500) 20%, transparent);
+  --paper: color-mix(in oklab, white 45%, transparent);
+  /* The two sides of the light. */
+  --lit: rgb(255 255 255 / 0.95);
+  --shade: color-mix(in oklab, var(--ground) 62%, #24365c);
+  --tint: color-mix(in oklab, white 85%, var(--ground));
+}
+html.dark {
+  --ui-error: var(--ui-color-error-400);
+  --ui-info: var(--ui-color-info-300);
+  --ui-success: var(--ui-color-success-400);
+  --ui-warning: var(--ui-color-warning-400);
+  --ui-primary: var(--ui-color-primary-400);
+  --ui-secondary: var(--ui-color-secondary-400);
+  --ui-bg: color-mix(in oklab, var(--ground) 82%, #0a0d18);
+  --ui-bg-muted: color-mix(in oklab, var(--ground) 92%, white);
+  --ui-bg-elevated: color-mix(in oklab, var(--ground) 86%, white);
+  --ui-bg-accented: color-mix(in oklab, var(--ground) 72%, white);
+  --ui-border: rgb(255 255 255 / 0.13);
+  --ui-border-accented: rgb(255 255 255 / 0.24);
+  --ui-text: var(--ui-color-neutral-100);
+  --ui-text-toned: var(--ui-color-neutral-200);
+  --ui-text-muted: var(--ui-color-neutral-300);
+  --ui-text-highlighted: white;
+  --agent-soft: color-mix(in oklab, var(--ui-color-primary-500) 34%, transparent);
+  --person-soft: color-mix(in oklab, var(--ui-color-secondary-500) 34%, transparent);
+  --paper: rgb(0 0 0 / 0.22);
+  --lit: rgb(255 255 255 / 0.16);
+  --shade: color-mix(in oklab, var(--ground) 40%, black);
+  --tint: color-mix(in oklab, var(--ground) 80%, #0a0d18);
+}
+
+body { background: var(--ground); }
+h1, h2, h3 { text-wrap: balance; }
+/* The tabular figures of Mona Sans have a slashed zero, which reads as code. */
+@utility tabular-nums { font-variant-numeric: normal; }
+.display { font-weight: 720; font-stretch: 108%; letter-spacing: -0.028em; line-height: 1.04; color: var(--ui-text-highlighted); }
+
+/* The sky behind everything. */
+.sky { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--ground); transition: background 0.6s; }
+.sky i { position: absolute; width: 70vmax; aspect-ratio: 1; border-radius: 50%; opacity: 0.85; transition: opacity 0.6s; }
+.sky i:nth-child(1) { background: radial-gradient(closest-side, var(--sky-a), transparent); left: calc(50vw - 35vmax + var(--sx) * 38vw); top: calc(-32vmax + (1 + var(--sy)) * 30vh); }
+.sky i:nth-child(2) { background: radial-gradient(closest-side, var(--sky-b), transparent); right: -26vmax; top: 8vh; }
+.sky i:nth-child(3) { background: radial-gradient(closest-side, var(--sky-c), transparent); left: -24vmax; bottom: -30vmax; }
+[data-material="soft"] .sky i { opacity: 0.12; }
+[data-material="matte"] .sky i { opacity: 0; }
+
+/* The material. One class, three finishes, lit from where the sun is. */
+.pane {
+  --d: calc(var(--depth) * 1px);
+  --bg: color-mix(in oklab, var(--tint) calc(84% - var(--depth) * 40%), transparent);
+  /* A streak of light across the plate, as on real glass. */
+  background: linear-gradient(112deg, transparent 30%, color-mix(in oklab, var(--lit) 34%, transparent) 38% 46%, transparent 54%), linear-gradient(var(--sun), color-mix(in oklab, var(--bg) 88%, var(--lit)), var(--bg) 60%) !important;
+  border: 0;
+  backdrop-filter: blur(calc(4px + var(--depth) * 26px)) saturate(1.75);
+  box-shadow:
+    inset 0 0 0 2px color-mix(in oklab, var(--lit) 78%, transparent),
+    inset 0 0 1.4rem color-mix(in oklab, var(--lit) 46%, transparent),
+    inset calc(var(--sx) * -1.5px) calc(var(--sy) * -1.5px) 1px var(--lit),
+    inset calc(var(--sx) * 8px) calc(var(--sy) * 8px) 16px -10px color-mix(in oklab, var(--shade) 55%, transparent),
+    calc(var(--sx) * var(--d) * -14) calc(var(--sy) * var(--d) * -26) calc(var(--d) * 52) -12px color-mix(in oklab, var(--shade) 48%, transparent),
+    0 1px 2px color-mix(in oklab, var(--shade) 16%, transparent);
+}
+.pane-thick { --bg: color-mix(in oklab, var(--tint) calc(92% - var(--depth) * 22%), transparent); }
+[data-material="soft"] .pane {
+  background: linear-gradient(var(--sun), color-mix(in oklab, var(--ground) 93%, var(--lit)), color-mix(in oklab, var(--ground) 96%, var(--shade))) !important;
+  backdrop-filter: none;
+  box-shadow:
+    calc(var(--sx) * (3px + var(--d) * 13) * -1) calc(var(--sy) * (3px + var(--d) * 13) * -1) calc(8px + var(--d) * 26) color-mix(in oklab, var(--shade) 42%, transparent),
+    calc(var(--sx) * (3px + var(--d) * 11)) calc(var(--sy) * (3px + var(--d) * 11)) calc(8px + var(--d) * 22) var(--lit),
+    inset 0 0 0 1px color-mix(in oklab, var(--lit) 40%, transparent);
+}
+/* Paper and ink: an outline, and a shadow that is a flat second print. */
+[data-material="matte"] .pane { --ink: color-mix(in oklab, var(--ui-text-highlighted) 82%, var(--ui-bg)); background: var(--ui-bg) !important; backdrop-filter: none; box-shadow: inset 0 0 0 1.5px var(--ink), calc(2px + var(--d) * 8) calc(2px + var(--d) * 8) 0 color-mix(in oklab, var(--shade) 38%, transparent); }
+[data-material="soft"] { --r: 2rem; --r-in: 1.15rem; } [data-material="matte"] { --r: 1.1rem; --r-in: 0.7rem; }
+/* A hollow in the material: fields, code, wells. */
+.well {
+  background: color-mix(in oklab, var(--ground) 45%, transparent);
+  box-shadow: inset calc(var(--sx) * -4px) calc(var(--sy) * -4px) 9px color-mix(in oklab, var(--shade) 34%, transparent), inset calc(var(--sx) * 2px) calc(var(--sy) * 2px) 3px var(--lit);
+}
+[data-material="matte"] .well { background: var(--ui-bg-muted); box-shadow: inset 0 0 0 1px var(--ui-border); }
+/* The sliders and the main buttons follow the material. */
+[data-slot="track"]:has([data-slot="range"]) { height: 0.7rem; } [data-slot="thumb"][role="slider"] { width: 1.5rem; height: 1.5rem; }
+[data-material="glass"] [data-slot="track"]:has([data-slot="range"]) { background: color-mix(in oklab, var(--lit) 55%, transparent); box-shadow: 0 0 0 2px var(--lit), 0 5px 10px -3px color-mix(in oklab, var(--shade) 60%, transparent); }
+[data-material="glass"] [data-slot="range"] { background: linear-gradient(90deg, color-mix(in oklab, var(--agent) 45%, white), var(--agent)); }
+[data-material="glass"] [data-slot="thumb"][role="slider"] { border: 3px solid #fff; background: radial-gradient(circle at 40% 35%, color-mix(in oklab, var(--agent) 50%, white), var(--agent)); box-shadow: 0 4px 9px -1px color-mix(in oklab, var(--agent) 60%, var(--shade)); }
+[data-material="soft"] [data-slot="track"]:has([data-slot="range"]) { background: color-mix(in oklab, var(--ground) 90%, var(--shade)); box-shadow: inset 0 2px 4px color-mix(in oklab, var(--shade) 60%, transparent), 0 1px 0 var(--lit); }
+[data-material="soft"] [data-slot="range"] { background: color-mix(in oklab, var(--agent) 78%, var(--ground)); }
+[data-material="soft"] [data-slot="thumb"][role="slider"] { border: 0; background: linear-gradient(var(--sun), color-mix(in oklab, var(--ground) 75%, white), color-mix(in oklab, var(--ground) 86%, var(--shade))); box-shadow: 0 3px 7px color-mix(in oklab, var(--shade) 80%, transparent), 0 -1px 2px var(--lit); }
+[data-material="matte"] [data-slot="track"]:has([data-slot="range"]) { background: var(--ui-bg); box-shadow: inset 0 0 0 1.5px var(--ui-text-highlighted); }
+[data-material="matte"] [data-slot="range"] { background: var(--ui-text-highlighted); }
+[data-material="matte"] [data-slot="thumb"][role="slider"] { border: 2px solid var(--ui-text-highlighted); background: var(--person); box-shadow: none; }
+[data-material="glass"] .bg-inverted[data-slot="base"] { background-image: linear-gradient(#ffffff40, #ffffff0d 48%, transparent 52%); box-shadow: inset 0 0 0 1.5px #ffffff47, 0 0.6rem 1.1rem -0.6rem #0f172acc; }
+[data-material="soft"] .bg-inverted[data-slot="base"] { box-shadow: 0 5px 11px -2px color-mix(in oklab, var(--shade) 90%, transparent), inset 0 1px 0 #ffffff40, inset 0 -3px 5px #00000059; }
+.pane-press { transition: transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1), box-shadow 0.3s; }
+.pane-press:active { transform: scale(0.975); }
+.r-pane { border-radius: var(--r); }
+
+/* People who ask for less transparency or more contrast get solid panes. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .pane { background: var(--ui-bg) !important; backdrop-filter: none; box-shadow: inset 0 0 0 1px var(--ui-border-accented); }
+}
+
+/* The header floats. */
+.dock { top: 0; padding-top: 0.75rem; pointer-events: none; }
+.dock-bar { pointer-events: auto; height: 3.5rem; border-radius: 99px; padding-inline: 1.15rem 0.6rem; }
+/* The header and the footer end where the content ends. */
+.dock-bar, .dock-width { width: calc(100% - 1.5rem); max-width: calc(var(--ui-container) - 4rem); }
+
+/* The body of an article sits on one sheet, so that long text never depends on what is behind it. */
+.sheet { --bg: color-mix(in oklab, var(--tint) 90%, transparent); }
+
+/* Blocks rise as they enter the screen. Browsers without scroll timelines just show them. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    html:not([data-still="true"]) .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+  }
+  @keyframes rise { from { opacity: 0.15; transform: translateY(calc(var(--energy) * 90px)) scale(0.97); } }
+}
+/* The energy dial at zero stops everything, like the system setting does. */
+html[data-still="true"] *, html[data-still="true"] *::before, html[data-still="true"] *::after { animation: none !important; transition: none !important; }
+
+/* After the Fusion show, the two colours run through the whole site until another way of working is chosen. */
+html.fused .pane { outline: 1.5px solid color-mix(in oklab, var(--person) 60%, transparent); outline-offset: -1.5px; }
+html.fused .pane:nth-child(even), html.fused li:nth-child(even) > .pane, html.fused .dock-bar { outline-color: color-mix(in oklab, var(--agent) 70%, transparent); }
+html.fused .sky i:nth-child(1) { background: radial-gradient(closest-side, var(--person), transparent); opacity: 0.5; } html.fused .sky i:nth-child(2) { background: radial-gradient(closest-side, var(--agent), transparent); opacity: 0.55; }
+@media (prefers-reduced-motion: no-preference) { html.fused .sky i { animation: fuse 16s ease-in-out infinite alternate; } html.fused .sky i:nth-child(2) { animation-direction: alternate-reverse; } @keyframes fuse { to { transform: translate(18vw, 14vh) scale(1.15); } } }
+
+/* The journey prints as a CV. */
+@media print { header[data-slot="root"], body footer, .sky, .no-print { display: none !important; } .pane { background: none !important; box-shadow: none !important; } }
+
+/* Human / Agent switch: the new view opens in a circle from the button. */
+::view-transition-group(*) { animation-duration: 0.4s; animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1); }
+html.switching::view-transition-old(root) { animation: none; }
+html.switching::view-transition-new(root) { animation: open 0.65s cubic-bezier(0.65, 0, 0.2, 1) both; mix-blend-mode: normal; }
+@keyframes open { from { clip-path: circle(0 at var(--x) var(--y)); } to { clip-path: circle(150vmax at var(--x) var(--y)); } }
+
+/* A real product logo in a card keeps its tile, at a readable size. */
+.article [class*="i-logo"] { width: 2.75rem; height: 2.75rem; }

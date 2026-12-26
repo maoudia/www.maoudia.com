@@ -1,0 +1,117 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- One page draws every banner: ?art=loop|city|door&lang=fr|en&w=1584&h=396. Run it with scripts/banners.mjs. -->
+<style>
+  @font-face { font-family: Mona; src: url(/node_modules/@fontsource-variable/mona-sans/files/mona-sans-latin-standard-normal.woff2); font-weight: 200 900; font-stretch: 75% 125%; }
+  body { margin: 0; overflow: hidden; font-family: Mona, sans-serif; color: #fff; }
+  canvas { position: fixed; inset: 0; }
+  #words { position: fixed; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: calc(var(--u) * 1.5); }
+  h1 { margin: 0; font-size: calc(var(--u) * 8.4); line-height: 0.98; font-weight: 740; font-stretch: 108%; letter-spacing: -0.032em; white-space: pre; }
+  p { margin: 0; font-size: calc(var(--u) * 2.45); line-height: 1.35; font-weight: 480; opacity: 0.86; white-space: pre-line; }
+  #call { display: flex; align-items: center; gap: 0.7em; margin-top: calc(var(--u) * 0.9); font-size: calc(var(--u) * 2.35); font-weight: 640; padding: 0.62em 0.75em 0.62em 1.25em; border-radius: 99px; }
+  #call i { display: grid; place-items: center; width: 1.75em; height: 1.75em; border-radius: 50%; } #call svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .loop #call { color: #0b1430; background: #fff; } .loop #call i { color: #fff; background: linear-gradient(120deg, #ff6a13, #2f7cf6); }
+  .city { color: #0b1430; } .city #call { color: #fff; background: #0f1b3d; } .city #call i { color: #0f1b3d; background: #ff8d47; }
+  .door #call { color: #1c0d02; background: linear-gradient(120deg, #ffd9a8, #ff9a4a); } .door #call i { color: #fff; background: #1c0d02; }
+  .square #words { justify-content: flex-start; }
+</style>
+<div id="words"><h1></h1><p></p><div id="call"><span></span><i><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></i></div></div>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+<script type="module">
+import * as T from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+const q = new URLSearchParams(location.search), art = q.get('art') ?? 'loop', lang = q.get('lang') ?? 'fr', W = innerWidth, H = innerHeight
+const who = { fr: 'Moncef AOUDIA, tech lead boosté à l’IA', en: 'Moncef AOUDIA, AI-boosted tech lead' }[lang]
+const words = {
+  loop: { fr: ['L’humain imagine.\nLes agents accélèrent.', who, 'Parlons de votre idée sur maoudia.com'], en: ['People imagine.\nAgents speed it up.', who, 'Bring your idea to maoudia.com'] },
+  city: { fr: ['Des systèmes\nsur lesquels compter.', who, 'Construisons le vôtre sur maoudia.com'], en: ['Systems people\ncan count on.', who, 'Let’s build yours on maoudia.com'] },
+  door: { fr: ['La porte est ouverte.', `${who}.\nUn projet, une équipe, une idée ?`, 'Entrez sur maoudia.com'], en: ['The door is open.', `${who}.\nA project, a team, an idea?`, 'Come in at maoudia.com'] },
+}[art][lang]
+const square = W / H < 1.35
+document.body.className = `${art}${square ? ' square' : ''}`
+document.querySelector('h1').textContent = words[0]; document.querySelector('p').textContent = words[1]; document.querySelector('#call span').textContent = words[2]
+// What every screen shows: YouTube cuts everything around the middle on a phone.
+const safe = W === 2560 ? { x: 507, y: 508, w: 1546, h: 423 } : { x: 0, y: 0, w: W, h: H }
+const box = document.querySelector('#words'), room = { w: safe.w * (square ? 0.84 : 0.485), h: safe.h * (square ? 0.42 : 0.84) }
+Object.assign(box.style, square ? { left: `${safe.w * 0.08}px`, top: `${safe.h * 0.085}px`, width: `${safe.w * 0.86}px` } : { left: `${safe.x + safe.w * 0.475}px`, top: `${safe.y}px`, width: `${room.w}px`, height: `${safe.h}px` })
+
+const renderer = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); renderer.setPixelRatio(devicePixelRatio); renderer.setSize(W, H); document.body.prepend(renderer.domElement)
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.toneMapping = T.ACESFilmicToneMapping
+const scene = new T.Scene(), camera = new T.PerspectiveCamera(26, W / H, 0.1, 300)
+scene.environment = new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.03).texture
+const add = (shape, material, x = 0, y = 0, z = 0, to = scene) => { const mesh = new T.Mesh(shape, material); mesh.position.set(x, y, z); mesh.castShadow = mesh.receiveShadow = true; to.add(mesh); return mesh }
+const clay = (color, more) => new T.MeshPhysicalMaterial({ color, roughness: 0.36, clearcoat: 0.7, clearcoatRoughness: 0.25, ...more })
+const light = (color, power, x, y, z, size = 16) => { const sun = new T.DirectionalLight(color, power); sun.position.set(x, y, z); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.radius = 4; sun.shadow.normalBias = 0.03; Object.assign(sun.shadow.camera, { left: -size, right: size, top: size, bottom: -size, near: 0.5, far: 90 }); scene.add(sun); return sun }
+/** Puts the point `at` of the scene at a share of the safe area, and shows `high` units over its height. */
+function frame(at, sx, sy, high, dir, wide = 0) {
+  // A narrower format needs more height to keep the whole subject beside the words.
+  if (!square && wide) high = Math.max(high, wide / 0.45 * safe.h / safe.w)
+  const px = safe.x + safe.w * sx, py = safe.y + safe.h * sy, far = high * (H / safe.h) / 2 / Math.tan(camera.fov * Math.PI / 360)
+  camera.position.copy(at).addScaledVector(dir.clone().normalize(), far); camera.lookAt(at); camera.setViewOffset(W, H, W / 2 - px, H / 2 - py, W, H); camera.updateProjectionMatrix()
+}
+const V = (x, y, z) => new T.Vector3(x, y, z)
+
+if (art === 'loop') {
+  const sky = document.createElement('canvas'); sky.width = 1024; sky.height = Math.round(1024 * H / W); const pen = sky.getContext('2d'); pen.fillStyle = '#060b1f'; pen.fillRect(0, 0, 1024, sky.height)
+  const glow = (x, y, r, c) => { const g = pen.createRadialGradient(x * 1024, y * sky.height, 0, x * 1024, y * sky.height, r * 1024); g.addColorStop(0, c); g.addColorStop(1, 'transparent'); pen.fillStyle = g; pen.fillRect(0, 0, 1024, sky.height) }
+  glow(0.1, 0.3, 0.42, '#ff6a1366'); glow(0.42, 0.9, 0.5, '#2f7cf677'); glow(1, 0, 0.45, '#5b3df055')
+  scene.background = new T.CanvasTexture(sky); scene.background.colorSpace = T.SRGBColorSpace; scene.environmentIntensity = 0.75
+  // A loop without an end: orange turns into blue, and back.
+  class Eight extends T.Curve { constructor(o) { super(); this.o = o } getPoint(t, to = V(0, 0, 0)) { const a = t * Math.PI * 2; return to.set(Math.sin(a) * 4.6, Math.sin(a * 2) * 1.75 + this.o * 0.0, Math.cos(a) * 1.35) } }
+  const N = 520, R = 40, curve = new Eight(0), frames = curve.computeFrenetFrames(N, true)
+  for (let k = 0; k < 7; k++) {
+    const shape = new T.TubeGeometry(curve, N, 0.12, R, true), at = shape.getAttribute('position'), paint = new Float32Array(at.count * 3), c = new T.Color(), a = new T.Color('#ff5a00'), b = new T.Color('#1f6bff')
+    for (let i = 0; i <= N; i++) { const t = i / N, turn = t * Math.PI * 2 * 1 + (k - 3) * 0.0, side = (k - 3) * 0.265, n = frames.normals[i % N], m = frames.binormals[i % N], shift = V(0, 0, 0).addScaledVector(n, Math.cos(turn) * side).addScaledVector(m, Math.sin(turn) * side)
+      for (let j = 0; j <= R; j++) { const id = i * (R + 1) + j; at.setXYZ(id, at.getX(id) + shift.x, at.getY(id) + shift.y, at.getZ(id) + shift.z); c.copy(a).lerp(b, 0.5 + 0.5 * Math.sin(t * Math.PI * 2 + 0.4 + (k - 3) * 0.1)); paint.set([c.r, c.g, c.b], id * 3) } }
+    shape.setAttribute('color', new T.BufferAttribute(paint, 3)); shape.computeVertexNormals()
+    add(shape, new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.16, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.08, iridescence: 0.35, emissive: '#ffffff', emissiveIntensity: 0 }))
+  }
+  // The person and the agent travel on it.
+  add(new T.SphereGeometry(0.62, 64, 48), clay('#ff6a13', { roughness: 0.15 }), -2.5, 2.35, 1.0); add(new T.SphereGeometry(0.44, 64, 48), clay('#2f7cf6', { roughness: 0.15, emissive: '#1d55c8', emissiveIntensity: 0.35 }), 2.35, -2.3, 1.7)
+  for (let i = 0; i < 46; i++) { const a = i * 2.4, r = 4 + (i * 1.7) % 6; if (!square && Math.cos(a) * r > 4.2) continue; add(new T.SphereGeometry(0.03 + (i % 4) * 0.018, 12, 10), new T.MeshBasicMaterial({ color: i % 2 ? '#ffb27d' : '#8dbbff' }), Math.cos(a) * r, Math.sin(a) * r * 0.5, -2 - i % 5) }
+  light('#ffffff', 2.6, -4, 8, 9); light('#5f9bff', 3, 8, -4, 4); light('#ff9a5c', 2.4, -9, -2, 3)
+  square ? frame(V(0, 0, 0), 0.5, 0.74, 12.4, V(0.1, 0.1, 1)) : frame(V(0, 0, 0), 0.235, 0.48, 6.9, V(0.25, 0.12, 1), 12)
+}
+if (art === 'city') {
+  scene.background = new T.Color('#dcebff');  scene.environmentIntensity = 0.55
+  const white = clay('#f4f7ff'), pale = clay('#bcd2ff'), orange = clay('#ff6a13'), blue = clay('#2f7cf6'), deep = clay('#1a2c5e')
+  add(new T.PlaneGeometry(300, 300), new T.MeshStandardMaterial({ color: '#e3eeff', roughness: 1 }), 0, 0, 0).rotation.x = -Math.PI / 2
+  // Blocks that carry each other, joined by pipes: a system seen from above.
+  const tone = [white, white, pale, blue, white, orange, white, deep, pale, white, blue, white]
+  for (let i = -16; i <= 20; i++) for (let j = -18; j <= 13; j++) {
+    const dice = Math.abs(Math.sin(i * 12.9898 + j * 78.233) * 43758.5453) % 1, road = i % 4 === 0 || j % 3 === 0; if (road || dice < 0.12) continue
+    const high = 0.5 + dice ** 2 * 3.6, block = tone[Math.floor(dice * 997) % tone.length]
+    add(new RoundedBoxGeometry(1.5, high, 1.5, 5, 0.2), block, i * 1.75, high / 2, j * 1.75)
+    if (dice > 0.72) add(new RoundedBoxGeometry(0.85, 0.5, 0.85, 5, 0.14), block === white ? orange : white, i * 1.75, high + 0.25, j * 1.75)
+    else if (dice > 0.6) add(new T.SphereGeometry(0.42, 40, 30), block === blue ? white : blue, i * 1.75, high + 0.4, j * 1.75)
+    else if (dice > 0.5) { add(new T.CylinderGeometry(0.5, 0.5, 0.28, 48), block === orange ? white : orange, i * 1.75, high + 0.14, j * 1.75) }
+  }
+  const lane = (list, material) => add(new T.TubeGeometry(new T.CatmullRomCurve3(list, false, 'catmullrom', 0.12), 200, 0.13, 20), material)
+  lane([V(-30, 0.16, 0), V(-7, 0.16, 0), V(-7, 0.16, -5.25), V(7, 0.16, -5.25), V(7, 0.16, 5.25), V(30, 0.16, 5.25)], orange); lane([V(-30, 0.16, 5.25), V(0, 0.16, 5.25), V(0, 0.16, -5.25), V(0, 0.16, -30)], blue); lane([V(-30, 0.16, -5.25), V(-14, 0.16, -5.25), V(-14, 0.16, 30)], blue)
+  for (const [x, z, m] of [[-7, -2.4, orange], [0, 2.6, blue], [3.2, -5.25, orange], [-10, 0, orange], [-4, 5.25, blue], [7, 1.2, orange], [-14, 2, blue]]) add(new T.SphereGeometry(0.46, 48, 36), m, x, 0.5, z)
+  light('#fff3e2', 3.3, -18, 34, 16, 34); light('#8fb6ff', 0.9, 12, 8, 6).castShadow = false
+  square ? frame(V(-1, 0, 1), 0.5, 0.76, 23, V(0.75, 0.78, 1)) : frame(V(-1, 0.5, 0), 0.24, 0.5, W === 2560 ? 9 : 13.5, V(0.75, 0.78, 1))
+  const veil = document.createElement('div'); veil.style.cssText = `position:fixed;inset:0;background:${square ? 'linear-gradient(#dcebff 40%,#dcebffd9 47%,transparent 62%)' : `linear-gradient(90deg,transparent ${(safe.x + safe.w * 0.3) / W * 100}%,#dcebffe0 ${(safe.x + safe.w * 0.45) / W * 100}%,#dcebff ${(safe.x + safe.w * 0.52) / W * 100}%)`}`; document.body.insertBefore(veil, box)
+}
+if (art === 'door') {
+  scene.background = new T.Color('#0a1433'); scene.environmentIntensity = 0.1
+  const wall = new T.MeshStandardMaterial({ color: '#23407f', roughness: 0.95 }), floor = new T.MeshStandardMaterial({ color: '#2b4a8f', roughness: 0.75 })
+  add(new T.BoxGeometry(80, 40, 0.4), wall, -41.15, 20, -0.2); add(new T.BoxGeometry(80, 40, 0.4), wall, 41.15, 20, -0.2); add(new T.BoxGeometry(2.3, 40, 0.4), wall, 0, 24.3, -0.2)
+  add(new T.PlaneGeometry(200, 80), floor, 0, 0, 20).rotation.x = -Math.PI / 2; add(new T.PlaneGeometry(40, 40), new T.MeshStandardMaterial({ color: '#ffcf9a', roughness: 1 }), 0, 0.001, -20.4).rotation.x = -Math.PI / 2
+  const frameTone = clay('#ff7a2b', { roughness: 0.5 }); add(new RoundedBoxGeometry(0.24, 4.5, 0.62, 5, 0.08), frameTone, -1.24, 2.25, 0); add(new RoundedBoxGeometry(0.24, 4.5, 0.62, 5, 0.08), frameTone, 1.24, 2.25, 0); add(new RoundedBoxGeometry(2.72, 0.24, 0.62, 5, 0.08), frameTone, 0, 4.42, 0)
+  const leaf = new T.Group(); leaf.position.set(-1.1, 0, 0.1); leaf.rotation.y = -1.3; scene.add(leaf); const wood = clay('#ff6a13', { roughness: 0.42 }); add(new RoundedBoxGeometry(2.18, 4.24, 0.14, 5, 0.05), wood, 1.09, 2.14, 0, leaf); for (const y of [1.2, 3.1]) for (const z of [-0.08, 0.08]) add(new RoundedBoxGeometry(1.5, y > 2 ? 1.6 : 1.5, 0.05, 5, 0.02), clay('#ff8a45', { roughness: 0.45 }), 1.09, y, z, leaf); for (const z of [-0.18, 0.18]) add(new T.SphereGeometry(0.12, 32, 24), clay('#fff1de', { metalness: 0.6, roughness: 0.2 }), 1.95, 2.1, z, leaf)
+  // Behind the door: only light.
+  const beyond = document.createElement('canvas'); beyond.width = 8; beyond.height = 256; const pen = beyond.getContext('2d'), g = pen.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#fff7e6'); g.addColorStop(0.55, '#ffd49b'); g.addColorStop(1, '#ffb066'); pen.fillStyle = g; pen.fillRect(0, 0, 8, 256); const map = new T.CanvasTexture(beyond); map.colorSpace = T.SRGBColorSpace
+  const day = add(new T.PlaneGeometry(16, 12), new T.MeshBasicMaterial({ map, toneMapped: false }), 0, 4, -7); day.castShadow = false
+  const beam = new T.SpotLight('#ffb765', 2600, 60, 0.62, 0.35, 1.6); beam.position.set(-1.2, 6.8, -10); beam.target.position.set(0.8, 0, 5.2); beam.castShadow = true; beam.shadow.mapSize.set(4096, 4096); beam.shadow.radius = 5; beam.shadow.bias = -0.0004; scene.add(beam, beam.target)
+  // Two travellers have just come through: a person and an agent.
+  add(new T.SphereGeometry(0.42, 64, 48), clay('#ff6a13', { roughness: 0.2 }), 0.7, 0.42, 3.2); add(new T.SphereGeometry(0.28, 64, 48), clay('#2f7cf6', { roughness: 0.2, emissive: '#1d55c8', emissiveIntensity: 0.4 }), 1.75, 0.28, 2.6)
+  scene.add(new T.HemisphereLight('#7f9ce8', '#2a3f85', 1.9)); const fill = light('#a9c0ff', 1.15, -7, 9, 14, 20); fill.castShadow = false; const warm = new T.PointLight('#ffae60', 26, 9, 1.7); warm.position.set(0.3, 2.3, 0.9); scene.add(warm)
+  square ? frame(V(0.1, 1.5, 1), 0.5, 0.74, 10.6, V(-0.5, 0.34, 1)) : frame(V(0.2, 1.95, 1), 0.285, 0.5, 6, V(-0.5, 0.24, 1), 6.4)
+}
+await document.fonts.load('740 40px Mona'); await document.fonts.ready
+// The words take the room they have, whatever the language.
+for (let u = safe.w / 60; ; u *= 0.97) { box.style.setProperty('--u', `${u}px`); const parts = [...box.children], high = parts.at(-1).getBoundingClientRect().bottom - parts[0].getBoundingClientRect().top; if (high <= room.h && parts.every((one) => one.scrollWidth <= room.w + 1 && one.getBoundingClientRect().width <= room.w + 1) || u < 2) break }
+renderer.render(scene, camera); document.title = 'ready'
+</script>

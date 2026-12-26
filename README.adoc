@@ -1,66 +1,83 @@
 ++++
 <h1 align="center">
-    <img src="static/images/favicons/android-chrome-384x384.webp" width="100"> </br>
+    <img src="public/images/favicons/android-chrome-384x384.webp" width="100"> </br>
     Moncef AOUDIA's website
 </h1>
 ++++
 
-This repo contains the source code of the https://www.maoudia.com[maoudia.com] website. It is
-built using https://gohugo.io/[Hugo] + https://github.com/Lednerb/bilberry-hugo-theme[Billeberry] theme and hosted on https://maoudia.pages.dev/[CloudFlare Pages] + https://pages.github.com/[GitHub Pages].
+This repo contains the source code of https://www.maoudia.com[maoudia.com]: a static site built with https://nuxt.com/[Nuxt], https://ui.nuxt.com/[Nuxt UI] and https://content.nuxt.com/[Nuxt Content], one https://developers.cloudflare.com/workers/static-assets/[Cloudflare Worker], and 3D scenes in https://threejs.org/[three.js].
 
-== Requirements
-1. https://gohugo.io/getting-started/installing/[Hugo] (0.152.x)
-2. https://www.ruby-lang.org/en/documentation/installation/[Ruby] (2.7.x)
-3. https://nodejs.org/[NodeJS] (16.15.x)
-4. https://asciidoctor.org/[Asciidoctor] with required https://asciidoctor.org/docs/extensions/[extensions]:
+== Run it
+
+It needs Node.js 24 or later.
 
 [source,shell]
 ----
-gem install asciidoctor asciidoctor-html5s asciidoctor-rouge asciidoctor-diagram
+npm install
+npm run dev              # the site, while you edit
+npm run build            # writes .output/public
+npm run preview          # the built site with its Worker, on port 8788
+npm test                 # links, titles, images, size, MCP server, job matcher
+npm run e2e -- --project=desktop
 ----
 
-NOTE: To manually upload `index.json` content to https://www.algolia.com/[Algolia] search index, see Billeberry https://github.com/aoudiamoncef/bilberry-hugo-theme#Algolia-Search[Algolia-Search].
+== Write an article
 
+Add `content/en/blog/<slug>.md` and, if you want, its translation in `content/fr/blog`:
 
-== Editing
-
-[source,shell]
+[source,markdown]
 ----
-git clone https://github.com/maoudia/www.maoudia.com.git
-git submodule update --init --recursive
-----
-
-.Update submodules from remote
-[source,shell]
-----
-git submodule update --recursive --remote
-----
-
-Launch a local Hugo server including live reload:
-
-.Development
-[source,shell]
-----
-hugo server --buildDrafts --buildExpired --buildFuture  --templateMetrics --templateMetricsHints --logLevel debug
+---
+title: "The title"
+description: "One sentence for the card, search engines and agents."
+date: "2026-12-25"
+updated: "2026-12-25"
+tags: ["Java", "MCP"]
+cover: gate
+translation: "/fr/blog/le-slug-francais/"
+---
 ----
 
-.Build PWA service worker
-[source,shell]
-----
-npm install && cd scripts && ./sw.sh
-----
+* `cover` is one of `tree`, `swap`, `queue`, `error`, `enrich`, `gate`, `readers`, `pipeline` or `paths`, drawn in `app/components/ArticleCover.vue`.
+* A code block marked `mermaid` becomes a diagram in the colors of the site, with a dot that follows the arrows. Agents receive its source.
+* `::code-steps` around several code blocks, each with a `[name]`, shows how the code moves from one version to the next.
+* The image for social networks is `public/og/<slug>.png`, 1200 by 630. `npm test` says when it is missing.
 
-.Generate SRI
-[source,shell]
-----
-openssl dgst -sha384 -binary path/to/your/file | openssl base64 -A
-----
-[WARNING]
-----
-Please use Unix `LF` line breaks on targeted file to avoid finger-printing issues.
-----
+== Add a role
+
+One file per role in `content/journey/en` and `content/journey/fr`, with the same name in both. The number at the start of the name gives the order.
+
+The games, the timeline, `/resume.json` and the MCP server all read these files. `world` chooses what stands beside the road: `fiber`, `chain`, `store`, `team` or `board`. The items of `brings` land on the road: what the role taught, in the words of a client, not names of tools.
+
+== Grow the site
+
+Every decision behind this site, from its voice to its checks, is in `.claude/skills/grow-website/SKILL.md`. Agents load it before they change something. People can read it too.
+
+== The look
+
+* `app/utils/look.ts` turns the dials into CSS variables: sky, direction of the light, depth, corners, motion.
+* `app/assets/main.css` has the three materials: `.pane` for a surface, `.well` for a hollow.
+* Blue and Hubot Sans are the agent, orange and Mona Sans are the person.
+* The texts of the interface are in `shared/utils/text.ts`.
+
+== For agents
+
+* `/mcp`: an MCP server over HTTP (`worker/mcp.ts`, tools in `shared/utils/mcp.ts`).
+* Every page answers in Markdown when the request says `Accept: text/markdown` (`worker/markdown.ts`).
+* `/mcp/server-card` and `/.well-known/ai-catalog.json` let agents find that server.
+* `/llms.txt`, `/index.json`, `/resume.json` and `/.well-known/agent-skills/`.
+* `app/utils/agent-tools.ts` defines the https://webmachinelearning.github.io/webmcp/[WebMCP] tools.
 
 == Deployment
 
-Deployment to CloudFlare/GitHub pages happens automatically upon pushing the main
-branch.
+Everything is in `wrangler.jsonc`: the pages, the Worker, the logs and traces, the previews and the address of the site. Pull requests run `Checks`, `Security` and `Preview`. `Preview` uploads a version of the Worker without deploying it, and writes its address in a comment. When `Checks` is green on `main`, `Deploy` publishes, tests the live site, puts the previous version back if a test fails, then sends the pages to the Algolia index.
+
+What wrangler cannot do, once, in the dashboards:
+
+. GitHub, _Settings > Secrets and variables > Actions_ of *this* repository: add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. The token needs _Workers Scripts: Edit_ on the account and _Workers Routes: Edit_ on the zone `maoudia.com`. Previews start to work.
+. Cloudflare, just before the first publication: open the Pages project that serves `www.maoudia.com` today, _Custom domains_, and remove `www.maoudia.com`. An address has one owner, and wrangler refuses to take it from another project.
+. GitHub: set the repository variable `CLOUDFLARE_DEPLOY` to `true`, then merge.
+
+== Search
+
+The search asks the Algolia index of the site, with its public search key (`shared/utils/site.ts`), and adds what the page index (`/index.json`) finds. If Algolia does not answer, the page index does the work alone. `/algolia.json` holds the records, in the format of the former Hugo site.
