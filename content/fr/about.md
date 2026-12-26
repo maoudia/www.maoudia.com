@@ -4,7 +4,9 @@ description: "Je suis Moncef AOUDIA, tech lead boosté à l'IA, à Lille. Je con
 translation: "/about/"
 ---
 
-J'ai commencé ma carrière en 2018. Je mène des projets de l'idée à la production, et je tiens au code clair, aux tests et à l'automatisation : c'est ce qui permet à une équipe de livrer souvent et de dormir tranquille.
+J'ai commencé ma carrière en 2018. Depuis janvier 2024, je suis indépendant avec mon entreprise, MAIDAF, à Lille, et en mission pour ADEO depuis mars 2024.
+
+Je mène des projets de l'idée à la production, et je tiens au code clair, aux tests et à l'automatisation : c'est ce qui permet à une équipe de livrer souvent et de dormir tranquille.
 
 Des agents écrivent maintenant une grande partie du code de [mon propre produit](/fr/projects/). Mon travail a changé : je passe moins de temps à taper et plus de temps à décider quoi construire, comment le vérifier et ce qui ne doit jamais casser. Je conçois [des serveurs MCP et les règles de travail des agents](/fr/agents/), et j'aide [les équipes](/fr/work-with-me/) à franchir le même pas.
 

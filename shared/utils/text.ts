@@ -7,7 +7,7 @@ const en = {
   tagline: 'AI-Boosted Tech Lead, from the need to production',
   headline: ['Build', 'what counts', 'with AI.'],
   intro: "Moncef AOUDIA, AI-boosted tech lead in Lille, France. It starts with what your customers need. Then comes the simplest system that delivers it, and the right share of AI to build and run it.",
-  seeWork: 'How I can help', watch: 'Watch an agent use this site',
+  seeWork: 'How I can help', menu: 'All pages', dock: 'Main pages', dockNames: { 'experience': 'Journey', 'work-with-me': 'Together', 'mind': 'Skills', 'blog': 'Blog', 'all': 'Explore' }, watch: 'Watch an agent use this site',
   look: {
     title: 'Look of the site', material: 'Material', materials: { glass: 'Glass', soft: 'Soft', matte: 'Matte' },
     hour: 'Time', hue: 'Color', depth: 'Depth', energy: 'Motion', still: 'Still', surprise: 'Surprise me',
@@ -34,16 +34,23 @@ const en = {
       { icon: 'i-lucide-users-round', step: 'Learn', name: 'Sharing', text: 'Retrospectives, mentoring, and rules the team agrees on.', agent: 'They read the rules and skills of the team before each task.', gain: 'A lesson written once is applied from the next change.', proof: 'A free course in seven labs', to: 'https://maoudia.github.io/la-brigade-du-code/' },
     ],
     shapes: {
-      title: 'Teams change shape too', text: 'Several forms live side by side today. The right one depends on the product, its risks and the people.', source: 'Read the source', people: 'people', agents: 'agents',
+      title: 'No silver bullet for teams', text: 'The same way of working does not suit every company, nor every project. Pick one, and see how teams you already know can adapt. These are ideas to discuss, not rules.', people: 'people', agents: 'agents',
       list: [
-        { art: 'pizza', name: 'Two-pizza team', by: 'Amazon', text: 'Small enough to share two pizzas, it owns a service from the idea to production. Amazon still works this way, now with agents.', to: 'https://www.allthingsdistributed.com/2026/06/return-to-two-pizza-culture.html' },
-        { art: 'sandwich', name: 'Sandwich team', by: 'SFEIR', text: 'One person from the business, one from technology, and agents working between them. Seen on projects, not a rule for everyone.', to: 'https://www.sfeir.com/concepts/sandwich-team/' },
-        { art: 'mob', name: 'Mob with AI', by: 'AWS, AI-DLC', text: 'The whole team in one room. The AI asks questions and proposes, people answer and decide together, in cycles of hours or days.', to: 'https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/' },
+        { art: 'scrum', name: 'Scrum team', hand: 'Short sprints, pairs and reviews. The board says who does what.', boosted: 'Each developer has an assistant. Changes come faster, so they get smaller, and reviews find their place in the planning.', fusion: 'The team refines specifications and agents prepare the changes. The sprint can become a steady flow, with set moments to decide.' },
+        { art: 'squad', name: 'Product squad', hand: 'A few people carry a service from the idea to production, and talk to its users.', boosted: 'Assistants help with tests, documents and small fixes. More time is left for the users.', fusion: 'Several ideas are tried side by side, one is kept. The squad still answers for what runs at night.' },
+        { art: 'platform', name: 'Platform team', hand: 'It gives the other teams a simple path: environments, delivery, monitoring.', boosted: 'It adds shared rules and skills, so that each team does not start from zero with its assistants.', fusion: 'It also looks after the path of the agents: rights, limits, logs and costs.' },
+        { art: 'cell', name: 'Small cell', hand: 'Someone from the business and one or two developers, for a short subject.', boosted: 'A prototype appears during the conversation. What works moves to a team that can keep it alive.', fusion: 'Business on one side, technology on the other, agents in between. Good to explore, fragile if someone leaves.' },
       ],
-      craftTitle: 'What stays, and matters more', craft: ['Small batches', 'Tests first', 'Pairing', 'Reviews', 'Refactoring', 'A shared definition of done', 'Retrospectives that change something'],
+      dependsTitle: 'It depends on', depends: [
+        { icon: 'i-lucide-building-2', name: 'The company', text: 'Its size, its rules, and what it already does well' },
+        { icon: 'i-lucide-folder-kanban', name: 'The project', text: 'A first version to try, or a system that cannot stop' },
+        { icon: 'i-lucide-triangle-alert', name: 'The risk', text: 'What a mistake costs, and how fast it is undone' },
+        { icon: 'i-lucide-users-round', name: 'The people', text: 'Their experience, and what they want to do' },
+        { icon: 'i-lucide-calendar-days', name: 'The moment', text: 'The same team can change its way from one task to the next' },
+      ],
     },
   },
-  games: { title: 'Eight years of systems, yours to try', text: 'Prices, payments, orders, addresses, crypto: move something, break something, and see what keeps such a system reliable.', list: [{ label: 'Systems', value: 'labs' }, { label: 'The road', value: 'road' }, { label: 'The factory', value: 'factory' }] },
+  games: { title: 'Eight years of systems, yours to try', text: 'Prices, payments, orders, addresses, a blockchain: move something, break something, and see what keeps such a system reliable.', list: [{ label: 'Systems', value: 'labs' }, { label: 'The road', value: 'road' }, { label: 'The factory', value: 'factory' }] },
   match: {
     title: 'Hiring? Check the fit first', text: 'Paste a job description. You see what I have used, where, for how long, and what is missing. Your agent can do the same with the match_role tool.',
     label: 'Job description', hint: 'It stays in your browser.', check: 'Compare', found: 'Used in a role', listed: 'Listed on this site, outside a role', missing: 'No evidence on this site',
@@ -53,18 +60,19 @@ const en = {
   },
   radar: { all: 'All', see: 'See it in use', filter: 'Subjects', none: 'Nothing on this subject here.' },
   guide: {
-    name: 'Site guide', open: 'Open the guide', hide: 'Hide the guide', show: 'Show the guide', close: 'Close',
-    hello: 'Hi! I am the guide. Shall I show you around?',
+    name: 'Symbiose, the assistant', open: 'Talk to Symbiose', hide: 'Hide Symbiose', show: 'Show Symbiose', close: 'Close',
+    hello: 'Hi! I am Symbiose, half person, half agent. Any question?',
     tips: {
       'experience': 'Every role is here. Try the systems first, they explain it faster.', 'work-with-me': 'Not sure where to start? An audit is often the smallest first step.', 'software-factory': 'Answer the four questions: you will see how much AI your need deserves.',
       'agents': 'Approve or decline the refund, and see why a person stays in the loop.', 'projects': 'RetroBoard starts from a specification, LMKit Studio does without. Compare them.', 'blog': 'The code in these articles runs in a real project.',
-      'radar': 'Turn the radar, click a point: each one says where it was used.', 'library': 'Pick a book. The constellations are my favourite view.', 'hello': 'Three lines are enough. Nothing leaves without you.', 'connect': 'Bring your own agent, it has its own door here.',
+      'radar': 'Turn the radar, click a point: each one says where it was used.', 'library': 'Pick a book. The constellations are my favourite view.', 'hello': 'Three lines are enough, I put them in shape. Nothing leaves without you.', 'connect': 'Bring your own agent, it has its own door here.', 'security': 'Move the years: you will see when a secret stops being one.',
     } as Record<string, string>,
   },
   hello: {
     title: 'Say hello', text: 'Three lines are enough. They stay in your browser until you send the message yourself.', drafted: 'Your agent prepared this message. Read it and change what you want: nothing has been sent.',
     need: 'What do you want to change?', who: 'For whom?', success: 'How will you know it worked?', hints: ['Our price updates take two days and customers notice.', 'Forty shop managers.', 'An update takes an hour, with no more mistakes than today.'],
-    message: 'Your message', copy: 'Copy the message', copied: 'Copied. Now paste it on LinkedIn', open: 'Open LinkedIn', opening: 'Hello,',
+    message: 'Your message', to: 'To', about: 'Subject', subject: 'A project to talk about', opening: 'Hello Moncef,', closing: 'Talk to you soon,', name: 'Your name', nameHint: 'Alex, from the pricing team', from: 'Written on www.maoudia.com', empty: 'Your answers appear here.',
+    send: 'Open in my email app', gmail: 'Open in Gmail', copy: 'Copy the letter', copied: 'Copied. Paste it in your email', linkedin: 'I prefer LinkedIn',
   },
   tour: {
     title: 'An agent visits this site', request: 'Someone asked: who can help us open our systems to agents?', note: "A scripted visit that calls this site's real tools. Escape stops it.",
@@ -93,7 +101,7 @@ const en = {
   clients: { pick: 'Your client', any: 'Any client', address: 'Give this address to your client. No account, nothing to install.', command: 'One command in your terminal.', file: 'Add this to', copy: 'Copy' },
   brief: {
     title: 'You are hiring? Here is the essential', text: 'Thirty seconds, nothing to click.', stack: 'Used in production or on a published project', match: 'Compare with your job', copy: 'Copy this summary', full: 'Full résumé',
-    facts: [{ name: 'Role', value: 'Tech lead: people, architecture, agents' }, { name: 'Experience', value: 'Eight years, from retail to blockchain' }, { name: 'Based in', value: 'Lille, France' }, { name: 'Languages', value: 'French (native), English (upper intermediate)' }],
+    facts: [{ name: 'Role', value: 'Tech lead: people, architecture, agents' }, { name: 'Status', value: 'Independent since 2024, with MAIDAF' }, { name: 'Experience', value: 'Eight years, from retail to blockchain' }, { name: 'Based in', value: 'Lille, France' }, { name: 'Languages', value: 'French (native), English (upper intermediate)' }],
     changed: 'What it changed for companies',
     proofs: [{ mark: 'adeo', name: 'Decide with figures', text: 'Prices and margins simulated on demand, before customers see them.' }, { mark: 'adeo', name: 'Modernise without stopping', text: 'A critical application changes architecture while releases go on.' }, { mark: 'nordnet', name: 'Answer while the customer is there', text: 'The offers of an address, shown before they leave the page.' }],
   },
@@ -119,12 +127,13 @@ const en = {
     groups: [
       { name: 'You are hiring', icon: 'i-lucide-user-round-search', list: [{ to: '#brief', name: 'My career in 30 seconds' }, { to: '#match', name: 'Compare with your job description' }, { to: 'experience/', name: 'Full résumé, ready to print' }, { to: 'about/', name: 'Who I am' }] },
       { name: 'You have a project', icon: 'i-lucide-target', list: [{ to: '#services', name: 'Find what would help' }, { to: 'software-factory/', name: 'Software factory, step by step' }, { to: 'agents/', name: 'AI agents: when, and when not' }, { to: 'mind/', name: 'Describe a need, see the skills' }, { to: 'hello/', name: 'Write to me' }] },
-      { name: 'You build software', icon: 'i-lucide-code-xml', list: [{ to: 'radar/', name: 'Tech radar 2027' }, { to: 'library/', name: 'My library in 3D' }, { to: 'projects/', name: 'Open source projects' }, { to: 'gists/', name: 'Gists' }, { to: '/homelab/', name: 'Homelab' }, { to: 'uses/', name: 'My desk in 3D' }, { to: 'connect/', name: 'Connect your agent' }] },
+      { name: 'You build software', icon: 'i-lucide-code-xml', list: [{ to: 'radar/', name: 'Tech radar 2027' }, { to: 'security/', name: 'Post-quantum and agents' }, { to: 'library/', name: 'My library in 3D' }, { to: 'projects/', name: 'Open source projects' }, { to: 'gists/', name: 'Gists' }, { to: '/homelab/', name: 'Homelab' }, { to: 'uses/', name: 'My desk in 3D' }, { to: 'connect/', name: 'Connect your agent' }] },
     ],
     list: [
       { to: 'mind/', art: 'mind', icon: 'i-lucide-brain', name: 'Skills map', text: 'Eight years of skills, linked together. Write what you need and see which ones answer.' },
       { to: 'radar/', art: 'radar', icon: 'i-lucide-radar', name: 'Tech radar 2027', text: 'What I adopt, what I try, and what I am wary of.' },
       { to: 'library/', art: 'books', icon: 'i-lucide-library', name: 'My library', text: 'The books behind my decisions, on a 3D shelf.' },
+      { to: 'security/', icon: 'i-lucide-shield-check', name: 'Security, next chapter', text: 'Quantum computers and agents: two demonstrations.' },
       { to: 'connect/', icon: 'i-lucide-plug', name: 'Connect your agent', text: 'This site is also an MCP server.' },
       { to: 'projects/', icon: 'i-lucide-boxes', name: 'Projects', text: 'Open source you can run today.' },
       { to: 'gists/', icon: 'i-lucide-code-xml', name: 'Gists', text: 'Short pieces of code I reuse.' },
@@ -145,7 +154,7 @@ const en = {
   offersLink: 'See how it works',
   proofTitle: 'RetroBoard: from an idea to a feature people use',
   proofText: 'An encrypted board for team retrospectives, and the place where I practise specification-driven development for real. The behaviour is agreed first, in plain sentences. Agents build it, and checks try to break it. An idea in the morning is often live the same day.',
-  proofLink: 'Open RetroBoard', proofShot: 'The home page of RetroBoard: Retros people look forward to',
+  proofLink: 'Open RetroBoard', proofShot: 'A RetroBoard board with three columns: start, stop, continue',
   spec: {
     title: 'Follow one real feature', source: 'Read the original specification', next: 'Next step',
     steps: [
@@ -188,7 +197,7 @@ const fr: typeof en = {
   tagline: "Tech Lead boosté à l'IA, du besoin à la production",
   headline: ['Bâtir', "l'essentiel", "avec l'IA."],
   intro: "Moncef AOUDIA, tech lead boosté à l'IA, à Lille. Tout part du besoin de vos clients. Viennent ensuite le système le plus simple qui y répond, et la juste part d'IA pour le construire et le faire tourner.",
-  seeWork: 'Comment je peux aider', watch: 'Voir un agent utiliser ce site',
+  seeWork: 'Comment je peux aider', menu: 'Toutes les pages', dock: 'Pages principales', dockNames: { 'experience': 'Parcours', 'work-with-me': 'Ensemble', 'mind': 'Savoir', 'blog': 'Blog', 'all': 'Explorer' }, watch: 'Voir un agent utiliser ce site',
   look: {
     title: 'Apparence du site', material: 'Matière', materials: { glass: 'Verre', soft: 'Relief', matte: 'Mat' },
     hour: 'Heure', hue: 'Couleur', depth: 'Épaisseur', energy: 'Mouvement', still: 'Immobile', surprise: 'Surprenez-moi',
@@ -215,16 +224,23 @@ const fr: typeof en = {
       { icon: 'i-lucide-users-round', step: 'Apprendre', name: 'Partage', text: "Des rétrospectives, de l'accompagnement, et des règles choisies en équipe.", agent: "Ils lisent les règles et les skills de l'équipe avant chaque tâche.", gain: "Une leçon écrite une fois s'applique dès le changement suivant.", proof: 'Un cours gratuit en sept ateliers', to: 'https://maoudia.github.io/la-brigade-du-code/' },
     ],
     shapes: {
-      title: 'Les équipes changent aussi de forme', text: 'Plusieurs formes cohabitent aujourd\'hui. La bonne dépend du produit, de ses risques et des personnes.', source: 'Lire la source', people: 'personnes', agents: 'agents',
+      title: 'Pas de recette miracle pour les équipes', text: "La même façon de travailler ne convient ni à toutes les entreprises, ni à tous les projets. Choisissez-en une, et voyez comment des équipes que vous connaissez peuvent s'adapter. Ce sont des pistes à discuter, pas des règles.", people: 'personnes', agents: 'agents',
       list: [
-        { art: 'pizza', name: 'Two-pizza team', by: 'Amazon', text: "Assez petite pour partager deux pizzas, elle porte un service de l'idée à la production. Amazon travaille toujours ainsi, maintenant avec des agents.", to: 'https://www.allthingsdistributed.com/2026/06/return-to-two-pizza-culture.html' },
-        { art: 'sandwich', name: 'Sandwich team', by: 'SFEIR', text: 'Une personne du métier, une de la technique, et des agents qui travaillent entre les deux. Observée sur des projets, pas une règle pour tous.', to: 'https://www.sfeir.com/concepts/sandwich-team/' },
-        { art: 'mob', name: "Mob avec l'IA", by: 'AWS, AI-DLC', text: "Toute l'équipe dans une même pièce. L'IA pose des questions et propose, les personnes répondent et décident ensemble, par cycles de quelques heures ou jours.", to: 'https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/' },
+        { art: 'scrum', name: 'Équipe Scrum', hand: 'Des sprints courts, des binômes et des relectures. Le tableau dit qui fait quoi.', boosted: "Chaque développeur a un assistant. Les changements arrivent plus vite : ils deviennent plus petits, et la relecture trouve sa place dans la planification.", fusion: "L'équipe affine des spécifications et des agents préparent les changements. Le sprint peut devenir un flux continu, avec des moments fixes pour décider." },
+        { art: 'squad', name: 'Squad produit', hand: "Quelques personnes portent un service de l'idée à la production, et parlent à ses utilisateurs.", boosted: 'Les assistants aident pour les tests, la documentation et les petites corrections. Il reste plus de temps pour les utilisateurs.', fusion: 'Plusieurs idées sont essayées en parallèle, une seule est gardée. La squad répond toujours de ce qui tourne la nuit.' },
+        { art: 'platform', name: 'Équipe plateforme', hand: 'Elle donne aux autres équipes un chemin simple : environnements, livraison, supervision.', boosted: 'Elle ajoute des règles et des skills partagés, pour que chaque équipe ne parte pas de zéro avec ses assistants.', fusion: 'Elle prend aussi soin du chemin des agents : droits, limites, journaux et coûts.' },
+        { art: 'cell', name: 'Petite cellule', hand: "Une personne du métier et un ou deux développeurs, pour un sujet court.", boosted: "Un prototype apparaît pendant la discussion. Ce qui marche rejoint une équipe capable de le faire vivre.", fusion: "Le métier d'un côté, la technique de l'autre, des agents entre les deux. Bien pour explorer, fragile si quelqu'un s'en va." },
       ],
-      craftTitle: 'Ce qui reste, et compte davantage', craft: ['De petits lots', "Les tests d'abord", 'Le travail en binôme', 'La relecture', 'Le refactoring', 'Une définition de fini partagée', 'Des rétrospectives qui changent quelque chose'],
+      dependsTitle: 'Cela dépend', depends: [
+        { icon: 'i-lucide-building-2', name: "De l'entreprise", text: "Sa taille, ses règles, et ce qu'elle fait déjà bien" },
+        { icon: 'i-lucide-folder-kanban', name: 'Du projet', text: "Une première version à essayer, ou un système qui ne peut pas s'arrêter" },
+        { icon: 'i-lucide-triangle-alert', name: 'Du risque', text: 'Ce que coûte une erreur, et le temps pour la défaire' },
+        { icon: 'i-lucide-users-round', name: 'Des personnes', text: "Leur expérience, et ce qu'elles ont envie de faire" },
+        { icon: 'i-lucide-calendar-days', name: 'Du moment', text: "La même équipe peut changer de façon d'une tâche à l'autre" },
+      ],
     },
   },
-  games: { title: 'Huit ans de systèmes, à essayer', text: 'Prix, paiements, commandes, adresses, crypto : bougez quelque chose, cassez quelque chose, et voyez ce qui rend un tel système fiable.', list: [{ label: 'Systèmes', value: 'labs' }, { label: 'La route', value: 'road' }, { label: "L'usine", value: 'factory' }] },
+  games: { title: 'Huit ans de systèmes, à essayer', text: 'Prix, paiements, commandes, adresses, blockchain : bougez quelque chose, cassez quelque chose, et voyez ce qui rend un tel système fiable.', list: [{ label: 'Systèmes', value: 'labs' }, { label: 'La route', value: 'road' }, { label: "L'usine", value: 'factory' }] },
   match: {
     title: "Vous recrutez ? Vérifiez d'abord", text: "Collez une offre. Vous voyez ce que j'ai utilisé, où, combien de temps, et ce qui manque. Votre agent peut faire de même avec l'outil match_role.",
     label: "Offre d'emploi ou mission", hint: 'Elle reste dans votre navigateur.', check: 'Comparer', found: 'Utilisé dans un rôle', listed: 'Présent sur le site, hors des rôles', missing: 'Aucune trace sur ce site',
@@ -234,18 +250,19 @@ const fr: typeof en = {
   },
   radar: { all: 'Tout', see: 'Voir où ça sert', filter: 'Sujets', none: 'Rien sur ce sujet ici.' },
   guide: {
-    name: 'Guide du site', open: 'Ouvrir le guide', hide: 'Masquer le guide', show: 'Afficher le guide', close: 'Fermer',
-    hello: 'Bonjour ! Je suis le guide. On fait un tour ?',
+    name: "Symbiose, l'assistant", open: 'Parler à Symbiose', hide: 'Masquer Symbiose', show: 'Afficher Symbiose', close: 'Fermer',
+    hello: 'Bonjour ! Je suis Symbiose, moitié personne, moitié agent. Une question ?',
     tips: {
       'experience': "Toutes les missions sont ici. Commencez par essayer les systèmes : on comprend plus vite.", 'work-with-me': "Vous hésitez ? Un audit est souvent le plus petit premier pas.", 'software-factory': "Répondez aux quatre questions : vous verrez quelle part d'IA mérite votre besoin.",
       'agents': 'Acceptez ou refusez le remboursement, et voyez pourquoi une personne garde la main.', 'projects': "RetroBoard part d'une spécification, LMKit Studio s'en passe. Comparez.", 'blog': "Le code de ces articles tourne dans un vrai projet.",
-      'radar': 'Faites tourner le radar, cliquez sur un point : chacun dit où il a servi.', 'library': 'Prenez un livre. Les constellations sont ma vue préférée.', 'hello': 'Trois lignes suffisent. Rien ne part sans vous.', 'connect': 'Venez avec votre agent, il a sa propre porte ici.',
+      'radar': 'Faites tourner le radar, cliquez sur un point : chacun dit où il a servi.', 'library': 'Prenez un livre. Les constellations sont ma vue préférée.', 'hello': 'Trois lignes suffisent. Rien ne part sans vous.', 'connect': 'Venez avec votre agent, il a sa propre porte ici.', 'security': "Bougez les années : vous verrez quand un secret n'en est plus un.",
     },
   },
   hello: {
     title: 'Prenez contact', text: "Trois lignes suffisent. Elles restent dans votre navigateur jusqu'à ce que vous envoyiez le message vous-même.", drafted: "Votre agent a préparé ce message. Lisez-le et changez ce que vous voulez : rien n'a été envoyé.",
     need: 'Que voulez-vous changer ?', who: 'Pour qui ?', success: 'Comment saurez-vous que ça marche ?', hints: ['Nos mises à jour de prix prennent deux jours et les clients le voient.', 'Quarante responsables de magasin.', "Une mise à jour prend une heure, sans plus d'erreurs qu'aujourd'hui."],
-    message: 'Votre message', copy: 'Copier le message', copied: 'Copié. Collez-le sur LinkedIn', open: 'Ouvrir LinkedIn', opening: 'Bonjour,',
+    message: 'Votre message', to: 'À', about: 'Objet', subject: 'Un projet à évoquer', opening: 'Bonjour Moncef,', closing: 'À bientôt,', name: 'Votre nom', nameHint: "Camille, de l'équipe prix", from: 'Écrit sur www.maoudia.com', empty: 'Vos réponses apparaissent ici.',
+    send: 'Ouvrir dans ma messagerie', gmail: 'Ouvrir dans Gmail', copy: 'Copier la lettre', copied: 'Copié. Collez-la dans votre e-mail', linkedin: 'Je préfère LinkedIn',
   },
   tour: {
     title: 'Un agent visite ce site', request: "Quelqu'un a demandé : qui peut nous aider à ouvrir nos systèmes aux agents ?", note: 'Une visite écrite à l\'avance, avec les vrais outils du site. Échap pour arrêter.',
@@ -274,7 +291,7 @@ const fr: typeof en = {
   clients: { pick: 'Votre client', any: 'Tout client', address: 'Donnez cette adresse à votre client. Pas de compte, rien à installer.', command: 'Une commande dans votre terminal.', file: 'À ajouter dans', copy: 'Copier' },
   brief: {
     title: "Vous recrutez ? Voici l'essentiel", text: 'Trente secondes, sans rien ouvrir.', stack: 'Utilisé en production ou sur un projet publié', match: 'Comparer avec votre offre', copy: 'Copier ce résumé', full: 'CV complet',
-    facts: [{ name: 'Rôle', value: 'Tech lead : équipe, architecture, agents' }, { name: 'Expérience', value: 'Huit ans, de la distribution à la blockchain' }, { name: 'Basé à', value: 'Lille, France' }, { name: 'Langues', value: 'Français (langue maternelle), anglais (intermédiaire supérieur)' }],
+    facts: [{ name: 'Rôle', value: 'Tech lead : équipe, architecture, agents' }, { name: 'Statut', value: 'Indépendant depuis 2024, avec MAIDAF' }, { name: 'Expérience', value: 'Huit ans, de la distribution à la blockchain' }, { name: 'Basé à', value: 'Lille, France' }, { name: 'Langues', value: 'Français (langue maternelle), anglais (intermédiaire supérieur)' }],
     changed: 'Ce que ça a changé pour les entreprises',
     proofs: [{ mark: 'adeo', name: 'Décider avec des chiffres', text: 'Des prix et des marges simulés à la demande, avant que les clients ne les voient.' }, { mark: 'adeo', name: "Moderniser sans s'arrêter", text: "Une application critique change d'architecture pendant que les livraisons continuent." }, { mark: 'nordnet', name: 'Répondre tant que le client est là', text: "Les offres d'une adresse, affichées avant qu'il ne quitte la page." }],
   },
@@ -300,12 +317,13 @@ const fr: typeof en = {
     groups: [
       { name: 'Vous recrutez', icon: 'i-lucide-user-round-search', list: [{ to: '#brief', name: 'Mon parcours en 30 secondes' }, { to: '#match', name: 'Comparer avec votre offre' }, { to: 'experience/', name: 'CV complet, prêt à imprimer' }, { to: 'about/', name: 'Qui je suis' }] },
       { name: 'Vous avez un projet', icon: 'i-lucide-target', list: [{ to: '#services', name: 'Trouver ce qui vous aide' }, { to: 'software-factory/', name: 'La software factory, pas à pas' }, { to: 'agents/', name: "Agents IA : quand, et quand s'en passer" }, { to: 'mind/', name: 'Décrire un besoin, voir les compétences' }, { to: 'hello/', name: "M'écrire" }] },
-      { name: 'Vous développez', icon: 'i-lucide-code-xml', list: [{ to: 'radar/', name: 'Tech radar 2027' }, { to: 'library/', name: 'Ma bibliothèque en 3D' }, { to: 'projects/', name: 'Projets open source' }, { to: 'gists/', name: 'Gists' }, { to: '/homelab/', name: 'Homelab' }, { to: 'uses/', name: 'Mon bureau en 3D' }, { to: 'connect/', name: 'Connecter votre agent' }] },
+      { name: 'Vous développez', icon: 'i-lucide-code-xml', list: [{ to: 'radar/', name: 'Tech radar 2027' }, { to: 'security/', name: 'Post-quantique et agents' }, { to: 'library/', name: 'Ma bibliothèque en 3D' }, { to: 'projects/', name: 'Projets open source' }, { to: 'gists/', name: 'Gists' }, { to: '/homelab/', name: 'Homelab' }, { to: 'uses/', name: 'Mon bureau en 3D' }, { to: 'connect/', name: 'Connecter votre agent' }] },
     ],
     list: [
       { to: 'mind/', art: 'mind', icon: 'i-lucide-brain', name: 'Carte des compétences', text: "Huit ans de compétences, reliées entre elles. Écrivez votre besoin et voyez lesquelles y répondent." },
       { to: 'radar/', art: 'radar', icon: 'i-lucide-radar', name: 'Tech radar 2027', text: "Ce que j'adopte, ce que j'essaie, et ce dont je me méfie." },
       { to: 'library/', art: 'books', icon: 'i-lucide-library', name: 'Ma bibliothèque', text: 'Les livres derrière mes décisions, sur une étagère en 3D.' },
+      { to: 'security/', icon: 'i-lucide-shield-check', name: 'La sécurité qui vient', text: 'Ordinateurs quantiques et agents : deux démonstrations.' },
       { to: 'connect/', icon: 'i-lucide-plug', name: 'Connecter votre agent', text: 'Ce site est aussi un serveur MCP.' },
       { to: 'projects/', icon: 'i-lucide-boxes', name: 'Projets', text: "De l'open source à essayer aujourd'hui." },
       { to: 'gists/', icon: 'i-lucide-code-xml', name: 'Gists', text: 'De courts morceaux de code que je réutilise.' },
@@ -326,7 +344,7 @@ const fr: typeof en = {
   offersLink: 'Voir comment ça se passe',
   proofTitle: "RetroBoard : d'une idée à une fonction utilisée",
   proofText: "Un tableau chiffré pour les rétrospectives d'équipe, et l'endroit où je pratique pour de vrai le développement guidé par les spécifications. On s'accorde d'abord sur le comportement, en phrases simples. Des agents le construisent, des contrôles essaient de le casser. Une idée du matin est souvent en ligne le jour même.",
-  proofLink: 'Ouvrir RetroBoard', proofShot: "La page d'accueil de RetroBoard",
+  proofLink: 'Ouvrir RetroBoard', proofShot: 'Un tableau RetroBoard en trois colonnes, avec des notes et des votes',
   spec: {
     title: 'Suivez une vraie fonctionnalité', source: 'Lire la spécification originale, en anglais', next: 'Étape suivante',
     steps: [

@@ -6,7 +6,7 @@ const game = ref('labs')
 </script>
 
 <template>
-  <div class="no-print">
+  <div id="labs" class="no-print scroll-mt-28">
     <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
       <div><h2 class="display text-4xl sm:text-5xl">{{ d.title }}</h2><p class="mt-3 max-w-2xl text-lg text-toned">{{ d.text }}</p></div>
       <UTabs v-model="game" :items="d.list" :content="false" color="neutral" class="max-sm:w-full" :ui="{ trigger: 'data-[state=inactive]:text-toned' }" />

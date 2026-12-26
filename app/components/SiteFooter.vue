@@ -11,7 +11,7 @@ const links = computed(() => [
 </script>
 
 <template>
-  <footer class="mt-10">
+  <footer class="mt-10 max-lg:pb-20">
     <UContainer class="pane pane-thick dock-width mb-4 flex flex-col gap-10 rounded-(--r) py-12 lg:flex-row lg:items-end lg:justify-between">
       <div class="max-w-md">
         <p class="display text-3xl text-balance">{{ t.ctaTitle }}</p>

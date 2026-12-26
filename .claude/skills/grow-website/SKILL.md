@@ -14,7 +14,7 @@ It has to make a company want to work with Moncef AOUDIA in 2027. The visitor is
 3. **Three ways to work live side by side**: craft, « Savoir-faire » in French (no AI, never « by hand »), boosted (a person with AI), fusion (a software factory with people in charge). Never present full automation as the goal for everyone. The need decides. The rule is in `shared/utils/method.ts`: change it there and nowhere else.
 4. **Every claim has evidence** a reader can open. No invented figure, client, quote or event. A game or an example made up for the page says so. A word in fashion (software factory, app builder, SDD, AI-DLC, context engineering) needs a line that says where it was done, or that it was not.
 5. **It is not a CV site, but a recruiter has thirty seconds.** `RecruiterBrief` gives the essential right under the first screen, nothing to open. No activity count there (pull requests, tests, commits): say what changed for the company. The roles exist, on one page.
-6. **Modest, no dream for sale.** No count of tests, commits or pull requests, no "one person does it all", no verdict on how teams must work. Show several team shapes and what each one asks for (`TeamShapes`).
+6. **Modest, no dream for sale.** No count of tests, commits or pull requests, no "one person does it all", no verdict on how teams must work. `TeamShapes` takes teams people already know and shows what may change in each way of working: no source, no silver bullet, it depends on the company, the project and the people.
 7. **Never one vendor only.** Agents, clients and commands come as a list, the generic one first (`shared/utils/clients.ts`).
 
 ## Voice
@@ -22,6 +22,7 @@ It has to make a company want to work with Moncef AOUDIA in 2027. The visitor is
 - English and French, always both. Write each one naturally, do not translate word for word.
 - Plain words, short sentences, no hype, no em dash. Explain a term the first time.
 - **Roles never use the first person**: "Design of the API", "Conception de l'API", not "I designed", "J'ai conçu". This covers `content/journey/` and the strengths. Elsewhere "I" is fine in small doses.
+- Moncef is independent since January 2024 with their company MAIDAF, on mission for ADEO: say it. The email mf.aoudia@gmail.com is public by their decision (`site.email`). Say « Blockchain », never « crypto ».
 - Do not name client teams or internal products. The employer can be named when its role page already does.
 - RetroBoard has a noncommercial license: say "readable code", not "open source". RetroBoard and LMKit Studio are written 100% by agents, no commit is human. RetroBoard is an experiment in full automation: a person holds the need, the architecture and the rules, and a green change ships by itself. Do not write that a person approves each of its releases.
 
@@ -40,7 +41,7 @@ It has to make a company want to work with Moncef AOUDIA in 2027. The visitor is
 - The first screen is light and generous. No dark "AI" gradient, no wall of cards, no icon on every line.
 - 3D (`createRenderer`, `skyLight`, `sunDirection` in `app/utils/stage.ts`) loads after the page, stops off screen, respects `still()`, and has an equivalent in HTML when WebGL is missing.
 - The portrait (`public/images/moncef.webp`) is the real profile photo, cut out. It is on the first screen, framed like the profile pictures: head and shoulders, the whole head, hair included. It works like a layered app icon (tile, plates of glass, person out of the tile, name in front) with a parallax. `Portrait.vue` adds the twin made of points: beside the person when boosted, one half in fusion. Never redraw the face. Rejected: a modelled 3D bust, a ring around the head, points over the face.
-- The guide (`guide-body.ts`) is the Avataaars head Moncef chose, in 3D: orange and blue glasses. Never a realistic face.
+- The assistant is named **Symbiose**, in both languages (`face-shader.ts` draws it, `face.ts` moves it). It is a glossy ball, half orange (the person), half blue (the agent), with a dark visor, eyes of light and two hands. Simple shape, expressive eyes, clear states. Rejected: a drawn head, a clay bust, a human face in 3D. It is on `/brand/` with its expressions, in the guide, on the message page and at the end of the road.
 - Motion explains something: order, cause, or what changed. `still()` is true when the motion dial is at zero or the system asks for less motion.
 
 ## Recipes
@@ -52,7 +53,7 @@ It has to make a company want to work with Moncef AOUDIA in 2027. The visitor is
 
 **A role.** One file per language in `content/journey/`, same name in both. `summary` says the value, `brings` lists three to six strengths of at most three words (they land on the road of the game), `stack` feeds the job matcher. The brain of `/mind/` wires it by itself; a new technology gets its lobe in `shared/utils/mind.ts`.
 
-**A page.** Markdown in `content/en` and `content/fr`, same slug when it is in the menu. Six items at most in the menu: five pages, then « For you », sorted by who is reading (hiring, a project, a developer), in `explore.groups`. The footer has icons only: networks, RSS, llms.txt, license. A page worth a visit goes in the menu or on the home page (`ExploreRooms`), never only in the footer. A new `::component` also needs its plain version in `plainMarkdown` (`server/utils/pages.ts`): agents read that one, and `npm test` fails when the syntax leaks.
+**A page.** Markdown in `content/en` and `content/fr`, same slug when it is in the menu. Six items at most in the menu: five pages, then « For you », sorted by who is reading (hiring, a project, a developer), in `explore.groups`. On a phone and a tablet the bar at the bottom (`PageDock.vue`) holds four pages and « Explorer », no hamburger. The footer has icons only: networks, RSS, llms.txt, license. A page worth a visit goes in the menu or on the home page (`ExploreRooms`), never only in the footer. A new `::component` also needs its plain version in `plainMarkdown` (`server/utils/pages.ts`): agents read that one, and `npm test` fails when the syntax leaks.
 
 **A text of the interface.** `shared/utils/text.ts`, both languages. Types fail when one is missing.
 
@@ -66,7 +67,7 @@ It has to make a company want to work with Moncef AOUDIA in 2027. The visitor is
 
 **A game.** `CareerGames.vue` has the systems (prices, payments, a network, orders), the road and the factory, which comes last. A quiz was rejected. A game is about choices, not names of tools, and its rules work without WebGL. The four systems are concrete: green and red for profit, a payment step by step, a signed transaction with fake addresses, an order from the web to the till.
 
-**The guide.** It searches the pages (`GuidePanel.vue`). On a desktop Chrome that has a built-in model (`local-model.ts`), a person can let that model answer: it runs on their device, from passages of the site, and nothing is sent. The download starts only on their click. No model on a server without asking Moncef.
+**The guide.** It always answers (`GuidePanel.vue`): from the public facts of `shared/utils/knowledge.ts` and the pages, put into words by the model of the browser when there is one (`local-model.ts`). A new role, product or service gets its fact there, in both languages, and a question in `scripts/guide.test.mjs`. The download starts only on a click. No model on a server without asking Moncef.
 
 **A banner or a brand asset.** `/brand/` shares them (`shared/utils/brand.ts`). `node scripts/banners.mjs <folder>` draws the banners of the social networks from `brand/banner.html`.
 

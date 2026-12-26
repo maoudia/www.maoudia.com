@@ -20,7 +20,7 @@ const look = (page: Page) => page.evaluate(() => ({ material: document.documentE
 /** Nuxt marks the page once it is interactive. */
 const ready = (page: Page) => page.waitForFunction(() => (window as any).useNuxtApp?.()?.isHydrating === false || !!document.querySelector('#__nuxt')?.hasAttribute('data-v-app'))
 
-const pages = ['/', '/fr/', '/blog/', '/blog/pipeline-for-agent-code/', '/fr/experience/', '/agents/', '/connect/', '/software-factory/', '/fr/hello/', '/projects/', '/uses/', '/fr/brand/', '/fr/library/', '/fr/radar/', '/mind/', '/work-with-me/']
+const pages = ['/', '/fr/', '/blog/', '/blog/pipeline-for-agent-code/', '/fr/experience/', '/agents/', '/connect/', '/software-factory/', '/fr/hello/', '/projects/', '/uses/', '/fr/brand/', '/fr/security/', '/fr/library/', '/fr/radar/', '/mind/', '/work-with-me/']
 for (const material of ['glass', 'soft', 'matte'] as const) {
   for (const hour of [10, 23]) {
     test(`accessible and no overflow: ${material} at ${hour}:00`, async ({ page }) => {
@@ -67,6 +67,7 @@ test('the journey can be played to the end', async ({ page }) => {
   await expect(game.getByText('3 agents joined you')).toBeVisible()
   await game.getByRole('button', { name: 'Open the gate' }).click()
   await expect(game.getByText('The next stop could be yours')).toBeVisible({ timeout: 30_000 })
+  await expect(game.getByRole('link', { name: 'Write to Moncef' })).toBeVisible()
 })
 
 test('the systems: a price shows its profit, a payment is taken once, a false transaction is refused, an order changes owner', async ({ page }) => {
@@ -79,7 +80,7 @@ test('the systems: a price shows its profit, a payment is taken once, a false tr
   await page.getByRole('button', { name: 'You click twice' }).click()
   await page.getByRole('button', { name: /Signed message/ }).click()
   await expect(page.getByText('Authorised once')).toBeVisible()
-  await page.getByRole('button', { name: 'Crypto' }).click()
+  await page.getByRole('button', { name: 'Blockchain' }).click()
   await page.getByRole('button', { name: /Change 25/ }).click()
   await expect(page.locator('.ticket.refused')).toBeVisible()
   await page.getByRole('button', { name: 'Start again' }).click()
@@ -93,9 +94,8 @@ test('the systems: a price shows its profit, a payment is taken once, a false tr
 
 test('the menu opens the rooms, a situation gets an answer, and each agent gets its command', async ({ page, isMobile }) => {
   await page.goto('/'); await ready(page)
-  if (isMobile) await page.locator('header button').last().click()
-  await page.getByRole('button', { name: 'For you', exact: true }).click()
-  await page.getByRole('link', { name: 'Tech radar 2027', exact: true }).first().click()
+  await page.getByRole('button', { name: isMobile ? 'Explore' : 'For you', exact: true }).click()
+  await page.getByRole('link', { name: 'Tech radar 2027', exact: true }).filter({ visible: true }).first().click()
   await expect(page).toHaveURL(/\/radar\//)
   await page.goto('/'); await ready(page)
   await expect(page.locator('#brief').getByText('Lille, France')).toBeVisible()
@@ -154,16 +154,16 @@ test('a person moves the line of Fusion', async ({ page }) => {
 
 test('the guide finds a page, can be hidden and comes back', async ({ page }) => {
   await page.goto('/'); await ready(page)
-  await page.getByRole('button', { name: 'Open the guide' }).click()
-  await page.getByLabel('What are you looking for?').fill('logback')
+  await page.getByRole('button', { name: 'Talk to Symbiose' }).click()
+  await page.getByLabel('Ask me a question').fill('logback')
   await page.keyboard.press('Enter')
   await expect(page.locator('#guide-panel').getByRole('link', { name: /Logback/ }).first()).toBeVisible()
-  await page.getByRole('button', { name: 'Hide the guide' }).click()
+  await page.getByRole('button', { name: 'Hide Symbiose' }).click()
   await page.reload(); await ready(page)
-  await expect(page.getByRole('button', { name: 'Show the guide' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Open the guide' })).toHaveCount(0)
-  await page.getByRole('button', { name: 'Show the guide' }).click()
-  await expect(page.getByRole('button', { name: 'Open the guide' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Show Symbiose' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Talk to Symbiose' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Show Symbiose' }).click()
+  await expect(page.getByRole('button', { name: 'Talk to Symbiose' })).toBeVisible()
 })
 
 test('the factory: a need becomes an app that follows the specification', async ({ page }) => {
@@ -207,14 +207,31 @@ test('the guide answers with the model of the browser, from the pages of the sit
     }
   })
   await page.goto('/'); await ready(page)
-  await page.getByRole('button', { name: 'Open the guide' }).click()
-  await page.getByRole('button', { name: 'Let me answer' }).click()
-  await page.getByLabel('Ask me about this site').fill('Has Moncef worked with Kafka?')
+  await page.getByRole('button', { name: 'Talk to Symbiose' }).click()
+  await page.getByRole('button', { name: 'Turn on the model' }).click()
+  await page.getByLabel('Ask me a question').fill('Has Moncef worked with Kafka?')
   await page.keyboard.press('Enter')
   // What the model writes is text, never HTML.
   await expect(page.getByText('Yes, <b>in production</b>.')).toBeVisible()
   await expect(page.locator('#guide-panel').getByRole('link').first()).toBeVisible()
   expect(await page.evaluate(() => (window as any).asked)).toContain('Kafka')
+  // A model that breaks is never the end of the conversation: the public facts answer.
+  await page.evaluate(() => { (window as any).LanguageModel.create = async () => { throw new DOMException('no', 'UnknownError') } })
+  await page.reload(); await ready(page)
+  await page.getByRole('button', { name: 'Talk to Symbiose' }).click()
+  await page.getByLabel('Ask me a question').fill('has moncef woked with spring modulith ?')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('#guide-panel').getByText(/a new product is built as a modulith/)).toBeVisible()
+})
+
+test('security: a longer secret is at risk, and one right less stops the trap', async ({ page }) => {
+  await page.goto('/security/'); await ready(page)
+  await expect(page.getByText('5 years too many')).toBeVisible()
+  const keep = page.getByRole('slider', { name: 'Your data must stay secret for' }); await keep.focus(); await page.keyboard.press('Home')
+  await expect(page.getByText('In time, with this date')).toBeVisible()
+  await expect(page.getByText('The list can leave')).toBeVisible()
+  await page.getByRole('switch', { name: 'A person approves each message that leaves' }).click()
+  await expect(page.getByText('The list stays home')).toBeVisible()
 })
 
 test('four answers choose a way of working', async ({ page }) => {
@@ -229,6 +246,8 @@ test('an agent prepares a message, and nothing is sent', async ({ page }) => {
   await page.goto('/hello/#need%3DPrices%2B%2526%2Bmargins%26who%3DShops'); await ready(page)
   await expect(page.getByLabel('What do you want to change?')).toHaveValue('Prices & margins')
   await expect(page.getByText('nothing has been sent')).toBeVisible()
+  const mail = await page.getByRole('link', { name: 'Open in my email app' }).getAttribute('href')
+  expect(mail).toMatch(/^mailto:mf\.aoudia@gmail\.com\?subject=Prices%20%26%20margins&body=Hello%20Moncef/)
 })
 
 test('the library: a book can be picked, and the list has every book', async ({ page }) => {

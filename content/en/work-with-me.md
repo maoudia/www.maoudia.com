@@ -4,6 +4,8 @@ description: "Twelve ways to work together: audits, architecture, MCP servers, m
 translation: "/fr/work-with-me/"
 ---
 
+I work as an independent, with my company MAIDAF: a long mission inside your team, or a short visit. You talk directly to the person who does the work.
+
 ## See clearly
 
 Short audits, to decide with facts. Each one ends with the same document: what works, what is worrying, the evidence, and a list of fixes sorted by effect and effort. It is written for managers and for developers.
@@ -30,8 +32,9 @@ To know where a problem could come in.
 
 - rights of people, services and agents, secrets, dependencies, delivery pipeline
 - for agents: what they can read, what they can change, and what a trapped text would make them do
+- encryption: where it is, and what has to be replaced before quantum computers
 
-This is a review of design and code, not a penetration test.
+This is a review of design and code, not a penetration test. [Two demonstrations to understand](/security/).
 
 ### Readiness for agents
 
@@ -106,4 +109,4 @@ For managers who hear ten promises about AI each week: what is real, what is not
 
 ## How to start
 
-One conversation is enough to know if I am the right person. Then a written question and scope, then the work, with a regular check-in and a result you can verify. [Write me three lines](/hello/).
+One conversation is enough to know if I am the right person. Then a written question and scope, then the work, with a regular check-in and a result you can verify. [Write me three lines](/hello/), or straight to [mf.aoudia@gmail.com](mailto:mf.aoudia@gmail.com).

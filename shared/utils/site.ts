@@ -1,14 +1,14 @@
 export const site = {
   url: 'https://www.maoudia.com',
-  // Set this to show an email link. Contact links use LinkedIn while it is empty.
-  email: '',
+  // Public by decision of Moncef.
+  email: 'mf.aoudia@gmail.com',
   github: 'https://github.com/aoudiamoncef',
   linkedin: 'https://www.linkedin.com/in/moncef-aoudia-7723b311b',
   // The search key is public: it was already in every page of the former site, and it can only search.
   algolia: { app: 'LISTPBXYVO', key: 'bbc1ce51dc8fb4a88eb8bfb3b6949b0e', index: 'prod_maoudia.com' },
   profiles: ['https://stackoverflow.com/users/8126192/moncef-aoudia', 'https://gitlab.com/aoudiamoncef', 'https://dev.to/aoudiamoncef', 'https://medium.com/@aoudiamoncef'],
 }
-export const contact = site.email ? `mailto:${site.email}` : site.linkedin
+export const contact = `mailto:${site.email}`
 
 /** Opens /hello/ with a draft. The draft is behind the #, so it never reaches the server. Encoded twice: the router decodes it once. */
 export function helloUrl(draft: Record<string, unknown>) {

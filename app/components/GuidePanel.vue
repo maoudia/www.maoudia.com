@@ -1,22 +1,22 @@
 <script setup lang="ts">
-// The conversation with the guide. With a language model in the browser it answers from the pages of the site, otherwise it finds them.
-import type { Mood } from '~/utils/guide-body'
-import type { LocalSession, Passage } from '~/utils/local-model'
+// The conversation with the assistant. It always answers: with the language model of the browser when there is one, otherwise with the public facts and the pages.
+import type { Mood } from '~/utils/face'
+import type { LocalSession } from '~/utils/local-model'
 
-const emit = defineEmits<{ mood: [Mood], visit: [], hide: [] }>()
+const emit = defineEmits<{ mood: [Mood], say: [string], hush: [], visit: [], hide: [] }>()
 const { lang, t, to } = useSite()
 const route = useRoute()
 const d = computed(() => guideText[lang.value])
 const state = ref<Awaited<ReturnType<typeof modelState>>>('unavailable'), share = ref(0), waiting = ref(false), busy = ref(false)
-const words = ref(''), none = ref(false)
-const talk = ref<{ question: string, text: string, failed?: boolean, pages: Passage[] }[]>([])
+const words = ref('')
+const talk = ref<{ question: string, text: string, links: { title: string, path: string }[], lost?: boolean }[]>([])
 const end = useTemplateRef('end')
 let session: LocalSession | undefined, stop: AbortController | undefined
 const smart = computed(() => state.value === 'available')
 
-onMounted(async () => { state.value = await modelState(lang.value) })
-onBeforeUnmount(() => { stop?.abort(); session?.destroy(); emit('mood', 'idle') })
-const pagesFor = async (question: string) => passages(question, (await siteIndex()).pages, lang.value, route.path)
+// The session opens with the panel, so that the first answer comes sooner.
+onMounted(async () => { state.value = await modelState(lang.value); if (smart.value) session = await openModel(lang.value).catch(() => undefined) })
+onBeforeUnmount(() => { stop?.abort(); session?.destroy(); emit('hush'); emit('mood', 'idle') })
 
 async function turnOn() {
   waiting.value = true; emit('mood', 'think')
@@ -24,20 +24,28 @@ async function turnOn() {
   catch { state.value = 'unavailable'; emit('mood', 'idle') }
   waiting.value = false
 }
-async function send() {
-  const question = words.value.trim(); if (!question || busy.value) return
-  none.value = false; busy.value = true; emit('mood', 'think')
-  const pages = await pagesFor(question).catch(() => [])
-  if (!smart.value) { none.value = !pages.length; talk.value = pages.length ? [{ question, text: '', pages }] : []; busy.value = false; emit('mood', pages.length ? 'wave' : 'idle'); return }
-  talk.value.push({ question, text: '', pages }); words.value = ''
-  const mine = talk.value.at(-1)!; stop = new AbortController()
-  const show = () => nextTick(() => end.value?.scrollIntoView({ block: 'nearest' })); show()
-  try {
-    session ??= await openModel(lang.value, () => {})
-    mine.text = await askModel(session, question, pages, stop.signal, (text) => { if (!mine.text) emit('mood', 'talk'); mine.text = text; show() })
+const show = () => nextTick(() => end.value?.scrollIntoView({ block: 'nearest' }))
+async function send(text = words.value) {
+  const question = text.trim(); if (!question || busy.value) return
+  busy.value = true; words.value = ''; emit('hush'); emit('mood', 'think')
+  const facts = factsFor(question), pages = await siteIndex().then((site) => passages(question, site.pages, lang.value, route.path)).catch(() => [])
+  const links = [...facts.slice(0, 1).map((fact) => ({ title: d.value.more, path: to(fact.to) })), ...pages].filter((link, i, all) => all.findIndex((one) => one.path.split('#')[0] === link.path.split('#')[0]) === i).slice(0, facts.length ? 2 : 3)
+  talk.value.push({ question, text: '', links: [], lost: !facts.length && !pages.length }); const mine = talk.value.at(-1)!; show()
+  // What the site knows for sure, when no model can put it into words.
+  const sure = facts[0]?.[lang.value] ?? (pages.length ? d.value.pages : d.value.none)
+  const write = (value: string) => { if (!mine.text) emit('mood', 'talk'); emit('say', value.slice(mine.text.length)); mine.text = value; show() }
+  stop = new AbortController()
+  if (!smart.value) write(sure)
+  else {
+    const prompt = promptFor(question, facts, pages, lang.value)
+    for (let attempt = 0; attempt < 2 && !stop.signal.aborted; attempt++) {
+      // A session can be closed by the browser, or be full: the second try has a new one.
+      try { session ??= await openModel(lang.value); mine.text = await askModel(session, prompt, stop.signal, write); break }
+      catch (error) { if (stop.signal.aborted) break; console.warn('Local model:', error); session?.destroy(); session = undefined; mine.text = ''; emit('hush') }
+    }
+    if (!mine.text && !stop.signal.aborted) write(sure)
   }
-  catch { if (!stop.signal.aborted) { mine.failed = true; session?.destroy(); session = undefined } }
-  busy.value = false; emit('mood', 'idle'); show()
+  mine.links = links; busy.value = false; emit('mood', 'idle'); show()
 }
 </script>
 
@@ -45,22 +53,25 @@ async function send() {
   <div>
     <div v-if="talk.length" class="mb-4 space-y-4" aria-live="polite" :aria-busy="busy">
       <div v-for="(one, i) in talk" :key="i" class="space-y-2">
-        <template v-if="smart"><p class="mine">{{ one.question }}</p><p class="its">{{ one.failed ? d.failed : one.text || d.thinking }}</p></template>
-        <div v-if="one.pages.length && (one.text || one.failed || !smart)" class="flex flex-wrap items-center gap-1.5"><span v-if="smart" class="text-xs text-muted">{{ d.from }}</span><UButton v-for="page in one.pages" :key="page.path" :to="page.path" :label="page.title" trailing-icon="i-lucide-arrow-right" size="xs" color="neutral" variant="outline" /></div>
+        <p class="mine">{{ one.question }}</p><p class="its">{{ one.text || d.thinking }}</p>
+        <div v-if="one.text" class="flex flex-wrap items-center gap-1.5"><UButton v-for="link in one.links" :key="link.path" :to="link.path" :label="link.title" trailing-icon="i-lucide-arrow-right" size="xs" color="neutral" variant="outline" class="max-w-full" :ui="{ label: 'truncate' }" /><UButton v-if="one.lost" :to="to('hello/')" :label="d.write" icon="i-lucide-mail" size="xs" color="neutral" variant="outline" /></div>
       </div>
       <span ref="end" />
     </div>
-    <form class="flex items-end gap-2" @submit.prevent="send">
-      <UFormField :label="smart ? d.talk : d.ask" class="min-w-0 flex-1" :ui="{ label: 'display text-lg' }"><UInput v-model="words" :placeholder="smart ? d.example : d.placeholder" maxlength="500" size="lg" class="w-full" autofocus /></UFormField>
-      <UButton v-if="busy && smart" type="button" icon="i-lucide-square" size="lg" color="neutral" :aria-label="d.stop" @click="stop?.abort()" /><UButton v-else type="submit" :icon="smart ? 'i-lucide-arrow-up' : 'i-lucide-search'" size="lg" color="neutral" :aria-label="smart ? d.send : d.search" />
+    <template v-else>
+      <p class="its">{{ d.hi }}</p>
+      <ul class="my-4 flex flex-wrap gap-1.5"><li v-for="one in d.try" :key="one"><UButton :label="one" size="sm" color="neutral" variant="outline" @click="send(one)" /></li></ul>
+    </template>
+    <form class="flex items-center gap-2" @submit.prevent="send()">
+      <UInput v-model="words" :aria-label="d.talk" :placeholder="d.example" maxlength="500" size="lg" class="min-w-0 flex-1" autofocus />
+      <UButton v-if="busy && smart" type="button" icon="i-lucide-square" size="lg" color="neutral" :aria-label="d.stop" @click="stop?.abort()" /><UButton v-else type="submit" icon="i-lucide-arrow-up" size="lg" color="neutral" :aria-label="d.send" />
     </form>
-    <p v-if="none" class="mt-3 text-toned" role="status">{{ d.none }}</p>
     <div v-if="state === 'downloadable' || state === 'downloading'" class="offer mt-4">
       <p class="text-sm text-toned">{{ d.offer }}</p>
       <UButton v-if="!waiting" :label="d.turnOn" icon="i-lucide-sparkles" color="primary" class="mt-3" @click="turnOn" />
       <UProgress v-else :model-value="Math.round(share * 100)" class="mt-3" :aria-label="d.loading" />
     </div>
-    <ul v-if="!talk.length" class="mt-4 grid gap-1.5">
+    <ul v-if="!talk.length" class="mt-4 grid gap-0.5">
       <li v-for="one in d.go" :key="one.to"><UButton :to="to(one.to)" :label="one.label" :icon="one.icon" color="neutral" variant="ghost" block class="justify-start" /></li>
       <li><UButton :label="t.watch" icon="i-lucide-mouse-pointer-2" color="neutral" variant="ghost" block class="justify-start" @click="emit('visit')" /></li>
     </ul>

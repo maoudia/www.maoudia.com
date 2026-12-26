@@ -4,7 +4,9 @@ description: "I'm Moncef AOUDIA, an AI-boosted tech lead in Lille, France. I des
 translation: "/fr/about/"
 ---
 
-I started my career in 2018. I take projects from an idea to production, and I care about clear code, tests and automation, because they let a team ship often and sleep well.
+I started my career in 2018. Since January 2024 I have been independent, with my own company, MAIDAF, in Lille, and on mission for ADEO since March 2024.
+
+I take projects from an idea to production, and I care about clear code, tests and automation, because they let a team ship often and sleep well.
 
 Agents now write a large part of the code of [my own product](/projects/). That changed my work: I spend less time typing and more time deciding what to build, how to check it, and what must never go wrong. I design [MCP servers and the rules agents work under](/agents/), and I help [teams](/work-with-me/) make the same move.
 

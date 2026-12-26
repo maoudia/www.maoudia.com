@@ -13,7 +13,7 @@ const items = computed(() => [
 </script>
 
 <template>
-  <UHeader :ui="{ center: 'hidden lg:flex', left: 'lg:flex-none', right: 'lg:flex-none' }">
+  <UHeader :toggle="false" :ui="{ center: 'hidden lg:flex', left: 'lg:flex-none', right: 'lg:flex-none' }">
     <template #left>
       <NuxtLink :to="to()" class="me flex shrink-0 items-center gap-2.5 rounded-full font-semibold tracking-tight text-highlighted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
         <span class="face size-9"><img src="/images/avatar.webp" alt="" width="36" height="36"><img src="/images/avatar.webp" alt="" width="36" height="36" class="twin"></span><span class="whitespace-nowrap max-sm:text-sm lg:max-xl:sr-only">Moncef AOUDIA</span>
@@ -33,12 +33,7 @@ const items = computed(() => [
         <UButton icon="i-lucide-sliders-horizontal" color="neutral" variant="ghost" size="sm" :aria-label="t.look.title" />
         <template #content><LookDesk class="w-[min(92vw,34rem)] justify-center! p-5" /></template>
       </UPopover>
-      <UButton :to="other" :label="t.otherLang === 'English' ? 'EN' : 'FR'" :aria-label="`${t.otherLang === 'English' ? 'EN' : 'FR'}, ${t.otherLang}`" color="neutral" variant="ghost" size="sm" class="max-lg:hidden" />
-    </template>
-    <template #body>
-      <UNavigationMenu :items="items" orientation="vertical" class="-mx-2.5" :ui="{ link: 'text-lg py-3' }" />
-      <USeparator class="my-5" />
-      <UButton :to="other" :label="t.otherLang" icon="i-lucide-languages" color="neutral" variant="outline" />
+      <UButton :to="other" :label="t.otherLang === 'English' ? 'EN' : 'FR'" :aria-label="`${t.otherLang === 'English' ? 'EN' : 'FR'}, ${t.otherLang}`" color="neutral" variant="ghost" size="sm" />
     </template>
   </UHeader>
 </template>

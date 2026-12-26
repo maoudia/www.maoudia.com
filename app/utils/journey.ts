@@ -2,7 +2,7 @@
 import { BufferGeometry, CapsuleGeometry, CatmullRomCurve3, Color, CylinderGeometry, DirectionalLight, DoubleSide, DynamicDrawUsage, Float32BufferAttribute, Fog, Group, HemisphereLight, IcosahedronGeometry, InstancedMesh, Matrix4, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Object3D, PCFShadowMap, PerspectiveCamera, Quaternion, Scene, SphereGeometry, type Sprite, type SpriteMaterial, TorusGeometry, TubeGeometry, Vector3, type Material, type Texture } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
-export interface Stop { id: string, title: string, years: string, world: 'start' | 'fiber' | 'chain' | 'store' | 'team' | 'board' | 'local' | 'gate', gems: string[] }
+export interface Stop { id: string, title: string, years: string, world: 'start' | 'fiber' | 'chain' | 'office' | 'store' | 'team' | 'board' | 'local' | 'gate', gems: string[] }
 export interface JourneyState { stop: number, collected: string[], helpers: boolean, atGate: boolean, dusk: boolean, done: boolean, progress: number }
 export interface JourneyControls { x: number, y: number, jump: boolean }
 
@@ -97,6 +97,15 @@ export function createJourney(canvas: HTMLCanvasElement, stops: Stop[], sentence
       }))
       turning.push({ mesh: net, speed: 0.25 })
     },
+    office: (g) => {
+      // The sign of MAIDAF: a white M on a blue block, and its orange dot.
+      const sign = new Group(); sign.position.y = 4.9; g.add(sign); pulsing.push(sign)
+      add(sign, new RoundedBoxGeometry(7, 7, 1.2, 6, 0.5), new MeshPhysicalMaterial({ color: '#2433ff', roughness: 0.3, clearcoat: 1 }))
+      const spots = [[-2, -1.6], [-2, 1.7], [0, -0.2], [2, 1.7], [2, -1.6]].map(([a, b]) => new Vector3(a, b, 0.7))
+      spots.slice(1).forEach((spot, i) => { const from = spots[i]!, bar = add(sign, new CapsuleGeometry(0.42, spot.distanceTo(from), 8, 20), white); bar.position.lerpVectors(from, spot, 0.5); bar.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), spot.clone().sub(from).normalize()) })
+      add(sign, new SphereGeometry(0.62, 32, 20), orangeMat, 0, -1.7, 0.7)
+      add(g, new CylinderGeometry(0.3, 0.5, 1.6, 20), ink, 0, 0.7, 0)
+    },
     store: (g) => {
       for (let level = 0; level < 3; level++) {
         add(g, new RoundedBoxGeometry(8, 0.25, 2.6, 3, 0.1), stone, 0, 0.6 + level * 2.3, 0)
@@ -147,16 +156,12 @@ export function createJourney(canvas: HTMLCanvasElement, stops: Stop[], sentence
   const arch = add(gate, new TorusGeometry(5.4, 0.7, 32, 120), orangeMat, 0, 1.6, 0); arch.castShadow = false
   const doors = [-1, 1].map((way) => { const door = add(gate, new RoundedBoxGeometry(4.4, 6.4, 0.35, 4, 0.16), glassMat, way * 2.25, 2.7, 0); return { door, way } })
 
-  // Beyond the gate: the two linked rings of the site.
-  const end = frame(LENGTH), links = new Group()
-  links.position.copy(end.at).addScaledVector(end.ahead, 13).setY(end.at.y + 7.5); links.lookAt(end.at.x, links.position.y, end.at.z)
+  // Beyond the gate: a square under the sky. The face of the site waits there, drawn over the scene by JourneyGame.
+  const end = frame(LENGTH), square = end.at.clone().addScaledVector(end.ahead, 13).setY(end.at.y + 7.5)
   add(scene, new CylinderGeometry(11, 9.6, 1.4, 96), white, end.at.x + end.ahead.x * 11, end.at.y - 0.75, end.at.z + end.ahead.z * 11)
-  const link = new TorusGeometry(3.6, 1.15, 40, 120)
-  add(links, link, blueMat, -1.9); add(links, link, orangeMat, 1.9).rotation.x = Math.PI / 2
-  const spinner = new Group(); spinner.add(...links.children); links.add(spinner); spinner.rotation.x = 0.35; scene.add(links); turning.push({ mesh: spinner, speed: 0.5 })
 
   const finale = createFinale(sentence)
-  finale.group.position.copy(links.position).addScaledVector(end.ahead, 12).setY(links.position.y + 11); finale.group.lookAt(end.at.x, finale.group.position.y, end.at.z); scene.add(finale.group)
+  finale.group.position.copy(square).addScaledVector(end.ahead, 12).setY(square.y + 11); finale.group.lookAt(end.at.x, finale.group.position.y, end.at.z); scene.add(finale.group)
 
   // Strengths on the road. After the agents join, tasks fill all lanes: too many for one ball.
   interface Orb { s: number, x: number, name: string, skill: boolean, mesh: Group, taken: number, from?: Vector3 }
@@ -286,9 +291,9 @@ export function createJourney(canvas: HTMLCanvasElement, stops: Stop[], sentence
       dusk = still() ? 1 : Math.min(1, dusk + dt * 0.45); (scene.fog as Fog).color.lerpColors(dayFog, nightFog, dusk)
       sun.intensity = base.sun * (1 - dusk * 0.82); sky.intensity = base.sky * (1 - dusk * 0.7); scene.environmentIntensity = base.room * (1 - dusk * 0.5)
       for (const mat of [orangeMat, blueMat]) mat.emissiveIntensity = Math.max(mat.emissiveIntensity, dusk * 0.6)
-      finale.group.visible = true; finale.draw(dt, time, renderer!.domElement.height * 0.9, still())
+      finale.group.visible = true; names.at(-1)!.visible = false; finale.draw(dt, time, renderer!.domElement.height * 0.9, still())
       const up = Math.min(1, Math.max(0, (s - last) / (LENGTH - 8 - last))) ** 2
-      back.lerp(end.at.clone().addScaledVector(end.ahead, tall ? -40 : -15).setY(end.at.y + 5), up); look.lerp(finale.group.position.clone().setY(links.position.y + (tall ? 5 : 5.5)), up)
+      back.lerp(end.at.clone().addScaledVector(end.ahead, tall ? -40 : -15).setY(end.at.y + 5), up); look.lerp(finale.group.position.clone().setY(square.y + (tall ? -3 : 5.5)), up)
     }
     const ease = dt ? 1 - Math.exp(-dt * 4.2) : 1
     eye.lerp(back, ease); focus.lerp(look, ease)

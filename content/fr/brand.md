@@ -9,6 +9,11 @@ translation: "/brand/"
 ::brand-kit{part="marks"}
 ::
 
+## Symbiose, l'assistant
+
+::brand-kit{part="assistant"}
+::
+
 ## Les couleurs
 
 ::brand-kit{part="colors"}

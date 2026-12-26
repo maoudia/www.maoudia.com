@@ -28,7 +28,7 @@ export function plainMarkdown(raw: string, lang: Lang) {
     .replace(/^::cert-list\n::$/gm, certsMarkdown)
     .replace(/^::book-list\n::$/gm, () => booksMarkdown(lang))
     .replace(/^::code-steps\n([\s\S]*?)\n::$/gm, '$1')
-    .replace(/^::(?:tool-review|review-demo|role-match|agent-team)\n::\n+/gm, '')
+    .replace(/^::(?:tool-review|review-demo|quantum-clock|agent-trap|role-match|agent-team)\n::\n+/gm, '')
     .replace(/^::(note|tip|warning|caution)\n([\s\S]*?)\n::$/gm, (_, kind: string, body: string) => `> **${kind}**\n${body.trim().replace(/^/gm, '> ')}`)
     .replace(/^::::(card-group)?\n/gm, '')
     .trim()

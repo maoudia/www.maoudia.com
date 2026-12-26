@@ -4,6 +4,8 @@ description: "Douze façons de travailler ensemble : audits, architecture, serve
 translation: "/work-with-me/"
 ---
 
+Je travaille en indépendant, avec mon entreprise MAIDAF : une mission longue dans votre équipe, ou une intervention courte. Vous parlez directement à la personne qui fait le travail.
+
 ## Y voir clair
 
 Des audits courts, pour décider avec des faits. Chacun se termine par le même document : ce qui va bien, ce qui inquiète, les preuves, et une liste de corrections triées par effet et par effort. Il s'adresse à la direction comme aux développeurs.
@@ -30,8 +32,9 @@ Pour savoir par où un problème pourrait entrer.
 
 - droits des personnes, des services et des agents, secrets, dépendances, pipeline de livraison
 - pour les agents : ce qu'ils peuvent lire, ce qu'ils peuvent changer, et ce qu'un texte piégé leur ferait faire
+- le chiffrement : où il se trouve, et ce qu'il faudra remplacer avant les ordinateurs quantiques
 
-C'est une revue de conception et de code, pas un test d'intrusion.
+C'est une revue de conception et de code, pas un test d'intrusion. [Deux démonstrations pour comprendre](/fr/security/).
 
 ### Maturité pour les agents
 
@@ -106,4 +109,4 @@ Pour une direction qui reçoit dix promesses par semaine sur l'IA : ce qui est r
 
 ## Pour commencer
 
-Un premier échange suffit pour savoir si je suis la bonne personne. Ensuite, une question et un périmètre écrits, puis le travail, avec un point régulier et un résultat que vous pouvez vérifier. [Écrivez-moi trois lignes](/fr/hello/).
+Un premier échange suffit pour savoir si je suis la bonne personne. Ensuite, une question et un périmètre écrits, puis le travail, avec un point régulier et un résultat que vous pouvez vérifier. [Écrivez-moi trois lignes](/fr/hello/), ou directement à [mf.aoudia@gmail.com](mailto:mf.aoudia@gmail.com).

@@ -49,7 +49,7 @@ const en = {
     play: 'Play', watch: 'Just watch', start: 'Start', next: 'Next', open: 'Open the gate', skills: 'strengths', helpers: '3 agents joined you', more: 'Read about this role', stops: 'Stops of the journey',
     help: 'Game: arrow keys to roll, space to jump. The same content is in the list of roles on the Journey page.', keys: 'Arrow keys to roll, space to jump. Or drag.', touch: 'Drag to roll.',
     gateTitle: 'The agents wait for you', gateText: 'They collected the work. Opening the gate is a decision, so it stays with a person.',
-    doneTitle: 'The next stop could be yours', doneText: 'A need, a team, a first step. Three lines are enough to start.', sky: ['Shall we build', 'it together?'], encore: 'More fireworks', none: 'Your browser cannot draw this game. The roles are listed on the Journey page.',
+    doneTitle: 'The next stop could be yours', doneText: 'I listen first. Then we find the simplest thing that helps your customers. Shall we talk about it?', face: 'Touch Symbiose', call: 'Write to Moncef', pokes: { eyes: 'Hey, my eyes!', mouth: 'Yes, I talk a lot.', top: 'That feels nice.', side: 'Again?', hands: 'Hello, I am Symbiose! Shall we build something?' }, sky: ['Shall we build', 'it together?'], encore: 'More fireworks', none: 'Your browser cannot draw this game. The roles are listed on the Journey page.',
   },
   library: {
     title: 'My library', text: 'The books I recommend, in three dimensions. Turn them, open one, or look at one subject.', hint: 'Drag to turn. Click a book.', all: 'All of them, as a list', subjects: 'Subjects', previous: 'Previous book', next: 'Next book',
@@ -108,7 +108,7 @@ const fr: typeof en = {
     play: 'Jouer', watch: 'Regarder', start: 'Départ', next: 'Suite', open: 'Ouvrir la porte', skills: 'atouts', helpers: '3 agents vous ont rejoint', more: 'Lire ce rôle', stops: 'Étapes du parcours',
     help: 'Jeu : flèches pour rouler, espace pour sauter. Le même contenu est dans la liste des rôles de la page Parcours.', keys: 'Flèches pour rouler, espace pour sauter. Ou glissez.', touch: 'Glissez pour rouler.',
     gateTitle: 'Les agents vous attendent', gateText: "Ils ont ramassé le travail. Ouvrir la porte est une décision : elle revient à une personne.",
-    doneTitle: 'La prochaine étape, c\'est peut-être vous', doneText: 'Un besoin, une équipe, un premier pas. Trois lignes suffisent pour commencer.', sky: ['On le construit', 'ensemble ?'], encore: "Encore un feu d'artifice", none: 'Votre navigateur ne peut pas afficher ce jeu. Les rôles sont listés sur la page Parcours.',
+    doneTitle: "La prochaine étape, c'est peut-être vous", doneText: "J'écoute d'abord. Ensuite, on cherche ensemble le plus simple qui aide vos clients. On en parle ?", face: 'Toucher Symbiose', call: 'Écrire à Moncef', pokes: { eyes: 'Hé, mes yeux !', mouth: 'Oui, je parle beaucoup.', top: 'Ça fait du bien.', side: 'Encore ?', hands: 'Moi, c\'est Symbiose. On construit quelque chose ?' }, sky: ['On le construit', 'ensemble ?'], encore: "Encore un feu d'artifice", none: 'Votre navigateur ne peut pas afficher ce jeu. Les rôles sont listés sur la page Parcours.',
   },
   library: {
     title: 'Ma bibliothèque', text: 'Les livres que je recommande, en trois dimensions. Faites-les tourner, ouvrez-en un, ou regardez un seul sujet.', hint: 'Glissez pour tourner. Cliquez sur un livre.', all: 'Tous les livres, en liste', subjects: 'Sujets', previous: 'Livre précédent', next: 'Livre suivant',

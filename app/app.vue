@@ -20,6 +20,7 @@ useHead({ script: [{ innerHTML: lookScript, tagPosition: 'head', tagPriority: 'c
       <div v-show="!agent"><NuxtPage /></div>
     </UMain>
     <SiteFooter />
+    <PageDock />
     <LazyAgentTour v-if="tour" />
     <LazyFusionShow v-if="show" />
     <LazySiteGuide v-if="idle" />

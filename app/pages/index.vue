@@ -78,7 +78,7 @@ usePageSeo({ title: t.value.headline.join(' '), description: t.value.intro, othe
             <p class="mt-5 text-lg text-toned">{{ t.proofText }}</p>
             <UButton to="https://retroboard.maoudia.com" target="_blank" :label="t.proofLink" color="neutral" variant="outline" size="lg" trailing-icon="i-lucide-arrow-up-right" class="mt-7" />
           </div>
-          <div class="pane r-pane rise p-2.5"><img src="/images/retroboard.webp" :alt="t.proofShot" width="1280" height="800" loading="lazy" class="w-full rounded-(--r-in)"></div>
+          <div class="retro r-pane rise"><img src="/images/retroboard-wordmark.svg" alt="RetroBoard" width="597" height="112" loading="lazy" class="h-9 w-auto sm:h-11"><img src="/images/retroboard.webp" :alt="t.proofShot" width="1066" height="450" loading="lazy" class="mt-6 w-full rounded-(--r-in)"></div>
         </div>
         <SpecLine class="mt-14" />
       </section>
@@ -116,6 +116,8 @@ usePageSeo({ title: t.value.headline.join(' '), description: t.value.intro, othe
 </template>
 
 <style scoped>
+/* The colors of RetroBoard, day and night. */
+.retro { padding: clamp(1.25rem, 3vw, 2.25rem); background: radial-gradient(120% 90% at 100% 0, #0f766e, transparent 60%), #0b1f1d; }
 .hero { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; gap: 2.5rem; min-height: 100svh; margin-top: calc(var(--ui-header-height) * -1); padding: calc(var(--ui-header-height) + 3.5vh) 0 1.5rem; }
 h1 { font-weight: 760; letter-spacing: -0.045em; line-height: 0.95; word-spacing: 0.06em; }
 h1 span { display: block; width: fit-content; color: var(--ui-text-highlighted); }

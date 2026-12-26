@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { Face, Place } from '~/utils/face'
 import type { Journey, JourneyState } from '~/utils/journey'
 
 const { t, lang, to } = useSite()
@@ -69,6 +70,14 @@ function drag(event: PointerEvent, kind: 'down' | 'move' | 'up') {
   else if (stick.value) { const pull = (v: number) => Math.max(-1, Math.min(1, v / 55)); stick.value.dx = pull(event.clientX - rect.x - stick.value.x); stick.value.dy = pull(event.clientY - rect.y - stick.value.y) }
   game.controls.x = stick.value?.dx ?? 0; game.controls.y = -(stick.value?.dy ?? 0)
 }
+// At the end, the assistant is the one who speaks.
+let host: Face | undefined
+const away = useState('guide-away', () => false)
+watch(() => state.value.done, (done) => { away.value = done }); onBeforeUnmount(() => { away.value = false })
+const said = ref('')
+function greet(face: Face) { host = face; face.say(`${d.value.doneTitle}. ${d.value.doneText}`) }
+function poke(place: Place) { said.value = d.value.pokes[place]; host?.hush(); host?.say(said.value) }
+function encore() { game?.again(); host?.cheer() }
 const blur = () => { held.clear(); steer() }
 onBeforeUnmount(() => { gone = true; clearTimeout(pause); cancelAnimationFrame(waiting); observers.forEach((one) => one.disconnect()); game?.destroy() })
 </script>
@@ -93,11 +102,7 @@ onBeforeUnmount(() => { gone = true; clearTimeout(pause); cancelAnimationFrame(w
     <template v-else>
       <div class="hud top-3 left-3 sm:top-4 sm:left-4" aria-live="polite">
         <Transition name="card" mode="out-in">
-          <div v-if="state.done" key="done" class="pane pane-thick r-pane w-72 p-5 sm:w-88">
-            <p class="display text-2xl">{{ d.doneTitle }}</p>
-            <p class="mt-2 text-sm text-toned">{{ d.doneText }}</p>
-            <div class="mt-4 flex flex-wrap gap-2"><UButton :to="to('hello/')" :label="t.contact" color="secondary" size="lg" class="text-(--ui-color-neutral-950)" trailing-icon="i-lucide-arrow-right" /><UButton :label="d.encore" icon="i-lucide-sparkles" color="neutral" variant="ghost" size="lg" @click="game?.again()" /></div>
-          </div>
+          <span v-if="state.done" key="done" />
           <div v-else-if="state.atGate" key="gate" class="pane pane-thick r-pane w-72 p-5 sm:w-88">
             <p class="display text-2xl">{{ d.gateTitle }}</p>
             <p class="mt-2 text-sm text-toned">{{ d.gateText }}</p>
@@ -113,11 +118,21 @@ onBeforeUnmount(() => { gone = true; clearTimeout(pause); cancelAnimationFrame(w
           <p v-else key="help" class="pane pane-thick r-pane px-4 py-2.5 text-sm text-toned"><span class="max-sm:hidden">{{ d.keys }}</span><span class="sm:hidden">{{ d.touch }}</span></p>
         </Transition>
       </div>
-      <div class="hud right-3 bottom-16 text-right sm:top-4 sm:right-4 sm:bottom-auto">
+      <Transition name="card">
+        <div v-if="state.done" class="end">
+          <Avatar3d :label="d.face" class="host" @press="poke" @ready="greet" />
+          <div class="pane pane-thick r-pane talk">
+            <p class="display text-2xl sm:text-3xl" aria-live="polite">{{ said || d.doneTitle }}</p>
+            <p class="mt-2 text-toned">{{ d.doneText }}</p>
+            <div class="mt-4 flex flex-wrap gap-2"><UButton :to="to('hello/')" :label="d.call" color="secondary" size="lg" class="text-(--ui-color-neutral-950)" icon="i-lucide-mail" /><UButton :label="d.encore" icon="i-lucide-sparkles" color="neutral" variant="ghost" size="lg" @click="encore" /></div>
+          </div>
+        </div>
+      </Transition>
+      <div v-if="!state.done" class="hud right-3 bottom-16 text-right sm:top-4 sm:right-4 sm:bottom-auto">
         <p class="pane pane-thick inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm tabular-nums"><strong class="text-highlighted">{{ state.collected.length }}</strong>/ {{ total }} {{ d.skills }}</p>
         <p v-if="state.helpers" class="pane pane-thick mt-2 ml-auto w-fit rounded-full px-3.5 py-1.5 font-agent text-sm font-medium text-primary">{{ d.helpers }}</p>
       </div>
-      <nav class="hud rail pane pane-thick" :aria-label="d.stops">
+      <nav v-if="!state.done" class="hud rail pane pane-thick" :aria-label="d.stops">
         <button v-for="(stop, i) in stops" :key="stop.id" type="button" :aria-current="state.stop === i ? 'step' : undefined" @click="go(i)"><span class="dot" /><span class="max-sm:sr-only">{{ stop.years }}</span></button>
       </nav>
       <span v-if="stick" class="stick" :style="{ left: `${stick.x}px`, top: `${stick.y}px` }" aria-hidden="true"><i :style="{ transform: `translate(${stick.dx * 26}px, ${stick.dy * 26}px)` }" /></span>
@@ -134,6 +149,8 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: 
 .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .intro { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: clamp(1rem, 3vw, 2.25rem); }
 .hud { position: absolute; z-index: 2; }
+.end { position: absolute; z-index: 2; inset: auto 0 0; display: flex; align-items: center; justify-content: center; gap: 1rem; padding: 1.25rem; } .host { flex: none; height: min(18rem, 40svh); } .talk { max-width: 27rem; padding: 1.4rem 1.6rem; }
+@media (max-width: 639px) { .end { flex-direction: column; gap: 0; padding: 0.75rem 0.75rem 1.25rem; } .host { height: 9.5rem; margin-bottom: -0.75rem; } .talk { padding: 1.1rem 1.2rem; } }
 .rail { left: 50%; bottom: 0.9rem; translate: -50% 0; display: flex; border-radius: 99px; padding: 0.3rem; max-width: calc(100% - 1.5rem); }
 .rail button { display: flex; align-items: center; gap: 0.45rem; padding: 0.45rem 0.7rem; min-height: 2.25rem; min-width: 2.25rem; justify-content: center; font-size: 0.8125rem; white-space: nowrap; color: var(--ui-text-toned); border-radius: 99px; cursor: pointer; }
 .rail button[aria-current] { background: var(--ui-secondary); color: var(--ui-color-neutral-950); font-weight: 600; }

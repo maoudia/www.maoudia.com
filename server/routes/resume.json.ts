@@ -4,7 +4,7 @@ export default defineEventHandler(async (event) => {
   return {
     $schema: 'https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json',
     basics: {
-      name: 'Moncef AOUDIA', label: text.en.role, url: site.url, image: `${site.url}/images/moncef.webp`, summary: text.en.intro,
+      name: 'Moncef AOUDIA', label: text.en.role, email: site.email, url: site.url, image: `${site.url}/images/moncef.webp`, summary: text.en.intro,
       location: { city: 'Lille', countryCode: 'FR' },
       profiles: [{ network: 'GitHub', username: 'aoudiamoncef', url: site.github }, { network: 'LinkedIn', url: site.linkedin }],
     },

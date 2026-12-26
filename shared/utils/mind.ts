@@ -11,7 +11,7 @@ export interface Mind { neurons: Neuron[], synapses: [number, number][] }
 /** A technology that is not here goes with the platforms. */
 const LOBE: Record<string, Lobe> = {}
 for (const [lobe, names] of Object.entries({
-  code: 'Java|Kotlin|Rust|Python|TypeScript|Spring Boot|WebFlux|Quarkus|Vue.js|Angular|Nuxt|Tonic',
+  code: 'Java|Kotlin|Rust|Python|TypeScript|Spring Boot|Spring Modulith|WebFlux|Quarkus|Vue.js|Angular|Nuxt|Tonic',
   data: 'GraphQL|Apache Camel|ActiveMQ|Elasticsearch|MongoDB|MySQL|Redis|gRPC|Protobuf|JSON-RPC|RocksDB|Kafka|PostgreSQL|Valkey|Pub/Sub',
   agents: 'MCP|MCP Apps|WebMCP|OpenSpec|OpenCode|GitHub Copilot',
 })) for (const name of names.split('|')) LOBE[name] = lobe as Lobe

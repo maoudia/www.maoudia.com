@@ -4,7 +4,7 @@ description: "Tech lead. Huit ans de systèmes critiques et distribués dans les
 translation: "/experience/"
 ---
 
-Un généraliste, par choix : comprendre un besoin, concevoir une solution pragmatique, la construire avec une équipe, la faire tourner en production et l'expliquer à ceux qui la financent. Depuis que les agents écrivent une grande partie du code, cette étendue compte encore plus.
+Un généraliste, par choix : comprendre un besoin, concevoir une solution pragmatique, la construire avec une équipe, la faire tourner en production et l'expliquer à ceux qui la financent. Depuis que les agents écrivent une grande partie du code, cette étendue compte encore plus. Depuis janvier 2024, tout cela se fait en indépendant, avec [MAIDAF](#maidaf).
 
 ## Missions
 
@@ -15,8 +15,9 @@ Un généraliste, par choix : comprendre un besoin, concevoir une solution pragm
 
 - **Décisions** : les options, les coûts et les raisons par écrit, puis un choix que l'équipe peut porter
 - **Agilité** : planification, affinage, daily, rétrospective, et un produit fait pour elles, [RetroBoard](https://retroboard.maoudia.com)
-- **Sécurité** : droits d'accès, secrets, dépendances et dépôts durcis
+- **Sécurité** : droits d'accès, secrets, dépendances et dépôts durcis, [chiffrement post-quantique et agents](/fr/security/)
 - **Processus** : définition de « prêt », relecture du code, versions automatiques, leçons des incidents
+- **Tests de charge** : JMeter et OctoPerf, avant que les clients ne découvrent la limite
 - **Personnes** : accompagnement, appui technique, présentations en interne et en meetup
 
 [Comment tout cela tient dans une software factory](/fr/software-factory/).
@@ -26,6 +27,7 @@ Un généraliste, par choix : comprendre un besoin, concevoir une solution pragm
 - Un serveur MCP pour les décisions de prix et le développement guidé par les spécifications avec toute une équipe, dans la mission actuelle
 - Des outils WebMCP avec accord humain, en production sur [RetroBoard](https://retroboard.maoudia.com)
 - Un client MCP et une application de bureau pour modèles locaux, [en Rust](https://github.com/maoudia/litertlm-tools)
+- Des hackathons boostés par l'IA, l'exploration de fonctionnalités et de bugs avec des agents, et des essais de generative UI
 - Des dépôts où des agents écrivent la plus grande partie du code : consignes, spécifications, tests, relecture automatique
 
 [En savoir plus sur le travail avec des agents](/fr/agents/).
@@ -33,7 +35,7 @@ Un généraliste, par choix : comprendre un besoin, concevoir une solution pragm
 ## Ce que j'utilise
 
 - **Langages** : Java, Kotlin, Rust, TypeScript, Python
-- **Architecture** : architecture hexagonale et clean architecture, microservices, événements, systèmes réactifs, décisions d'architecture écrites
+- **Architecture** : architecture hexagonale et clean architecture, microservices et modulith, événements, systèmes réactifs, décisions d'architecture écrites
 - **API** : REST et OpenAPI, GraphQL, gRPC, MCP
 - **Frameworks** : Spring Boot, Quarkus, Reactor, Nuxt, Vue.js
 - **Données et messages** : PostgreSQL, MongoDB, Redis, Valkey, Elasticsearch, Kafka, Pub/Sub

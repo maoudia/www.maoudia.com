@@ -108,7 +108,7 @@ onBeforeUnmount(() => { gone = true; cleanup() })
 img { position: absolute; bottom: 0; left: 50%; height: 100%; width: auto; max-width: none; transform: translate(calc(-50% + 1.85cqh - var(--apart) * 100cqh + var(--x) * (1 - var(--merge)) * 5px)); clip-path: inset(0 calc(var(--merge) * (58.1cqh - (var(--split) - 0.5) * 100cqw)) 0 0); }
 .seam { position: absolute; inset: 0 auto 0 calc(var(--split) * 100%); width: 2px; margin-left: -1px; background: linear-gradient(transparent, #fff 18%); animation: arrive 0.4s 0.6s both; }
 .edge .seam { background: none; }
-.seam i { position: absolute; top: 72%; left: clamp(1.7rem - var(--split) * 100cqw, 50%, 100cqw - var(--split) * 100cqw - 1.7rem); display: grid; place-items: center; width: 2.75rem; height: 2.75rem; translate: -50% -50%; border-radius: 50%; font-size: 1.25rem; color: #0f172a; background: #fffffff0; box-shadow: 0 0.6rem 1.4rem -0.4rem #0009, inset 0 0 0 1px #fff; }
+.seam i { position: absolute; top: 72%; left: clamp(1.2rem - var(--split) * 100cqw, 50%, 100cqw - var(--split) * 100cqw - 1.2rem); display: grid; place-items: center; width: 1.75rem; height: 1.75rem; translate: -50% -50%; border-radius: 50%; font-size: 0.9rem; color: #0f172a; background: #fffffff0; box-shadow: 0 0.6rem 1.4rem -0.4rem #0009, inset 0 0 0 1px #fff; }
 @keyframes arrive { from { opacity: 0; } }
 /* The native slider keeps the keyboard and screen readers. The mouse and the finger go through .grab: on a phone, a native slider only moves by its thumb. */
 .grab { position: absolute; inset: 0; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
@@ -120,5 +120,5 @@ img { position: absolute; bottom: 0; left: 50%; height: 100%; width: auto; max-w
 .launch::before { content: ''; position: absolute; inset: -4px; border-radius: inherit; border: 2px solid #fff; opacity: 0; }
 @media (prefers-reduced-motion: no-preference) { .launch::before { animation: call 2.4s ease-out infinite; } @keyframes call { 0% { opacity: 0.9; } 70%, 100% { opacity: 0; inset: -14px; } } }
 .name { transition: opacity 0.3s; pointer-events: none; position: absolute; left: 1rem; bottom: 1rem; padding: 0.7rem 1.6rem; border-radius: 99px; color: #fff; background: linear-gradient(140deg, #33415599, #0f172acc); border: 1px solid #ffffff45; box-shadow: 0 1rem 2rem -0.8rem #0008, inset 0 1px 0 #ffffff55; backdrop-filter: blur(14px) saturate(1.6); translate: calc(var(--x) * 16px) calc(var(--y) * 10px); }
-@container (max-width: 26rem) { .seam i { top: 70%; } .launch { right: 0.75rem; bottom: auto; top: 18%; padding: 0.7rem; } .launch b { display: none; } .name { left: 0.75rem; bottom: 0.75rem; padding: 0.45rem 1.15rem; font-size: 0.8125rem; line-height: 1.3; } }
+@container (max-width: 26rem) { .seam i { top: 66%; } .launch { right: 0.75rem; bottom: 0.75rem; padding: 0.75rem; } .launch b { display: none; } .name { left: 0.75rem; bottom: 0.75rem; padding: 0.45rem 1.15rem; font-size: 0.8125rem; line-height: 1.3; } }
 </style>

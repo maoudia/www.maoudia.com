@@ -3,11 +3,11 @@
 const { t, lang, to } = useSite()
 const { data } = await useRoles()
 const d = computed(() => t.value.brief)
-const jobs = computed(() => (data.value ?? []).filter((role) => role.world !== 'board' && role.world !== 'local').map((role) => ({ ...role, end: role.end ?? undefined })).toReversed())
+const jobs = computed(() => (data.value ?? []).filter((role) => !['board', 'local', 'office'].includes(role.world)).map((role) => ({ ...role, end: role.end ?? undefined })).toReversed())
 const STACK = ['java', 'kotlin', 'spring', 'rust', 'kafka', 'postgresql', 'kubernetes', 'google-cloud', 'terraform', 'mcp']
 const copied = ref(false)
 async function copy() {
-  await navigator.clipboard.writeText([`Moncef AOUDIA, ${t.value.role}`, ...d.value.facts.map((fact) => `${fact.name}${lang.value === 'fr' ? ' :' : ':'} ${fact.value}`), '', ...jobs.value.map((job) => `${period(job, lang.value)}  ${job.title}, ${job.company}`), '', ...d.value.proofs.map((proof) => `${proof.name}${lang.value === 'fr' ? ' :' : ':'} ${proof.text}`), `${t.value.strengths.people}${lang.value === 'fr' ? ' :' : ':'} ${t.value.strengths.list.map((one) => one.name.toLowerCase()).join(', ')}`, '', site.linkedin, `${site.url}${to('experience/')}`].join('\n'))
+  await navigator.clipboard.writeText([`Moncef AOUDIA, ${t.value.role}`, ...d.value.facts.map((fact) => `${fact.name}${lang.value === 'fr' ? ' :' : ':'} ${fact.value}`), '', ...jobs.value.map((job) => `${period(job, lang.value)}  ${job.title}, ${job.company}`), '', ...d.value.proofs.map((proof) => `${proof.name}${lang.value === 'fr' ? ' :' : ':'} ${proof.text}`), `${t.value.strengths.people}${lang.value === 'fr' ? ' :' : ':'} ${t.value.strengths.list.map((one) => one.name.toLowerCase()).join(', ')}`, '', site.email, site.linkedin, `${site.url}${to('experience/')}`].join('\n'))
   copied.value = true; setTimeout(() => { copied.value = false }, 2000)
 }
 </script>
@@ -17,7 +17,7 @@ async function copy() {
     <h2 class="display text-4xl sm:text-5xl">{{ d.title }}</h2>
     <p class="mt-4 max-w-2xl text-lg text-toned">{{ d.text }}</p>
     <div class="pane r-pane mt-8 p-5 sm:p-8">
-      <dl class="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-4"><div v-for="fact in d.facts" :key="fact.name"><dt class="text-sm text-muted">{{ fact.name }}</dt><dd class="mt-0.5 font-semibold text-highlighted">{{ fact.value }}</dd></div></dl>
+      <dl class="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-5"><div v-for="fact in d.facts" :key="fact.name"><dt class="text-sm text-muted">{{ fact.name }}</dt><dd class="mt-0.5 font-semibold text-highlighted">{{ fact.value }}</dd></div></dl>
 
       <ol class="road mt-8">
         <li v-for="(job, i) in jobs" :key="job.path" :style="{ '--months': monthsOf([job]), '--i': i }">
