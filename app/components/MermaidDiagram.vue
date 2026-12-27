@@ -13,28 +13,28 @@ function toggle() {
     /* Storage can be off. */
   }
 }
-const svg = ref(''),
-  wide = ref(0)
+const svg = ref('')
+const wide = ref(0)
 const open = ref(false)
 const id = `diagram-${useId().replace(/\W/g, '')}`
 let turn = 0
 const drawing = useTemplateRef('drawing')
-let visible = false,
-  stop = () => {},
-  watcher: IntersectionObserver | undefined
+let visible = false
+let stop = () => {}
+let watcher: IntersectionObserver | undefined
 
 async function draw() {
   const now = ++turn
   const { default: mermaid } = await import('mermaid')
   const hex = (name: string) => `#${cssHex(name)}`
-  const ink = hex('--ui-text-highlighted'),
-    line = hex('--ui-text-muted'),
-    sheet = hex('--ui-bg'),
-    agent = hex('--agent'),
-    person = hex('--person')
-  const tint = (name: string) => `#${cssHex(name, '--ui-bg', night.value ? 0.34 : 0.17)}`,
-    blue = tint('--agent'),
-    orange = tint('--person')
+  const ink = hex('--ui-text-highlighted')
+  const line = hex('--ui-text-muted')
+  const sheet = hex('--ui-bg')
+  const agent = hex('--agent')
+  const person = hex('--person')
+  const tint = (name: string) => `#${cssHex(name, '--ui-bg', night.value ? 0.34 : 0.17)}`
+  const blue = tint('--agent')
+  const orange = tint('--person')
   mermaid.initialize({
     startOnLoad: false,
     securityLevel: 'strict',
@@ -89,8 +89,8 @@ function brand() {
   for (const box of drawing.value?.querySelectorAll('rect.actor') ?? []) {
     const logo = logoOf(box.parentElement!.textContent!.trim())
     if (!logo) continue
-    const image = document.createElementNS('http://www.w3.org/2000/svg', 'image'),
-      at = (key: string) => Number(box.getAttribute(key))
+    const image = document.createElementNS('http://www.w3.org/2000/svg', 'image')
+    const at = (key: string) => Number(box.getAttribute(key))
     for (const [key, value] of Object.entries({
       href: logo,
       width: 28,

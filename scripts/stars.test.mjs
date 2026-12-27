@@ -3,21 +3,21 @@ import { readFileSync } from 'node:fs'
 import { test } from 'vitest'
 import { clean, keep, read } from './stars.mjs'
 import { sorter } from './stars-sort.mjs'
-import { findStars, shelvesOf, starsMarkdown } from '../shared/utils/stars.ts'
-import { starSubjects, starThemes } from '../shared/utils/star-themes.ts'
+import { findStars, shelvesOf, starsMarkdown } from '../shared/domain/stars.ts'
+import { starSubjects, starThemes } from '../shared/domain/star-themes.ts'
 
-const stars = JSON.parse(readFileSync('public/stars.json', 'utf8')),
-  names = (found) => found.map((i) => stars.list[i][0])
+const stars = JSON.parse(readFileSync('public/stars.json', 'utf8'))
+const names = (found) => found.map((i) => stars.list[i][0])
 
 test('a project finds its theme, and what has no place here stays out', () => {
   const about = (name, description, topics = [], language = 'Rust') => ({ name, description, topics, language })
   const some = [
-      about('a/server', 'A Model Context Protocol server', ['mcp']),
-      about('a/broker', 'Kafka streams', ['kafka'], 'Java'),
-      about('a/thing', 'Something else'),
-      about('b/kept', 'Kafka again', ['kafka']),
-    ],
-    shelf = sorter(some, { 'b/kept': 'tool-git' })
+    about('a/server', 'A Model Context Protocol server', ['mcp']),
+    about('a/broker', 'Kafka streams', ['kafka'], 'Java'),
+    about('a/thing', 'Something else'),
+    about('b/kept', 'Kafka again', ['kafka']),
+  ]
+  const shelf = sorter(some, { 'b/kept': 'tool-git' })
   assert.deepEqual(some.map(shelf), ['agent-mcp', 'data-messaging', 'rust-crates', 'tool-git'])
   assert.equal(clean('Fast :rocket: \u{1F680} and   small'), 'Fast and small')
   assert.ok(
@@ -28,15 +28,15 @@ test('a project finds its theme, and what has no place here stays out', () => {
 })
 test('an answer from GitHub is checked value by value', () => {
   const node = {
-      nameWithOwner: 'a/b',
-      description: 'Fine',
-      isPrivate: false,
-      isArchived: false,
-      stargazerCount: 3,
-      primaryLanguage: { name: 'C++' },
-      repositoryTopics: { nodes: [{ topic: { name: 'mcp' } }, { topic: { name: '<b>' } }] },
-    },
-    starredAt = '2026-01-02T00:00:00Z'
+    nameWithOwner: 'a/b',
+    description: 'Fine',
+    isPrivate: false,
+    isArchived: false,
+    stargazerCount: 3,
+    primaryLanguage: { name: 'C++' },
+    repositoryTopics: { nodes: [{ topic: { name: 'mcp' } }, { topic: { name: '<b>' } }] },
+  }
+  const starredAt = '2026-01-02T00:00:00Z'
   assert.deepEqual(read({ starredAt, node }), {
     name: 'a/b',
     description: 'Fine',
@@ -87,10 +87,10 @@ test('the search looks everywhere, in both languages', () => {
   assert.ok(stars.list[top[0]][3] >= stars.list[top[1]][3] && names(top).length > 50)
 })
 test('the shelves: a theme is the sum of its subjects', () => {
-  const all = findStars(stars, { theme: 'data' }),
-    parts = starSubjects
-      .filter((one) => one.theme === 'data')
-      .flatMap((one) => findStars(stars, { theme: 'data', subject: one.id }))
+  const all = findStars(stars, { theme: 'data' })
+  const parts = starSubjects
+    .filter((one) => one.theme === 'data')
+    .flatMap((one) => findStars(stars, { theme: 'data', subject: one.id }))
   assert.deepEqual(
     parts.toSorted((a, b) => a - b),
     all.toSorted((a, b) => a - b),

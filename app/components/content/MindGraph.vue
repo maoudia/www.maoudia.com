@@ -5,10 +5,10 @@ const { look, still } = useLook()
 const { data: pages } = await useRoles()
 const d = computed(() => pageText[lang.value].mind)
 const roles = (pages.value ?? []).map((role) => ({ ...role, end: role.end ?? undefined, lang: lang.value, url: `${to('experience/')}#${roleId(role.path)}` }))
-const mind = buildMind(roles), { neurons, synapses } = mind
-const need = useState('need', () => ''), words = ref(need.value)
+const mind = buildMind(roles); const { neurons, synapses } = mind
+const need = useState('need', () => ''); const words = ref(need.value)
 /** What is in view: one neuron, or one part of the brain. Until someone touches it, the brain shows itself, people first. */
-const focus = ref<number | Lobe>(), auto = ref(false), flat = ref(false), zoom = ref(1)
+const focus = ref<number | Lobe>(); const auto = ref(false); const flat = ref(false); const zoom = ref(1)
 const steps = ['value', 'people', 'agile', ...roles.map((_, i) => i).reverse(), 'agents'] as (number | Lobe)[]
 const answer = computed(() => need.value ? recall(need.value, roles) : undefined)
 const icons: Record<Lobe, string> = { value: 'i-lucide-target', people: 'i-lucide-users-round', agile: 'i-lucide-refresh-cw', agents: 'i-lucide-bot', code: 'i-lucide-code-xml', data: 'i-lucide-database', platform: 'i-lucide-cloud' }
@@ -34,7 +34,7 @@ const firm = (i: number) => roles[i]!.company.split(',')[0]!
 const panel = computed(() => {
   const at = focus.value
   if (at === undefined) return
-  const inside = [...lit.value].filter((i) => i !== at).map((i) => ({ i, ...neurons[i]! })), tools = inside.filter((one) => one.kind === 'skill'), strengths = inside.filter((one) => one.kind === 'strength')
+  const inside = [...lit.value].filter((i) => i !== at).map((i) => ({ i, ...neurons[i]! })); const tools = inside.filter((one) => one.kind === 'skill'); const strengths = inside.filter((one) => one.kind === 'strength')
   if (typeof at !== 'number') return { title: d.value.lobes[at], under: '', text: d.value.about[at], proofs: strengths.map((one) => ({ i: one.i, name: one.name, proof: proofs(one.name).at(-1)!.proof })), tools }
   const one = neurons[at]!
   if (one.kind === 'role') return { title: one.name, under: `${roles[at]!.company} · ${years(at)}`, text: roles[at]!.summary, proofs: strengths.map((item) => ({ i: item.i, name: item.name, proof: proofs(item.name).find(({ i }) => i === at)!.proof })), tools }
@@ -44,15 +44,15 @@ const panel = computed(() => {
 
 function ask(value = words.value) { words.value = value; need.value = value.trim(); focus.value = undefined; auto.value = false }
 function pick(at: number | Lobe) { focus.value = focus.value === at && !auto.value ? undefined : at; auto.value = false }
-const root = useTemplateRef('root'), { full, enlarge } = useFullScreen(root, { '+': () => scene?.zoom(1.5), '=': () => scene?.zoom(1.5), '-': () => scene?.zoom(1 / 1.5), 'ArrowLeft': () => scene?.spin(-0.3, 0), 'ArrowRight': () => scene?.spin(0.3, 0), 'ArrowUp': () => scene?.spin(0, -0.15), 'ArrowDown': () => scene?.spin(0, 0.15) })
-const canvas = useTemplateRef('canvas'), labels = useTemplateRef<HTMLElement[]>('labels'), stage = useTemplateRef('stage')
-let scene: ReturnType<typeof import('~/utils/mind-scene')['createMind']>, timer: ReturnType<typeof setInterval> | undefined, gone = false
+const root = useTemplateRef('root'); const { full, enlarge } = useFullScreen(root, { '+': () => scene?.zoom(1.5), '=': () => scene?.zoom(1.5), '-': () => scene?.zoom(1 / 1.5), 'ArrowLeft': () => scene?.spin(-0.3, 0), 'ArrowRight': () => scene?.spin(0.3, 0), 'ArrowUp': () => scene?.spin(0, -0.15), 'ArrowDown': () => scene?.spin(0, 0.15) })
+const canvas = useTemplateRef('canvas'); const labels = useTemplateRef<HTMLElement[]>('labels'); const stage = useTemplateRef('stage')
+let scene: ReturnType<typeof import('~/scenes/mind-scene')['createMind']>; let timer: ReturnType<typeof setInterval> | undefined; let gone = false
 watch(need, (value) => { words.value = value; focus.value = undefined; auto.value = false })
 watch(look, () => requestAnimationFrame(() => scene?.dress()), { deep: true })
 const hub = () => typeof focus.value === 'number' ? focus.value : undefined
 watch(lit, (value) => scene?.light(value, !auto.value, hub()), { flush: 'post' })
 onMounted(async () => {
-  const { createMind } = await import('~/utils/mind-scene')
+  const { createMind } = await import('~/scenes/mind-scene')
   if (gone) return
   scene = createMind(canvas.value!, mind, labels.value!, still, (value) => { zoom.value = value })
   if (!scene) { flat.value = true; return }

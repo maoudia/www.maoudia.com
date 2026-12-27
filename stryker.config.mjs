@@ -4,9 +4,12 @@ export default {
   vitest: { related: false },
   // Not here: scripts/stars-sort.mjs, whose weights are a tuning, judged on the list it gives.
   mutate: [
-    'shared/utils/{match,method,mind,review,stars}.ts',
+    'shared/domain/{match,method,mind,review,stars}.ts',
     'worker/{index,markdown,mcp}.ts',
-    'app/utils/{app-icons,file-tree,ico,local-model,mini,own-model,paint,zip}.ts',
+    'app/brand/{app-icons,ico,zip}.ts',
+    'app/assistant/{local-model,own-model}.ts',
+    'app/utils/{file-tree,paint}.ts',
+    'app/simulations/mini.ts',
   ],
   // The texts are content: a changed word is for a reader to judge.
   mutator: { excludedMutations: ['StringLiteral'] },

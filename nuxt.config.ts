@@ -17,8 +17,14 @@ const tagFeeds = globSync('content/{en,fr}/blog/*.md', { cwd: import.meta.dirnam
     ),
 )
 
+const sharedLayers = ['kernel', 'domain', 'content', 'application'].map(
+  (layer) => `${import.meta.dirname}/shared/${layer}`,
+)
+
 export default defineNuxtConfig({
   modules: ['@nuxt/ui', '@nuxt/content'],
+  // The layers of docs/architecture.md. Nuxt imports their exports by itself, in pages and on the server.
+  imports: { dirs: [...sharedLayers, 'scenes', 'simulations', 'brand', 'assistant'] },
   compatibilityDate: '2026-12-01',
   css: ['@fontsource-variable/mona-sans/wdth.css', '@fontsource-variable/hubot-sans/wdth.css', '~/assets/main.css'],
   // The look of the site (app/utils/look.ts) decides between light and dark.
@@ -59,6 +65,7 @@ export default defineNuxtConfig({
     },
   },
   nitro: {
+    imports: { dirs: sharedLayers },
     prerender: {
       crawlLinks: true,
       failOnError: true,
@@ -99,13 +106,13 @@ export default defineNuxtConfig({
         if (Array.isArray(node) && /^h[2-4]$/.test(String(node[0])) && typeof node.at(-1) === 'string') {
           const [mark, id] = /\s*\{#([\w-]+)\}$/.exec(node.at(-1) as string) ?? []
           if (!mark || !id) continue
-          const attributes = node[1] as { id: string },
-            rename = (links: { id: string; text: string; children?: never[] }[] = []) => {
-              for (const link of links) {
-                if (link.id === attributes.id) Object.assign(link, { id, text: link.text.replace(mark, '') })
-                rename(link.children)
-              }
+          const attributes = node[1] as { id: string }
+          const rename = (links: { id: string; text: string; children?: never[] }[] = []) => {
+            for (const link of links) {
+              if (link.id === attributes.id) Object.assign(link, { id, text: link.text.replace(mark, '') })
+              rename(link.children)
             }
+          }
           rename((content.body as { toc?: { links: never[] } }).toc?.links)
           node[node.length - 1] = (node.at(-1) as string).slice(0, -mark.length)
           attributes.id = id

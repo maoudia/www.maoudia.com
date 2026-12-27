@@ -1,7 +1,7 @@
-// Finds the real cover of each new book of shared/utils/books.ts on Open Library, and prints the downloads. Look at the images before you add them.
+// Finds the real cover of each new book of shared/content/books.ts on Open Library, and prints the downloads. Look at the images before you add them.
 // node scripts/covers.mjs | sh
 import { existsSync } from 'node:fs'
-import { books, coverOf } from '../shared/utils/books.ts'
+import { books, coverOf } from '../shared/content/books.ts'
 
 for (const book of books) {
   const file = `public${coverOf(book)}`

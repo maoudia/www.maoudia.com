@@ -1,8 +1,8 @@
-import { springStep } from '../app/utils/face.ts'
+import { springStep } from '../app/scenes/face.ts'
 import assert from 'node:assert/strict'
 import { test } from 'vitest'
-import { factsFor, passages, promptFor, answerOf, questionOf, smallTalk } from '../app/utils/local-model.ts'
-import { knowledge } from '../shared/utils/knowledge.ts'
+import { factsFor, passages, promptFor, answerOf, questionOf, smallTalk } from '../app/assistant/local-model.ts'
+import { knowledge } from '../shared/content/knowledge.ts'
 
 const page = (path, title, text, lang = 'fr') => ({
   title,
@@ -99,8 +99,8 @@ test('a spring of the face stays calm at any speed of drawing', () => {
     [5, 1],
   ])
     for (const dt of [0.008, 0.016, 0.045]) {
-      let x = 0,
-        v = 0
+      let x = 0
+      let v = 0
       for (let i = 0; i < 2000; i++) {
         ;[x, v] = springStep(x, v, 0.5 + 0.5 * Math.sin(i / 9), stiff, dt, damp)
         assert.ok(Math.abs(x) < 2, `${stiff} ${dt}`)

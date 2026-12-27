@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The page that brings the work: a need, what helps, and one clear way to write. The details wait for a click.
 const { t, lang, to } = useSite()
-const w = computed(() => work[lang.value]), way = (path: string) => path.startsWith('http') ? path : to(path)
+const w = computed(() => work[lang.value]); const way = (path: string) => path.startsWith('http') ? path : to(path)
 </script>
 
 <template>

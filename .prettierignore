@@ -1,0 +1,15 @@
+.nuxt
+.output
+.data
+.wrangler
+dist
+reports
+public
+test-results
+playwright-report
+package-lock.json
+CHANGELOG.md
+content
+*.adoc
+.github/readme
+brand

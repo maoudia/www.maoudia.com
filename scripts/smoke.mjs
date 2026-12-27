@@ -48,8 +48,8 @@ const checks = {
 
 let failed = 0
 for (const [name, check] of Object.entries(checks)) {
-  let ok = false,
-    why = ''
+  let ok = false
+  let why = ''
   // A new deployment takes a moment to reach every server.
   for (let attempt = 0; attempt < 3 && !ok; attempt++) {
     if (attempt) await new Promise((resolve) => setTimeout(resolve, 4000))

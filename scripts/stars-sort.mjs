@@ -1,4 +1,4 @@
-// Finds the shelf of a new project (shared/utils/star-themes.ts). It follows the words of each subject, and the projects of the list it looks like. The list was read by a person, so a project that is on a shelf stays there.
+// Finds the shelf of a new project (shared/domain/star-themes.ts). It follows the words of each subject, and the projects of the list it looks like. The list was read by a person, so a project that is on a shelf stays there.
 /** The words that point to a subject, as whole words. The longest expressions say the most. */
 const WORDS = {
   'agent-coding': 'coding agents?|claude code|codex|copilot|ai coding|vibe coding|agentic coding|opencode',
@@ -168,17 +168,17 @@ const WORDS = {
   'learn-samples':
     'examples?|samples?|demo|sample app|sample code|reference application|example project|boilerplate|template|starter kit|quickstart|poc|proof of concept|petclinic|showcase|playground|scaffold|demo application|realworld|demo project|todo app|code samples|starter template|skeleton|seed|hello world|talks?|conference|archetype|presentation code|blog code|source code for',
 }
-const ids = Object.keys(WORDS),
-  rules = ids.map(
-    (id) =>
-      new RegExp(
-        `(?<![\\p{L}\\d])(?:${WORDS[id]
-          .split('|')
-          .sort((a, b) => b.length - a.length)
-          .join('|')})(?![\\p{L}\\d])`,
-        'gu',
-      ),
-  )
+const ids = Object.keys(WORDS)
+const rules = ids.map(
+  (id) =>
+    new RegExp(
+      `(?<![\\p{L}\\d])(?:${WORDS[id]
+        .split('|')
+        .sort((a, b) => b.length - a.length)
+        .join('|')})(?![\\p{L}\\d])`,
+      'gu',
+    ),
+)
 const flat = (text) => text.toLowerCase().replace(/[-_./]+/g, ' ')
 /** The words of a project, for the comparison with the sorted ones. */
 const bag = ({ name, description, topics, language }) =>
@@ -190,20 +190,20 @@ const bag = ({ name, description, topics, language }) =>
   ])
 /** `sorted` gives the shelf of the projects that already have one: name, then subject. */
 export function sorter(all, sorted = {}) {
-  const bags = new Map(all.map((one) => [one.name, bag(one)])),
-    count = new Map()
+  const bags = new Map(all.map((one) => [one.name, bag(one)]))
+  const count = new Map()
   for (const words of bags.values()) for (const word of words) count.set(word, (count.get(word) ?? 0) + 1)
-  const weight = (word) => Math.log(all.length / count.get(word)) ** 2 * (word.startsWith('l:') ? 0.5 : 1),
-    size = new Map(
-      [...bags].map(([name, words]) => [name, Math.sqrt([...words].reduce((sum, word) => sum + weight(word), 0)) || 1]),
-    )
+  const weight = (word) => Math.log(all.length / count.get(word)) ** 2 * (word.startsWith('l:') ? 0.5 : 1)
+  const size = new Map(
+    [...bags].map(([name, words]) => [name, Math.sqrt([...words].reduce((sum, word) => sum + weight(word), 0)) || 1]),
+  )
   const examples = all.filter((one) => sorted[one.name])
   return (one) => {
     if (sorted[one.name]) return sorted[one.name]
-    const score = Object.fromEntries(ids.map((id) => [id, 0])),
-      title = flat(one.name.split('/')[1]),
-      text = flat(one.description),
-      top = one.topics.map(flat)
+    const score = Object.fromEntries(ids.map((id) => [id, 0]))
+    const title = flat(one.name.split('/')[1])
+    const text = flat(one.description)
+    const top = one.topics.map(flat)
     rules.forEach((rule, i) => {
       const worth = (found) => 0.6 + 0.4 * found.split(' ').length
       // The start of a description says what a project is, its end what it works with.

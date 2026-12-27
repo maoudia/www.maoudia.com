@@ -2,7 +2,7 @@
 // A trapped comment, and the three rights that let it work. Take one away, or add a person, and it fails.
 const { lang } = useSite()
 const d = computed(() => securityText[lang.value].trap)
-const rights = reactive<Record<string, boolean>>({ read: true, trust: true, send: true }), person = ref(false)
+const rights = reactive<Record<string, boolean>>({ read: true, trust: true, send: true }); const person = ref(false)
 const guard = computed(() => (['trust', 'read', 'send'] as const).find((id) => !rights[id]) ?? (person.value ? 'person' : undefined))
 </script>
 

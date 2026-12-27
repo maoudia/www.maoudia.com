@@ -3,26 +3,26 @@
 const { lang } = useSite()
 const { look, still } = useLook()
 const d = computed(() => pageText[lang.value].library)
-const view = ref<'fold' | Arrangement>('fold'),
-  subject = ref<Shelf>(),
-  picked = ref(Math.floor(books.length / 2)),
-  flat = ref(false),
-  ready = ref(false),
-  zoom = ref(1)
+const view = ref<'fold' | Arrangement>('fold')
+const subject = ref<Shelf>()
+const picked = ref(Math.floor(books.length / 2))
+const flat = ref(false)
+const ready = ref(false)
+const zoom = ref(1)
 const views = computed(() => d.value.views.filter((one) => !flat.value || one.value === 'fold'))
 const book = computed(() => books[picked.value])
-const canvas = useTemplateRef('canvas'),
-  root = useTemplateRef('root'),
-  { full, enlarge } = useFullScreen(root, {
-    '+': () => zoomBy(1.5),
-    '=': () => zoomBy(1.5),
-    '-': () => zoomBy(1 / 1.5),
-  })
+const canvas = useTemplateRef('canvas')
+const root = useTemplateRef('root')
+const { full, enlarge } = useFullScreen(root, {
+  '+': () => zoomBy(1.5),
+  '=': () => zoomBy(1.5),
+  '-': () => zoomBy(1 / 1.5),
+})
 const { t } = useSite()
-let scene: Awaited<ReturnType<typeof createLibrary>>,
-  stops: (() => void)[] = [],
-  gone = false,
-  asked = false
+let scene: Awaited<ReturnType<typeof createLibrary>>
+let stops: (() => void)[] = []
+let gone = false
+let asked = false
 function zoomBy(by: number) {
   zoom.value = Math.min(4, Math.max(1, zoom.value * by))
   if (zoom.value < 1.02) zoom.value = 1
@@ -53,8 +53,8 @@ const middle = () => {
   at.value = Math.floor(inView.value.length / 2)
 }
 function step(by: number) {
-  const list = inView.value,
-    now = list.findIndex(({ i }) => i === picked.value)
+  const list = inView.value
+  const now = list.findIndex(({ i }) => i === picked.value)
   // The covers stop at both ends: going round would throw all of them across the screen.
   if (view.value === 'fold') {
     at.value = Math.max(0, Math.min(list.length - 1, now + by))
@@ -105,10 +105,10 @@ watch(view, (value) => {
 })
 /** The arrows belong to the books on the screen, wherever the focus is, except in a field that needs them. */
 function keys(event: KeyboardEvent) {
-  const on = event.target as HTMLElement,
-    box = root.value?.getBoundingClientRect(),
-    side = event.key === 'ArrowLeft' || event.key === 'ArrowRight',
-    inside = root.value?.contains(on)
+  const on = event.target as HTMLElement
+  const box = root.value?.getBoundingClientRect()
+  const side = event.key === 'ArrowLeft' || event.key === 'ArrowRight'
+  const inside = root.value?.contains(on)
   if (
     event.defaultPrevented ||
     event.altKey ||

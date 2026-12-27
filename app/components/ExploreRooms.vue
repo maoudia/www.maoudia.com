@@ -1,8 +1,8 @@
 <script setup lang="ts">
 // The rooms of the site, each with a small living picture of what is inside. The menu of the header uses the same list.
 const { t, to } = useSite()
-const big = computed(() => t.value.explore.list.filter((room) => room.art)),
-  small = computed(() => t.value.explore.list.filter((room) => !room.art))
+const big = computed(() => t.value.explore.list.filter((room) => room.art))
+const small = computed(() => t.value.explore.list.filter((room) => !room.art))
 /** Neurons around the head, in percent. */
 const mind = [
   ['spring', 14, 26],

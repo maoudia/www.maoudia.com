@@ -1,28 +1,29 @@
 <script setup lang="ts">
 // The conversation with the assistant. It always answers: with the model that the visitor chose, otherwise with the public facts and the pages.
-import type { Mood } from '~/utils/face'
-import type { LocalSession } from '~/utils/local-model'
-import { BRAIN_KEY, cleanBase, modelsOf, ownSession, servers } from '~/utils/own-model'
+import type { Mood } from '~/scenes/face'
+import type { LocalSession } from '~/assistant/local-model'
+import { BRAIN_KEY, cleanBase, modelsOf, ownSession, servers } from '~/assistant/own-model'
 
 const emit = defineEmits<{ mood: [Mood]; say: [string]; hush: []; visit: []; hide: []; sleep: [] }>()
 const { lang, t, to } = useSite()
 const route = useRoute()
 const d = computed(() => guideText[lang.value])
-const state = ref<Awaited<ReturnType<typeof modelState>>>('unavailable'),
-  share = ref(0),
-  waiting = ref(false),
-  busy = ref(false)
+const state = ref<Awaited<ReturnType<typeof modelState>>>('unavailable')
+const share = ref(0)
+const waiting = ref(false)
+const busy = ref(false)
 const words = ref('')
 const talk = ref<
   { question: string; text: string; links: { title: string; path: string }[]; lost?: boolean; before?: Look }[]
 >([])
 const end = useTemplateRef('end')
-let session: LocalSession | undefined, stop: AbortController | undefined
+let session: LocalSession | undefined
+let stop: AbortController | undefined
 
 // Other questions and other places each time the panel opens.
 const some = <T,>(list: T[]) => [...list].sort(() => Math.random() - 0.5).slice(0, 3)
-const tries = ref(some(d.value.try)),
-  places = ref(some(d.value.go))
+const tries = ref(some(d.value.try))
+const places = ref(some(d.value.go))
 function shuffle() {
   tries.value = some(d.value.try.filter((one) => !tries.value.includes(one)))
   places.value = some(d.value.go.filter((one) => !places.value.some((old) => old.to === one.to)))
@@ -32,13 +33,13 @@ const view = ref<keyof typeof VIEWS>('talk')
 
 // Which model speaks. The key of a remote provider is never written on the disk.
 type Kind = 'facts' | 'browser' | 'own'
-const kind = ref<Kind>('browser'),
-  base = ref<string>(servers[0].base),
-  model = ref(''),
-  models = ref<string[]>([]),
-  key = useState('brain-key', () => ''),
-  joining = ref(false),
-  failed = ref<'' | 'fail' | 'locked'>('')
+const kind = ref<Kind>('browser')
+const base = ref<string>(servers[0].base)
+const model = ref('')
+const models = ref<string[]>([])
+const key = useState('brain-key', () => '')
+const joining = ref(false)
+const failed = ref<'' | 'fail' | 'locked'>('')
 const remote = computed(() => !/localhost|127\.0\.0\.1/.test(base.value))
 const help = computed(() => {
   const found = servers.find((one) => one.base === base.value)
@@ -115,9 +116,9 @@ function part() {
 }
 
 // The voice: only those that live on the device, so that nothing is sent.
-const VOICE_KEY = 'guide-voice',
-  aloud = ref(false),
-  voices = ref<SpeechSynthesisVoice[]>([])
+const VOICE_KEY = 'guide-voice'
+const aloud = ref(false)
+const voices = ref<SpeechSynthesisVoice[]>([])
 const voice = computed(() => voices.value.find((one) => one.default) ?? voices.value[0])
 const listVoices = () => {
   voices.value = speechSynthesis
@@ -204,9 +205,9 @@ async function turnOn() {
 /** The big surprise, on demand only: another material and another light. One click takes it back. */
 const { look, travel, surprise } = useLook()
 function dressUp(question: string) {
-  const before = { ...look.value },
-    others = materials.filter((one) => one !== before.material),
-    next = others[Math.floor(Math.random() * others.length)]!
+  const before = { ...look.value }
+  const others = materials.filter((one) => one !== before.material)
+  const next = others[Math.floor(Math.random() * others.length)]!
   surprise(next)
   words.value = ''
   const text = d.value.dressed(t.value.look.materials[next])
@@ -245,9 +246,9 @@ async function send(text = words.value) {
   emit('mood', 'think')
   if (kind.value === 'own' && lost.value) await check()
   // « And before? »: a short question goes on with the last one.
-  const last = talk.value.at(-1)?.question,
-    first = factsFor(question),
-    facts = !first.length && last && question.split(' ').length < 6 ? factsFor(`${last} ${question}`, 2) : first
+  const last = talk.value.at(-1)?.question
+  const first = factsFor(question)
+  const facts = !first.length && last && question.split(' ').length < 6 ? factsFor(`${last} ${question}`, 2) : first
   const pages = await siteIndex()
     .then((site) => passages(question, site.pages, lang.value, route.path))
     .catch(() => [])
@@ -306,6 +307,18 @@ async function send(text = words.value) {
   emit('mood', 'idle')
   speak(mine.text)
   show()
+}
+function changeModel() {
+  pick('own')
+  save()
+}
+function chooseServer(address: string) {
+  base.value = address
+  failed.value = ''
+}
+function undo(message: (typeof talk.value)[number]) {
+  if (message.before) travel(message.before)
+  message.before = undefined
 }
 </script>
 
@@ -380,22 +393,13 @@ async function send(text = words.value) {
         <div class="brain own" :class="kind === 'own' && model && 'chosen'">
           <UIcon name="i-lucide-server" />
           <div class="min-w-0 flex-1">
-            <b>{{ d.brain.own }}</b
-            ><span>{{ d.brain.ownNote }}</span>
+            <b>{{ d.brain.own }}</b><span>{{ d.brain.ownNote }}</span>
             <template v-if="kind === 'own' && model">
               <p v-if="lost" class="mt-2 font-semibold text-error" role="alert">{{ lost }}</p>
               <p v-else class="mt-2 flex items-center gap-1.5 font-semibold text-highlighted">
                 <UIcon name="i-lucide-check" class="ok" />{{ d.brain.connected }}
               </p>
-              <select
-                v-model="model"
-                class="field mt-2"
-                :aria-label="d.brain.model"
-                @change="
-                  pick('own')
-                  save()
-                "
-              >
+              <select v-model="model" class="field mt-2" :aria-label="d.brain.model" @change="changeModel">
                 <option v-if="!models.includes(model)" disabled>{{ model }}</option>
                 <option v-for="one in models" :key="one">{{ one }}</option>
               </select>
@@ -411,10 +415,7 @@ async function send(text = words.value) {
                   color="neutral"
                   :variant="base === one.base ? 'solid' : 'outline'"
                   :aria-pressed="base === one.base"
-                  @click="
-                    base = one.base
-                    failed = ''
-                  "
+                  @click="chooseServer(one.base)"
                   >{{ one.name
                   }}<small v-if="one.base.match(/:\d+/)" class="font-mono opacity-75">{{
                     one.base.match(/:\d+/)![0]
@@ -469,10 +470,7 @@ async function send(text = words.value) {
               size="xs"
               color="neutral"
               variant="outline"
-              @click="
-                travel(one.before)
-                one.before = undefined
-              "
+              @click="undo(one)"
             /><UButton
               v-if="one.lost"
               :to="to('hello/')"

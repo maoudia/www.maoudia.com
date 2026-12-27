@@ -5,8 +5,8 @@ const route = useRoute()
 const d = computed(() => t.value.hello)
 const fields = ['need', 'who', 'success'] as const
 const form = reactive({ need: '', who: '', success: '', name: '' })
-const drafted = ref(false),
-  done = ref(false)
+const drafted = ref(false)
+const done = ref(false)
 const answers = computed(() =>
   fields.map((key) => ({ ask: d.value[key], text: form[key].trim() })).filter((one) => one.text),
 )
@@ -20,8 +20,8 @@ const plain = computed(() =>
 )
 const query = (names: [string, string]) =>
   `${names[0]}=${encodeURIComponent(subject.value)}&${names[1]}=${encodeURIComponent(plain.value)}`
-const mail = computed(() => `mailto:${site.email}?${query(['subject', 'body'])}`),
-  gmail = computed(() => `https://mail.google.com/mail/?view=cm&fs=1&to=${site.email}&${query(['su', 'body'])}`)
+const mail = computed(() => `mailto:${site.email}?${query(['subject', 'body'])}`)
+const gmail = computed(() => `https://mail.google.com/mail/?view=cm&fs=1&to=${site.email}&${query(['su', 'body'])}`)
 function read() {
   const draft = new URLSearchParams(route.hash.slice(1))
   if (!draft.has('need')) return
@@ -35,8 +35,8 @@ watch(plain, () => {
 })
 /** The letter with its colors. A mailbox only keeps styles that are written on each element. */
 async function copy() {
-  const safe = (value: string) => value.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`).replace(/\n/g, '<br>'),
-    font = 'font-family:Helvetica,Arial,sans-serif;color:#0f172a'
+  const safe = (value: string) => value.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`).replace(/\n/g, '<br>')
+  const font = 'font-family:Helvetica,Arial,sans-serif;color:#0f172a'
   const html = `<table role="presentation" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;border:1px solid #e2e8f0;border-radius:18px;${font}"><tr><td style="height:8px;background:#ff6900;border-radius:18px 0 0 0;width:50%"></td><td style="height:8px;background:#2b7fff;border-radius:0 18px 0 0"></td></tr><tr><td colspan="2" style="padding:28px 30px;${font};font-size:16px;line-height:1.55"><p style="margin:0 0 20px">${safe(d.value.opening)}</p>${answers.value.map((one, i) => `<p style="margin:0 0 4px;font-size:13px;font-weight:bold;color:${i === 1 ? '#1d4ed8' : '#c2410c'}">${safe(one.ask)}</p><p style="margin:0 0 20px">${safe(one.text)}</p>`).join('')}<p style="margin:0">${safe(d.value.closing)}<br><b>${safe(form.name.trim())}</b></p></td></tr></table>`
   try {
     await navigator.clipboard.write([

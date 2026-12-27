@@ -5,17 +5,17 @@ import { existsSync, readFileSync } from 'node:fs'
 import { test } from 'vitest'
 import worker from '../worker/index.ts'
 import { wantsMarkdown } from '../worker/markdown.ts'
-import { matchRole, monthsOf } from '../shared/utils/match.ts'
-import { buildMind, recall } from '../shared/utils/mind.ts'
-import { assessNeed, whoDoes } from '../shared/utils/method.ts'
-import { reviewTools } from '../shared/utils/review.ts'
+import { matchRole, monthsOf } from '../shared/domain/match.ts'
+import { buildMind, recall } from '../shared/domain/mind.ts'
+import { assessNeed, whoDoes } from '../shared/domain/method.ts'
+import { reviewTools } from '../shared/domain/review.ts'
 
 const out = '.output/public'
 /** The files of the build, as Cloudflare serves them. A page that is asked in HTML is only the word page. */
 const ASSETS = {
   fetch: async (url) => {
-    const { pathname } = new URL(url.url ?? url),
-      file = out + pathname
+    const { pathname } = new URL(url.url ?? url)
+    const file = out + pathname
     if (pathname.endsWith('/')) return new Response('page', { headers: { 'content-type': 'text/html' } })
     return existsSync(file) ? new Response(readFileSync(file)) : new Response('', { status: 404 })
   },
@@ -181,9 +181,9 @@ test('discovery: prompts, server card and catalog agree with the server', async 
     /Java$/,
   )
   assert.equal((await legacy('prompts/get', { name: 'check_fit' })).error.code, -32602)
-  const response = await call('/mcp/server-card'),
-    about = await response.json(),
-    { serverInfo } = (await legacy('initialize', {})).result
+  const response = await call('/mcp/server-card')
+  const about = await response.json()
+  const { serverInfo } = (await legacy('initialize', {})).result
   assert.equal(response.headers.get('content-type'), 'application/mcp-server-card+json')
   assert.equal(about.name, serverInfo.name)
   assert.equal(about.version, serverInfo.version)

@@ -2,10 +2,10 @@
 // Algolia ranks, with its typo tolerance. The index of the build completes: a page Algolia does not know yet is found too,
 // a page that is gone is never shown, and the search still works when Algolia does not answer.
 const { t, lang, to } = useSite()
-const open = ref(false),
-  words = ref(''),
-  ranked = ref<{ path: string; snippet: string }[]>([]),
-  live = ref(false)
+const open = ref(false)
+const words = ref('')
+const ranked = ref<{ path: string; snippet: string }[]>([])
+const live = ref(false)
 const { data, status, execute } = useAsyncData('search', siteIndex, { server: false, immediate: false })
 watch(open, (value) => {
   if (value && !data.value) execute()
@@ -20,12 +20,12 @@ defineShortcuts({
   },
 })
 
-let asked = 0,
-  timer: ReturnType<typeof setTimeout> | undefined
+let asked = 0
+let timer: ReturnType<typeof setTimeout> | undefined
 watch(words, (value) => {
   clearTimeout(timer)
-  const turn = ++asked,
-    query = value.trim()
+  const turn = ++asked
+  const query = value.trim()
   if (query.length < 2) {
     ranked.value = []
     live.value = false
@@ -40,20 +40,20 @@ watch(words, (value) => {
 })
 const pathOf = (url: string) => new URL(url).pathname
 const pages = computed(() => {
-  const all = (data.value?.pages ?? []).map((page) => ({ ...page, path: pathOf(page.url) })),
-    query = words.value.trim().toLowerCase()
+  const all = (data.value?.pages ?? []).map((page) => ({ ...page, path: pathOf(page.url) }))
+  const query = words.value.trim().toLowerCase()
   if (query.length < 2) return all.filter((page) => page.lang === lang.value).map((page) => ({ page, snippet: '' }))
   const first = ranked.value.flatMap(({ path, snippet }) => {
     const page = all.find((one) => one.path === path)
     return page ? [{ page, snippet }] : []
   })
-  const terms = query.split(/\s+/),
-    score = (page: (typeof all)[number]) => {
-      const [title, text] = [page.title.toLowerCase(), `${page.description} ${page.text}`.toLowerCase()]
-      return terms.every((term) => title.includes(term) || text.includes(term))
-        ? terms.filter((term) => title.includes(term)).length * 10 + Number(page.lang === lang.value) * 5 + 1
-        : 0
-    }
+  const terms = query.split(/\s+/)
+  const score = (page: (typeof all)[number]) => {
+    const [title, text] = [page.title.toLowerCase(), `${page.description} ${page.text}`.toLowerCase()]
+    return terms.every((term) => title.includes(term) || text.includes(term))
+      ? terms.filter((term) => title.includes(term)).length * 10 + Number(page.lang === lang.value) * 5 + 1
+      : 0
+  }
   const rest = all
     .filter((page) => !first.some((one) => one.page.path === page.path))
     .map((page) => ({ page, score: score(page) }))

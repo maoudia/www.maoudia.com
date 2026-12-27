@@ -1,12 +1,12 @@
 <script setup lang="ts">
 // Symbiose with the whole window to itself, and keys to play with it.
-import type { Face, Place } from '~/utils/face'
+import type { Face, Place } from '~/scenes/face'
 
 const props = defineProps<{ label: string }>()
 const { t } = useSite()
 const d = computed(() => t.value.closer.keys)
-const root = useTemplateRef('root'),
-  eye = { x: 0, y: 0 }
+const root = useTemplateRef('root')
+const eye = { x: 0, y: 0 }
 let face: Face | undefined
 const look = (x: number, y: number) => {
   eye.x = Math.max(-1, Math.min(1, eye.x + x))

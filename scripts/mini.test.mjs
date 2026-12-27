@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'vitest'
-import { drawName, shareBill } from '../app/utils/mini.ts'
+import { drawName, shareBill } from '../app/simulations/mini.ts'
 
 test('a bill is always paid in full, whatever the rule', () => {
   for (const total of [0, 1, 1000, 5000, 9999])

@@ -1,5 +1,5 @@
 // https://github.com/modelcontextprotocol/experimental-ext-server-card/blob/main/docs/discovery.md
-import { serverCard } from '../shared/utils/mcp.ts'
+import { serverCard } from '../shared/application/mcp.ts'
 
 export const card = () =>
   new Response(JSON.stringify(serverCard), {

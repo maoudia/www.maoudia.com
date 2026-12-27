@@ -1,38 +1,38 @@
 <script setup lang="ts">
-import type { Face, Mood } from '~/utils/face'
+import type { Face, Mood } from '~/scenes/face'
 
 // The assistant of the visit. It answers questions and shows the way.
 // It lives on the page: a person can put it anywhere, it takes a walk where nothing is written, and when it is not wanted it hides behind the right edge, shy.
 const { lang, t } = useSite()
 const { look, night, still } = useLook()
 const route = useRoute()
-const tour = useState('tour', () => false),
-  shy = useState('guide-hidden', () => false),
-  asleep = useState('guide-asleep', () => false),
-  nap = useState('guide-nap', () => false),
-  away = useState('guide-away', () => false)
+const tour = useState('tour', () => false)
+const shy = useState('guide-hidden', () => false)
+const asleep = useState('guide-asleep', () => false)
+const nap = useState('guide-nap', () => false)
+const away = useState('guide-away', () => false)
 const d = computed(() => t.value.guide)
-const open = ref(false),
-  tip = ref(''),
-  solid = ref(false),
-  peek = ref(false)
+const open = ref(false)
+const tip = ref('')
+const solid = ref(false)
+const peek = ref(false)
 const mood = ref<Mood>('idle')
-const root = useTemplateRef('root'),
-  face = useTemplateRef('face'),
-  canvas = useTemplateRef('canvas')
-let body: Face | undefined,
-  gone = false,
-  coming = false
+const root = useTemplateRef('root')
+const face = useTemplateRef('face')
+const canvas = useTemplateRef('canvas')
+let body: Face | undefined
+let gone = false
+let coming = false
 
 // Where it stands: 0 is its corner, 1 is the other side of the window, leftwards and upwards.
-const AT_KEY = 'guide-at',
-  at = ref({ x: 0, y: 0 }),
-  room = ref({ w: 0, h: 0, face: 0, top: 0 }),
-  dragging = ref(false),
-  walking = ref(false)
-let placed = false,
-  dragged = false,
-  grab: { x: number; y: number; fromX: number; fromY: number } | undefined
+const AT_KEY = 'guide-at'
+const at = ref({ x: 0, y: 0 })
+const room = ref({ w: 0, h: 0, face: 0, top: 0 })
+const dragging = ref(false)
+const walking = ref(false)
+let placed = false
+let dragged = false
+let grab: { x: number; y: number; fromX: number; fromY: number } | undefined
 function measure() {
   const box = face.value
   if (!box) return
@@ -61,10 +61,10 @@ const move = computed(() =>
 )
 /** The bubble stays inside the window: pushed to the right when it would leave on the left, and under the head when there is no room above. */
 const bubble = computed(() => {
-  const wide = Math.min(open.value ? 384 : 256, innerWidth - 32),
-    left = innerWidth - 16 - room.value.face - spot.value.x * room.value.w + room.value.face - wide
-  const top = room.value.top - spot.value.y * room.value.h,
-    under = top < innerHeight - top - room.value.face * 1.12
+  const wide = Math.min(open.value ? 384 : 256, innerWidth - 32)
+  const left = innerWidth - 16 - room.value.face - spot.value.x * room.value.w + room.value.face - wide
+  const top = room.value.top - spot.value.y * room.value.h
+  const under = top < innerHeight - top - room.value.face * 1.12
   return {
     side: under ? 'under' : 'over',
     style: {
@@ -92,8 +92,8 @@ function carry(event: PointerEvent) {
     if (!still()) body?.stroke()
     return
   }
-  const x = event.clientX - grab.x,
-    y = event.clientY - grab.y
+  const x = event.clientX - grab.x
+  const y = event.clientY - grab.y
   if (!dragging.value) {
     if (Math.hypot(x, y) < 7) return
     dragging.value = dragged = true
@@ -131,9 +131,9 @@ function nudge(event: KeyboardEvent) {
 
 /** True when the assistant would cover something to read or to touch. */
 function covers(x: number, y: number) {
-  const left = innerWidth - 16 - room.value.face - x * room.value.w,
-    top = room.value.top - y * room.value.h,
-    size = room.value.face
+  const left = innerWidth - 16 - room.value.face - x * room.value.w
+  const top = room.value.top - y * room.value.h
+  const size = room.value.face
   for (let i = 0; i < 9; i++) {
     const under = document
       .elementsFromPoint(left + (size * (i % 3)) / 2, top + (size * 1.12 * Math.floor(i / 3)) / 2)
@@ -177,8 +177,8 @@ function stroll() {
   later(stroll, 22000 + Math.random() * 18000)
   if (!calm()) return
   for (let i = 0; i < 14; i++) {
-    const x = Math.random() < 0.7 ? Math.round(Math.random()) : Math.random(),
-      y = Math.random() * 0.9
+    const x = Math.random() < 0.7 ? Math.round(Math.random()) : Math.random()
+    const y = Math.random() * 0.9
     if (Math.hypot(x - at.value.x, y - at.value.y) > 0.2 && !covers(x, y)) {
       go(x, y)
       return
@@ -247,16 +247,16 @@ function relax() {
     }, 3000)
 }
 watch(open, relax)
-let timers: ReturnType<typeof setTimeout>[] = [],
-  raf = 0
+let timers: ReturnType<typeof setTimeout>[] = []
+let raf = 0
 
 /** One remark per page and per visit. */
 function remark() {
   timers.forEach(clearTimeout)
   timers = []
   tip.value = ''
-  const slug = route.path.replace(/^\/fr(?=\/)/, '').split('/')[1] ?? '',
-    text = slug ? d.value.tips[slug] : d.value.hello
+  const slug = route.path.replace(/^\/fr(?=\/)/, '').split('/')[1] ?? ''
+  const text = slug ? d.value.tips[slug] : d.value.hello
   let seen: string[] = []
   try {
     seen = JSON.parse(sessionStorage.getItem('guide') ?? '[]')
@@ -302,11 +302,11 @@ function toggle() {
 }
 /** The nearest bed that is on the screen: the one of the bar, or the one of the footer. */
 function bed() {
-  const box = face.value!,
-    homeX = innerWidth - 16 - box.offsetWidth / 2,
-    homeY = room.value.top + box.offsetHeight / 2,
-    x = homeX - at.value.x * room.value.w,
-    y = homeY - at.value.y * room.value.h
+  const box = face.value!
+  const homeX = innerWidth - 16 - box.offsetWidth / 2
+  const homeY = room.value.top + box.offsetHeight / 2
+  const x = homeX - at.value.x * room.value.w
+  const y = homeY - at.value.y * room.value.h
   const beds = [...document.querySelectorAll('[data-bed]')]
     .map((one) => one.getBoundingClientRect())
     .filter((one) => one.height && one.top >= 0 && one.bottom <= innerHeight)
@@ -382,10 +382,10 @@ const watchPointer = (event: PointerEvent) => {
     raf = 0
     const box = face.value?.getBoundingClientRect()
     if (!box) return
-    const x = event.clientX - box.x - box.width / 2,
-      y = event.clientY - box.y - box.height / 2,
-      far = Math.hypot(x, y) || 1,
-      reach = Math.min(1, far / 160)
+    const x = event.clientX - box.x - box.width / 2
+    const y = event.clientY - box.y - box.height / 2
+    const far = Math.hypot(x, y) || 1
+    const reach = Math.min(1, far / 160)
     body?.watch((x / far) * reach, (-y / far) * reach)
   })
 }

@@ -21,8 +21,8 @@ onMounted(() => {
   const el = canvas.value!
   const pen = el.getContext('2d')!
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
-  let changes: Change[] = [], rest = Array.from({ length: LANES }, (_, i) => i * 0.25), good = 0, bad = 0
-  let width = 0, height = 0, frame = 0, last = 0, visible = false, alarm = 0
+  let changes: Change[] = []; let rest = Array.from({ length: LANES }, (_, i) => i * 0.25); let good = 0; let bad = 0
+  let width = 0; let height = 0; let frame = 0; let last = 0; let visible = false; let alarm = 0
   let color = { agent: '', person: '', error: '', line: '', ink: '', paper: '' }
   const y = (lane: number) => (lane + 0.5) * height / LANES
 
@@ -49,7 +49,7 @@ onMounted(() => {
     })
   }
   function draw() {
-    const small = width < 640, r = small ? 5 : 7
+    const small = width < 640; const r = small ? 5 : 7
     pen.clearRect(0, 0, width, height)
     pen.lineWidth = 2; pen.strokeStyle = color.line; pen.beginPath()
     for (let lane = 0; lane < LANES; lane++) { pen.moveTo(width * 0.1, y(lane)); pen.lineTo(width * 0.9, y(lane)) }
@@ -61,19 +61,19 @@ onMounted(() => {
       else { pen.fillStyle = color.paper; pen.fill(); pen.setLineDash([4, 6]); pen.stroke(); pen.setLineDash([]) }
     })
     for (const change of changes) {
-      const x = change.x * width, cy = y(change.lane) - (change.back ? r * 1.6 : 0)
+      const x = change.x * width; const cy = y(change.lane) - (change.back ? r * 1.6 : 0)
       pen.fillStyle = change.bad ? color.error : color.agent; pen.beginPath()
       if (change.bad) pen.rect(x - r, cy - r, r * 2, r * 2); else pen.arc(x, cy, r, 0, 7)
       pen.fill()
     }
     for (let lane = 0; lane < LANES; lane++) {
-      const size = Math.min(height / LANES * 0.36, small ? 13 : 20), x = width * 0.1, cy = y(lane)
+      const size = Math.min(height / LANES * 0.36, small ? 13 : 20); const x = width * 0.1; const cy = y(lane)
       pen.fillStyle = color.agent; pen.beginPath(); pen.roundRect(x - size, cy - size, size * 2, size * 2, size * 0.7); pen.fill()
       pen.fillStyle = 'white'; pen.beginPath()
       for (const side of [-1, 1]) pen.roundRect(x + side * size * 0.38 - size * 0.13, cy - size * 0.28, size * 0.26, size * 0.56, size * 0.13)
       pen.fill()
     }
-    const box = small ? 26 : 44, x = width * 0.9 + (alarm ? Math.sin(alarm * 60) * 4 : 0)
+    const box = small ? 26 : 44; const x = width * 0.9 + (alarm ? Math.sin(alarm * 60) * 4 : 0)
     pen.fillStyle = color.paper; pen.strokeStyle = alarm ? color.error : color.ink; pen.lineWidth = 3
     pen.beginPath(); pen.roundRect(x - box / 2, 8, box, height - 16, 12); pen.fill(); pen.stroke()
   }
@@ -90,7 +90,7 @@ onMounted(() => {
     frame = visible ? requestAnimationFrame(tick) : 0
   }
   function layout() {
-    const css = getComputedStyle(el), get = (name: string) => css.getPropertyValue(name)
+    const css = getComputedStyle(el); const get = (name: string) => css.getPropertyValue(name)
     color = { agent: get('--agent'), person: get('--person'), error: get('--ui-error'), line: get('--ui-border-accented'), ink: get('--ui-text-highlighted'), paper: get('--ui-bg') }
     width = el.clientWidth; height = el.clientHeight
     const sharp = Math.min(2, devicePixelRatio); el.width = width * sharp; el.height = height * sharp

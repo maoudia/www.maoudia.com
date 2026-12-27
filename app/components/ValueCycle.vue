@@ -3,16 +3,17 @@
 const { t, to } = useSite()
 const { still } = useLook()
 const d = computed(() => t.value.strengths)
-const at = ref(0),
-  agents = ref(true),
-  playing = ref(false),
-  one = computed(() => d.value.list[at.value]!)
+const at = ref(0)
+const agents = ref(true)
+const playing = ref(false)
+const one = computed(() => d.value.list[at.value]!)
 const box = useTemplateRef('box')
 const place = (i: number) => {
   const angle = (i / d.value.list.length - 0.25) * 2 * Math.PI
   return { left: `${50 + 42 * Math.cos(angle)}%`, top: `${50 + 42 * Math.sin(angle)}%` }
 }
-let timer: ReturnType<typeof setInterval> | undefined, watcher: IntersectionObserver | undefined
+let timer: ReturnType<typeof setInterval> | undefined
+let watcher: IntersectionObserver | undefined
 function run(on: boolean) {
   clearInterval(timer)
   playing.value = on

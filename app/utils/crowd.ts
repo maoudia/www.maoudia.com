@@ -1,6 +1,6 @@
 // The people of the drawings. They are never the same twice: another team at each visit, and each time the drawing changes.
-const SKINS = ['#f8dcc4', '#f1c7a3', '#e3ab7c', '#c98d5e', '#a56c43', '#8d5a3b', '#5f3a25'],
-  HAIRS = ['#15100e', '#2b1b13', '#4a2f1f', '#6e6b70', '#8a4b22', '#c98f4a']
+const SKINS = ['#f8dcc4', '#f1c7a3', '#e3ab7c', '#c98d5e', '#a56c43', '#8d5a3b', '#5f3a25']
+const HAIRS = ['#15100e', '#2b1b13', '#4a2f1f', '#6e6b70', '#8a4b22', '#c98f4a']
 /** Over the head, then behind it. */
 const CUTS: { top?: string; back?: string }[] = [
   { top: 'M-5.9-4.6q-.6-7.4 5.9-7.4t5.9 7.4q-1.6-3.4-5-3.6t-6.8 3.6Z' },
@@ -21,11 +21,11 @@ const CUTS: { top?: string; back?: string }[] = [
 /** One person, always the same for the same number. Neighbours never share a skin or a cut. */
 export function personOf(seed: number) {
   const roll = (salt: number) => {
-      const x = Math.sin(seed * 12.9898 + salt * 78.233) * 43758.5453
-      return x - Math.floor(x)
-    },
-    cut = CUTS[(seed * 3) % CUTS.length]!,
-    skin = (seed * 2) % SKINS.length
+    const x = Math.sin(seed * 12.9898 + salt * 78.233) * 43758.5453
+    return x - Math.floor(x)
+  }
+  const cut = CUTS[(seed * 3) % CUTS.length]!
+  const skin = (seed * 2) % SKINS.length
   return {
     skin: SKINS[skin]!,
     hair: HAIRS[Math.floor(roll(1) * (skin > 3 ? 4 : HAIRS.length))]!,
@@ -37,10 +37,10 @@ export function personOf(seed: number) {
 }
 /** The number of the first person. The server always draws the same one, the browser picks another. */
 export function useCrowd(change?: () => unknown) {
-  const first = ref(0),
-    next = () => {
-      first.value = 1 + Math.floor(Math.random() * 9999)
-    }
+  const first = ref(0)
+  const next = () => {
+    first.value = 1 + Math.floor(Math.random() * 9999)
+  }
   onMounted(next)
   if (change) watch(change, next)
   return first

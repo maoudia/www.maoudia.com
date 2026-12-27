@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
-import { hints } from '../app/utils/hints'
+import { hints } from '../app/assistant/hints'
 import { ready, test } from './fixture'
 
 /** The site refuses to draw 3D in software. The tests have nothing else. */
@@ -222,8 +222,8 @@ test('the studio: a person writes the headline, and a new scene keeps it', async
   await allowSoftware(page)
   await page.goto('/brand/')
   await ready(page)
-  const words = page.getByLabel('Headline'),
-    back = page.getByRole('button', { name: 'Back to the words of the scene' })
+  const words = page.getByLabel('Headline')
+  const back = page.getByRole('button', { name: 'Back to the words of the scene' })
   // The studio wakes up when it enters the screen.
   await expect(async () => {
     await words.fill('')
@@ -471,9 +471,9 @@ test('agents get Markdown, tools and old addresses', async ({ page, request }) =
 test('the stars: search, theme, subject, year, order, and back to everything', async ({ page }) => {
   await page.goto('/stars/')
   await ready(page)
-  const stars = page.locator('.stars'),
-    cards = stars.locator('a.project'),
-    theme = stars.getByRole('button', { name: /^Data, / })
+  const stars = page.locator('.stars')
+  const cards = stars.locator('a.project')
+  const theme = stars.getByRole('button', { name: /^Data, / })
   await expect(stars.locator('.theme')).toHaveCount(16)
   await stars.getByRole('searchbox', { name: 'Search' }).fill('kafka')
   await expect(cards.first()).toContainText(/kafka/i)
@@ -500,8 +500,8 @@ test('the stars: search, theme, subject, year, order, and back to everything', a
 test('each material has its variants, and only Symbiose changes everything', async ({ page, isMobile }) => {
   await page.goto('/')
   await ready(page)
-  const root = page.locator('html'),
-    desk = page.getByRole('group', { name: 'Look of the site' }).filter({ visible: true }).first()
+  const root = page.locator('html')
+  const desk = page.getByRole('group', { name: 'Look of the site' }).filter({ visible: true }).first()
   if (isMobile) await page.getByRole('button', { name: 'Look of the site' }).click()
   await desk.getByRole('button', { name: 'Matte' }).click()
   await desk.getByRole('button', { name: 'Ink' }).click()
@@ -523,8 +523,8 @@ test('the button to the top stands on the right, and stays where a person drags 
   await page.goto('/experience/')
   await ready(page)
   await page.evaluate(() => scrollTo(0, 3000))
-  const button = page.getByRole('button', { name: 'Back to the top' }),
-    width = page.viewportSize()!.width
+  const button = page.getByRole('button', { name: 'Back to the top' })
+  const width = page.viewportSize()!.width
   await expect(button).toBeVisible()
   await page.waitForTimeout(500)
   const from = (await button.boundingBox())!
@@ -596,17 +596,17 @@ test('in the studio, the buttons and the dials wear the material that is chosen'
   await page.addInitScript(() => localStorage.setItem('look', JSON.stringify({ material: 'matte' })))
   await page.goto('/brand/')
   await ready(page)
-  const materials = page.getByRole('group', { name: 'Material' }).last(),
-    dress = () =>
-      materials.evaluate((node) => {
-        const key = node.querySelector('.key')!,
-          dial = node.closest('[data-material]')!.querySelector('.cap')!
-        return [
-          getComputedStyle(node).background,
-          getComputedStyle(key).background,
-          getComputedStyle(dial).background,
-        ].join()
-      })
+  const materials = page.getByRole('group', { name: 'Material' }).last()
+  const dress = () =>
+    materials.evaluate((node) => {
+      const key = node.querySelector('.key')!
+      const dial = node.closest('[data-material]')!.querySelector('.cap')!
+      return [
+        getComputedStyle(node).background,
+        getComputedStyle(key).background,
+        getComputedStyle(dial).background,
+      ].join()
+    })
   const seen = new Set<string>()
   for (const [name, variant] of [
     ['Glass', 'Dusk'],
@@ -663,8 +663,8 @@ test('a missing page has a light to search with, and ways out', async ({ page })
 test('the page of the services leads to a message that is already started', async ({ page }) => {
   await page.goto('/work-with-me/')
   await ready(page)
-  const card = page.locator('details').filter({ hasText: 'MCP servers' }),
-    write = card.getByRole('link', { name: 'Write about this' })
+  const card = page.locator('details').filter({ hasText: 'MCP servers' })
+  const write = card.getByRole('link', { name: 'Write about this' })
   await expect(write).toBeHidden()
   await card.locator('summary').click()
   await write.click()
@@ -738,14 +738,14 @@ test('each picture of the site explains itself: under the mouse, with the keyboa
 }) => {
   await page.goto('/')
   await ready(page)
-  const hint = page.locator('.hint'),
-    header = page.locator('header')
+  const hint = page.locator('.hint')
+  const header = page.locator('header')
   // It loads when the page is quiet.
   await expect(hint).toBeAttached({ timeout: 15_000 })
   if (isMobile) {
-    const button = header.getByLabel('Look of the site'),
-      box = (await button.boundingBox())!,
-      touch = { pointerType: 'touch', clientX: box.x + 5, clientY: box.y + 5, bubbles: true }
+    const button = header.getByLabel('Look of the site')
+    const box = (await button.boundingBox())!
+    const touch = { pointerType: 'touch', clientX: box.x + 5, clientY: box.y + 5, bubbles: true }
     await button.dispatchEvent('pointerdown', touch)
     await expect(hint).toHaveText(/^Change the look/)
     // The long press does not press the button.
@@ -776,16 +776,16 @@ test('each control of the menus and of the footer has its explanation', async ({
   for (const path of ['/', '/fr/']) {
     await page.goto(path)
     await ready(page)
-    const lang = path === '/' ? 'en' : 'fr',
-      keys = await page.evaluate(() =>
-        [
-          ...document.querySelectorAll<HTMLElement>(
-            'header a, header button, .bar a, .bar button, footer li a, footer li button',
-          ),
-        ].map(
-          (one) => one.dataset.hint ?? one.getAttribute('href')?.replace(/^\/(fr\/)?/, '/') ?? one.textContent!.trim(),
+    const lang = path === '/' ? 'en' : 'fr'
+    const keys = await page.evaluate(() =>
+      [
+        ...document.querySelectorAll<HTMLElement>(
+          'header a, header button, .bar a, .bar button, footer li a, footer li button',
         ),
-      )
+      ].map(
+        (one) => one.dataset.hint ?? one.getAttribute('href')?.replace(/^\/(fr\/)?/, '/') ?? one.textContent!.trim(),
+      ),
+    )
     const known = hints[lang]
     expect(keys.filter((key) => !known[key] && !key.includes(' ') && !/^(For|Pour)/.test(key))).toEqual([])
   }
@@ -825,8 +825,8 @@ test('the card of the radar leaves with its button, a touch outside or Escape', 
   test.skip(!isMobile, 'on a wide screen the card has its own column')
   await page.goto('/radar/')
   await ready(page)
-  const card = page.locator('.detail'),
-    one = page.getByRole('button', { name: 'PostgreSQL' })
+  const card = page.locator('.detail')
+  const one = page.getByRole('button', { name: 'PostgreSQL' })
   for (const leave of [
     () => card.getByRole('button', { name: 'Close' }).click(),
     () => page.locator('h1').tap(),

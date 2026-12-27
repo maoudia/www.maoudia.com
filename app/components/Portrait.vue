@@ -14,17 +14,17 @@ function launch() {
 }
 watch(level, () => document.documentElement.classList.remove('fused'))
 const canvas = useTemplateRef('canvas')
-let cleanup = () => {},
-  gone = false
+let cleanup = () => {}
+let gone = false
 
 onMounted(async () => {
   await new Promise<void>((done) => onNuxtReady(() => done()))
-  const el = canvas.value,
-    box = el?.parentElement
+  const el = canvas.value
+  const box = el?.parentElement
   const [{ PerspectiveCamera, Scene }, { loadTwin }, { createRenderer }] = await Promise.all([
     import('three'),
-    import('~/utils/portrait'),
-    import('~/utils/stage'),
+    import('~/scenes/portrait'),
+    import('~/scenes/stage'),
   ])
   if (gone) return
   const renderer = el && createRenderer(el)
@@ -37,22 +37,22 @@ onMounted(async () => {
     return
   }
   const { twin, look: twinLook } = portrait
-  const scene = new Scene(),
-    camera = new PerspectiveCamera(22, 1, 0.1, 20)
+  const scene = new Scene()
+  const camera = new PerspectiveCamera(22, 1, 0.1, 20)
   scene.add(twin)
   const FAR = 0.5 / Math.tan((camera.fov * Math.PI) / 360)
   camera.position.z = FAR
 
-  let frame = 0,
-    before = 0,
-    visible = false,
-    x = 0,
-    y = 0,
-    leanX = 0,
-    leanY = 0,
-    wide = 1
-  const mix = { twin: 0, merge: 0 },
-    written: Record<string, string> = {}
+  let frame = 0
+  let before = 0
+  let visible = false
+  let x = 0
+  let y = 0
+  let leanX = 0
+  let leanY = 0
+  let wide = 1
+  const mix = { twin: 0, merge: 0 }
+  const written: Record<string, string> = {}
   // Under a finger the layers stay still: moving them makes a phone paint the whole tile again, 60 times a second.
   const touch = matchMedia('(pointer: coarse)').matches
   function layout() {
@@ -65,19 +65,19 @@ onMounted(async () => {
     wake()
   }
   function tick(now: number) {
-    const quiet = still(),
-      energy = quiet || touch ? 0 : 0.4 + look.value.energy,
-      time = quiet ? 2.4 : now / 1000,
-      dt = Math.min(0.1, (now - before) / 1000),
-      ease = quiet ? 1 : 1 - Math.exp(-dt * 3.4),
-      lean = quiet ? 1 : 1 - Math.exp(-dt * 4.4)
+    const quiet = still()
+    const energy = quiet || touch ? 0 : 0.4 + look.value.energy
+    const time = quiet ? 2.4 : now / 1000
+    const dt = Math.min(0.1, (now - before) / 1000)
+    const ease = quiet ? 1 : 1 - Math.exp(-dt * 3.4)
+    const lean = quiet ? 1 : 1 - Math.exp(-dt * 4.4)
     before = now
     mix.twin += (Number(level.value !== 'hand') - mix.twin) * ease
     mix.merge += (Number(level.value === 'fusion') - mix.merge) * ease
     // Merged, the twin lies flat on the photo, so that the two halves meet.
     const free = 1 - mix.merge
-    const apart = mix.twin * (1 - mix.merge),
-      room = Math.min(0.34, Math.max(0.12, (wide - 0.75) * 0.5))
+    const apart = mix.twin * (1 - mix.merge)
+    const room = Math.min(0.34, Math.max(0.12, (wide - 0.75) * 0.5))
     twin.position.set(apart * room * 1.15, apart * 0.015, -apart * 0.32 - 0.004)
     twinLook.time.value = time
     twinLook.shown.value = mix.twin

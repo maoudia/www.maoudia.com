@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // The studio: choose a brand, a drawing and a size, look, take the file. Its light starts as the one of the site, then has its own life.
-import { moods, scenes, type Banner, type Icon, type Size, type Studio, type Word } from '~/utils/studio'
+import { moods, scenes, type Banner, type Icon, type Size, type Studio, type Word } from '~/brand/studio'
 import {
   arts,
   flatBanner,
@@ -14,57 +14,57 @@ import {
   type Drawing,
   type FlatBanner,
   type FlatIcon,
-} from '~/utils/vector'
-import { companions, pieces, platforms, type File, type Platform } from '~/utils/app-icons'
-import { appOf, bytesOf, guideTo, originals, readme, type Owner } from '~/utils/bundle'
-import { zip } from '~/utils/zip'
+} from '~/brand/vector'
+import { companions, pieces, platforms, type File, type Platform } from '~/brand/app-icons'
+import { appOf, bytesOf, guideTo, originals, readme, type Owner } from '~/brand/bundle'
+import { zip } from '~/brand/zip'
 
 const { lang, t } = useSite()
 const { look } = useLook()
 const d = computed(() => studioText[lang.value])
-const owner = useState<Owner>('studio-owner', () => 'moncef'),
-  own = computed(() => owner.value === 'maidaf')
+const owner = useState<Owner>('studio-owner', () => 'moncef')
+const own = computed(() => owner.value === 'maidaf')
 const OWNERS = { moncef: 'Moncef AOUDIA', maidaf: 'MAIDAF' } as const
-const kind = ref<StudioKind>('banner'),
-  light = ref<Look>({ ...defaultLook })
+const kind = ref<StudioKind>('banner')
+const light = ref<Look>({ ...defaultLook })
 const words = (scene: Banner['scene']) => {
   const { title, line } = d.value.scenes[scene]
   return { title, line }
 }
 const banner = ref<Omit<Banner, 'look'>>({ scene: 'duo', mood: 'wink', ...words('duo'), call: d.value.calls[0]! })
 /** The person wrote their own words: a new scene keeps them. */
-const mine = ref(false),
-  wordsFor = (scene: Banner['scene']) =>
-    mine.value ? { title: banner.value.title, line: banner.value.line } : words(scene)
+const mine = ref(false)
+const wordsFor = (scene: Banner['scene']) =>
+  mine.value ? { title: banner.value.title, line: banner.value.line } : words(scene)
 const icon = ref<Omit<Icon, 'look'>>({ subject: 'symbiose', ground: 'duo', shape: 'square', mood: 'wink' })
 const flat = ref<FlatBanner>({
-    art: 'mark',
-    tint: 'blue',
-    title: d.value.maidaf.titles[0]!,
-    line: d.value.maidaf.line,
-    call: d.value.maidaf.calls[0]!,
-  }),
-  flatIcons = ref<FlatIcon>({ tint: 'blue', shape: 'square' })
+  art: 'mark',
+  tint: 'blue',
+  title: d.value.maidaf.titles[0]!,
+  line: d.value.maidaf.line,
+  call: d.value.maidaf.calls[0]!,
+})
+const flatIcons = ref<FlatIcon>({ tint: 'blue', shape: 'square' })
 /** The words of the brand that is shown. */
-const text = computed(() => (own.value ? flat.value : banner.value)),
-  shape = computed(() => (own.value ? flatIcons.value : icon.value))
+const text = computed(() => (own.value ? flat.value : banner.value))
+const shape = computed(() => (own.value ? flatIcons.value : icon.value))
 /** A wallpaper has no words, unless a person wants them. */
-const talk = ref(false),
-  quiet = <T extends { title: string; line: string; call: string }>(piece: T, which: StudioKind): T =>
-    which === 'wall' && !talk.value ? { ...piece, title: '', line: '', call: '' } : piece
-const chosen = reactive<Record<StudioKind, string>>({ banner: 'linkedin', icon: 'linkedin', wall: 'iphone' }),
-  custom = reactive({ w: 1600, h: 600 }),
-  guides = ref(true)
+const talk = ref(false)
+const quiet = <T extends { title: string; line: string; call: string }>(piece: T, which: StudioKind): T =>
+  which === 'wall' && !talk.value ? { ...piece, title: '', line: '', call: '' } : piece
+const chosen = reactive<Record<StudioKind, string>>({ banner: 'linkedin', icon: 'linkedin', wall: 'iphone' })
+const custom = reactive({ w: 1600, h: 600 })
+const guides = ref(true)
 /** The profile picture covers a corner of some banners. */
 const room = ref(true)
-const list = computed(() => formats[kind.value]),
-  groups = computed(() =>
-    [...new Set(list.value.map((one) => one.group))].map((id) => ({
-      id: id as keyof typeof d.value.groups,
-      list: list.value.filter((one) => one.group === id),
-    })),
-  ),
-  format = computed(() => list.value.find((one) => one.id === chosen[kind.value]))
+const list = computed(() => formats[kind.value])
+const groups = computed(() =>
+  [...new Set(list.value.map((one) => one.group))].map((id) => ({
+    id: id as keyof typeof d.value.groups,
+    list: list.value.filter((one) => one.group === id),
+  })),
+)
+const format = computed(() => list.value.find((one) => one.id === chosen[kind.value]))
 const bound = (value: number) => Math.round(Math.max(16, Math.min(4096, Number(value) || 16)))
 const size = computed<Size & { id: string; max?: number }>(
   () =>
@@ -93,18 +93,18 @@ const set = (part: Partial<Look>) => {
   light.value = { ...light.value, ...part }
 }
 
-const stage = useTemplateRef('stage'),
-  minis = useTemplateRef('minis'),
-  flats = useTemplateRef('flats')
-const failed = ref(false),
-  ready = ref(false),
-  busy = ref(''),
-  flawed = ref(false)
-let studio: Studio | undefined,
-  gone = false,
-  frame = 0,
-  later: ReturnType<typeof setTimeout> | undefined,
-  turn = 0
+const stage = useTemplateRef('stage')
+const minis = useTemplateRef('minis')
+const flats = useTemplateRef('flats')
+const failed = ref(false)
+const ready = ref(false)
+const busy = ref('')
+const flawed = ref(false)
+let studio: Studio | undefined
+let gone = false
+let frame = 0
+let later: ReturnType<typeof setTimeout> | undefined
+let turn = 0
 
 /** The drawing as a vector, when it is one: all of MAIDAF, and the two rings. */
 function vectorOf(who: Owner, what: StudioKind, one: Size): Drawing | undefined {
@@ -149,11 +149,14 @@ function refresh() {
   cancelAnimationFrame(frame)
   // The preview has the pixels of the screen; the file has the official size.
   frame = requestAnimationFrame(async () => {
-    const target = stage.value,
-      mark = ++turn
+    const target = stage.value
+    const mark = ++turn
     if (!target || (!studio && !own.value)) return
-    const { w, h } = size.value,
-      scale = Math.min(2600 / Math.max(w, h), Math.max(0.2, (target.clientWidth * Math.min(2, devicePixelRatio)) / w))
+    const { w, h } = size.value
+    const scale = Math.min(
+      2600 / Math.max(w, h),
+      Math.max(0.2, (target.clientWidth * Math.min(2, devicePixelRatio)) / w),
+    )
     // MAIDAF is drawn aside: a slow picture never covers a newer one.
     if (!own.value) {
       await paint(target, size.value, scale)
@@ -198,7 +201,7 @@ async function small() {
 onMounted(async () => {
   light.value = { ...look.value } // Not before: the page from the server has the default light.
   if (own.value) refresh()
-  const { createStudio } = await import('~/utils/studio')
+  const { createStudio } = await import('~/brand/studio')
   const made = await createStudio().catch(() => undefined)
   if (gone) {
     made?.dispose()
@@ -226,8 +229,8 @@ function pick(scene: Banner['scene']) {
   banner.value = { ...banner.value, scene, ...wordsFor(scene) }
 }
 function surprise() {
-  const any = <T,>(all: readonly T[]) => all[Math.floor(Math.random() * all.length)]!,
-    colors = Object.keys(tints) as (keyof typeof tints)[]
+  const any = <T,>(all: readonly T[]) => all[Math.floor(Math.random() * all.length)]!
+  const colors = Object.keys(tints) as (keyof typeof tints)[]
   if (own.value) {
     if (kind.value === 'icon') flatIcons.value = { ...flatIcons.value, tint: any(colors) }
     else
@@ -253,8 +256,8 @@ function surprise() {
     banner.value.call = any(d.value.calls)
   }
 }
-const ideas = computed(() => (own.value ? d.value.maidaf.titles : scenes.map((scene) => d.value.scenes[scene].title))),
-  calls = computed(() => (own.value ? d.value.maidaf.calls : d.value.calls))
+const ideas = computed(() => (own.value ? d.value.maidaf.titles : scenes.map((scene) => d.value.scenes[scene].title)))
+const calls = computed(() => (own.value ? d.value.maidaf.calls : d.value.calls))
 function reset() {
   mine.value = false
   if (own.value) Object.assign(flat.value, { title: d.value.maidaf.titles[0], line: d.value.maidaf.line })
@@ -262,22 +265,22 @@ function reset() {
 }
 
 /** The kinds of file that make sense for this drawing. */
-const vector = computed(() => Boolean(vectorOf(owner.value, kind.value, size.value))),
-  clear = computed(
-    () =>
-      kind.value === 'icon' &&
-      (shape.value.shape !== 'square' ||
-        size.value.layer ||
-        (own.value ? flatIcons.value.tint : icon.value.ground) === 'none'),
-  )
+const vector = computed(() => Boolean(vectorOf(owner.value, kind.value, size.value)))
+const clear = computed(
+  () =>
+    kind.value === 'icon' &&
+    (shape.value.shape !== 'square' ||
+      size.value.layer ||
+      (own.value ? flatIcons.value.tint : icon.value.ground) === 'none'),
+)
 const kinds = computed(() => [
-    ...(vector.value || lettered(owner.value, kind.value) ? (['svg'] as const) : []),
-    'png' as const,
-    'webp' as const,
-    ...(clear.value ? [] : (['jpg'] as const)),
-  ]),
-  wanted = ref<'svg' | 'png' | 'webp' | 'jpg'>('png'),
-  type = computed(() => (kinds.value.includes(wanted.value) ? wanted.value : 'png'))
+  ...(vector.value || lettered(owner.value, kind.value) ? (['svg'] as const) : []),
+  'png' as const,
+  'webp' as const,
+  ...(clear.value ? [] : (['jpg'] as const)),
+])
+const wanted = ref<'svg' | 'png' | 'webp' | 'jpg'>('png')
+const type = computed(() => (kinds.value.includes(wanted.value) ? wanted.value : 'png'))
 
 const KIND_ICONS = {
   banner: 'i-lucide-gallery-horizontal',
@@ -295,8 +298,8 @@ const drawingName = (who: Owner, what: StudioKind) =>
       : banner.value.scene
 async function make(one: Size & { max?: number }, as: typeof wanted.value, who = owner.value, what = kind.value) {
   if (as === 'svg' && lettered(who, what)) {
-    const picture = document.createElement('canvas'),
-      aside: Word[] = []
+    const picture = document.createElement('canvas')
+    const aside: Word[] = []
     await paint(picture, one, 2, who, what, aside)
     return { blob: new Blob([await svgOver(picture, aside, one)], { type: 'image/svg+xml' }), type: 'svg' }
   }
@@ -329,10 +332,10 @@ const one = () =>
   })
 /** Every size of each kind, in one folder per kind and per group. */
 async function draw(jobs: { who: Owner; what: StudioKind; folder: string; group?: string }[], as: typeof wanted.value) {
-  const files: File[] = [],
-    all = jobs.flatMap((job) =>
-      formats[job.what].filter((one) => !job.group || one.group === job.group).map((one) => ({ ...job, one })),
-    )
+  const files: File[] = []
+  const all = jobs.flatMap((job) =>
+    formats[job.what].filter((one) => !job.group || one.group === job.group).map((one) => ({ ...job, one })),
+  )
   for (const [i, { who, what, folder, one }] of all.entries()) {
     busy.value = d.value.progress(i + 1, all.length)
     await new Promise((done) => setTimeout(done))
@@ -348,10 +351,10 @@ async function draw(jobs: { who: Owner; what: StudioKind; folder: string; group?
 }
 /** The icons of an app, in the folders its tools read. */
 async function pack(who: Owner, list: readonly Platform[]) {
-  const files: File[] = [],
-    all = list.flatMap((platform) => pieces(platform).map((piece) => ({ platform, piece }))),
-    vector = vectorOf(who, 'icon', { w: 512, h: 512 }),
-    svg = vector && (await svgOf(vector))
+  const files: File[] = []
+  const all = list.flatMap((platform) => pieces(platform).map((piece) => ({ platform, piece })))
+  const vector = vectorOf(who, 'icon', { w: 512, h: 512 })
+  const svg = vector && (await svgOf(vector))
   for (const [i, { piece }] of all.entries()) {
     busy.value = d.value.progress(i + 1, all.length)
     await new Promise((done) => setTimeout(done))
@@ -378,12 +381,12 @@ const whole = (owners: Owner[]) =>
   run(async () => {
     const files: File[] = []
     for (const who of owners) {
-      const folder = owners.length > 1 ? `${who === 'maidaf' ? 'maidaf' : 'maoudia'}/` : '',
-        kinds = ['banner', 'icon', 'wall'] as const,
-        drawn = await draw(
-          kinds.map((what) => ({ who, what, folder: '', group: what === 'icon' ? 'net' : undefined })),
-          'png',
-        )
+      const folder = owners.length > 1 ? `${who === 'maidaf' ? 'maidaf' : 'maoudia'}/` : ''
+      const kinds = ['banner', 'icon', 'wall'] as const
+      const drawn = await draw(
+        kinds.map((what) => ({ who, what, folder: '', group: what === 'icon' ? 'net' : undefined })),
+        'png',
+      )
       // The same drawings as vectors, where they are.
       if (who === 'maidaf')
         for (const what of ['banner', 'wall'] as const)
@@ -431,6 +434,10 @@ const hidden = computed(() => {
 const cropped = computed(
   () => kind.value === 'icon' && guides.value && shape.value.shape === 'square' && format.value?.group === 'net',
 )
+function takeIdea(idea: string) {
+  text.value.title = idea
+  mine.value = true
+}
 </script>
 
 <template>
@@ -621,10 +628,7 @@ const cropped = computed(
             class="opt"
             :class="text.title === idea && 'key'"
             :aria-pressed="text.title === idea"
-            @click="
-              text.title = idea
-              mine = true
-            "
+            @click="takeIdea(idea)"
           >
             {{ idea.replaceAll('\n', ' ') }}
           </button>

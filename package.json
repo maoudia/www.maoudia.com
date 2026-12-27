@@ -6,12 +6,16 @@
     "dev": "nuxt dev",
     "build": "nuxt generate",
     "preview": "wrangler dev --port 8788",
-    "typecheck": "nuxt typecheck && tsc --noEmit -p worker",
+    "typecheck": "nuxt typecheck && tsc -p shared && tsc -p worker",
     "test": "node scripts/check.mjs && vitest run",
     "coverage": "vitest run --coverage",
     "mutation": "stryker run",
     "e2e": "playwright test",
-    "knip": "knip"
+    "knip": "knip",
+    "lint": "eslint . && prettier --check .",
+    "format": "eslint . --fix && prettier --write .",
+    "arch": "depcruise shared app worker server --config .dependency-cruiser.cjs",
+    "duplication": "jscpd"
   },
   "dependencies": {
     "@fontsource-variable/hubot-sans": "^5.3.1",

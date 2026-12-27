@@ -16,8 +16,8 @@ const place = (i: number) => {
   return { left: `${50 + 47 * Math.cos(a)}%`, top: `${50 + 47 * Math.sin(a)}%` }
 }
 /** Six steps, then two beats to enjoy the release. */
-const beat = ref(0),
-  shipped = ref(0)
+const beat = ref(0)
+const shipped = ref(0)
 let timer: ReturnType<typeof setInterval> | undefined
 onMounted(() => {
   if (still()) {

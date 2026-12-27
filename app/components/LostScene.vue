@@ -1,12 +1,12 @@
 <script setup lang="ts">
 // The missing page: night, a big 404, the portrait in the zero, and Symbiose with a torch. The light follows the pointer and shows what is hidden.
-import type { Face } from '~/utils/face'
+import type { Face } from '~/scenes/face'
 
 const { t, to } = useSite()
 const { still } = useLook()
 const d = computed(() => t.value.lost)
-const root = useTemplateRef('root'),
-  host = useTemplateRef('host')
+const root = useTemplateRef('root')
+const host = useTemplateRef('host')
 const spots = [
   [9, 22],
   [30, 12],
@@ -15,17 +15,17 @@ const spots = [
   [73, 82],
 ]
 const said = ref(-1)
-let face: Face | undefined,
-  frame = 0,
-  x = 0,
-  y = 0,
-  aim: { x: number; y: number } | undefined,
-  left = 0
+let face: Face | undefined
+let frame = 0
+let x = 0
+let y = 0
+let aim: { x: number; y: number } | undefined
+let left = 0
 function shine() {
-  const box = root.value!.getBoundingClientRect(),
-    from = host.value!.getBoundingClientRect()
-  const fx = from.x - box.x + from.width * 0.86,
-    fy = from.y - box.y + from.height * 0.6
+  const box = root.value!.getBoundingClientRect()
+  const from = host.value!.getBoundingClientRect()
+  const fx = from.x - box.x + from.width * 0.86
+  const fy = from.y - box.y + from.height * 0.6
   for (const [name, value] of Object.entries({
     x: `${x}px`,
     y: `${y}px`,
@@ -38,8 +38,8 @@ function shine() {
 }
 /** Alone, Symbiose searches slowly. A pointer takes the torch, and gives it back when it leaves. */
 function tick(now: number) {
-  const { clientWidth: w, clientHeight: h } = root.value!,
-    time = now / 1000
+  const { clientWidth: w, clientHeight: h } = root.value!
+  const time = now / 1000
   const goal = aim ?? { x: w * (0.5 + 0.38 * Math.sin(time * 0.45)), y: h * (0.36 + 0.2 * Math.sin(time * 0.8)) }
   x += (goal.x - x) * 0.12
   y += (goal.y - y) * 0.12

@@ -1,20 +1,20 @@
 <script setup lang="ts">
 // A drawing that can be looked at closely: buttons, Ctrl and the wheel, drag to move, and the whole window.
-const root = useTemplateRef('root'),
-  view = useTemplateRef('view')
+const root = useTemplateRef('root')
+const view = useTemplateRef('view')
 const { full, enlarge } = useFullScreen(root)
-const zoom = ref(1),
-  held = ref(false),
-  tall = ref(0)
+const zoom = ref(1)
+const held = ref(false)
+const tall = ref(0)
 async function zoomBy(by: number, x?: number, y?: number) {
-  const el = view.value!,
-    old = zoom.value,
-    now = Math.min(6, Math.max(1, old * by))
+  const el = view.value!
+  const old = zoom.value
+  const now = Math.min(6, Math.max(1, old * by))
   if (old === 1 && !full.value) tall.value = el.offsetHeight
-  const atX = x ?? el.clientWidth / 2,
-    atY = y ?? el.clientHeight / 2,
-    left = (el.scrollLeft + atX) / old,
-    top = (el.scrollTop + atY) / old
+  const atX = x ?? el.clientWidth / 2
+  const atY = y ?? el.clientHeight / 2
+  const left = (el.scrollLeft + atX) / old
+  const top = (el.scrollTop + atY) / old
   zoom.value = now < 1.02 ? 1 : now
   await nextTick()
   el.scrollTo(left * zoom.value - atX, top * zoom.value - atY)
@@ -36,6 +36,10 @@ function down(event: PointerEvent) {
 function move(event: PointerEvent) {
   if (held.value) view.value!.scrollBy(-event.movementX, -event.movementY)
 }
+function fill(on: boolean) {
+  zoom.value = 1
+  enlarge(on)
+}
 </script>
 
 <template>
@@ -54,17 +58,7 @@ function move(event: PointerEvent) {
     >
       <div class="sheet-of"><slot /></div>
     </div>
-    <ViewTools
-      class="tools no-print"
-      :zoom="zoom"
-      :max="6"
-      :full="full"
-      @zoom="zoomBy"
-      @fit="zoom = 1"
-      @full="
-        zoom = 1
-        enlarge($event)
-      "
+    <ViewTools class="tools no-print" :zoom="zoom" :max="6" :full="full" @zoom="zoomBy" @fit="zoom = 1" @full="fill"
       ><slot name="tools"
     /></ViewTools>
   </div>

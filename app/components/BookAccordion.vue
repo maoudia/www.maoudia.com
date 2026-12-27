@@ -2,17 +2,17 @@
 // The covers as in Apple Music: one faces you, the others are folded on both sides.
 const props = defineProps<{ books: Book[] }>()
 const at = defineModel<number>({ required: true })
-const root = useTemplateRef('root'),
-  shift = ref(0),
-  held = ref(false)
+const root = useTemplateRef('root')
+const shift = ref(0)
+const held = ref(false)
 const last = computed(() => props.books.length - 1)
 /** Where a cover is, counted from the middle. It follows the finger, so it can be between two places. */
 const off = (i: number) => i - at.value + shift.value
-let from = 0,
-  before = 0,
-  speed = 0,
-  moved = false,
-  rolled = 0
+let from = 0
+let before = 0
+let speed = 0
+let moved = false
+let rolled = 0
 const wide = () => root.value!.querySelector<HTMLElement>('.book')!.offsetWidth * 0.55
 function grab(event: PointerEvent) {
   if (event.button) return

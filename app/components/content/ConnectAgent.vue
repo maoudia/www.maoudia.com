@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The same server for every client. The address comes first, because it is all most of them need.
 const { t } = useSite()
-const picked = ref(0), copied = ref(false)
+const picked = ref(0); const copied = ref(false)
 // On a preview or on a machine, the address is the one of that copy of the site.
 const here = ref(site.url); onMounted(() => { here.value = location.origin })
 const one = computed(() => { const client = mcpClients[picked.value]!; return { ...client, code: client.code.replaceAll(site.url, here.value) } })

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 const { t, to, lang } = useSite()
 // Always the same place to call Symbiose, or to send it to sleep.
-const shy = useState('guide-hidden', () => false),
-  asleep = useState('guide-asleep', () => false),
-  nap = useState('guide-nap', () => false)
+const shy = useState('guide-hidden', () => false)
+const asleep = useState('guide-asleep', () => false)
+const nap = useState('guide-nap', () => false)
 const there = computed(() => !shy.value && !asleep.value)
 function call() {
   if (there.value) nap.value = true

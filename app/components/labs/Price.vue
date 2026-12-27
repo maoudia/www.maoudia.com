@@ -2,16 +2,16 @@
 // One product, one month. Green is money won, red is money lost, and the sign says it too.
 const { lang } = useSite()
 const d = computed(() => labs[lang.value].price)
-const FROM = 45,
-  TO = 145,
-  TODAY = 89,
-  HIGH = 16000,
-  LOW = -16000
-const price = ref(TODAY),
-  cost = ref(62),
-  rival = ref(false)
-const now = computed(() => sell(price.value, cost.value, rival.value)),
-  today = computed(() => sell(TODAY, cost.value, rival.value))
+const FROM = 45
+const TO = 145
+const TODAY = 89
+const HIGH = 16000
+const LOW = -16000
+const price = ref(TODAY)
+const cost = ref(62)
+const rival = ref(false)
+const now = computed(() => sell(price.value, cost.value, rival.value))
+const today = computed(() => sell(TODAY, cost.value, rival.value))
 const best = computed(() =>
   Array.from({ length: TO - FROM + 1 }, (_, i) => FROM + i).reduce((a, b) =>
     sell(b, cost.value, rival.value).profit > sell(a, cost.value, rival.value).profit ? b : a,
@@ -26,8 +26,8 @@ const says = computed(() =>
         ? 'low'
         : 'high',
 )
-const gap = computed(() => now.value.profit - today.value.profit),
-  unit = computed(() => price.value - cost.value)
+const gap = computed(() => now.value.profit - today.value.profit)
+const unit = computed(() => price.value - cost.value)
 const x = (value: number) => ((value - FROM) / (TO - FROM)) * 600
 const y = (profit: number) => 130 - (Math.max(LOW, Math.min(HIGH, profit)) / HIGH) * 115
 const curve = computed(() =>
@@ -127,8 +127,7 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
 
     <!-- Where the money of one sale goes. -->
     <p class="mt-6 flex justify-between text-sm text-toned">
-      <span>{{ d.one }}</span
-      ><span
+      <span>{{ d.one }}</span><span
         >{{ d.volume }}{{ lang === 'fr' ? ' :' : ':' }}
         <b class="text-highlighted tabular-nums">{{ format(now.volume) }}</b></span
       >

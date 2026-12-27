@@ -2,9 +2,9 @@
 // What Moncef AOUDIA follows on GitHub: sixteen themes, their subjects, and one card per project. A search goes through everything.
 const { lang } = useSite()
 const d = computed(() => starsText[lang.value])
-const data = shallowRef<Stars>(), failed = ref(false)
+const data = shallowRef<Stars>(); const failed = ref(false)
 const fresh = (): StarFilter => ({ words: '', theme: undefined, subject: undefined, language: undefined, year: undefined, least: 0, alive: false, order: 'top' })
-const filter = reactive(fresh()), shown = ref(24), picked = ref(-1)
+const filter = reactive(fresh()); const shown = ref(24); const picked = ref(-1)
 onMounted(async () => { try { const answer = await fetch('/stars.json'); if (!answer.ok) throw new Error(String(answer.status)); data.value = await answer.json() as Stars } catch { failed.value = true } })
 
 const ids = Object.keys(starThemes) as ThemeId[]
@@ -22,7 +22,7 @@ const widen = () => { Object.assign(filter, { language: undefined, year: undefin
 const asked = computed(() => Boolean(filter.words?.trim() || filter.theme || filter.order === 'gems' || narrow.value))
 /** A project as its card shows it. */
 const cards = computed(() => (picked.value < 0 ? [] : [picked.value]).concat(found.value.slice(0, shown.value).filter((i) => i !== picked.value)).map((i) => {
-  const [name, about, language, stars, month, subject, archived] = data.value!.list[i]!, [owner, title] = name.split('/') as [string, string], shelf = shelves.value[subject]!
+  const [name, about, language, stars, month, subject, archived] = data.value!.list[i]!; const [owner, title] = name.split('/') as [string, string]; const shelf = shelves.value[subject]!
   return { i, name, owner, title, about, stars, month, archived, shelf, language: data.value!.languages[language] }
 }))
 /** The themes with their weight and the projects everybody knows. */
@@ -36,7 +36,7 @@ const subjects = computed(() => {
   const sums = new Map<string, number>(); for (const i of findStars(data.value, { ...filter, subject: undefined })) { const { id } = shelves.value[data.value.list[i]![5]]!; sums.set(id, (sums.get(id) ?? 0) + 1) }
   return starSubjects.filter((one) => one.theme === filter.theme).map((one) => ({ id: one.id, name: one[lang.value], sum: sums.get(one.id) ?? 0 }))
 })
-const languages = computed(() => { const { list, languages: names } = data.value!, sums = names.map(() => 0); for (const one of list) sums[one[2]]!++; return names.map((name, i) => ({ name, i, sum: sums[i]! })).filter((one) => one.name && one.sum > 7).sort((a, b) => b.sum - a.sum) })
+const languages = computed(() => { const { list, languages: names } = data.value!; const sums = names.map(() => 0); for (const one of list) sums[one[2]]!++; return names.map((name, i) => ({ name, i, sum: sums[i]! })).filter((one) => one.name && one.sum > 7).sort((a, b) => b.sum - a.sum) })
 const years = computed(() => { const sums = new Map<number, number>(); for (const one of data.value?.list ?? []) { const at = Math.floor(one[4] / 100); sums.set(at, (sums.get(at) ?? 0) + 1) } const most = Math.max(...sums.values()); return [...sums].sort((a, b) => a[0] - b[0]).map(([at, sum]) => ({ at, sum, high: sum / most })) })
 
 const top = useTemplateRef('top')
@@ -56,9 +56,9 @@ watch(filter, () => { shown.value = 24; picked.value = -1 })
         <div class="seg" role="group" :aria-label="d.order"><button v-for="(name, id) in d.orders" :key="id" type="button" class="part" :class="filter.order === id && 'key'" :aria-pressed="filter.order === id" @click="filter.order = id">{{ name }}</button></div>
         <button type="button" class="round" :aria-label="d.lucky" :data-hint="d.lucky" @click="lucky"><UIcon name="i-lucide-dices" /></button>
         <div v-if="data" class="picks" role="group" :aria-label="d.filters">
-          <label class="pick" :class="filter.least ? 'on' : ''"><UIcon name="i-lucide-star" /><select :aria-label="d.size" v-model="filter.least"><option :value="0">{{ d.anySize }}</option><option v-for="step in STAR_STEPS" :key="step" :value="step">{{ d.atLeast(step.toLocaleString(d.locale)) }}</option></select><UIcon name="i-lucide-chevron-down" /></label>
-          <label class="pick" :class="filter.language !== undefined && 'on'"><UIcon name="i-lucide-code-xml" /><select :aria-label="d.language" v-model="filter.language"><option :value="undefined">{{ d.anyLanguage }}</option><option v-for="one in languages" :key="one.i" :value="one.i">{{ one.name }} ({{ one.sum }})</option></select><UIcon name="i-lucide-chevron-down" /></label>
-          <label class="pick" :class="filter.year !== undefined && 'on'"><UIcon name="i-lucide-calendar" /><select :aria-label="d.year" v-model="filter.year"><option :value="undefined">{{ d.anyYear }}</option><option v-for="one in years.toReversed()" :key="one.at" :value="one.at">{{ one.at }} ({{ one.sum }})</option></select><UIcon name="i-lucide-chevron-down" /></label>
+          <label class="pick" :class="filter.least ? 'on' : ''"><UIcon name="i-lucide-star" /><select v-model="filter.least" :aria-label="d.size"><option :value="0">{{ d.anySize }}</option><option v-for="step in STAR_STEPS" :key="step" :value="step">{{ d.atLeast(step.toLocaleString(d.locale)) }}</option></select><UIcon name="i-lucide-chevron-down" /></label>
+          <label class="pick" :class="filter.language !== undefined && 'on'"><UIcon name="i-lucide-code-xml" /><select v-model="filter.language" :aria-label="d.language"><option :value="undefined">{{ d.anyLanguage }}</option><option v-for="one in languages" :key="one.i" :value="one.i">{{ one.name }} ({{ one.sum }})</option></select><UIcon name="i-lucide-chevron-down" /></label>
+          <label class="pick" :class="filter.year !== undefined && 'on'"><UIcon name="i-lucide-calendar" /><select v-model="filter.year" :aria-label="d.year"><option :value="undefined">{{ d.anyYear }}</option><option v-for="one in years.toReversed()" :key="one.at" :value="one.at">{{ one.at }} ({{ one.sum }})</option></select><UIcon name="i-lucide-chevron-down" /></label>
           <button type="button" class="pick" :class="filter.alive && 'on'" :aria-pressed="filter.alive" @click="filter.alive = !filter.alive"><UIcon :name="filter.alive ? 'i-lucide-check' : 'i-lucide-archive-x'" />{{ d.alive }}</button>
           <button v-if="narrow" type="button" class="wipe" @click="widen"><UIcon name="i-lucide-x" />{{ d.clear }}</button>
         </div>

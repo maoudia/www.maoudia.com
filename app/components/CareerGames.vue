@@ -2,8 +2,8 @@
 // Three ways into the same career: the systems it was about, the way of working, and the roles along a road.
 const { t } = useSite()
 const d = computed(() => t.value.games)
-const game = ref('labs'),
-  root = useTemplateRef('root')
+const game = ref('labs')
+const root = useTemplateRef('root')
 /** The two 3D ways are fetched when the section comes near, so that a click shows them at once. */
 let near: IntersectionObserver | undefined
 onMounted(() => {
@@ -15,8 +15,8 @@ onMounted(() => {
       for (const ahead of [
         import('./JourneyGame.vue'),
         import('./FactoryGame.vue'),
-        import('~/utils/journey'),
-        import('~/utils/factory'),
+        import('~/scenes/journey'),
+        import('~/scenes/factory'),
       ])
         ahead.catch(() => {})
     },

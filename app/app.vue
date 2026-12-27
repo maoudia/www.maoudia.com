@@ -11,8 +11,8 @@ onMounted(() => {
   onNuxtReady(wake)
   setTimeout(wake, 4000)
 })
-const tour = useState('tour', () => false),
-  show = useState('show', () => false)
+const tour = useState('tour', () => false)
+const show = useState('show', () => false)
 // The chosen look is on the page before the first paint. Only the server writes the default one: in the browser it would come back on every new page.
 if (import.meta.server)
   useHead({

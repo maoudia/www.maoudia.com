@@ -13,16 +13,16 @@ const tokens = (step: number) => [...panels.value![step]!.querySelectorAll<HTMLE
 
 function show(next: number) {
   if (next === at.value) return
-  const old = tokens(at.value), now = tokens(next)
+  const old = tokens(at.value); const now = tokens(next)
   at.value = next
   if (still()) return
   // The longest list of tokens that both versions share, in order.
   const same = Array.from({ length: old.length + 1 }, () => new Uint16Array(now.length + 1))
   for (let i = old.length - 1; i >= 0; i--) for (let j = now.length - 1; j >= 0; j--) same[i]![j] = old[i]!.textContent === now[j]!.textContent ? same[i + 1]![j + 1]! + 1 : Math.max(same[i + 1]![j]!, same[i]![j + 1]!)
-  let i = 0, j = 0
+  let i = 0; let j = 0
   while (j < now.length) {
     if (i < old.length && old[i]!.textContent === now[j]!.textContent) {
-      const a = old[i++]!.getBoundingClientRect(), one = now[j++]!, b = one.getBoundingClientRect()
+      const a = old[i++]!.getBoundingClientRect(); const one = now[j++]!; const b = one.getBoundingClientRect()
       if (a.x !== b.x || a.y !== b.y) one.animate([{ transform: `translate(${a.x - b.x}px, ${a.y - b.y}px)` }, { transform: 'none' }], { duration: 650, easing: 'cubic-bezier(0.3, 0, 0.1, 1)' })
     } else if (i < old.length && same[i + 1]![j]! >= same[i]![j + 1]!) i++
     else now[j++]!.animate([{ opacity: 0, background: 'var(--person-soft)' }, { opacity: 1, background: 'var(--person-soft)', offset: 0.35 }, { background: 'transparent' }], { duration: 2000, delay: 320, fill: 'backwards' })

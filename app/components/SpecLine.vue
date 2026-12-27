@@ -3,10 +3,10 @@
 const { t } = useSite()
 const { still } = useLook()
 const d = computed(() => t.value.spec)
-const at = ref(0),
-  LIMIT = 3,
-  voted = ref<number[]>([]),
-  refused = ref(false)
+const at = ref(0)
+const LIMIT = 3
+const voted = ref<number[]>([])
+const refused = ref(false)
 const step = computed(() => d.value.steps[at.value]!)
 function vote(i: number) {
   refused.value = false

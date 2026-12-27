@@ -4,9 +4,9 @@ import { chromium } from '@playwright/test'
 import { spawn } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 
-const SITE = process.env.SITE ?? 'http://localhost:8788',
-  FPS = 60,
-  [what, language] = process.argv.slice(2)
+const SITE = process.env.SITE ?? 'http://localhost:8788'
+const FPS = 60
+const [what, language] = process.argv.slice(2)
 
 /** Runs in the page. `__film()` stops the real clock, `__step(ms)` moves the page by one image. */
 function clock() {
@@ -21,10 +21,10 @@ function clock() {
   HTMLCanvasElement.prototype.getContext = function (kind, options) {
     return get.call(this, kind, { ...options, failIfMajorPerformanceCaveat: false, preserveDrawingBuffer: true })
   }
-  let now,
-    id = 1e9,
-    frames = new Map(),
-    timers = new Map()
+  let now
+  let id = 1e9
+  let frames = new Map()
+  let timers = new Map()
   performance.now = () => now ?? real.now()
   window.requestAnimationFrame = (run) => {
     if (now === undefined) return real.raf((time) => (now === undefined ? run(time) : frames.set(++id, run)))
@@ -55,8 +55,8 @@ function clock() {
     for (const one of document.getAnimations()) {
       if (one.playState === 'finished' || one.timeline !== document.timeline) continue
       one.pause()
-      const end = one.effect.getComputedTiming().endTime,
-        next = (one.currentTime ?? 0) + ms
+      const end = one.effect.getComputedTiming().endTime
+      const next = (one.currentTime ?? 0) + ms
       if (next >= end) one.finish()
       else one.currentTime = next
     }
@@ -131,8 +131,8 @@ for (const lang of ['en', 'fr'].filter((one) => !language || one === language))
     })
     await context.addInitScript(clock)
     await context.addInitScript(() => localStorage.setItem('guide', 'off'))
-    const page = await context.newPage(),
-      start = `${SITE}${lang === 'fr' ? '/fr' : ''}`
+    const page = await context.newPage()
+    const start = `${SITE}${lang === 'fr' ? '/fr' : ''}`
     if (name === 'fusion') {
       await page.goto(`${start}/`)
       await page.waitForTimeout(3500)

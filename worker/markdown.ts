@@ -1,5 +1,5 @@
 // An agent that asks for Markdown gets the Markdown version of a page, at the address of the page.
-import { rawOf } from '../shared/utils/site.ts'
+import { rawOf } from '../shared/kernel/site.ts'
 
 export interface Env {
   ASSETS: { fetch: (input: URL | Request) => Promise<Response> }

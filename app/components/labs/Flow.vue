@@ -4,12 +4,12 @@ const props = defineProps<{ story: Story }>()
 const { lang } = useSite()
 const { still } = useLook()
 const d = computed(() => labs[lang.value])
-const at = ref(0),
-  step = ref(0),
-  playing = ref(false),
-  arrived = ref(true)
-const one = computed(() => props.story.cases[at.value]!),
-  last = computed(() => step.value === one.value.steps.length - 1)
+const at = ref(0)
+const step = ref(0)
+const playing = ref(false)
+const arrived = ref(true)
+const one = computed(() => props.story.cases[at.value]!)
+const last = computed(() => step.value === one.value.steps.length - 1)
 const facts = computed(() =>
   props.story.facts.map((fact, i) => {
     const change = one.value.steps.slice(0, step.value + 1).findLast((item) => item[5]?.[i])?.[5]?.[i]
@@ -49,6 +49,10 @@ function pick(i: number) {
 }
 onMounted(() => pick(0))
 onBeforeUnmount(() => clearTimeout(timer))
+function jump(i: number) {
+  playing.value = false
+  show(i)
+}
 </script>
 
 <template>
@@ -99,10 +103,7 @@ onBeforeUnmount(() => clearTimeout(timer))
           class="line"
           :class="[item[4], i < step && 'past', i === step && 'now']"
           :aria-current="i === step ? 'step' : undefined"
-          @click="
-            playing = false
-            show(i)
-          "
+          @click="jump(i)"
         >
           <span class="dot"
             ><UIcon v-if="i <= step" :name="icon(item[4])" /><template v-else>{{ i + 1 }}</template></span

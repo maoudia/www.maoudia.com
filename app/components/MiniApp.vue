@@ -9,13 +9,13 @@ const money = (cents: number) =>
     cents / 100,
   )
 
-const total = ref(50),
-  people = ref(3)
+const total = ref(50)
+const people = ref(3)
 const shares = computed(() => shareBill(Math.round((total.value || 0) * 100), people.value, props.option))
 
-const on = ref(false),
-  inhale = ref(true),
-  IN = 4
+const on = ref(false)
+const inhale = ref(true)
+const IN = 4
 const OUT = computed(() => (props.option ? 6 : 4))
 let timer: ReturnType<typeof setTimeout> | undefined
 function breathe() {
@@ -36,9 +36,9 @@ function toggle() {
 }
 onBeforeUnmount(() => clearTimeout(timer))
 
-const list = ref(d.value.pick.names),
-  chosen = ref(''),
-  turning = ref(false)
+const list = ref(d.value.pick.names)
+const chosen = ref('')
+const turning = ref(false)
 const names = computed(() =>
   list.value
     .split(',')

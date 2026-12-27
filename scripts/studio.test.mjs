@@ -1,19 +1,19 @@
 import assert from 'node:assert/strict'
 import { test } from 'vitest'
-import { cleanBase, wordsOf } from '../app/utils/own-model.ts'
-import { companions, pieces, platforms } from '../app/utils/app-icons.ts'
-import { ico } from '../app/utils/ico.ts'
-import { crc32, zip } from '../app/utils/zip.ts'
+import { cleanBase, wordsOf } from '../app/assistant/own-model.ts'
+import { companions, pieces, platforms } from '../app/brand/app-icons.ts'
+import { ico } from '../app/brand/ico.ts'
+import { crc32, zip } from '../app/brand/zip.ts'
 
 test('the ZIP has the checksum every tool expects, and one entry per file', async () => {
   assert.equal(crc32(new TextEncoder().encode('123456789')), 0xcbf43926)
   const bytes = new Uint8Array(
-      await zip([
-        { name: 'a.png', bytes: new Uint8Array([1, 2]) },
-        { name: 'b.png', bytes: new Uint8Array([3]) },
-      ]).arrayBuffer(),
-    ),
-    view = new DataView(bytes.buffer)
+    await zip([
+      { name: 'a.png', bytes: new Uint8Array([1, 2]) },
+      { name: 'b.png', bytes: new Uint8Array([3]) },
+    ]).arrayBuffer(),
+  )
+  const view = new DataView(bytes.buffer)
   assert.equal(view.getUint32(0, true), 0x04034b50)
   assert.equal(view.getUint16(bytes.length - 12, true), 2)
 })
@@ -23,18 +23,18 @@ test('a key never leaves in clear, except to this machine', () => {
   for (const bad of ['http://a.example/v1', 'javascript:alert(1)', 'nothing']) assert.throws(() => cleanBase(bad))
 })
 test('a word cut between two pieces of a stream is not lost', () => {
-  const line = `data: ${JSON.stringify({ choices: [{ delta: { content: 'Hi' } }] })}\n`,
-    [none, rest] = wordsOf(line.slice(0, 20), '')
+  const line = `data: ${JSON.stringify({ choices: [{ delta: { content: 'Hi' } }] })}\n`
+  const [none, rest] = wordsOf(line.slice(0, 20), '')
   assert.equal(none, '')
   assert.deepEqual(wordsOf(line.slice(20), rest), ['Hi', ''])
   assert.equal(wordsOf('data: [DONE]\n', '')[0], '')
 })
 test('the favicon holds each picture, and says where it starts', () => {
   const file = ico([
-      { size: 16, bytes: new Uint8Array([1, 2]) },
-      { size: 256, bytes: new Uint8Array([3]) },
-    ]),
-    view = new DataView(file.buffer)
+    { size: 16, bytes: new Uint8Array([1, 2]) },
+    { size: 256, bytes: new Uint8Array([3]) },
+  ])
+  const view = new DataView(file.buffer)
   assert.equal(view.getUint16(4, true), 2)
   assert.equal(file[6], 16)
   assert.equal(file[22], 0)
@@ -43,14 +43,14 @@ test('the favicon holds each picture, and says where it starts', () => {
   assert.equal(file[40], 3)
 })
 test('the icons of an app have the names and the sizes that each tool reads', () => {
-  const app = { name: 'My app', color: '#112233' },
-    made = Object.fromEntries(platforms.map((one) => [one, pieces(one)])),
-    read = (file) => new TextDecoder().decode(file.bytes)
+  const app = { name: 'My app', color: '#112233' }
+  const made = Object.fromEntries(platforms.map((one) => [one, pieces(one)]))
+  const read = (file) => new TextDecoder().decode(file.bytes)
   const drawn = Object.values(made)
-      .flat()
-      .map(({ name }) => ({ name, bytes: new Uint8Array([1]) })),
-    extra = (platform, more = {}) =>
-      Object.fromEntries(companions(platform, drawn, { ...app, ...more }).map((one) => [one.name, one]))
+    .flat()
+    .map(({ name }) => ({ name, bytes: new Uint8Array([1]) }))
+  const extra = (platform, more = {}) =>
+    Object.fromEntries(companions(platform, drawn, { ...app, ...more }).map((one) => [one.name, one]))
   assert.equal(new Set(drawn.map((one) => one.name)).size, drawn.length)
   for (const { size } of Object.values(made).flat()) {
     assert.equal(size.w, size.h)
@@ -86,9 +86,9 @@ test('the icons of an app have the names and the sizes that each tool reads', ()
     'android/res/mipmap-anydpi-v26/ic_launcher_round.xml',
   ])
   // Web: what the page and the manifest ask for is in the folder.
-  const plain = extra('web'),
-    full = extra('web', { svg: '<svg/>' }),
-    names = new Set([...made.web.map((one) => one.name), ...Object.keys(full)])
+  const plain = extra('web')
+  const full = extra('web', { svg: '<svg/>' })
+  const names = new Set([...made.web.map((one) => one.name), ...Object.keys(full)])
   assert.equal(plain['web/icon.svg'], undefined)
   assert(!read(plain['web/head.html']).includes('icon.svg'))
   assert.equal(read(full['web/icon.svg']), '<svg/>\n')

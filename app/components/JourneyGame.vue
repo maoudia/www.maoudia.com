@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { Face, Place } from '~/utils/face'
-import type { Journey, JourneyState } from '~/utils/journey'
+import type { Face, Place } from '~/scenes/face'
+import type { Journey, JourneyState } from '~/scenes/journey'
 
 const { t, lang, to } = useSite()
 const { look, night, still } = useLook()
@@ -35,13 +35,13 @@ const state = ref<JourneyState>({
   progress: 0,
 })
 /** The road is there as soon as it is drawn, behind the invitation. It moves only when a person starts it. */
-const status = ref<'loading' | 'ready' | 'on' | 'none'>('loading'),
-  asked = ref<'play' | 'watch'>()
+const status = ref<'loading' | 'ready' | 'on' | 'none'>('loading')
+const asked = ref<'play' | 'watch'>()
 const auto = ref(false)
 const total = ref(0)
-const box = useTemplateRef('box'),
-  { full, enlarge } = useFullScreen(box),
-  k = computed(() => t.value.closer.keys)
+const box = useTemplateRef('box')
+const { full, enlarge } = useFullScreen(box)
+const k = computed(() => t.value.closer.keys)
 async function widen(on: boolean) {
   enlarge(on)
   await nextTick()
@@ -49,14 +49,14 @@ async function widen(on: boolean) {
 }
 const canvas = useTemplateRef('canvas')
 const role = computed(() => (state.value.stop > 0 ? roles.value?.[state.value.stop - 1] : undefined))
-let game: Journey | undefined,
-  visible = true
+let game: Journey | undefined
+let visible = true
 let gone = false
 let pause: ReturnType<typeof setTimeout> | undefined
 const observers: { disconnect: () => void }[] = []
 
 onMounted(async () => {
-  const { createJourney } = await import('~/utils/journey')
+  const { createJourney } = await import('~/scenes/journey')
   await document.fonts.ready
   if (gone) return
   game =
@@ -315,8 +315,7 @@ onBeforeUnmount(() => {
             >
           </div>
           <p v-else key="help" class="pane pane-thick r-pane px-4 py-2.5 text-sm text-toned">
-            <span class="max-sm:hidden">{{ d.keys }}</span
-            ><span class="sm:hidden">{{ d.touch }}</span>
+            <span class="max-sm:hidden">{{ d.keys }}</span><span class="sm:hidden">{{ d.touch }}</span>
           </p>
         </Transition>
       </div>
@@ -353,8 +352,7 @@ onBeforeUnmount(() => {
       </Transition>
       <div v-if="!state.done" class="hud right-3 bottom-16 text-right sm:top-18 sm:right-4 sm:bottom-auto">
         <p class="pane pane-thick inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm tabular-nums">
-          <strong class="text-highlighted">{{ state.collected.length }}</strong
-          >/ {{ total }} {{ d.skills }}
+          <strong class="text-highlighted">{{ state.collected.length }}</strong>/ {{ total }} {{ d.skills }}
         </p>
         <p
           v-if="state.helpers"

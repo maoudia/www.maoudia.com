@@ -11,21 +11,21 @@ const ICONS: Record<Net, string> = {
   satellite: 'i-lucide-satellite-dish',
 }
 /** The address is read first, then the clock of the networks starts. */
-const READ = 1,
-  SLOW = 1.5
-const at = ref(0),
-  down = ref(false),
-  wait = ref(false),
-  time = ref(0)
-const home = computed(() => homes[at.value]!),
-  clock = computed(() => Math.max(0, time.value - READ)),
-  first = computed(() => firstOffer(at.value, down.value, wait.value))
+const READ = 1
+const SLOW = 1.5
+const at = ref(0)
+const down = ref(false)
+const wait = ref(false)
+const time = ref(0)
+const home = computed(() => homes[at.value]!)
+const clock = computed(() => Math.max(0, time.value - READ))
+const first = computed(() => firstOffer(at.value, down.value, wait.value))
 const nets = computed(() =>
   NETS.map((id) => {
-    const end = answerAt(id, down.value),
-      lost = down.value && id === 'radio',
-      speed = lost ? undefined : home.value.speed[id],
-      done = clock.value >= end
+    const end = answerAt(id, down.value)
+    const lost = down.value && id === 'radio'
+    const speed = lost ? undefined : home.value.speed[id]
+    const done = clock.value >= end
     return { id, end, lost, speed, done, filled: Math.min(1, clock.value / end) }
   }),
 )

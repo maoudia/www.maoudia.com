@@ -15,9 +15,9 @@ export function readTree(code: string): TreeNode[] | undefined {
   for (const line of lines) {
     const [, before, name] = line.match(/^([\s│├└─|]*)(.*)$/) as unknown as [string, string, string]
     if (!name) continue
-    const branch = before.search(/[├└]/),
-      at = before.length,
-      leaf = branch < 0 && at > 0
+    const branch = before.search(/[├└]/)
+    const at = before.length
+    const leaf = branch < 0 && at > 0
     open = open.filter((one) => (leaf ? one.at < at : one.edge < (branch < 0 ? -1 : branch)))
     const node: TreeNode = {
       name: name.trim().replace(/(.)\/$/, '$1'),

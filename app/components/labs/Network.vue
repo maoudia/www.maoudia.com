@@ -3,19 +3,19 @@
 const { lang } = useSite()
 const { still } = useLook()
 const d = computed(() => labs[lang.value].chain)
-const ALICE = 'AU12FAKE8vQm4aLiCe',
-  BOB = 'AU12FAKE3xRt9bOb',
-  AMOUNT = 25
-const network = createNetwork(),
-  hops = spread(network, 0)
+const ALICE = 'AU12FAKE8vQm4aLiCe'
+const BOB = 'AU12FAKE3xRt9bOb'
+const AMOUNT = 25
+const network = createNetwork()
+const hops = spread(network, 0)
 const links = network.flatMap((one, i) =>
   one.near.filter((j) => j > i).map((j) => ({ i, j, d: `M${one.x} ${one.y}L${network[j]!.x} ${network[j]!.y}` })),
 )
-const state = ref<'idle' | 'sent' | 'done' | 'refused'>('idle'),
-  amount = ref(AMOUNT),
-  signature = ref(''),
-  print = ref(''),
-  got = ref(new Set<number>())
+const state = ref<'idle' | 'sent' | 'done' | 'refused'>('idle')
+const amount = ref(AMOUNT)
+const signature = ref('')
+const print = ref('')
+const got = ref(new Set<number>())
 const chain = ref([
   { height: 1041, print: '9c1e07ab', mine: false },
   { height: 1042, print: '4be2d91f', mine: false },
@@ -37,9 +37,9 @@ function reset() {
 }
 async function send(cheat: boolean) {
   reset()
-  const mine = turn,
-    box = crypto.subtle,
-    algorithm = { name: 'ECDSA', hash: 'SHA-256' }
+  const mine = turn
+  const box = crypto.subtle
+  const algorithm = { name: 'ECDSA', hash: 'SHA-256' }
   const key = await box.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify'])
   const signed = await box.sign(algorithm, key.privateKey, bytes(AMOUNT))
   if (mine !== turn) return

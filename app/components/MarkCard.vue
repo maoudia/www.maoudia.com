@@ -2,15 +2,15 @@
 // One sign of the brand: choose what is behind it, a width and a file, see it at once, take it.
 const props = defineProps<{ one: Mark; colors: { hex: string; name: Record<Lang, string> }[]; ground: string }>()
 const { lang } = useSite()
-const d = computed(() => brandText[lang.value]),
-  id = useId()
-const ground = ref(props.ground),
-  own = ref('#7c3aed'),
-  width = ref<number | 'own'>(1024),
-  mine = ref(800)
-const type = ref<'svg' | 'png' | 'webp' | 'jpg'>(props.one.type === 'SVG' ? 'svg' : 'png'),
-  failed = ref(false),
-  busy = ref(false)
+const d = computed(() => brandText[lang.value])
+const id = useId()
+const ground = ref(props.ground)
+const own = ref('#7c3aed')
+const width = ref<number | 'own'>(1024)
+const mine = ref(800)
+const type = ref<'svg' | 'png' | 'webp' | 'jpg'>(props.one.type === 'SVG' ? 'svg' : 'png')
+const failed = ref(false)
+const busy = ref(false)
 const grounds = computed(() => [
   { value: 'none', name: d.value.none },
   { value: 'duo', name: d.value.duo },
@@ -26,9 +26,9 @@ const types = computed(() =>
 watch(types, (list) => {
   if (!list.includes(type.value)) type.value = 'png'
 })
-const wide = computed(() => markWidth(width.value === 'own' ? mine.value : width.value)),
-  plan = computed(() => markPlan(props.one, wide.value, ground.value !== 'none')),
-  soft = computed(() => markSoft(props.one, wide.value, ground.value !== 'none'))
+const wide = computed(() => markWidth(width.value === 'own' ? mine.value : width.value))
+const plan = computed(() => markPlan(props.one, wide.value, ground.value !== 'none'))
+const soft = computed(() => markSoft(props.one, wide.value, ground.value !== 'none'))
 /** The preview is the file: the same plan, in percent. */
 const at = computed(() => {
   const { w, h, x, y, dw, dh } = plan.value
@@ -56,9 +56,9 @@ async function draw() {
       }),
       type: 'svg',
     }
-  const image = new Image(),
-    canvas = Object.assign(document.createElement('canvas'), { width: w, height: h }),
-    pen = canvas.getContext('2d')!
+  const image = new Image()
+  const canvas = Object.assign(document.createElement('canvas'), { width: w, height: h })
+  const pen = canvas.getContext('2d')!
   // An SVG is drawn at its final size: scaled up later, it would be soft.
   image.src =
     props.one.type === 'SVG'
@@ -68,8 +68,8 @@ async function draw() {
   if (props.one.type === 'SVG') pen.drawImage(image, 0, 0, w, h)
   else {
     if (ground.value === 'duo') {
-      const k = (w * h) / (w * w + h * h),
-        fade = pen.createLinearGradient(w / 2 - h * k, h / 2 - w * k, w / 2 + h * k, h / 2 + w * k)
+      const k = (w * h) / (w * w + h * h)
+      const fade = pen.createLinearGradient(w / 2 - h * k, h / 2 - w * k, w / 2 + h * k, h / 2 + w * k)
       fade.addColorStop(0, '#ffd9bd')
       fade.addColorStop(1, '#c9deff')
       pen.fillStyle = fade

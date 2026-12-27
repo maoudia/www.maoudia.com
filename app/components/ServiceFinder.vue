@@ -3,8 +3,8 @@
 const props = defineProps<{ /** Already on the page of the services. */ here?: boolean }>()
 const { t, lang, to } = useSite()
 const d = computed(() => t.value.finder)
-const at = ref(0),
-  one = computed(() => d.value.list[at.value]!)
+const at = ref(0)
+const one = computed(() => d.value.list[at.value]!)
 </script>
 
 <template>
@@ -57,8 +57,7 @@ const at = ref(0),
     </div>
     <ol class="path border-t border-default lg:col-span-2" :aria-label="d.how">
       <li v-for="(step, i) in d.path" :key="step.name" :style="{ '--i': i }">
-        <i>{{ i + 1 }}</i
-        ><span
+        <i>{{ i + 1 }}</i><span
           ><b>{{ step.name }}</b
           >{{ step.text }}</span
         >

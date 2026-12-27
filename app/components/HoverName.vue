@@ -1,21 +1,21 @@
 <script setup lang="ts">
 // One label for the whole site: what shows only a picture says its name under the mouse, and with the keyboard. A screen reader already has the same name.
-import { hints } from '~/utils/hints'
+import { hints } from '~/assistant/hints'
 const { lang } = useSite()
-const root = useTemplateRef('root'),
-  name = ref(''),
-  place = ref<Record<string, string>>({})
-let timer = 0,
-  on: Element | undefined
+const root = useTemplateRef('root')
+const name = ref('')
+const place = ref<Record<string, string>>({})
+let timer = 0
+let on: Element | undefined
 /** Words that can be seen. The ones kept for screen readers are one pixel wide. */
 function speaks(el: Element) {
-  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT),
-    range = document.createRange()
+  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+  const range = document.createRange()
   while (walk.nextNode()) {
     if (!walk.currentNode.textContent!.trim()) continue
     range.selectNodeContents(walk.currentNode)
-    const box = range.getBoundingClientRect(),
-      own = walk.currentNode.parentElement!.getBoundingClientRect()
+    const box = range.getBoundingClientRect()
+    const own = walk.currentNode.parentElement!.getBoundingClientRect()
     if (box.width > 4 && own.width > 4) return true
   }
   return false
@@ -34,18 +34,18 @@ async function show(el: Element) {
   const hint =
     (el as HTMLElement).dataset.hint ??
     (el.matches('header a, .bar a, .groups a') ? el.getAttribute('href')!.replace(/^\/(fr\/)?/, '/') : undefined)
-  const more = hint && (hints[lang.value][hint] ?? (hint.startsWith('/') ? undefined : hint)),
-    text = (more ?? el.getAttribute('aria-label') ?? el.textContent ?? '').trim()
+  const more = hint && (hints[lang.value][hint] ?? (hint.startsWith('/') ? undefined : hint))
+  const text = (more ?? el.getAttribute('aria-label') ?? el.textContent ?? '').trim()
   if (!text || (!more && speaks(el))) return
   name.value = text
   await nextTick()
   // Shown again each time: the last one shown is above a scene that takes the whole window.
   root.value!.hidePopover()
   root.value!.showPopover()
-  const box = el.getBoundingClientRect(),
-    own = root.value!.getBoundingClientRect(),
-    below = Math.min(box.bottom, innerHeight) + 8,
-    x = Math.min(innerWidth - own.width - 8, Math.max(8, box.x + box.width / 2 - own.width / 2))
+  const box = el.getBoundingClientRect()
+  const own = root.value!.getBoundingClientRect()
+  const below = Math.min(box.bottom, innerHeight) + 8
+  const x = Math.min(innerWidth - own.width - 8, Math.max(8, box.x + box.width / 2 - own.width / 2))
   place.value = {
     left: `${x}px`,
     top: `${below + own.height + 8 > innerHeight ? Math.max(8, box.top - own.height - 8) : below}px`,
@@ -65,8 +65,8 @@ function over(event: PointerEvent) {
   timer = window.setTimeout(() => show(el), 350)
 }
 /** A finger does not hover: a long press shows the label, and does not press the button. */
-let held = false,
-  from = { x: 0, y: 0 }
+let held = false
+let from = { x: 0, y: 0 }
 function press(event: PointerEvent) {
   hide()
   held = false

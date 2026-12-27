@@ -1,5 +1,5 @@
 // MCP over HTTP, without sessions: https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http
-import { answer, MODERN, type Message, type SiteIndex } from '../shared/utils/mcp.ts'
+import { answer, MODERN, type Message, type SiteIndex } from '../shared/application/mcp.ts'
 import type { Env } from './markdown.ts'
 
 const LIMIT = 100_000

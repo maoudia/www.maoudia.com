@@ -11,7 +11,7 @@
 </p>
 <p align="center">
   <a href="worker/mcp.ts"><img alt="server: MCP" src="https://img.shields.io/badge/server-MCP-2b7fff?style=for-the-badge&labelColor=020618&logo=modelcontextprotocol&logoColor=white"></a>
-  <a href="app/utils/agent-tools.ts"><img alt="browser tools: WebMCP" src="https://img.shields.io/badge/browser%20tools-WebMCP-2b7fff?style=for-the-badge&labelColor=020618"></a>
+  <a href="app/assistant/agent-tools.ts"><img alt="browser tools: WebMCP" src="https://img.shields.io/badge/browser%20tools-WebMCP-2b7fff?style=for-the-badge&labelColor=020618"></a>
   <a href="worker/markdown.ts"><img alt="every page: in Markdown" src="https://img.shields.io/badge/every%20page-in%20Markdown-2b7fff?style=for-the-badge&labelColor=020618&logo=markdown&logoColor=white"></a>
   <a href="https://www.maoudia.com/llms.txt"><img alt="map: llms.txt" src="https://img.shields.io/badge/map-llms.txt-2b7fff?style=for-the-badge&labelColor=020618"></a>
 </p>
@@ -190,7 +190,7 @@ The games, the timeline, `/resume.json` and the MCP server all read these files.
 - `app/utils/look.ts` turns the dials into CSS variables: sky, direction of the light, depth, corners, motion.
 - `app/assets/main.css` has the three materials: `.pane` for a surface, `.well` for a hollow.
 - Blue and Hubot Sans are the agent, orange and Mona Sans are the person.
-- The texts of the interface are in `shared/utils/text.ts`.
+- The texts of the interface are in `shared/content/text.ts`.
 - [The brand page](https://www.maoudia.com/brand/) has the colours, the letters, and a studio that draws banners, icons and wallpapers.
 
 </details>
@@ -198,18 +198,18 @@ The games, the timeline, `/resume.json` and the MCP server all read these files.
 <details>
 <summary><b>What agents get</b></summary>
 
-- `/mcp`: an MCP server over HTTP (`worker/mcp.ts`, tools in `shared/utils/mcp.ts`).
+- `/mcp`: an MCP server over HTTP (`worker/mcp.ts`, tools in `shared/application/mcp.ts`).
 - Every page answers in Markdown when the request says `Accept: text/markdown` (`worker/markdown.ts`).
 - `/mcp/server-card` and `/.well-known/ai-catalog.json` let agents find that server.
 - `/llms.txt`, `/index.json`, `/resume.json` and `/.well-known/agent-skills/`.
-- `app/utils/agent-tools.ts` defines the [WebMCP](https://webmachinelearning.github.io/webmcp/) tools.
+- `app/assistant/agent-tools.ts` defines the [WebMCP](https://webmachinelearning.github.io/webmcp/) tools.
 
 </details>
 
 <details>
 <summary><b>Search</b></summary>
 
-The search asks the Algolia index of the site, with its public search key (`shared/utils/site.ts`), and adds what the page index (`/index.json`) finds. If Algolia does not answer, the page index does the work alone. `/algolia.json` holds the records, in the format of the former Hugo site.
+The search asks the Algolia index of the site, with its public search key (`shared/kernel/site.ts`), and adds what the page index (`/index.json`) finds. If Algolia does not answer, the page index does the work alone. `/algolia.json` holds the records, in the format of the former Hugo site.
 
 </details>
 

@@ -3,8 +3,8 @@
 const { t } = useSite()
 const { still } = useLook()
 const asleep = useState('guide-asleep', () => false)
-const share = ref(0),
-  shown = ref(false)
+const share = ref(0)
+const shown = ref(false)
 let frame = 0
 function read() {
   frame ||= requestAnimationFrame(() => {
@@ -20,19 +20,19 @@ function up() {
 }
 
 /** Like the bubble of a messenger: it follows the finger, then sticks to the nearest side. The height is a share of the window, so that it stays inside when the window changes. */
-const KEY = 'top-side',
-  at = ref<{ side: 'left' | 'right'; y: number }>(),
-  held = ref<{ x: number; y: number }>(),
-  button = useTemplateRef('button')
-let grab: { x: number; y: number; left: number; top: number } | undefined,
-  dragged = false
+const KEY = 'top-side'
+const at = ref<{ side: 'left' | 'right'; y: number }>()
+const held = ref<{ x: number; y: number }>()
+const button = useTemplateRef('button')
+let grab: { x: number; y: number; left: number; top: number } | undefined
+let dragged = false
 const within = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value))
 /** Never under the bar at the top, nor under the bar of pages of a phone. */
 const high = (top: number) => within(top, 84, innerHeight - (innerWidth < 1024 ? 128 : 64))
 function stick(side: 'left' | 'right', top: number) {
   // Symbiose is bigger: the button stands above it, or under it when there is no room.
-  const face = document.querySelector('.guide .face')?.getBoundingClientRect(),
-    same = face?.width && (face.x + face.width / 2 > innerWidth / 2 ? 'right' : 'left') === side
+  const face = document.querySelector('.guide .face')?.getBoundingClientRect()
+  const same = face?.width && (face.x + face.width / 2 > innerWidth / 2 ? 'right' : 'left') === side
   let y = high(top)
   if (same && y + 56 > face.top && y < face.bottom + 8) y = face.top - 56 >= 84 ? face.top - 56 : high(face.bottom + 8)
   at.value = { side, y: y / (innerHeight - 48) }
@@ -61,8 +61,8 @@ function take(event: PointerEvent) {
 }
 function carry(event: PointerEvent) {
   if (!grab) return
-  const x = event.clientX - grab.x,
-    y = event.clientY - grab.y
+  const x = event.clientX - grab.x
+  const y = event.clientY - grab.y
   if (held.value || Math.hypot(x, y) > 7) {
     dragged = true
     held.value = { x: within(grab.left + x, 0, innerWidth - 48), y: within(grab.top + y, 0, innerHeight - 48) }
@@ -78,8 +78,8 @@ function drop() {
 function nudge(event: KeyboardEvent) {
   if (!/^Arrow/.test(event.key)) return
   event.preventDefault()
-  const { left, top } = button.value!.getBoundingClientRect(),
-    side = left + 24 > innerWidth / 2 ? 'right' : 'left'
+  const { left, top } = button.value!.getBoundingClientRect()
+  const side = left + 24 > innerWidth / 2 ? 'right' : 'left'
   stick(
     event.key === 'ArrowLeft' ? 'left' : event.key === 'ArrowRight' ? 'right' : side,
     top + (event.key === 'ArrowUp' ? -40 : event.key === 'ArrowDown' ? 40 : 0),

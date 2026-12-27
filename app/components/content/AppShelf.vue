@@ -2,7 +2,7 @@
 // The software, as the home screen of a tablet: folders by purpose, a touch tells what an icon is for.
 const { lang, t } = useSite()
 const d = computed(() => usesText[lang.value])
-const one = ref(apps[0]!), touched = ref(false)
+const one = ref(apps[0]!); const touched = ref(false)
 useDismiss('.card, .shelf button', touched, () => { touched.value = false })
 const groups = Object.keys(usesText.en.groups) as App['group'][]
 const blip = (item: App) => ({ name: { en: item.name, fr: item.name }, icon: item.icon })

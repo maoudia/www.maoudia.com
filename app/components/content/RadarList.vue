@@ -2,12 +2,12 @@
 // The radar as a board of layered app icons. The closer to daily work, the bigger the icon.
 const { lang, t, to } = useSite()
 const { still } = useLook()
-const d = computed(() => t.value.radar), n = computed(() => radarNames[lang.value])
-const quadrant = ref<Quadrant>(), one = ref(radar[0]!), touched = ref(false)
+const d = computed(() => t.value.radar); const n = computed(() => radarNames[lang.value])
+const quadrant = ref<Quadrant>(); const one = ref(radar[0]!); const touched = ref(false)
 const board = useTemplateRef('board')
 useDismiss('.detail, .icons button', touched, () => { touched.value = false })
 function lean(event: PointerEvent) {
-  const el = board.value!, at = el.getBoundingClientRect(), quiet = still()
+  const el = board.value!; const at = el.getBoundingClientRect(); const quiet = still()
   el.style.setProperty('--x', quiet ? '0' : ((event.clientX - at.x) / at.width * 2 - 1).toFixed(3)); el.style.setProperty('--y', quiet ? '0' : (event.clientY / innerHeight * 2 - 1).toFixed(3))
 }
 function filter(key?: Quadrant) { quadrant.value = key; if (key && one.value.quadrant !== key) one.value = radar.find((item) => item.quadrant === key)! }

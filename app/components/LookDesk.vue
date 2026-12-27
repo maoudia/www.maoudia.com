@@ -1,9 +1,9 @@
 <script setup lang="ts">
 const { t } = useSite()
 const { look, set, travel, surprise, follow } = useLook()
-const asleep = useState('guide-asleep', () => false),
-  nap = useState('guide-nap', () => false),
-  shy = useState('guide-hidden', () => false)
+const asleep = useState('guide-asleep', () => false)
+const nap = useState('guide-nap', () => false)
+const shy = useState('guide-hidden', () => false)
 const guide = computed(() => !asleep.value && !shy.value)
 /** Symbiose goes to bed, or comes back. */
 function call() {
@@ -16,10 +16,10 @@ const moved = computed(() =>
 const d = computed(() => t.value.look)
 const bind = <K extends keyof Look>(key: K) =>
   computed({ get: () => look.value[key], set: (value) => set({ [key]: value }) })
-const hour = bind('hour'),
-  hue = bind('hue'),
-  depth = bind('depth'),
-  energy = bind('energy')
+const hour = bind('hour')
+const hue = bind('hue')
+const depth = bind('depth')
+const energy = bind('energy')
 const clock = computed(
   () =>
     `${String(Math.floor(hour.value) % 24).padStart(2, '0')}:${String(Math.floor((hour.value % 1) * 60)).padStart(2, '0')}`,

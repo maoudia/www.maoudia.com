@@ -15,8 +15,8 @@ const main = computed(() =>
     active: route.path.startsWith(to(one.slug)),
   })),
 )
-const sheet = useTemplateRef('sheet'),
-  open = ref(false)
+const sheet = useTemplateRef('sheet')
+const open = ref(false)
 function show() {
   sheet.value?.showModal()
   open.value = true

@@ -1,23 +1,23 @@
 <script setup lang="ts">
 // The assistant, alone: on the brand page and at the end of the road. A touch makes it react, a stroke makes it happy.
-import type { Face, Place } from '~/utils/face'
+import type { Face, Place } from '~/scenes/face'
 
 const props = defineProps<{ label: string; zoom?: number }>()
 const emit = defineEmits<{ press: [Place]; ready: [Face] }>()
 const { look, night, still } = useLook()
-const canvas = useTemplateRef('canvas'),
-  solid = ref(false)
-let face: Face | undefined,
-  gone = false,
-  seen: IntersectionObserver | undefined,
-  last = 0,
-  shown = false
+const canvas = useTemplateRef('canvas')
+const solid = ref(false)
+let face: Face | undefined
+let gone = false
+let seen: IntersectionObserver | undefined
+let last = 0
+let shown = false
 const run = () => face?.run(shown && !document.hidden && !still())
 function follow(event: PointerEvent) {
   const box = canvas.value?.getBoundingClientRect()
   if (!box || !face || still()) return
-  const x = event.clientX - box.x - box.width / 2,
-    y = event.clientY - box.y - box.height * 0.42
+  const x = event.clientX - box.x - box.width / 2
+  const y = event.clientY - box.y - box.height * 0.42
   face.watch(x / Math.max(260, box.width), -y / Math.max(260, box.height))
 }
 function stroke(event: PointerEvent) {
@@ -27,8 +27,10 @@ function stroke(event: PointerEvent) {
   if (Math.abs(event.movementX) + Math.abs(event.movementY) > 6) face?.stroke()
 }
 function press(event: MouseEvent) {
-  const box = canvas.value!.getBoundingClientRect(),
-    place = event.detail ? placeAt((event.clientX - box.x) / box.width, (event.clientY - box.y) / box.height) : 'mouth'
+  const box = canvas.value!.getBoundingClientRect()
+  const place = event.detail
+    ? placeAt((event.clientX - box.x) / box.width, (event.clientY - box.y) / box.height)
+    : 'mouth'
   face?.poke(place)
   emit('press', place)
 }

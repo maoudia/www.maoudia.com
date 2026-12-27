@@ -1,20 +1,20 @@
 <script setup lang="ts">
 // The desk in 3D. Each object is also a button in the list, so that nothing depends on the scene.
-import type { Desk } from '~/utils/desk'
+import type { Desk } from '~/scenes/desk'
 
 const { lang, t } = useSite()
 const { look, night, still } = useLook()
 const d = computed(() => usesText[lang.value])
-const one = ref(gear[0]!), up = ref(false), drawn = ref(true)
-const root = useTemplateRef('root'), { full, enlarge } = useFullScreen(root, { ArrowLeft: () => desk?.turn(-0.3), ArrowRight: () => desk?.turn(0.3), ArrowUp: () => move(true), ArrowDown: () => move(false) })
-const box = useTemplateRef('box'), canvas = useTemplateRef('canvas')
-let desk: Desk | undefined, gone = false, waiting = 0
+const one = ref(gear[0]!); const up = ref(false); const drawn = ref(true)
+const root = useTemplateRef('root'); const { full, enlarge } = useFullScreen(root, { ArrowLeft: () => desk?.turn(-0.3), ArrowRight: () => desk?.turn(0.3), ArrowUp: () => move(true), ArrowDown: () => move(false) })
+const box = useTemplateRef('box'); const canvas = useTemplateRef('canvas')
+let desk: Desk | undefined; let gone = false; let waiting = 0
 const observers: { disconnect: () => void }[] = []
 function choose(id: string) { one.value = gear.find((item) => item.id === id)!; desk?.choose(id) }
 function move(value: boolean) { up.value = value; desk?.stand(value) }
 
 onMounted(async () => {
-  const { createDesk } = await import('~/utils/desk')
+  const { createDesk } = await import('~/scenes/desk')
   await document.fonts.ready
   if (gone) return
   desk = createDesk(canvas.value!, still, choose) ?? undefined

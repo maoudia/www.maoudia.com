@@ -10,12 +10,12 @@ if (total)
 const report = read('reports/mutation/mutation.json')
 if (report) {
   const rows = Object.entries(report.files).map(([file, { mutants }]) => {
-    const missed = mutants.filter((one) => ['Survived', 'NoCoverage'].includes(one.status)),
-      seen = mutants.filter((one) => ['Killed', 'Timeout'].includes(one.status)).length
+    const missed = mutants.filter((one) => ['Survived', 'NoCoverage'].includes(one.status))
+    const seen = mutants.filter((one) => ['Killed', 'Timeout'].includes(one.status)).length
     return { file, seen, missed, all: seen + missed.length }
   })
-  const sum = (key) => rows.reduce((total, one) => total + key(one), 0),
-    pct = (seen, all) => (all ? `${((seen / all) * 100).toFixed(1)} %` : '-')
+  const sum = (key) => rows.reduce((total, one) => total + key(one), 0)
+  const pct = (seen, all) => (all ? `${((seen / all) * 100).toFixed(1)} %` : '-')
   console.log(
     `## Mutations: ${pct(
       sum((one) => one.seen),

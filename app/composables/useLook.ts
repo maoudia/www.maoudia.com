@@ -15,15 +15,15 @@ export function useLook() {
   /** The dials travel to the new look instead of jumping. */
   function travel(part: Partial<Look>) {
     cancelAnimationFrame(frame)
-    const from = { ...look.value },
-      to = { ...from, ...(part.hour !== undefined && { real: false }), ...part },
-      start = performance.now(),
-      turn = ((to.hour - from.hour + 36) % 24) - 12,
-      spin = ((to.hue - from.hue + 540) % 360) - 180
+    const from = { ...look.value }
+    const to = { ...from, ...(part.hour !== undefined && { real: false }), ...part }
+    const start = performance.now()
+    const turn = ((to.hour - from.hour + 36) % 24) - 12
+    const spin = ((to.hue - from.hue + 540) % 360) - 180
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return set(to)
     const step = (now: number) => {
-      const p = Math.min(1, (now - start) / 900),
-        e = 1 - (1 - p) ** 3
+      const p = Math.min(1, (now - start) / 900)
+      const e = 1 - (1 - p) ** 3
       set(
         p === 1
           ? to

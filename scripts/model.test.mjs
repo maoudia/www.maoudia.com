@@ -12,9 +12,9 @@ import {
   smallTalk,
   systemFor,
   talkFor,
-} from '../app/utils/local-model.ts'
-import { cleanBase, isLocal, modelsOf, ownSession, servers, wordsOf } from '../app/utils/own-model.ts'
-import { core } from '../shared/utils/knowledge.ts'
+} from '../app/assistant/local-model.ts'
+import { cleanBase, isLocal, modelsOf, ownSession, servers, wordsOf } from '../app/assistant/own-model.ts'
+import { core } from '../shared/content/knowledge.ts'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -107,12 +107,12 @@ test('the lines of a stream: words, silence and noise', () => {
 })
 
 test('a talk with a server: what it receives, what it says, and what is remembered', async () => {
-  const fetch = serve(() => stream(piece('Hel').slice(0, 12), piece('Hel').slice(12), piece('lo.'), 'data: [DONE]\n')),
-    past = Array.from({ length: 8 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: `${i}` }))
+  const fetch = serve(() => stream(piece('Hel').slice(0, 12), piece('Hel').slice(12), piece('lo.'), 'data: [DONE]\n'))
+  const past = Array.from({ length: 8 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: `${i}` }))
   const session = ownSession({ base: 'http://localhost:1/v1', model: 'm' }, 'k', 'Rules', past)
   expect(await read(session, 'Facts:\nJava\n\nQuestion: Java?')).toEqual(['Hel', 'lo.'])
-  const [url, sent] = fetch.mock.calls[0],
-    body = JSON.parse(sent.body)
+  const [url, sent] = fetch.mock.calls[0]
+  const body = JSON.parse(sent.body)
   expect(url).toBe('http://localhost:1/v1/chat/completions')
   expect(sent.method).toBe('POST')
   expect(sent.headers.Authorization).toBe('Bearer k')
@@ -147,11 +147,11 @@ test('a provider gets no word it may not know, and the last line counts without 
 })
 
 test('a server that refuses says why, in one sentence', async () => {
-  const session = ownSession({ base: 'http://localhost:1/v1', model: 'm' }, '', 'Rules'),
-    why = async (answer) => {
-      serve(answer)
-      return read(session, 'Hi').catch((error) => error.message)
-    }
+  const session = ownSession({ base: 'http://localhost:1/v1', model: 'm' }, '', 'Rules')
+  const why = async (answer) => {
+    serve(answer)
+    return read(session, 'Hi').catch((error) => error.message)
+  }
   expect(await why(Response.json({ error: { message: 'No such model. Load one first.' } }, { status: 404 }))).toBe(
     'No such model.',
   )
@@ -164,7 +164,8 @@ test('a server that refuses says why, in one sentence', async () => {
 
 test('a minute without a word is a failure, a slow answer is not, and a person can stop', async () => {
   vi.useFakeTimers()
-  let signal, out
+  let signal
+  let out
   vi.stubGlobal(
     'fetch',
     vi.fn(async (_, options) => {
@@ -199,8 +200,8 @@ test('a minute without a word is a failure, a slow answer is not, and a person c
   expect(signal.aborted).toBe(false)
   out.close()
   expect(await slow).toEqual(['Yes.'])
-  const stop = new AbortController(),
-    stopped = read(session, 'Hi', { signal: stop.signal }).catch((error) => error.message)
+  const stop = new AbortController()
+  const stopped = read(session, 'Hi', { signal: stop.signal }).catch((error) => error.message)
   await vi.advanceTimersByTimeAsync(10)
   stop.abort(new Error('Stopped'))
   expect(await stopped).toBe('Stopped')
@@ -215,8 +216,8 @@ test('the model of the browser: absent, broken, ready', async () => {
     },
   })
   expect(await modelState('en')).toBe('unavailable')
-  const availability = vi.fn(async () => 'available'),
-    create = vi.fn(async () => 'session')
+  const availability = vi.fn(async () => 'available')
+  const create = vi.fn(async () => 'session')
   vi.stubGlobal('LanguageModel', { availability, create })
   expect(await modelState('fr')).toBe('available')
   expect(availability).toHaveBeenCalledWith({
@@ -227,8 +228,8 @@ test('the model of the browser: absent, broken, ready', async () => {
   expect(availability.mock.lastCall[0].expectedInputs[0].languages).toEqual(['en'])
   const shares = []
   expect(await openModel('en', (share) => shares.push(share))).toBe('session')
-  const asked = create.mock.calls[0][0],
-    target = new EventTarget()
+  const asked = create.mock.calls[0][0]
+  const target = new EventTarget()
   asked.monitor(target)
   target.dispatchEvent(Object.assign(new Event('downloadprogress'), { loaded: 0.4 }))
   expect(shares).toEqual([0.4])
@@ -309,11 +310,11 @@ test('the facts: a name alone gives the first one, and a count is a limit', () =
 })
 
 test('the notes for a question, in both sizes and both languages', () => {
-  const facts = ['1', '2', '3', '4'].map((n) => ({ ask: '', to: '', en: `en${n}`, fr: `fr${n}` })),
-    found = [
-      { title: 'T', path: '/', notes: 'n' },
-      { title: 'U', path: '/u/', notes: 'm' },
-    ]
+  const facts = ['1', '2', '3', '4'].map((n) => ({ ask: '', to: '', en: `en${n}`, fr: `fr${n}` }))
+  const found = [
+    { title: 'T', path: '/', notes: 'n' },
+    { title: 'U', path: '/u/', notes: 'm' },
+  ]
   expect(promptFor('Q', facts, found, 'en')).toBe('Text:\nen1\nen2\n\nQuestion: Q')
   expect(promptFor('Q', facts, found, 'fr')).toBe('Texte :\nfr1\nfr2\n\nQuestion : Q')
   expect(promptFor('Q', facts, found, 'en', true)).toBe('Facts:\nen1\nen2\nen3\n\nQuestion: Q')
@@ -403,13 +404,13 @@ test('words with marks around them, repeated or joined', () => {
   ])
     expect(factsFor(same), same).toEqual(kafka)
   const page = (path, title, text, description = '') => ({
-      title,
-      url: `https://www.maoudia.com${path}`,
-      lang: 'en',
-      description,
-      text,
-    }),
-    about = (question, text) => passages(question, [page('/p/', 'P', text)], 'en', '/').length
+    title,
+    url: `https://www.maoudia.com${path}`,
+    lang: 'en',
+    description,
+    text,
+  })
+  const about = (question, text) => passages(question, [page('/p/', 'P', text)], 'en', '/').length
   expect(about('post-ils-quantum', 'About post-ils-quantum, which is long enough.')).toBe(1)
   expect(about('node.js', 'About node.js, which is long enough here.')).toBe(1)
   // Only a word of more than five letters loses its plural.
@@ -420,13 +421,13 @@ test('words with marks around them, repeated or joined', () => {
 })
 test('the text of a page counts, and twenty letters are not yet a line', () => {
   const page = (path, title, text, description = '') => ({
-      title,
-      url: `https://www.maoudia.com${path}`,
-      lang: 'en',
-      description,
-      text,
-    }),
-    rest = Array.from({ length: 4 }, (_, i) => page(`/${i}/`, `Garden ${i}`, 'Nothing about it.'))
+    title,
+    url: `https://www.maoudia.com${path}`,
+    lang: 'en',
+    description,
+    text,
+  })
+  const rest = Array.from({ length: 4 }, (_, i) => page(`/${i}/`, `Garden ${i}`, 'Nothing about it.'))
   expect(
     passages(
       'kafka',
@@ -454,8 +455,8 @@ test('small talk with spaces, marks and repeated thanks', () => {
     expect(smallTalk(text), text).toBe(kind)
 })
 test('a person who stops also stops the model of the browser', async () => {
-  const promptStreaming = vi.fn(reading('Yes.').promptStreaming),
-    { signal } = new AbortController()
+  const promptStreaming = vi.fn(reading('Yes.').promptStreaming)
+  const { signal } = new AbortController()
   await askModel({ promptStreaming }, 'q', signal, () => {})
   expect(promptStreaming).toHaveBeenCalledWith('q', { signal })
 })

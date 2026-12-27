@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // A job description against the published career. The same comparison as the match_role tool, in the browser.
-import type { Match } from '#shared/utils/match'
+import type { Match } from '#shared/domain/match'
 
 const { t, lang, to } = useSite()
 const { data: pages } = await useRoles()

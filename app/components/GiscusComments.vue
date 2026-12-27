@@ -4,14 +4,14 @@ const { look, night } = useLook()
 const box = useTemplateRef('box')
 /** The comments live in a frame of giscus.app. It accepts a style sheet as an address, so the look of the site travels in the address itself. */
 function theme() {
-  const css = getComputedStyle(document.documentElement),
-    hex = (name: string) => `#${cssHex(name)}`
+  const css = getComputedStyle(document.documentElement)
+  const hex = (name: string) => `#${cssHex(name)}`
   // On opaque colors only: these variables are transparent on the page.
-  const text = hex('--ui-text-highlighted'),
-    soft = hex('--ui-text-toned'),
-    card = hex('--ui-bg'),
-    inset = hex('--ui-bg-muted'),
-    line = hex('--ui-bg-accented')
+  const text = hex('--ui-text-highlighted')
+  const soft = hex('--ui-text-toned')
+  const card = hex('--ui-bg')
+  const inset = hex('--ui-bg-muted')
+  const line = hex('--ui-bg-accented')
   const link = hex('--ui-primary')
   const colors = {
     'fg-default': text,

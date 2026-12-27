@@ -6,17 +6,17 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test, vi } from 'vitest'
 import { fileIcon, readTree } from '../app/utils/file-tree.ts'
-import { ico } from '../app/utils/ico.ts'
-import { drawName, shareBill } from '../app/utils/mini.ts'
+import { ico } from '../app/brand/ico.ts'
+import { drawName, shareBill } from '../app/simulations/mini.ts'
 import { paintText } from '../app/utils/paint.ts'
-import { zip } from '../app/utils/zip.ts'
-import { markPlan, markSoft, markSvg, markWidth } from '../shared/utils/mark.ts'
-import { matchRole, monthsOf, sinceOf } from '../shared/utils/match.ts'
-import { assessNeed, method, methodMarkdown, whoDoes } from '../shared/utils/method.ts'
-import { BRAIN, buildMind, recall } from '../shared/utils/mind.ts'
-import { mindMarkdown } from '../shared/utils/mind-markdown.ts'
-import { reviewTools } from '../shared/utils/review.ts'
-import { findStars, starsMarkdown, starsText } from '../shared/utils/stars.ts'
+import { zip } from '../app/brand/zip.ts'
+import { markPlan, markSoft, markSvg, markWidth } from '../shared/domain/mark.ts'
+import { matchRole, monthsOf, sinceOf } from '../shared/domain/match.ts'
+import { assessNeed, method, methodMarkdown, whoDoes } from '../shared/domain/method.ts'
+import { BRAIN, buildMind, recall } from '../shared/domain/mind.ts'
+import { mindMarkdown } from '../shared/application/mind-markdown.ts'
+import { reviewTools } from '../shared/domain/review.ts'
+import { findStars, starsMarkdown, starsText } from '../shared/domain/stars.ts'
 import worker from '../worker/index.ts'
 import { wantsMarkdown } from '../worker/markdown.ts'
 
@@ -202,8 +202,8 @@ test('a ZIP that a real tool opens, with names in any language', async () => {
     { name: 'b.bin', bytes: new Uint8Array(70_000).fill(7) },
     { name: 'empty', bytes: new Uint8Array() },
   ]
-  const blob = zip(files),
-    at = join(mkdtempSync(join(tmpdir(), 'zip-')), 'a.zip')
+  const blob = zip(files)
+  const at = join(mkdtempSync(join(tmpdir(), 'zip-')), 'a.zip')
   expect(blob.type).toBe('application/zip')
   writeFileSync(at, new Uint8Array(await blob.arrayBuffer()))
   const seen = JSON.parse(
@@ -221,9 +221,9 @@ test('a ZIP that a real tool opens, with names in any language', async () => {
   expect(seen.map((one) => one.slice(0, 3))).toEqual(files.map(({ name, bytes }) => [name, bytes.length, bytes.length]))
   for (const one of seen) expect(one.slice(4)).toEqual([[1980, 1, 1, 0, 0, 0], 0x800, 20, 20])
   // The end of the file tells where the list is, and how long.
-  const bytes = new DataView(await blob.arrayBuffer()),
-    end = bytes.byteLength - 22,
-    [size, start] = [bytes.getUint32(end + 12, true), bytes.getUint32(end + 16, true)]
+  const bytes = new DataView(await blob.arrayBuffer())
+  const end = bytes.byteLength - 22
+  const [size, start] = [bytes.getUint32(end + 12, true), bytes.getUint32(end + 16, true)]
   expect([
     bytes.getUint32(end, true),
     bytes.getUint16(end + 8, true),
@@ -367,15 +367,15 @@ test('the mind: who is linked to whom, and always the same drawing', () => {
 })
 test('the mind of a long career stays in its brain, and its neurons apart', () => {
   const { neurons } = buildMind([
-      role(
-        'Dev',
-        '2020-01',
-        '2020-12',
-        Array.from({ length: 40 }, (_, i) => `Tool ${i}`),
-      ),
-      role('Lead', '2021-01', '2021-12', []),
-    ]),
-    small = neurons.slice(2)
+    role(
+      'Dev',
+      '2020-01',
+      '2020-12',
+      Array.from({ length: 40 }, (_, i) => `Tool ${i}`),
+    ),
+    role('Lead', '2021-01', '2021-12', []),
+  ])
+  const small = neurons.slice(2)
   for (const { at } of small) expect(Math.hypot(...at.map((value, axis) => value / BRAIN[axis]))).toBeLessThan(0.8601)
   expect(small.slice(0, 6).map(({ at }) => at.map((value) => value.toFixed(3)).join(' '))).toMatchInlineSnapshot(`
     [
@@ -402,11 +402,11 @@ test('the mind recalls by the meaning words, and writes itself for agents', () =
 
 test('the checker of tools: each limit, and the order of what it says', () => {
   const good = {
-      name: 'find_order',
-      description: 'Find an order by its number, with its delivery and payment.',
-      annotations: { readOnlyHint: true },
-    },
-    review = (...tools) => reviewTools(JSON.stringify(tools)).findings
+    name: 'find_order',
+    description: 'Find an order by its number, with its delivery and payment.',
+    annotations: { readOnlyHint: true },
+  }
+  const review = (...tools) => reviewTools(JSON.stringify(tools)).findings
   for (const bad of ['[]', '[null]', '[{"name": 1}]', '[{"name":"a"}, {}]', 'null', '{"tools": []}', '3'])
     expect(reviewTools(bad), bad).toBeUndefined()
   expect(reviewTools(JSON.stringify({ result: { tools: [good] } }))).toEqual(
@@ -510,17 +510,17 @@ test('the stars, written for agents', () => {
 })
 
 test('the Worker: which answer for which request', async () => {
-  const seen = [],
-    ASSETS = {
-      fetch: async (input) => {
-        const url = String(input.url ?? input)
-        seen.push(url)
-        return new Response(url.endsWith('.md') ? '# Page' : 'page', { headers: { vary: 'Origin' } })
-      },
-    }
+  const seen = []
+  const ASSETS = {
+    fetch: async (input) => {
+      const url = String(input.url ?? input)
+      seen.push(url)
+      return new Response(url.endsWith('.md') ? '# Page' : 'page', { headers: { vary: 'Origin' } })
+    },
+  }
   const ask = (path, { host = 'www.maoudia.com', ...options } = {}) =>
-      worker.fetch(new Request(`https://${host}${path}`, options), { ASSETS }),
-    accept = 'text/markdown'
+    worker.fetch(new Request(`https://${host}${path}`, options), { ASSETS })
+  const accept = 'text/markdown'
   const text = await ask('/blog/', { headers: { accept } })
   expect(await text.text()).toBe('# Page')
   expect(Object.fromEntries(text.headers)).toEqual({
@@ -566,16 +566,16 @@ test('what a browser and an agent accept', () => {
     expect(wantsMarkdown(no), no).toBe(false)
 })
 test('the MCP server: what it refuses, and how', async () => {
-  const VERSION = 'io.modelcontextprotocol/protocolVersion',
-    failing = {
-      ASSETS: {
-        fetch: async () => {
-          throw new Error('down')
-        },
+  const VERSION = 'io.modelcontextprotocol/protocolVersion'
+  const failing = {
+    ASSETS: {
+      fetch: async () => {
+        throw new Error('down')
       },
     },
-    send = (options, env = failing) => worker.fetch(new Request('https://www.maoudia.com/mcp', options), env),
-    post = (body, headers = {}, env) => send({ method: 'POST', headers, body: JSON.stringify(body) }, env)
+  }
+  const send = (options, env = failing) => worker.fetch(new Request('https://www.maoudia.com/mcp', options), env)
+  const post = (body, headers = {}, env) => send({ method: 'POST', headers, body: JSON.stringify(body) }, env)
   const hello = await send({ method: 'OPTIONS' })
   expect(hello.status).toBe(204)
   expect(hello.headers.get('access-control-allow-origin')).toBe('*')
@@ -592,9 +592,9 @@ test('the MCP server: what it refuses, and how', async () => {
     expect(jsonrpc).toBe('2.0')
     return [response.status, id, code, message]
   }
-  const list = { jsonrpc: '2.0', id: 1, method: 'tools/list' },
-    meta = { _meta: { [VERSION]: '2026-07-28' } },
-    headers = { 'MCP-Protocol-Version': '2026-07-28', 'Mcp-Method': 'tools/list' }
+  const list = { jsonrpc: '2.0', id: 1, method: 'tools/list' }
+  const meta = { _meta: { [VERSION]: '2026-07-28' } }
+  const headers = { 'MCP-Protocol-Version': '2026-07-28', 'Mcp-Method': 'tools/list' }
   // Exactly the limit is still read.
   expect((await send({ method: 'POST', body: JSON.stringify(list).padEnd(100_000) })).status).toBe(200)
   expect(await error(await post({ ...list, params: meta }))).toEqual([
@@ -689,10 +689,10 @@ test('a strength and a technology of the same name are two neurons', () => {
 })
 test('the checker: names with one word, an s in the middle, and the serious ones first', () => {
   const good = {
-      description: 'Find an order by its number, with its delivery and payment.',
-      annotations: { readOnlyHint: true },
-    },
-    review = (...tools) => reviewTools(JSON.stringify(tools)).findings
+    description: 'Find an order by its number, with its delivery and payment.',
+    annotations: { readOnlyHint: true },
+  }
+  const review = (...tools) => reviewTools(JSON.stringify(tools)).findings
   expect(review(...['get_user_list', 'find_order_list', 'read_x_list'].map((name) => ({ ...good, name })))).toEqual([])
   expect(review(...['get_sale', 'find_ale', 'read_sales'].map((name) => ({ ...good, name })))).toEqual([])
   expect(
@@ -720,8 +720,8 @@ test('the stars: spaces around the words, the place of a name, and each theme al
       { words: 'kafka' },
     ),
   ).toEqual([1, 3, 0, 2])
-  const said = starsMarkdown(small, 'en'),
-    parts = said.split('\n\n**')
+  const said = starsMarkdown(small, 'en')
+  const parts = said.split('\n\n**')
   expect(said.match(/^- /gm)).toHaveLength(2)
   expect(parts.find((one) => one.includes('c/mcp'))).toMatch(/\(1\): \[c\/mcp\]\(https:\/\/github\.com\/c\/mcp\)$/)
   expect(parts.find((one) => one.includes('kafka'))).not.toContain('c/mcp')
@@ -740,8 +740,8 @@ test('a call without parameters is refused, not a failure', async () => {
   expect(wantsMarkdown('text/html ;q=0.9, text/markdown;q=0.5')).toBe(false)
 })
 test('a sign of the brand: its place, its limits, and an SVG that stands alone', () => {
-  const rings = { w: 44, h: 28, type: 'SVG' },
-    photo = { w: 986, h: 1120, type: 'WebP', sits: true }
+  const rings = { w: 44, h: 28, type: 'SVG' }
+  const photo = { w: 986, h: 1120, type: 'WebP', sits: true }
   expect(markPlan(rings, 440, false)).toEqual({ w: 440, h: 280, x: 0, y: 0, dw: 440, dh: 280 })
   const plan = markPlan(rings, 1000, true)
   expect(plan.x).toBeCloseTo(plan.y)
@@ -762,8 +762,8 @@ test('a sign of the brand: its place, its limits, and an SVG that stands alone',
       [rings, 4096, false],
     ].map((one) => markSoft(...one)),
   ).toEqual([false, true, false, false, false])
-  const source = '<?xml version="1.0"?>\n<svg viewBox="0 0 44 28"><g/></svg>',
-    inside = (ground) => markSvg(source, rings, 440, ground)
+  const source = '<?xml version="1.0"?>\n<svg viewBox="0 0 44 28"><g/></svg>'
+  const inside = (ground) => markSvg(source, rings, 440, ground)
   expect(inside('none')).toBe(
     '<svg xmlns="http://www.w3.org/2000/svg" width="440" height="280" viewBox="0 0 440 280"><svg x="0" y="0" width="440" height="280" viewBox="0 0 44 28"><g/></svg></svg>',
   )

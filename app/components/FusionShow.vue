@@ -1,31 +1,31 @@
 <script setup lang="ts">
 // The show behind the Fusion button. The page itself is scanned, comes apart, and builds the person and the agents as one.
-import type { Symbiosis } from '~/utils/symbiosis'
+import type { Symbiosis } from '~/scenes/symbiosis'
 
 const { t, to } = useSite()
 const { still } = useLook()
 const show = useState('show', () => false)
 const d = computed(() => t.value.show)
-const dialog = useTemplateRef('dialog'),
-  canvas = useTemplateRef('canvas')
+const dialog = useTemplateRef('dialog')
+const canvas = useTemplateRef('canvas')
 /** The scene has its own clock: it runs faster than the real one, so that the show takes less than seven seconds. */
-const END = 12.6,
-  PACE = 1.9,
-  time = ref(0),
-  blocks = ref<{ x: number; y: number; w: number; h: number }[]>([]),
-  plain = ref(false)
-const done = computed(() => time.value >= END),
-  lit = computed(() => Math.floor((time.value - 6.4) / 0.55)),
-  said = computed(() => (time.value < 1.2 ? 0 : time.value < 5 ? 1 : time.value < 8.8 ? 2 : 3))
+const END = 12.6
+const PACE = 1.9
+const time = ref(0)
+const blocks = ref<{ x: number; y: number; w: number; h: number }[]>([])
+const plain = ref(false)
+const done = computed(() => time.value >= END)
+const lit = computed(() => Math.floor((time.value - 6.4) / 0.55))
+const said = computed(() => (time.value < 1.2 ? 0 : time.value < 5 ? 1 : time.value < 8.8 ? 2 : 3))
 /** Where each step is on the ring, in degrees from the top. */
 const spot = (i: number) => {
   const a = (i / d.value.steps.length - 0.25) * 2 * Math.PI
   return { left: `${50 + 50 * Math.cos(a)}%`, top: `${50 + 50 * Math.sin(a)}%` }
 }
-let scene: Symbiosis | undefined,
-  frame = 0,
-  start = 0,
-  gone = false
+let scene: Symbiosis | undefined
+let frame = 0
+let start = 0
+let gone = false
 
 function tick(now: number) {
   start ||= now - (time.value / PACE) * 1000
@@ -57,7 +57,7 @@ onMounted(async () => {
   canvas.value!.addEventListener('webglcontextlost', () => {
     plain.value = true
   })
-  scene = await import('~/utils/symbiosis')
+  scene = await import('~/scenes/symbiosis')
     .then(({ createSymbiosis }) => (gone ? undefined : createSymbiosis(canvas.value!, seen)))
     .catch(() => undefined)
   if (gone) {

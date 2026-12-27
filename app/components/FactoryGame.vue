@@ -1,12 +1,12 @@
 <script setup lang="ts">
 // The visitor brings a need, answers the one question that is still open, watches the line work, and decides if it ships. They leave with the app.
-import type { Factory } from '~/utils/factory'
+import type { Factory } from '~/scenes/factory'
 
 const { lang, to } = useSite()
 const { look, night, still } = useLook()
 const { t } = useSite()
-const root = useTemplateRef('root'),
-  zoom = ref(1)
+const root = useTemplateRef('root')
+const zoom = ref(1)
 /** The numbers press the buttons of the step, in their order. */
 const choose = (i: number) => root.value?.querySelectorAll<HTMLElement>('.now button')[i]?.click()
 const { full, enlarge } = useFullScreen(root, {
@@ -23,21 +23,21 @@ function zoomBy(by: number) {
   factory?.zoom(zoom.value)
 }
 const d = computed(() => factoryText[lang.value])
-const phase = ref<'need' | 'ask' | 'work' | 'review' | 'live'>('need'),
-  station = ref(0),
-  picked = ref(0),
-  option = ref(0),
-  calm = ref(false),
-  changed = ref(false)
+const phase = ref<'need' | 'ask' | 'work' | 'review' | 'live'>('need')
+const station = ref(0)
+const picked = ref(0)
+const option = ref(0)
+const calm = ref(false)
+const changed = ref(false)
 const log = ref<{ who: 'person' | 'agent' | 'check'; text: string; bad?: boolean }[]>([])
 const need = computed(() => d.value.needs[picked.value]!)
-const box = useTemplateRef('box'),
-  canvas = useTemplateRef('canvas'),
-  panel = useTemplateRef('panel')
+const box = useTemplateRef('box')
+const canvas = useTemplateRef('canvas')
+const panel = useTemplateRef('panel')
 const ICONS = { person: 'i-lucide-user-round', check: 'i-lucide-shield-check' }
-let factory: Factory | undefined,
-  gone = false,
-  turn = 0
+let factory: Factory | undefined
+let gone = false
+let turn = 0
 const observers: { disconnect: () => void }[] = []
 const say = (who: 'person' | 'agent' | 'check', text: string, bad = false) => log.value.push({ who, text, bad })
 /** Each step keeps the same pace with or without the 3D scene. */
@@ -58,7 +58,7 @@ const turnTo = async (next: typeof phase.value) => {
 }
 
 onMounted(async () => {
-  const { createFactory } = await import('~/utils/factory')
+  const { createFactory } = await import('~/scenes/factory')
   await document.fonts.ready
   if (gone) return
   factory =
@@ -107,8 +107,8 @@ async function pick(i: number) {
   if (mine === turn) await turnTo('ask')
 }
 async function answer(i: number) {
-  const mine = ++turn,
-    over = () => mine !== turn
+  const mine = ++turn
+  const over = () => mine !== turn
   option.value = i
   say('person', need.value.options[i]!)
   factory?.write()
