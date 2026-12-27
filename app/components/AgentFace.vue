@@ -3,8 +3,16 @@
 const props = defineProps<{ mood?: number }>()
 </script>
 
-<template><img :src="agentFace(props.mood)" alt="" width="132" height="148" class="agent-face"></template>
+<template><img :src="agentFace(props.mood)" alt="" width="132" height="148" class="agent-face" /></template>
 
 <style scoped>
-.agent-face { display: inline-block; flex: none; width: 1.75rem; height: auto; /* Always a circle: a flex row would stretch it. */ align-self: center; object-fit: contain; margin-block: -0.25rem; }
+.agent-face {
+  display: inline-block;
+  flex: none;
+  width: 1.75rem;
+  height: auto; /* Always a circle: a flex row would stretch it. */
+  align-self: center;
+  object-fit: contain;
+  margin-block: -0.25rem;
+}
 </style>

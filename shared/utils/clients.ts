@@ -7,9 +7,13 @@ export const mcpClients = [
   { name: 'Grok Build', icon: 'i-lucide-square-terminal', code: `grok mcp add --transport http moncef ${URL}` },
   { name: 'Gemini CLI', icon: 'i-simple-icons-googlegemini', code: `gemini mcp add --transport http moncef ${URL}` },
   { name: 'OpenCode', icon: 'i-simple-icons-opencode', code: `opencode mcp add moncef --url ${URL}` },
-  { name: 'VS Code, Copilot', icon: 'i-simple-icons-githubcopilot', code: `code --add-mcp '{"name":"moncef","type":"http","url":"${URL}"}'` },
+  {
+    name: 'VS Code, Copilot',
+    icon: 'i-simple-icons-githubcopilot',
+    code: `code --add-mcp '{"name":"moncef","type":"http","url":"${URL}"}'`,
+  },
 ]
 
 /** The same list for a reader of the Markdown page. */
-export const clientsMarkdown = (lang: Lang) => mcpClients.map(({ name, code }) => `**${name || text[lang].clients.any}**\n\n\`\`\`\n${code}\n\`\`\``).join('\n\n')
-
+export const clientsMarkdown = (lang: Lang) =>
+  mcpClients.map(({ name, code }) => `**${name || text[lang].clients.any}**\n\n\`\`\`\n${code}\n\`\`\``).join('\n\n')

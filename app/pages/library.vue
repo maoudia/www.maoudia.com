@@ -1,7 +1,11 @@
 <script setup lang="ts">
 const { lang } = useSite()
 const d = computed(() => pageText[lang.value].library)
-usePageSeo({ title: pageText[lang.value].library.title, description: pageText[lang.value].library.text, other: lang.value === 'fr' ? '/library/' : '/fr/library/' })
+usePageSeo({
+  title: pageText[lang.value].library.title,
+  description: pageText[lang.value].library.text,
+  other: lang.value === 'fr' ? '/library/' : '/fr/library/',
+})
 </script>
 
 <template>

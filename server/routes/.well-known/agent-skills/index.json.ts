@@ -7,10 +7,14 @@ export default defineEventHandler(() => {
   const file = readFileSync(`public${url}`)
   return {
     $schema: 'https://schemas.agentskills.io/discovery/0.2.0/schema.json',
-    skills: [{
-      name: 'design-mcp-tools', type: 'skill-md', url,
-      description: file.toString().match(/^description: (.*)$/m)![1],
-      digest: `sha256:${createHash('sha256').update(file).digest('hex')}`,
-    }],
+    skills: [
+      {
+        name: 'design-mcp-tools',
+        type: 'skill-md',
+        url,
+        description: file.toString().match(/^description: (.*)$/m)![1],
+        digest: `sha256:${createHash('sha256').update(file).digest('hex')}`,
+      },
+    ],
   }
 })

@@ -12,7 +12,9 @@ export default defineNuxtPlugin((nuxt) => {
       async execute(input?: Record<string, unknown>) {
         const result = await nuxt.runWithContext(() => tool.run(input ?? {}))
         // The person sees what the agent does.
-        nuxt.runWithContext(() => useToast().add({ title: `${text[langOf(location.pathname)].agentUsed} ${tool.name}`, icon: 'i-lucide-bot' }))
+        nuxt.runWithContext(() =>
+          useToast().add({ title: `${text[langOf(location.pathname)].agentUsed} ${tool.name}`, icon: 'i-lucide-bot' }),
+        )
         return { content: [{ type: 'text', text: typeof result === 'string' ? result : JSON.stringify(result) }] }
       },
     })

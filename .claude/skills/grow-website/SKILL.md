@@ -19,16 +19,16 @@ It has to make a company want to work with Moncef AOUDIA in 2027. The visitor is
 
 ## Which skill to read
 
-| You are about to | Read |
-|---|---|
-| write or change a sentence | `site-writing` |
-| touch anything a person sees | `site-design` |
-| add or change a 3D scene, a game, an animation or a film | `site-scenes` |
-| touch the brand page, a banner, an icon or a download | `site-brand` |
-| change an agent tool, `llms.txt`, Symbiose or its model | `site-agents` |
-| touch code, a route, data or a workflow | `site-architecture` |
-| say that something is done, or audit the site | `site-quality` |
-| merge, release or publish | `site-launch` |
+| You are about to                                         | Read                |
+| -------------------------------------------------------- | ------------------- |
+| write or change a sentence                               | `site-writing`      |
+| touch anything a person sees                             | `site-design`       |
+| add or change a 3D scene, a game, an animation or a film | `site-scenes`       |
+| touch the brand page, a banner, an icon or a download    | `site-brand`        |
+| change an agent tool, `llms.txt`, Symbiose or its model  | `site-agents`       |
+| touch code, a route, data or a workflow                  | `site-architecture` |
+| say that something is done, or audit the site            | `site-quality`      |
+| merge, release or publish                                | `site-launch`       |
 
 When Moncef makes a new decision about the site, write it in the right skill in the same pull request.
 
@@ -41,6 +41,7 @@ First screen, what Moncef brings (`RecruiterBrief`), nine years in production (`
 ## Recipes
 
 **An article.** `content/en/blog/<slug>.md`, and its French version in `content/fr/blog/`, linked by `translation`. The code comes from a real project and has been run. Open with the problem. Then use what helps the reader:
+
 - a `mermaid` block for a flow. It draws itself, a dot follows the arrows, a reader can pause it, and a block named after a product shows its logo
 - `::code-steps` around several code blocks, each with a `[name]`, when code changes from one version to the next. Two to five versions, short, with most tokens in common
 - one share image of 1200 by 630 in `public/og/<slug>.png`

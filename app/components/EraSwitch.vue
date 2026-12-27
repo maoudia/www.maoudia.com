@@ -7,7 +7,10 @@ const m = computed(() => method[lang.value])
 const id = useId()
 // In the hero, Fusion starts at once with its show. Under the teams, it only changes the drawings.
 const show = useState('show', () => false)
-function choose(next: Level) { level.value = next; if (props.line && next === 'fusion') show.value = true }
+function choose(next: Level) {
+  level.value = next
+  if (props.line && next === 'fusion') show.value = true
+}
 const said = computed(() => m.value.levels[level.value].line)
 </script>
 
@@ -15,7 +18,7 @@ const said = computed(() => m.value.levels[level.value].line)
   <div class="era">
     <div class="seg w-fit max-w-full" role="radiogroup" :aria-label="m.pick">
       <label v-for="item in LEVELS" :key="item" :class="level === item && 'on'">
-        <input type="radio" :name="id" :value="item" :checked="level === item" class="sr-only" @change="choose(item)">
+        <input type="radio" :name="id" :value="item" :checked="level === item" class="sr-only" @change="choose(item)" />
         <LevelMark :level="item" class="h-4" />{{ m.levels[item].name }}
       </label>
     </div>
@@ -24,8 +27,32 @@ const said = computed(() => m.value.levels[level.value].line)
 </template>
 
 <style scoped>
-label { position: relative; display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.95rem; border-radius: 99px; font-size: 0.875rem; font-weight: 570; white-space: nowrap; color: var(--ui-text-toned); cursor: pointer; }
-@media (max-width: 639px) { label { gap: 0.35rem; padding: 0.5rem 0.55rem; font-size: 0.8125rem; } }
-label.on { background: var(--chip); color: var(--ui-text-highlighted); box-shadow: var(--chip-shadow); }
-label:has(input:focus-visible) { outline: 2px solid var(--ui-primary); }
+label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.95rem;
+  border-radius: 99px;
+  font-size: 0.875rem;
+  font-weight: 570;
+  white-space: nowrap;
+  color: var(--ui-text-toned);
+  cursor: pointer;
+}
+@media (max-width: 639px) {
+  label {
+    gap: 0.35rem;
+    padding: 0.5rem 0.55rem;
+    font-size: 0.8125rem;
+  }
+}
+label.on {
+  background: var(--chip);
+  color: var(--ui-text-highlighted);
+  box-shadow: var(--chip-shadow);
+}
+label:has(input:focus-visible) {
+  outline: 2px solid var(--ui-primary);
+}
 </style>

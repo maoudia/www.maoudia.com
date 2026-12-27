@@ -4,12 +4,17 @@ export default defineContentConfig({
   collections: {
     content: defineCollection({
       type: 'page',
-      source: [{ include: 'en/**/*.md', prefix: '/' }, { include: 'fr/**/*.md', prefix: '/fr' }],
+      source: [
+        { include: 'en/**/*.md', prefix: '/' },
+        { include: 'fr/**/*.md', prefix: '/fr' },
+      ],
       schema: z.object({
         date: z.string().optional(),
         updated: z.string().optional(),
         tags: z.array(z.string()).optional(),
-        cover: z.enum(['tree', 'swap', 'queue', 'error', 'enrich', 'gate', 'readers', 'pipeline', 'paths', 'shield', 'rack']).optional(),
+        cover: z
+          .enum(['tree', 'swap', 'queue', 'error', 'enrich', 'gate', 'readers', 'pipeline', 'paths', 'shield', 'rack'])
+          .optional(),
         translation: z.string().optional(),
         minutes: z.number().optional(),
         rawbody: z.string(),
@@ -26,7 +31,13 @@ export default defineContentConfig({
         /** What stands on the island of this role in the game. */
         world: z.enum(['fiber', 'chain', 'office', 'store', 'team', 'board', 'local']),
         /** What the role taught, in the words of a client, with its part of the brain and one sentence of proof. */
-        brings: z.array(z.object({ name: z.string(), lobe: z.enum(['value', 'people', 'agile', 'agents', 'code', 'data', 'platform']), proof: z.string() })),
+        brings: z.array(
+          z.object({
+            name: z.string(),
+            lobe: z.enum(['value', 'people', 'agile', 'agents', 'code', 'data', 'platform']),
+            proof: z.string(),
+          }),
+        ),
         stack: z.array(z.string()),
         summary: z.string(),
         rawbody: z.string(),

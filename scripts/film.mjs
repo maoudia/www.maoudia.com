@@ -4,63 +4,162 @@ import { chromium } from '@playwright/test'
 import { spawn } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 
-const SITE = process.env.SITE ?? 'http://localhost:8788', FPS = 60, [what, language] = process.argv.slice(2)
+const SITE = process.env.SITE ?? 'http://localhost:8788',
+  FPS = 60,
+  [what, language] = process.argv.slice(2)
 
 /** Runs in the page. `__film()` stops the real clock, `__step(ms)` moves the page by one image. */
 function clock() {
-  const real = { now: performance.now.bind(performance), raf: window.requestAnimationFrame.bind(window), cancel: window.cancelAnimationFrame.bind(window), set: window.setTimeout.bind(window), clear: window.clearTimeout.bind(window) }
-  const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (kind, options) { return get.call(this, kind, { ...options, failIfMajorPerformanceCaveat: false, preserveDrawingBuffer: true }) }
-  let now, id = 1e9, frames = new Map(), timers = new Map()
+  const real = {
+    now: performance.now.bind(performance),
+    raf: window.requestAnimationFrame.bind(window),
+    cancel: window.cancelAnimationFrame.bind(window),
+    set: window.setTimeout.bind(window),
+    clear: window.clearTimeout.bind(window),
+  }
+  const get = HTMLCanvasElement.prototype.getContext
+  HTMLCanvasElement.prototype.getContext = function (kind, options) {
+    return get.call(this, kind, { ...options, failIfMajorPerformanceCaveat: false, preserveDrawingBuffer: true })
+  }
+  let now,
+    id = 1e9,
+    frames = new Map(),
+    timers = new Map()
   performance.now = () => now ?? real.now()
-  window.requestAnimationFrame = (run) => { if (now === undefined) return real.raf((time) => now === undefined ? run(time) : frames.set(++id, run)); frames.set(++id, run); return id }
-  window.cancelAnimationFrame = (one) => { if (!frames.delete(one)) real.cancel(one) }
-  window.setTimeout = (run, wait = 0, ...rest) => { if (now === undefined || typeof run !== 'function') return real.set(run, wait, ...rest); timers.set(++id, { at: now + wait, run: () => run(...rest) }); return id }
-  window.clearTimeout = (one) => { if (!timers.delete(one)) real.clear(one) }
-  window.__film = () => { now = real.now() }
+  window.requestAnimationFrame = (run) => {
+    if (now === undefined) return real.raf((time) => (now === undefined ? run(time) : frames.set(++id, run)))
+    frames.set(++id, run)
+    return id
+  }
+  window.cancelAnimationFrame = (one) => {
+    if (!frames.delete(one)) real.cancel(one)
+  }
+  window.setTimeout = (run, wait = 0, ...rest) => {
+    if (now === undefined || typeof run !== 'function') return real.set(run, wait, ...rest)
+    timers.set(++id, { at: now + wait, run: () => run(...rest) })
+    return id
+  }
+  window.clearTimeout = (one) => {
+    if (!timers.delete(one)) real.clear(one)
+  }
+  window.__film = () => {
+    now = real.now()
+  }
   window.__step = async (ms) => {
     now += ms
     for (const [key, one] of [...timers]) if (one.at <= now && timers.delete(key)) one.run()
-    const list = frames; frames = new Map(); for (const run of list.values()) run(now)
+    const list = frames
+    frames = new Map()
+    for (const run of list.values()) run(now)
     await Promise.resolve()
-    for (const one of document.getAnimations()) { if (one.playState === 'finished' || one.timeline !== document.timeline) continue; one.pause(); const end = one.effect.getComputedTiming().endTime, next = (one.currentTime ?? 0) + ms; if (next >= end) one.finish(); else one.currentTime = next }
+    for (const one of document.getAnimations()) {
+      if (one.playState === 'finished' || one.timeline !== document.timeline) continue
+      one.pause()
+      const end = one.effect.getComputedTiming().endTime,
+        next = (one.currentTime ?? 0) + ms
+      if (next >= end) one.finish()
+      else one.currentTime = next
+    }
   }
 }
 
 /** The page is quiet for a moment, then `act` starts the show. `at` is the moment of the poster. */
 async function film(page, file, seconds, at, act) {
-  const ffmpeg = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '30', '-preset', 'slow', '-movflags', '+faststart', `public/videos/${file}.mp4`], { stdio: ['pipe', 'inherit', 'inherit'] })
-  const done = new Promise((good, bad) => ffmpeg.on('close', (code) => code ? bad(new Error(`ffmpeg: ${code}`)) : good()))
+  const ffmpeg = spawn(
+    'ffmpeg',
+    [
+      '-y',
+      '-loglevel',
+      'error',
+      '-f',
+      'image2pipe',
+      '-framerate',
+      String(FPS),
+      '-c:v',
+      'mjpeg',
+      '-i',
+      '-',
+      '-c:v',
+      'libx264',
+      '-pix_fmt',
+      'yuv420p',
+      '-crf',
+      '30',
+      '-preset',
+      'slow',
+      '-movflags',
+      '+faststart',
+      `public/videos/${file}.mp4`,
+    ],
+    { stdio: ['pipe', 'inherit', 'inherit'] },
+  )
+  const done = new Promise((good, bad) =>
+    ffmpeg.on('close', (code) => (code ? bad(new Error(`ffmpeg: ${code}`)) : good())),
+  )
   let poster
   for (let i = 0; i < seconds * FPS; i++) {
     if (i === FPS * 0.7) await act()
     await page.evaluate((ms) => window.__step(ms), 1000 / FPS)
-    const image = await page.screenshot({ type: 'jpeg', quality: 95 }); if (i === at * FPS) poster = image
+    const image = await page.screenshot({ type: 'jpeg', quality: 95 })
+    if (i === at * FPS) poster = image
     if (!ffmpeg.stdin.write(image)) await new Promise((go) => ffmpeg.stdin.once('drain', go))
   }
-  ffmpeg.stdin.end(); await done
-  const webp = await page.evaluate(async (data) => { const image = new Image(); image.src = data; await image.decode(); const canvas = Object.assign(document.createElement('canvas'), { width: 1280, height: 720 }); canvas.getContext('2d').drawImage(image, 0, 0, 1280, 720); return canvas.toDataURL('image/webp', 0.82) }, `data:image/jpeg;base64,${poster.toString('base64')}`)
+  ffmpeg.stdin.end()
+  await done
+  const webp = await page.evaluate(
+    async (data) => {
+      const image = new Image()
+      image.src = data
+      await image.decode()
+      const canvas = Object.assign(document.createElement('canvas'), { width: 1280, height: 720 })
+      canvas.getContext('2d').drawImage(image, 0, 0, 1280, 720)
+      return canvas.toDataURL('image/webp', 0.82)
+    },
+    `data:image/jpeg;base64,${poster.toString('base64')}`,
+  )
   writeFileSync(`public/videos/${file}.webp`, Buffer.from(webp.split(',')[1], 'base64'))
   console.log(file)
 }
 
 const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] })
-for (const lang of ['en', 'fr'].filter((one) => !language || one === language)) for (const name of ['fusion', 'road'].filter((one) => !what || one === what)) {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5, serviceWorkers: 'block' })
-  await context.addInitScript(clock); await context.addInitScript(() => localStorage.setItem('guide', 'off'))
-  const page = await context.newPage(), start = `${SITE}${lang === 'fr' ? '/fr' : ''}`
-  if (name === 'fusion') {
-    await page.goto(`${start}/`); await page.waitForTimeout(3500)
-    await page.evaluate(() => window.__film())
-    // The scene loads in real time: the film goes on once it is there.
-    await film(page, `fusion-${lang}`, 11, 10, async () => { await page.evaluate(() => document.querySelector('.launch').click()); await page.locator('dialog.show canvas').waitFor(); await page.waitForTimeout(1500) })
-  } else {
-    await page.goto(`${start}/experience/`); await page.locator('.way').nth(1).click(); await page.locator('.game .intro button').last().waitFor(); await page.waitForTimeout(1000)
-    await page.locator('.game .tools button').click(); await page.locator('.game .intro button').first().click(); await page.locator('.game .rail button').last().click()
-    await page.locator('.game .hud button.mt-4').waitFor({ timeout: 90_000 }); await page.waitForTimeout(2500); await page.mouse.move(640, 700)
-    await page.addStyleTag({ content: '.game .tools { visibility: hidden; }' })
-    await page.evaluate(() => window.__film())
-    await film(page, `road-${lang}`, 15, 13, () => page.evaluate(() => document.querySelector('.game .hud button.mt-4').click()))
+for (const lang of ['en', 'fr'].filter((one) => !language || one === language))
+  for (const name of ['fusion', 'road'].filter((one) => !what || one === what)) {
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 720 },
+      deviceScaleFactor: 1.5,
+      serviceWorkers: 'block',
+    })
+    await context.addInitScript(clock)
+    await context.addInitScript(() => localStorage.setItem('guide', 'off'))
+    const page = await context.newPage(),
+      start = `${SITE}${lang === 'fr' ? '/fr' : ''}`
+    if (name === 'fusion') {
+      await page.goto(`${start}/`)
+      await page.waitForTimeout(3500)
+      await page.evaluate(() => window.__film())
+      // The scene loads in real time: the film goes on once it is there.
+      await film(page, `fusion-${lang}`, 11, 10, async () => {
+        await page.evaluate(() => document.querySelector('.launch').click())
+        await page.locator('dialog.show canvas').waitFor()
+        await page.waitForTimeout(1500)
+      })
+    } else {
+      await page.goto(`${start}/experience/`)
+      await page.locator('.way').nth(1).click()
+      await page.locator('.game .intro button').last().waitFor()
+      await page.waitForTimeout(1000)
+      await page.locator('.game .tools button').click()
+      await page.locator('.game .intro button').first().click()
+      await page.locator('.game .rail button').last().click()
+      await page.locator('.game .hud button.mt-4').waitFor({ timeout: 90_000 })
+      await page.waitForTimeout(2500)
+      await page.mouse.move(640, 700)
+      await page.addStyleTag({ content: '.game .tools { visibility: hidden; }' })
+      await page.evaluate(() => window.__film())
+      await film(page, `road-${lang}`, 15, 13, () =>
+        page.evaluate(() => document.querySelector('.game .hud button.mt-4').click()),
+      )
+    }
+    await context.close()
   }
-  await context.close()
-}
 await browser.close()

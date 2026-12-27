@@ -1,20 +1,7 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": [
-    "scripts/*.mjs",
-    "content.config.ts",
-    "app/**/*.{vue,ts}",
-    "server/**/*.ts",
-    "shared/**/*.ts"
-  ],
-  "project": [
-    "{app,worker,scripts,server,shared,tests}/**/*.{ts,vue,mjs}"
-  ],
+  "entry": ["scripts/*.mjs", "content.config.ts", "app/**/*.{vue,ts}", "server/**/*.ts", "shared/**/*.ts"],
+  "project": ["{app,worker,scripts,server,shared,tests}/**/*.{ts,vue,mjs}"],
   "ignoreBinaries": ["ffmpeg"],
-  "ignoreDependencies": [
-    "@iconify-json/.*",
-    "vue-tsc",
-    "h3",
-    "vue"
-  ]
+  "ignoreDependencies": ["@iconify-json/.*", "vue-tsc", "h3", "vue"]
 }

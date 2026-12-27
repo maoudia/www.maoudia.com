@@ -13,15 +13,15 @@ description: How www.maoudia.com is previewed, merged, published, released and r
 ## The day it goes live
 
 1. The audit of `site-quality` is done, on the commit of `main`.
-2. Moncef says yes. The variable is set, *Deploy* runs.
+2. Moncef says yes. The variable is set, _Deploy_ runs.
 3. Open the live site on a phone and a computer: home page in both languages, one article, the contact page, a page that does not exist, one old address.
 4. The search answers with the new pages.
 5. Publish the draft release.
 
 ## Going back
 
-- A bad version: the *Roll back* step, or `wrangler rollback` from a workflow. It changes the version of the Worker, not the owner of the address.
-- Back to the former site: give `www.maoudia.com` back to its Pages project, in Cloudflare, *Custom domains*. Keep that project until the new site has lived for a few weeks.
+- A bad version: the _Roll back_ step, or `wrangler rollback` from a workflow. It changes the version of the Worker, not the owner of the address.
+- Back to the former site: give `www.maoudia.com` back to its Pages project, in Cloudflare, _Custom domains_. Keep that project until the new site has lived for a few weeks.
 
 ## A release
 

@@ -2,36 +2,65 @@
 // The person is the photo itself, in HTML. Drawn in relief, the face looked distorted.
 import { BufferAttribute, BufferGeometry, Color, Points, ShaderMaterial } from 'three'
 
-const WIDTH = 986, HEIGHT = 1120
+const WIDTH = 986,
+  HEIGHT = 1120
 /** What the frame shows, in pixels of the photo: head and shoulders, like the profile pictures. The middle of the nose is in the middle. */
 const FRAME = { x: 425, y: 375, height: 820 }
 
 /** One unit is the height of the frame, and its centre is at 0. */
 export async function loadTwin() {
-  const image = new Image(), photo = new Image(); image.src = '/images/moncef-depth.webp'; photo.src = '/images/moncef.webp'
+  const image = new Image(),
+    photo = new Image()
+  image.src = '/images/moncef-depth.webp'
+  photo.src = '/images/moncef.webp'
   await Promise.all([photo.decode(), image.decode()])
   const read = (source: CanvasImageSource, width: number, height: number) => {
     const pen = Object.assign(document.createElement('canvas'), { width, height }).getContext('2d')!
-    pen.drawImage(source, 0, 0, width, height); return pen.getImageData(0, 0, width, height).data
+    pen.drawImage(source, 0, 0, width, height)
+    return pen.getImageData(0, 0, width, height).data
   }
-  const { width, height } = image, depth = read(image, width, height), color = read(photo, width, height)
+  const { width, height } = image,
+    depth = read(image, width, height),
+    color = read(photo, width, height)
   const pixel = (u: number, v: number) => (Math.round(v * (height - 1)) * width + Math.round(u * (width - 1))) * 4
   const lift = (u: number, v: number) => (depth[pixel(u, v)]! / 255 - 0.55) * 0.34
-  const X = (u: number) => (u * WIDTH - FRAME.x) / FRAME.height, Y = (v: number) => (FRAME.y - v * HEIGHT) / FRAME.height
+  const X = (u: number) => (u * WIDTH - FRAME.x) / FRAME.height,
+    Y = (v: number) => (FRAME.y - v * HEIGHT) / FRAME.height
 
-  const merge = { value: 0 }, seam = { value: 0 }, free = { value: 1 }
-  const at: number[] = [], light: number[] = [], dice: number[] = []
-  for (let row = 0; row < 150; row++) for (let column = 0; column < 132; column++) {
-    const u = (column + (row % 2) / 2) / 132, v = row / 150, p = pixel(Math.min(1, u), v)
-    if (color[p + 3]! < 150) continue
-    at.push(X(u), Y(v), lift(u, v)); dice.push(Math.random())
-    light.push(Math.min(1, (color[p]! * 0.4 + color[p + 1]! * 0.4 + color[p + 2]! * 0.2) / 200))
-  }
+  const merge = { value: 0 },
+    seam = { value: 0 },
+    free = { value: 1 }
+  const at: number[] = [],
+    light: number[] = [],
+    dice: number[] = []
+  for (let row = 0; row < 150; row++)
+    for (let column = 0; column < 132; column++) {
+      const u = (column + (row % 2) / 2) / 132,
+        v = row / 150,
+        p = pixel(Math.min(1, u), v)
+      if (color[p + 3]! < 150) continue
+      at.push(X(u), Y(v), lift(u, v))
+      dice.push(Math.random())
+      light.push(Math.min(1, (color[p]! * 0.4 + color[p + 1]! * 0.4 + color[p + 2]! * 0.2) / 200))
+    }
   const cloud = new BufferGeometry()
-  cloud.setAttribute('position', new BufferAttribute(new Float32Array(at), 3)); cloud.setAttribute('light', new BufferAttribute(new Float32Array(light), 1)); cloud.setAttribute('dice', new BufferAttribute(new Float32Array(dice), 1))
-  const look = { time: { value: 0 }, merge, seam, free, shown: { value: 0 }, size: { value: 1 }, deep: { value: new Color('#1e40af') }, bright: { value: new Color('#ffffff') } }
+  cloud.setAttribute('position', new BufferAttribute(new Float32Array(at), 3))
+  cloud.setAttribute('light', new BufferAttribute(new Float32Array(light), 1))
+  cloud.setAttribute('dice', new BufferAttribute(new Float32Array(dice), 1))
+  const look = {
+    time: { value: 0 },
+    merge,
+    seam,
+    free,
+    shown: { value: 0 },
+    size: { value: 1 },
+    deep: { value: new Color('#1e40af') },
+    bright: { value: new Color('#ffffff') },
+  }
   const dots = new ShaderMaterial({
-    uniforms: look, transparent: true, depthWrite: false,
+    uniforms: look,
+    transparent: true,
+    depthWrite: false,
     vertexShader: `
       attribute float light; attribute float dice;
       uniform float time, merge, seam, free, shown, size;
@@ -56,6 +85,14 @@ export async function loadTwin() {
         #include <colorspace_fragment>
       }`,
   })
-  const twin = new Points(cloud, dots); twin.renderOrder = 1
-  return { twin, look, dispose() { cloud.dispose(); dots.dispose() } }
+  const twin = new Points(cloud, dots)
+  twin.renderOrder = 1
+  return {
+    twin,
+    look,
+    dispose() {
+      cloud.dispose()
+      dots.dispose()
+    },
+  }
 }

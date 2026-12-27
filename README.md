@@ -24,12 +24,12 @@
 
 The source of [www.maoudia.com](https://www.maoudia.com), the website of Moncef AOUDIA, tech lead in Lille, France. It has two kinds of readers, and two colours to tell them apart: **orange for people, blue for agents**. Both read the same facts, each in the form that suits them.
 
-| | A person | An agent |
-|---|---|---|
-| **Reads** | Pages, drawings, 3D scenes, in English or French | The same page in Markdown, `/llms.txt`, `/resume.json`, `/index.json` |
-| **Asks** | [Symbiose](#meet-symbiose), or the search | The MCP server at `/mcp` |
-| **Acts** | Games, forms, settings | WebMCP tools, in the browser |
-| **Decides** | Yes | No, a person does |
+|             | A person                                         | An agent                                                              |
+| ----------- | ------------------------------------------------ | --------------------------------------------------------------------- |
+| **Reads**   | Pages, drawings, 3D scenes, in English or French | The same page in Markdown, `/llms.txt`, `/resume.json`, `/index.json` |
+| **Asks**    | [Symbiose](#meet-symbiose), or the search        | The MCP server at `/mcp`                                              |
+| **Acts**    | Games, forms, settings                           | WebMCP tools, in the browser                                          |
+| **Decides** | Yes                                              | No, a person does                                                     |
 
 ## One site, three materials
 
@@ -71,7 +71,7 @@ The guide of the site. Half orange, half blue, because it belongs to both worlds
 claude mcp add --transport http moncef https://www.maoudia.com/mcp
 ```
 
-The other clients are on [the Connect page](https://www.maoudia.com/connect/). Then ask: *"Does Moncef's experience match this job?"*
+The other clients are on [the Connect page](https://www.maoudia.com/connect/). Then ask: _"Does Moncef's experience match this job?"_
 
 Or read any page as an agent does:
 
@@ -128,23 +128,23 @@ npm run mutation         # breaks each rule on purpose: a test must notice
 npm run e2e -- --project=desktop
 ```
 
-| Folder | What lives there |
-|---|---|
-| `content/` | Articles, pages and roles, in `en` and `fr` |
-| `app/` | Components, scenes and the look |
-| `shared/` | The facts and texts that pages and agents share |
-| `worker/` | The MCP server and the Markdown answers |
-| `scripts/`, `tests/` | The checks, from links to browsers |
+| Folder               | What lives there                                |
+| -------------------- | ----------------------------------------------- |
+| `content/`           | Articles, pages and roles, in `en` and `fr`     |
+| `app/`               | Components, scenes and the look                 |
+| `shared/`            | The facts and texts that pages and agents share |
+| `worker/`            | The MCP server and the Markdown answers         |
+| `scripts/`, `tests/` | The checks, from links to browsers              |
 
 ## How it is tested
 
-| Question | Tool | Floor |
-|---|---|---|
-| Do the rules hold? Matcher, mind, guide, MCP server, ZIP and icon writers | Vitest, with random cases from fast-check | 100 % of the lines |
-| Would the tests see a mistake? | Stryker breaks the rules one by one | 95 % noticed |
-| Does each page open, in both languages, on a desktop and a phone? | Playwright, every page of the sitemap | no error, nothing too wide |
-| Can everyone use it? | axe, three materials, by day and by night | no violation |
-| Is it fast? | Size of the first page, Lighthouse | 360 kB |
+| Question                                                                  | Tool                                      | Floor                      |
+| ------------------------------------------------------------------------- | ----------------------------------------- | -------------------------- |
+| Do the rules hold? Matcher, mind, guide, MCP server, ZIP and icon writers | Vitest, with random cases from fast-check | 100 % of the lines         |
+| Would the tests see a mistake?                                            | Stryker breaks the rules one by one       | 95 % noticed               |
+| Does each page open, in both languages, on a desktop and a phone?         | Playwright, every page of the sitemap     | no error, nothing too wide |
+| Can everyone use it?                                                      | axe, three materials, by day and by night | no violation               |
+| Is it fast?                                                               | Size of the first page, Lighthouse        | 360 kB                     |
 
 Firefox and WebKit run every night. The reports of each run are in its artifacts, and the numbers in its summary.
 
@@ -157,13 +157,13 @@ Add `content/en/blog/<slug>.md` and, if you want, its translation in `content/fr
 
 ```yaml
 ---
-title: "The title"
-description: "One sentence for the card, search engines and agents."
-date: "2026-12-25"
-updated: "2026-12-25"
-tags: ["Java", "MCP"]
+title: 'The title'
+description: 'One sentence for the card, search engines and agents.'
+date: '2026-12-25'
+updated: '2026-12-25'
+tags: ['Java', 'MCP']
 cover: gate
-translation: "/fr/blog/le-slug-francais/"
+translation: '/fr/blog/le-slug-francais/'
 ---
 ```
 
@@ -220,9 +220,9 @@ Everything is in `wrangler.jsonc`: the pages, the Worker, the logs and traces, t
 
 What wrangler cannot do, once, in the dashboards:
 
-1. GitHub, *Settings > Secrets and variables > Actions* of **this** repository: add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. The token needs *Workers Scripts: Edit* on the account and *Workers Routes: Edit* on the zone `maoudia.com`. Previews start to work.
-2. GitHub: set the repository variable `CLOUDFLARE_DEPLOY` to `true`, then run *Deploy* on `main`. It takes over the DNS record of `www.maoudia.com`.
-3. Only if *Deploy* says that the address belongs to another project: Cloudflare, the Pages project that serves `www.maoudia.com`, *Custom domains*, remove it, and run *Deploy* again. To go back to the former site, add it there again.
+1. GitHub, _Settings > Secrets and variables > Actions_ of **this** repository: add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. The token needs _Workers Scripts: Edit_ on the account and _Workers Routes: Edit_ on the zone `maoudia.com`. Previews start to work.
+2. GitHub: set the repository variable `CLOUDFLARE_DEPLOY` to `true`, then run _Deploy_ on `main`. It takes over the DNS record of `www.maoudia.com`.
+3. Only if _Deploy_ says that the address belongs to another project: Cloudflare, the Pages project that serves `www.maoudia.com`, _Custom domains_, remove it, and run _Deploy_ again. To go back to the former site, add it there again.
 
 </details>
 

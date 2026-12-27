@@ -9,9 +9,20 @@ export const shelves = {
   rust: { en: 'Rust', fr: 'Rust', color: '#9f1239' },
 }
 export type Shelf = keyof typeof shelves
-export interface Book { title: string, author: string, shelf: Shelf, goodreads?: number, note?: { en: string, fr: string } }
+export interface Book {
+  title: string
+  author: string
+  shelf: Shelf
+  goodreads?: number
+  note?: { en: string; fr: string }
+}
 
-const book = (shelf: Shelf, title: string, author: string, goodreads?: number): Book => ({ shelf, title, author, goodreads })
+const book = (shelf: Shelf, title: string, author: string, goodreads?: number): Book => ({
+  shelf,
+  title,
+  author,
+  goodreads,
+})
 
 export const books: Book[] = [
   book('architecture', 'Building Microservices', 'Sam Newman', 22512931),
@@ -45,9 +56,22 @@ export const books: Book[] = [
 ]
 
 /** The real cover. `node scripts/covers.mjs | sh` finds the missing ones. */
-export const coverOf = (one: Book) => `/images/books/${one.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '')}.jpg`
-export const bookUrl = (one: Book) => one.goodreads ? `https://www.goodreads.com/book/show/${one.goodreads}` : undefined
-const byShelf = () => (Object.keys(shelves) as Shelf[]).map((key) => ({ key, ...shelves[key], books: books.filter((one) => one.shelf === key) })).filter((one) => one.books.length)
+export const coverOf = (one: Book) =>
+  `/images/books/${one.title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/-$/, '')}.jpg`
+export const bookUrl = (one: Book) =>
+  one.goodreads ? `https://www.goodreads.com/book/show/${one.goodreads}` : undefined
+const byShelf = () =>
+  (Object.keys(shelves) as Shelf[])
+    .map((key) => ({ key, ...shelves[key], books: books.filter((one) => one.shelf === key) }))
+    .filter((one) => one.books.length)
 export const library = byShelf
-export const booksMarkdown = (lang: 'en' | 'fr') => byShelf()
-  .map((shelf) => `### ${shelf[lang]}\n\n${shelf.books.map((one) => `- ${bookUrl(one) ? `[${one.title}](${bookUrl(one)})` : one.title}, ${one.author}${one.note ? `: ${one.note[lang]}` : ''}`).join('\n')}`).join('\n\n')
+export const booksMarkdown = (lang: 'en' | 'fr') =>
+  byShelf()
+    .map(
+      (shelf) =>
+        `### ${shelf[lang]}\n\n${shelf.books.map((one) => `- ${bookUrl(one) ? `[${one.title}](${bookUrl(one)})` : one.title}, ${one.author}${one.note ? `: ${one.note[lang]}` : ''}`).join('\n')}`,
+    )
+    .join('\n\n')

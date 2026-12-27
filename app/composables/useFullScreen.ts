@@ -3,18 +3,39 @@
 export function useFullScreen(root: Readonly<Ref<HTMLElement | null>>, keys: Record<string, () => void> = {}) {
   const full = ref(false)
   function enlarge(on: boolean) {
-    const el = root.value; if (!el || on === full.value) return
-    if (on) { el.setAttribute('popover', 'manual'); el.showPopover() } else el.removeAttribute('popover')
-    document.documentElement.style.overflow = on ? 'hidden' : ''; full.value = on
+    const el = root.value
+    if (!el || on === full.value) return
+    if (on) {
+      el.setAttribute('popover', 'manual')
+      el.showPopover()
+    } else el.removeAttribute('popover')
+    document.documentElement.style.overflow = on ? 'hidden' : ''
+    full.value = on
   }
   function press(event: KeyboardEvent) {
     if (!full.value) return
-    if (event.key === 'Escape') { enlarge(false); return }
-    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || (event.target as Element).closest?.('input, textarea, select, [role="slider"]')) return
+    if (event.key === 'Escape') {
+      enlarge(false)
+      return
+    }
+    if (
+      event.defaultPrevented ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.altKey ||
+      (event.target as Element).closest?.('input, textarea, select, [role="slider"]')
+    )
+      return
     const act = keys[event.key] ?? keys[event.code]
-    if (act) { event.preventDefault(); act() }
+    if (act) {
+      event.preventDefault()
+      act()
+    }
   }
   onMounted(() => addEventListener('keydown', press))
-  onBeforeUnmount(() => { removeEventListener('keydown', press); enlarge(false) })
+  onBeforeUnmount(() => {
+    removeEventListener('keydown', press)
+    enlarge(false)
+  })
   return { full, enlarge }
 }

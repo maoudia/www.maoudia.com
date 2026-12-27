@@ -26,17 +26,17 @@ description: The design system of www.maoudia.com and the choices Moncef made or
 
 ## Pieces to reuse
 
-| Need | Use |
-|---|---|
-| Main action, chosen item | `.key` (follows the material) |
-| Group of choices | `.seg`, `.toggle`, `.chosen`, `.chip` |
-| Zoom and full screen | `ViewTools.vue`, `useFullScreen()`; `ZoomFrame.vue` around a wide drawing |
-| Craft, boosted, fusion | `EraSwitch.vue`, `LevelMark.vue`, `useLevel()` |
-| Tag, small label | `.tag` (follows the material) |
-| Icon of an app or a logo | `AppIcon.vue`, `.mark` (`--tile-*`: glossy plate, pebble of clay, stamp in ink) |
-| Text under the mouse | `data-hint`, explained in `hints.ts` |
-| Panel that closes on Escape and outside | `useDismiss()` |
-| Color of a scene | `cssColor()`, `cssHex()`, `--agent`, `--person`, `--key` |
+| Need                                    | Use                                                                             |
+| --------------------------------------- | ------------------------------------------------------------------------------- |
+| Main action, chosen item                | `.key` (follows the material)                                                   |
+| Group of choices                        | `.seg`, `.toggle`, `.chosen`, `.chip`                                           |
+| Zoom and full screen                    | `ViewTools.vue`, `useFullScreen()`; `ZoomFrame.vue` around a wide drawing       |
+| Craft, boosted, fusion                  | `EraSwitch.vue`, `LevelMark.vue`, `useLevel()`                                  |
+| Tag, small label                        | `.tag` (follows the material)                                                   |
+| Icon of an app or a logo                | `AppIcon.vue`, `.mark` (`--tile-*`: glossy plate, pebble of clay, stamp in ink) |
+| Text under the mouse                    | `data-hint`, explained in `hints.ts`                                            |
+| Panel that closes on Escape and outside | `useDismiss()`                                                                  |
+| Color of a scene                        | `cssColor()`, `cssHex()`, `--agent`, `--person`, `--key`                        |
 
 ## Rules learned the hard way
 

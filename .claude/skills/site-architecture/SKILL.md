@@ -7,15 +7,15 @@ description: How the code of www.maoudia.com is organised, where a change goes a
 
 A static Nuxt 4 site and one Cloudflare Worker. No database, no account, no cookie.
 
-| Folder | Holds |
-|---|---|
-| `content/{en,fr}` | pages, articles and roles, in Markdown |
-| `shared/utils` | data and texts in both languages, used by pages, agents, Worker and tests |
-| `app/components` | components; `content/` for the ones Markdown calls, `labs/` for the systems |
-| `app/utils` | the look, the 3D scenes and the engines, without Vue |
-| `server` | Markdown, feeds and JSON, written once at build time |
-| `worker` | MCP over HTTP, content negotiation |
-| `scripts` | checks, tests, and what makes a data file |
+| Folder            | Holds                                                                       |
+| ----------------- | --------------------------------------------------------------------------- |
+| `content/{en,fr}` | pages, articles and roles, in Markdown                                      |
+| `shared/utils`    | data and texts in both languages, used by pages, agents, Worker and tests   |
+| `app/components`  | components; `content/` for the ones Markdown calls, `labs/` for the systems |
+| `app/utils`       | the look, the 3D scenes and the engines, without Vue                        |
+| `server`          | Markdown, feeds and JSON, written once at build time                        |
+| `worker`          | MCP over HTTP, content negotiation                                          |
+| `scripts`         | checks, tests, and what makes a data file                                   |
 
 ## Where a change goes
 
