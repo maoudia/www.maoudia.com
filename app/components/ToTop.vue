@@ -48,7 +48,7 @@ onBeforeUnmount(() => { removeEventListener('scroll', read); cancelAnimationFram
 
 <template>
   <Transition name="up">
-    <button v-if="shown" ref="button" type="button" class="top pane pane-thick pane-press no-print" :class="{ low: asleep, dragging: held }" :style="place" :aria-label="t.top" :title="t.topMove" @click="click" @pointerdown="take" @pointermove="carry" @pointerup="drop" @pointercancel="drop" @keydown="nudge">
+    <button v-if="shown" ref="button" type="button" class="top pane pane-thick pane-press no-print" :class="{ low: asleep, dragging: held }" :style="place" :aria-label="t.top" :data-hint="t.topMove" @click="click" @pointerdown="take" @pointermove="carry" @pointerup="drop" @pointercancel="drop" @keydown="nudge">
       <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21.5" pathLength="100" :style="{ strokeDashoffset: 100 - share * 100 }" /></svg><UIcon name="i-lucide-arrow-up" class="size-5" />
     </button>
   </Transition>

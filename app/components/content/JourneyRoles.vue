@@ -9,13 +9,13 @@ const { data } = await useRoles()
       <p class="pt-0.5 text-sm text-muted">{{ period(role, lang) }}</p>
       <div>
         <div class="flex items-center gap-4">
-          <span class="flex shrink-0 -space-x-3"><img v-for="mark in companyMarks(role)" :key="mark" :src="`/images/companies/${mark}.webp`" alt="" width="52" height="52" loading="lazy" class="size-13"></span>
+          <span class="flex shrink-0 gap-2"><img v-for="mark in companyMarks(role)" :key="mark" :src="`/images/companies/${mark}.webp`" alt="" :data-hint="companyName(mark)" width="52" height="52" loading="lazy" class="mark size-13"></span>
           <div><h3 class="display text-xl">{{ role.title }}</h3><p class="mt-0.5 text-toned">{{ role.company }}</p></div>
         </div>
         <p class="mt-3 font-medium text-highlighted">{{ role.summary }}</p>
-        <ul class="mt-3 flex flex-wrap gap-1.5"><li v-for="item in role.brings" :key="item.name"><UBadge :label="item.name" color="secondary" variant="subtle" class="text-highlighted" /></li></ul>
+        <ul class="mt-3 flex flex-wrap gap-1.5"><li v-for="item in role.brings" :key="item.name"><UBadge :label="item.name" color="secondary" variant="subtle" class="tag" /></li></ul>
         <ContentRenderer :value="role" />
-        <ul class="mt-4 flex flex-wrap gap-1.5"><li v-for="item in role.stack" :key="item"><UBadge color="neutral" variant="soft" class="gap-1.5"><img v-if="logoOf(item)" :src="logoOf(item)" alt="" width="18" height="18" loading="lazy" class="-ml-0.5 size-4.5 rounded-[4px] bg-white">{{ item }}</UBadge></li></ul>
+        <ul class="mt-4 flex flex-wrap gap-1.5"><li v-for="item in role.stack" :key="item"><UBadge color="neutral" variant="soft" class="tag gap-1.5"><img v-if="logoOf(item)" :src="logoOf(item)" alt="" width="18" height="18" loading="lazy" class="-ml-0.5 size-4.5 rounded-[4px] bg-white">{{ item }}</UBadge></li></ul>
       </div>
     </section>
   </div>

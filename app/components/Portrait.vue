@@ -7,6 +7,8 @@ const { look, still } = useLook()
 const { t } = useSite()
 const level = useLevel()
 const show = useState('show', () => false)
+const call = computed(() => level.value === 'fusion' ? t.value.show.again : t.value.show.launch)
+function launch() { level.value = 'fusion'; show.value = true }
 watch(level, () => document.documentElement.classList.remove('fused'))
 const canvas = useTemplateRef('canvas')
 let cleanup = () => {}, gone = false
@@ -27,8 +29,10 @@ onMounted(async () => {
   const FAR = 0.5 / Math.tan(camera.fov * Math.PI / 360)
   camera.position.z = FAR
 
-  let frame = 0, visible = false, x = 0, y = 0, leanX = 0, leanY = 0, wide = 1
-  const mix = { twin: 0, merge: 0 }
+  let frame = 0, before = 0, visible = false, x = 0, y = 0, leanX = 0, leanY = 0, wide = 1
+  const mix = { twin: 0, merge: 0 }, written: Record<string, string> = {}
+  // Under a finger the layers stay still: moving them makes a phone paint the whole tile again, 60 times a second.
+  const touch = matchMedia('(pointer: coarse)').matches
   function layout() {
     const scale = Math.min(devicePixelRatio, 2)
     renderer!.setPixelRatio(scale); renderer!.setSize(box!.clientWidth, box!.clientHeight, false)
@@ -36,7 +40,7 @@ onMounted(async () => {
     twinLook.size.value = box!.clientHeight * scale * FAR * 0.0086; wake()
   }
   function tick(now: number) {
-    const quiet = still(), energy = quiet ? 0 : 0.4 + look.value.energy, time = quiet ? 2.4 : now / 1000, ease = quiet ? 1 : 0.055
+    const quiet = still(), energy = quiet || touch ? 0 : 0.4 + look.value.energy, time = quiet ? 2.4 : now / 1000, dt = Math.min(0.1, (now - before) / 1000), ease = quiet ? 1 : 1 - Math.exp(-dt * 3.4), lean = quiet ? 1 : 1 - Math.exp(-dt * 4.4); before = now
     mix.twin += (Number(level.value !== 'hand') - mix.twin) * ease
     mix.merge += (Number(level.value === 'fusion') - mix.merge) * ease
     // Merged, the twin lies flat on the photo, so that the two halves meet.
@@ -44,9 +48,9 @@ onMounted(async () => {
     const apart = mix.twin * (1 - mix.merge), room = Math.min(0.34, Math.max(0.12, (wide - 0.75) * 0.5))
     twin.position.set(apart * room * 1.15, apart * 0.015, -apart * 0.32 - 0.004)
     twinLook.time.value = time; twinLook.shown.value = mix.twin; twinLook.merge.value = mix.merge; twinLook.free.value = free; twinLook.seam.value = 0
-    leanX += ((quiet ? 0 : x + Math.sin(time * 0.6) * 0.25 * energy) - leanX) * (quiet ? 1 : 0.07); leanY += ((quiet ? 0 : y) - leanY) * (quiet ? 1 : 0.07)
+    leanX += ((quiet ? 0 : x + Math.sin(time * 0.6) * 0.25 * energy) - leanX) * lean; leanY += ((quiet ? 0 : y) - leanY) * lean
     twin.rotation.set(leanY * 0.05 * free, leanX * 0.16 * free, 0)
-    for (const [name, value] of Object.entries({ '--x': leanX, '--y': leanY, '--apart': apart * room * 0.72, '--merge': mix.merge })) figure.style.setProperty(name, value.toFixed(4))
+    for (const [name, value] of Object.entries({ '--x': leanX, '--y': leanY, '--apart': apart * room * 0.72, '--merge': mix.merge })) { const text = value.toFixed(3); if (written[name] !== text) figure.style.setProperty(name, written[name] = text) }
     renderer!.render(scene, camera)
     frame = visible && !document.hidden && !quiet ? requestAnimationFrame(tick) : 0
   }
@@ -69,10 +73,9 @@ onBeforeUnmount(() => { gone = true; cleanup() })
       <canvas ref="canvas" class="absolute inset-0 h-full w-full" aria-hidden="true" />
       <img src="/images/moncef-bust.webp" :alt="t.avatar.alt" width="1153" height="1025" :loading="props.eager ? 'eager' : 'lazy'" :fetchpriority="props.eager ? 'high' : 'auto'">
     </div>
-    <template v-if="level === 'fusion'">
-      <AutoPilot />
-      <button type="button" class="launch" :aria-label="t.show.again" @click="show = true"><UIcon name="i-lucide-sparkles" /><b>{{ t.show.again }}</b></button>
-    </template>
+    <AutoPilot v-if="level === 'fusion'" />
+    <!-- Always there: the shortest way to the fusion. -->
+    <button type="button" class="launch" data-hint="fusion" :aria-label="call" @click="launch"><UIcon name="i-lucide-sparkles" /></button>
     <figcaption class="name">
       <span class="block text-lg font-semibold leading-tight">Moncef AOUDIA</span><span class="text-sm">{{ t.role }}</span>
     </figcaption>
@@ -92,10 +95,11 @@ onBeforeUnmount(() => { gone = true; cleanup() })
 .who { container-type: size; position: absolute; inset: 0; overflow: hidden; border-radius: 0 0 var(--edge) var(--edge); }
 img { position: absolute; bottom: 0; left: 50%; height: 100%; width: auto; max-width: none; transform: translate(calc(-50% + 1.85cqh - var(--apart) * 100cqh + var(--x) * (1 - var(--merge)) * 5px)); clip-path: inset(0 calc(var(--merge) * 58.1cqh) 0 0); }
 /* It opens the show. */
-.launch { position: absolute; right: 1rem; bottom: 1rem; display: flex; align-items: center; gap: 0.6rem; padding: 0.8rem 1.4rem; border-radius: 99px; font-weight: 640; color: #0f172a; background: #fff; box-shadow: 0 1rem 2rem -0.8rem #0008; cursor: pointer; transition: scale 0.3s cubic-bezier(0.2, 1.7, 0.4, 1); }
-.launch:hover { scale: 1.05; } .launch:focus-visible { outline: 3px solid var(--ui-primary); outline-offset: 3px; } .launch .iconify { font-size: 1.2rem; color: #c2410c; }
+.launch { position: absolute; right: 1rem; bottom: 1rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: #ffffffe6; box-shadow: 0 0.6rem 1.2rem -0.5rem #0008; cursor: pointer; transition: scale 0.3s cubic-bezier(0.2, 1.7, 0.4, 1); }
+.launch:hover { scale: 1.1; background: #fff; } .launch:focus-visible { outline: 3px solid var(--ui-primary); outline-offset: 3px; } .launch .iconify { font-size: 1.2rem; color: #c2410c; }
 .launch::before { content: ''; position: absolute; inset: -4px; border-radius: inherit; border: 2px solid #fff; opacity: 0; }
-@media (prefers-reduced-motion: no-preference) { .launch::before { animation: call 2.4s ease-out infinite; } @keyframes call { 0% { opacity: 0.9; } 70%, 100% { opacity: 0; inset: -14px; } } }
+@media (prefers-reduced-motion: no-preference) { .launch::before { animation: call 2.4s 2s ease-out 3; } @keyframes call { 0% { opacity: 0.9; } 70%, 100% { opacity: 0; inset: -14px; } } }
 .name { transition: opacity 0.3s; pointer-events: none; position: absolute; left: 1rem; bottom: 1rem; padding: 0.7rem 1.6rem; border-radius: 99px; color: #fff; background: linear-gradient(140deg, #33415599, #0f172acc); border: 1px solid #ffffff45; box-shadow: 0 1rem 2rem -0.8rem #0008, inset 0 1px 0 #ffffff55; backdrop-filter: blur(14px) saturate(1.6); translate: calc(var(--x) * 16px) calc(var(--y) * 10px); }
-@container (max-width: 26rem) { .launch { right: 0.75rem; bottom: 0.75rem; padding: 0.75rem; } .launch b { display: none; } .name { left: 0.75rem; bottom: 0.75rem; padding: 0.45rem 1.15rem; font-size: 0.8125rem; line-height: 1.3; } }
+@media (max-width: 1023px) { .name { backdrop-filter: none; background: linear-gradient(140deg, #334155d9, #0f172aeb); } }
+@container (max-width: 26rem) { .launch { right: 0.75rem; bottom: 0.75rem; } .name { left: 0.75rem; bottom: 0.75rem; padding: 0.45rem 1.15rem; font-size: 0.8125rem; line-height: 1.3; } }
 </style>

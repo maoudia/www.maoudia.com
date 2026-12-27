@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // The visitor picks the sentence that sounds like their week. The answer says what they get, before any contact.
+const props = defineProps<{ /** Already on the page of the services. */ here?: boolean }>()
 const { t, lang, to } = useSite()
 const d = computed(() => t.value.finder)
 const at = ref(0), one = computed(() => d.value.list[at.value]!)
@@ -20,8 +21,8 @@ const at = ref(0), one = computed(() => d.value.list[at.value]!)
         <ul class="mt-6 space-y-4"><li v-for="(item, i) in one.get" :key="item" class="get" :style="{ '--i': i }"><i><UIcon name="i-lucide-check" /></i>{{ item }}</li></ul>
         <p class="mt-6 border-l-2 border-(--person) pl-4 font-medium text-highlighted">{{ one.keep }}</p>
         <div class="mt-7 flex flex-wrap gap-3">
-          <UButton :to="helloUrl({ need: one.say, lang })" :label="d.write" icon="i-lucide-pen-line" color="neutral" size="lg" />
-          <UButton :to="to('work-with-me/')" :label="t.offersLink" color="neutral" variant="ghost" size="lg" trailing-icon="i-lucide-arrow-right" />
+          <UButton :to="helloPath({ need: one.say, lang })" :label="d.write" icon="i-lucide-pen-line" color="neutral" size="lg" />
+          <UButton v-if="!props.here" :to="to('work-with-me/')" :label="t.offersLink" color="neutral" variant="ghost" size="lg" trailing-icon="i-lucide-arrow-right" />
         </div>
       </div>
     </div>

@@ -44,7 +44,7 @@ const panel = computed(() => {
 
 function ask(value = words.value) { words.value = value; need.value = value.trim(); focus.value = undefined; auto.value = false }
 function pick(at: number | Lobe) { focus.value = focus.value === at && !auto.value ? undefined : at; auto.value = false }
-const root = useTemplateRef('root'), { full, enlarge } = useFullScreen(root)
+const root = useTemplateRef('root'), { full, enlarge } = useFullScreen(root, { '+': () => scene?.zoom(1.5), '=': () => scene?.zoom(1.5), '-': () => scene?.zoom(1 / 1.5), 'ArrowLeft': () => scene?.spin(-0.3, 0), 'ArrowRight': () => scene?.spin(0.3, 0), 'ArrowUp': () => scene?.spin(0, -0.15), 'ArrowDown': () => scene?.spin(0, 0.15) })
 const canvas = useTemplateRef('canvas'), labels = useTemplateRef<HTMLElement[]>('labels'), stage = useTemplateRef('stage')
 let scene: ReturnType<typeof import('~/utils/mind-scene')['createMind']>, timer: ReturnType<typeof setInterval> | undefined, gone = false
 watch(need, (value) => { words.value = value; focus.value = undefined; auto.value = false })
@@ -83,6 +83,7 @@ onBeforeUnmount(() => { gone = true; clearInterval(timer); scene?.destroy() })
             <template v-else><img v-if="logo(neuron)" :src="logo(neuron)" alt="" width="56" height="56" draggable="false"><b v-else-if="neuron.kind === 'strength'" class="tile"><UIcon :name="icons[neuron.lobe]" /></b><i v-else /><span class="name">{{ neuron.name }}</span></template>
           </button>
         </div>
+        <PlayKeys v-if="full" :keys="[['← ↑ ↓ →', t.closer.keys.turn], ['+ −', t.closer.keys.zoom]]" :touch="t.closer.keys.drag" />
       </div>
       <ViewTools v-show="!flat" class="tools" :zoom="zoom" :full="full" @zoom="scene?.zoom($event)" @fit="scene?.fit()" @full="enlarge" />
       <div class="answer" :aria-live="auto ? 'off' : 'polite'">
@@ -101,7 +102,7 @@ onBeforeUnmount(() => { gone = true; clearInterval(timer); scene?.destroy() })
           <ul v-if="answer.found.length" class="mt-3 space-y-1.5"><li v-for="item in answer.found" :key="item.skill" class="flex items-center justify-between gap-4"><span class="flex items-center gap-2.5"><img v-if="logoOf(item.skill)" :src="logoOf(item.skill)" alt="" width="26" height="26">{{ item.skill }}</span><span class="soft tabular-nums">{{ t.match.since(item.since) }}</span></li></ul>
           <p v-if="answer.strengths.length" class="mt-3 flex flex-wrap gap-1.5"><span v-for="item in answer.strengths" :key="item" class="strong">{{ item }}</span></p>
           <p v-if="answer.missing.length" class="soft mt-3">{{ d.missing }}{{ lang === 'fr' ? ' :' : ':' }} {{ answer.missing.join(', ') }}</p>
-          <a :href="helloUrl({ need, lang })" class="contact key"><UIcon name="i-lucide-pen-line" class="size-4" />{{ d.contact }}</a>
+          <a :href="helloPath({ need, lang })" class="contact key"><UIcon name="i-lucide-pen-line" class="size-4" />{{ d.contact }}</a>
         </template>
         <p v-else>{{ d.hint }}</p>
       </div>
@@ -170,7 +171,7 @@ button:focus-visible, .contact:focus-visible { outline: 2px solid var(--ui-prima
 .neuron { position: absolute; left: 0; top: 0; display: grid; justify-items: center; opacity: var(--near, 0); will-change: transform; transition: opacity 0.4s; }
 .name { position: absolute; top: 100%; margin-top: 0.2rem; padding: 0.05rem 0.4rem; border-radius: 99px; font-size: 0.8125rem; font-weight: 600; white-space: nowrap; color: var(--ink); background: color-mix(in oklab, var(--ui-bg) 86%, transparent); opacity: 0; transition: opacity 0.25s; pointer-events: none; }
 .neuron img, .tile { width: 2.3rem; height: 2.3rem; }
-.tile { display: grid; place-items: center; border-radius: 23%; font-size: 1.3rem; color: #fff; background: linear-gradient(170deg, color-mix(in oklab, var(--person) 70%, white), color-mix(in oklab, var(--person) 85%, black) 85%); box-shadow: inset 0 1.5px 0 #ffffff90, inset 0 0 0 1px #ffffff38; }
+.tile { display: grid; place-items: center; border-radius: var(--tile-r); font-size: 1.3rem; color: #fff; background: linear-gradient(170deg, color-mix(in oklab, var(--person) 70%, white), color-mix(in oklab, var(--person) 85%, black) 85%); box-shadow: inset 0 1.5px 0 #ffffff90, inset 0 0 0 1px #ffffff38; }
 .agents .tile { background: linear-gradient(170deg, color-mix(in oklab, var(--agent) 70%, white), color-mix(in oklab, var(--agent) 80%, black) 85%); }
 .code .tile, .data .tile, .platform .tile { background: linear-gradient(170deg, #64789c, #26344f 85%); }
 .neuron i { width: 0.8rem; height: 0.8rem; border-radius: 99px; background: radial-gradient(circle at 35% 30%, #fff, var(--person) 55%); box-shadow: 0 0 0.9rem var(--person); }

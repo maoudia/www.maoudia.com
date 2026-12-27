@@ -20,6 +20,6 @@ const items = computed(() => [
 <template>
   <UFieldGroup>
     <UButton :label="done ? t.copied : t.copy" :icon="done ? 'i-lucide-check' : 'i-lucide-copy'" color="neutral" variant="outline" @click="copy" />
-    <UDropdownMenu :items="items" :content="{ align: 'end' }"><UButton icon="i-lucide-chevron-down" color="neutral" variant="outline" :aria-label="t.forAgent" /></UDropdownMenu>
+    <UDropdownMenu :items="items" :content="{ align: 'end' }"><UButton icon="i-lucide-chevron-down" data-hint="forAgent" color="neutral" variant="outline" :aria-label="t.forAgent" /></UDropdownMenu>
   </UFieldGroup>
 </template>

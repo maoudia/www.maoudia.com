@@ -2,9 +2,9 @@
 import { en, fr } from '@nuxt/ui/locale'
 const { lang, t } = useSite()
 const agent = useState('agent', () => false)
-// The companion comes once the page is ready.
+// The companion comes once the page is ready. A slow phone that draws all the time is never idle: it does not wait more than four seconds.
 const idle = ref(false)
-onMounted(() => onNuxtReady(() => { idle.value = true }))
+onMounted(() => { const wake = () => { idle.value = true }; onNuxtReady(wake); setTimeout(wake, 4000) })
 const tour = useState('tour', () => false), show = useState('show', () => false)
 // The chosen look is on the page before the first paint. Only the server writes the default one: in the browser it would come back on every new page.
 if (import.meta.server) useHead({ script: [{ innerHTML: lookScript, tagPosition: 'head', tagPriority: 'critical' }], htmlAttrs: { 'class': 'light', 'data-material': 'glass' } })
@@ -22,6 +22,7 @@ if (import.meta.server) useHead({ script: [{ innerHTML: lookScript, tagPosition:
     <SiteFooter />
     <PageDock />
     <ToTop v-if="idle" />
+    <LazyHoverName v-if="idle" />
     <LazyAgentTour v-if="tour" />
     <LazyFusionShow v-if="show" />
     <LazySiteGuide v-if="idle" />

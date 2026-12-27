@@ -22,10 +22,10 @@ const links = computed(() => [
       </div>
       <div class="lg:text-right">
         <ul class="-mx-2.5 flex flex-wrap gap-1 lg:justify-end">
-          <li v-for="link in links" :key="link.label"><UTooltip :text="link.label"><UButton :to="link.to" :external="link.external" :icon="link.icon" :aria-label="link.label" color="neutral" variant="ghost" size="xl" /></UTooltip></li>
-          <li><UTooltip :text="there ? t.guide.sleep : t.guide.show"><UButton data-bed :aria-label="there ? t.guide.sleep : t.guide.show" color="neutral" variant="ghost" size="xl" class="head" :class="there && 'there'" @click="call"><img src="/images/brand/avatar-small.webp" alt="" width="24" height="27"></UButton></UTooltip></li>
+          <li v-for="link in links" :key="link.label"><UButton :to="link.to" :external="link.external" :icon="link.icon" :data-hint="link.icon" :aria-label="link.label" color="neutral" variant="ghost" size="xl" /></li>
+          <li><UButton data-bed :data-hint="there ? 'sleep' : 'wake'" :aria-label="there ? t.guide.sleep : t.guide.show" color="neutral" variant="ghost" size="xl" class="head" :class="there && 'there'" @click="call"><img src="/images/brand/avatar-small.webp" alt="" width="24" height="27"></UButton></li>
         </ul>
-        <p class="mt-3 text-sm text-muted">© 2026 Moncef AOUDIA</p>
+        <p class="mt-3 text-sm text-muted">© 2027 Moncef AOUDIA</p>
       </div>
     </UContainer>
   </footer>

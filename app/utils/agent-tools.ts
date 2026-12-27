@@ -90,7 +90,7 @@ export const agentTools = [
       let draft: Record<string, unknown>
       try { draft = (typeof input.draft === 'string' ? JSON.parse(input.draft) : input.draft) ?? {} } catch { draft = {} }
       if (!String(draft.need ?? '').trim()) return { error: 'The need is empty. Ask the person what they want to change.' }
-      const { pathname, hash } = new URL(helloUrl({ ...draft, lang: langOf(location.pathname) }))
+      const { pathname, hash } = new URL(helloPath({ ...draft, lang: langOf(location.pathname) }), location.origin)
       await navigateTo(pathname + hash)
       return { opened: pathname, sent: false, next: 'The person reads the draft and sends it.' }
     },

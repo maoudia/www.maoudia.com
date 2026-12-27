@@ -2,10 +2,11 @@
 // The desk in 3D. Each object is also a button in the list, so that nothing depends on the scene.
 import type { Desk } from '~/utils/desk'
 
-const { lang } = useSite()
+const { lang, t } = useSite()
 const { look, night, still } = useLook()
 const d = computed(() => usesText[lang.value])
 const one = ref(gear[0]!), up = ref(false), drawn = ref(true)
+const root = useTemplateRef('root'), { full, enlarge } = useFullScreen(root, { ArrowLeft: () => desk?.turn(-0.3), ArrowRight: () => desk?.turn(0.3), ArrowUp: () => move(true), ArrowDown: () => move(false) })
 const box = useTemplateRef('box'), canvas = useTemplateRef('canvas')
 let desk: Desk | undefined, gone = false, waiting = 0
 const observers: { disconnect: () => void }[] = []
@@ -27,10 +28,12 @@ onBeforeUnmount(() => { gone = true; cancelAnimationFrame(waiting); observers.fo
 </script>
 
 <template>
-  <div class="not-prose pane r-pane mt-6 overflow-hidden">
-    <div v-show="drawn" ref="box" class="relative h-88 sm:h-128 print:hidden">
+  <div ref="root" class="not-prose pane r-pane mt-6 overflow-hidden" :class="{ full }">
+    <div v-show="drawn" ref="box" class="box relative h-88 sm:h-128 print:hidden">
       <canvas ref="canvas" class="absolute inset-0 h-full w-full cursor-grab" role="img" :aria-label="d.scene" />
-      <p class="pointer-events-none absolute inset-x-5 top-5 text-sm text-toned sm:inset-x-7">{{ d.hint }}</p>
+      <p class="pointer-events-none absolute inset-x-5 top-5 pr-14 text-sm text-toned sm:inset-x-7">{{ d.hint }}</p>
+      <ViewTools class="absolute! top-4 right-4 sm:right-6" :full="full" @full="enlarge" />
+      <PlayKeys v-if="full" class="max-sm:hidden lg:left-6! lg:translate-none! max-lg:bottom-20!" :keys="[['← →', t.closer.keys.turn], ['↑ ↓', `${d.stand}, ${d.sit.toLowerCase()}`]]" :touch="d.hint" />
       <div class="seg absolute right-4 bottom-4 sm:right-6 sm:bottom-6" role="group" aria-label="DlandHome">
         <UButton v-for="value in [false, true]" :key="String(value)" :label="value ? d.stand : d.sit" :icon="value ? 'i-lucide-arrow-up' : 'i-lucide-arrow-down'" size="sm" color="neutral" :variant="up === value ? 'solid' : 'ghost'" :aria-pressed="up === value" @click="move(value)" />
       </div>
@@ -44,4 +47,5 @@ onBeforeUnmount(() => { gone = true; cancelAnimationFrame(waiting); observers.fo
 
 <style scoped>
 canvas { touch-action: pan-y; }
+.full { position: fixed; inset: 0; display: flex; flex-direction: column; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; overflow-y: auto; color: var(--ui-text); background: var(--ui-bg) !important; } .full .box { flex: 1 0 20rem; height: auto; }
 </style>

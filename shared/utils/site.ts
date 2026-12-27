@@ -10,12 +10,13 @@ export const site = {
 }
 export const contact = `mailto:${site.email}`
 
-/** Opens /hello/ with a draft. The draft is behind the #, so it never reaches the server. Encoded twice: the router decodes it once. */
-export function helloUrl(draft: Record<string, unknown>) {
+/** The path of /hello/ with a draft. The draft is behind the #, so it never reaches the server. Encoded twice: the router decodes it once. */
+export function helloPath(draft: Record<string, unknown>) {
   const parts = new URLSearchParams()
   for (const key of ['need', 'who', 'success']) { const value = String(draft[key] ?? '').trim().slice(0, 600); if (value) parts.set(key, value) }
-  return `${site.url}${draft.lang === 'fr' ? '/fr' : ''}/hello/#${encodeURIComponent(String(parts))}`
+  return `${draft.lang === 'fr' ? '/fr' : ''}/hello/#${encodeURIComponent(String(parts))}`
 }
+export const helloUrl = (draft: Record<string, unknown>) => site.url + helloPath(draft)
 
 export type Lang = 'en' | 'fr'
 export const langOf = (path: string): Lang => /^\/fr(\/|$)/.test(path) ? 'fr' : 'en'

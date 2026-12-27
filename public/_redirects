@@ -13,6 +13,7 @@
 /homelab/ /blog/homelab/ 301
 /homelab /blog/homelab/ 301
 /manifest.json /site.webmanifest 301
+/en/* /:splat 301
 /fr/author/* /fr/about/ 301
 /fr/categories/* /fr/blog/ 301
 /fr/series/* /fr/blog/ 301

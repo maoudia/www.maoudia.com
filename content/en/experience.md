@@ -1,6 +1,6 @@
 ---
 title: "Journey"
-description: "Tech lead. Eight years of critical and distributed systems in telecom, payment, blockchain and retail, from the need to production."
+description: "Tech lead. Nine years of critical and distributed systems in telecom, payment, blockchain and retail, from the need to production."
 translation: "/fr/experience/"
 ---
 
@@ -60,5 +60,5 @@ Each one links to its official page.
 
 ## Languages
 
-- **French**: native
-- **English**: upper intermediate, used in a developer relations role at Massa Labs
+::language-list
+::

@@ -32,7 +32,7 @@ usePageSeo({ title: page.value.title, description: page.value.description, other
         <div class="sheet pane r-pane min-w-0 px-5 pt-2 pb-10 sm:px-10 lg:max-w-[52rem]">
           <ContentRenderer :value="page" class="article" />
           <ul class="mt-12 flex flex-wrap gap-2">
-            <li v-for="tag in page.tags" :key="tag"><UButton :to="to(`tags/${tagSlug(tag)}/`)" :label="tag" size="sm" color="neutral" variant="outline" class="rounded-full" /></li>
+            <li v-for="tag in page.tags" :key="tag"><UButton :to="to(`tags/${tagSlug(tag)}/`)" :label="tag" size="sm" color="neutral" variant="soft" class="tag rounded-full" /></li>
           </ul>
         </div>
       </div>

@@ -87,13 +87,19 @@ function near(value: boolean) { clearTimeout(leave); if (value) { if (shy.value 
 
 /** The body in 3D comes after the page, and only on a machine that draws it well. A phone waits until it is asked. */
 async function wake() {
-  if (body || coming || still() || !canvas.value) return
+  clearTimeout(rest)
+  if (body) { body.run(!document.hidden && !asleep.value); solid.value = true; return }
+  if (coming || still() || !canvas.value) return
   coming = true; const made = await createFace(canvas.value).catch(() => undefined); coming = false
   if (gone) { made?.destroy(); return }
   if (!made) return
-  body = made; body.dress(night.value); body.run(!document.hidden && !asleep.value); solid.value = true; body.act(tip.value ? 'wave' : mood.value)
+  body = made; body.dress(night.value); body.run(!document.hidden && !asleep.value); solid.value = true; relax(); body.act(tip.value ? 'wave' : mood.value)
 }
-const seen = () => body?.run(!document.hidden && !asleep.value)
+const seen = () => body?.run(solid.value && !document.hidden && !asleep.value)
+/** On a phone, the picture comes back once the talk is over: a body in 3D that nobody watches slows the scroll and empties the battery. */
+let rest: ReturnType<typeof setTimeout> | undefined
+function relax() { clearTimeout(rest); if (matchMedia('(pointer: coarse)').matches) rest = setTimeout(() => { if (!open.value) { solid.value = false; body?.run(false) } }, 3000) }
+watch(open, relax)
 let timers: ReturnType<typeof setTimeout>[] = [], raf = 0
 
 /** One remark per page and per visit. */
@@ -157,7 +163,7 @@ onMounted(() => {
   document.addEventListener('visibilitychange', seen); addEventListener('pointermove', watchPointer, { passive: true }); addEventListener('keydown', keys); addEventListener('pointerdown', outside); addEventListener('resize', measure); addEventListener('scroll', scrolled, { passive: true })
 })
 onBeforeUnmount(() => {
-  gone = true; body?.destroy(); [...timers, ...strolls].forEach(clearTimeout); clearTimeout(settle); clearTimeout(leave); cancelAnimationFrame(raf)
+  gone = true; body?.destroy(); [...timers, ...strolls].forEach(clearTimeout); clearTimeout(settle); clearTimeout(leave); clearTimeout(rest); cancelAnimationFrame(raf)
   document.removeEventListener('visibilitychange', seen); removeEventListener('pointermove', watchPointer); removeEventListener('keydown', keys); removeEventListener('pointerdown', outside); removeEventListener('resize', measure); removeEventListener('scroll', scrolled)
 })
 </script>
@@ -171,7 +177,7 @@ onBeforeUnmount(() => {
       <p v-else-if="shy && peek" class="pane pane-thick r-pane tip over">{{ guideText[lang].shy }}</p>
       <p v-else-if="tip" class="pane pane-thick r-pane tip" :class="bubble.side" :style="bubble.style" role="status">{{ tip }}</p>
     </Transition>
-    <button ref="face" type="button" class="face" :class="solid && 'solid'" :aria-label="shy ? d.show : open ? d.close : d.open" :aria-expanded="open" aria-controls="guide-panel" @click="toggle" @pointerdown="take" @pointermove="carry" @pointerup="drop" @pointercancel="drop" @keydown="nudge" @dragstart.prevent>
+    <button ref="face" type="button" :data-hint="shy ? 'call' : open ? undefined : 'guide'" class="face" :class="solid && 'solid'" :aria-label="shy ? d.show : open ? d.close : d.open" :aria-expanded="open" aria-controls="guide-panel" @click="toggle" @pointerdown="take" @pointermove="carry" @pointerup="drop" @pointercancel="drop" @keydown="nudge" @dragstart.prevent>
       <img src="/images/brand/avatar-small.webp" alt="" draggable="false" width="240" height="269"><canvas ref="canvas" aria-hidden="true" />
     </button>
   </aside>

@@ -39,7 +39,7 @@ const groups = computed(() => {
 
 <template>
   <UModal v-model:open="open" :title="t.search" :description="t.searchHint" :ui="{ content: 'sm:max-w-2xl' }">
-    <UButton icon="i-lucide-search" color="neutral" variant="ghost" size="sm" :aria-label="t.search" class="max-[379px]:hidden" />
+    <UButton icon="i-lucide-search" data-hint="search" color="neutral" variant="ghost" size="sm" :aria-label="t.search" class="max-[379px]:hidden" />
     <template #content>
       <UCommandPalette v-model:search-term="words" :groups="groups" :loading="status === 'pending'" :placeholder="t.searchHint" close class="h-[min(34rem,80svh)]" :ui="{ itemDescription: 'line-clamp-1' }" @update:open="open = $event">
         <template #empty>{{ t.noResult }}</template>

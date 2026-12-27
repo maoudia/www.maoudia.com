@@ -33,7 +33,7 @@ for (const path of paths) {
 }
 // The Markdown for agents must not leak the site's own component syntax.
 for (const file of walk(join(out, 'raw'))) if (/^:::?|^title: /m.test(readFileSync(file, 'utf8').replace(/^```[\s\S]*?^```/gm, ''))) errors.push(`${file}: component syntax left in`)
-for (const [, target] of readFileSync(join(out, '_redirects'), 'utf8').matchAll(/^\/\S+ (\/\S*) 301$/gm)) if (!existsSync(join(out, target.split('#')[0], /\/(#.*)?$/.test(target) ? 'index.html' : ''))) errors.push(`redirect to a missing page ${target}`)
+for (const [, target] of readFileSync(join(out, '_redirects'), 'utf8').matchAll(/^\/\S+ (\/\S*) 301$/gm)) if (!target.includes(':') && !existsSync(join(out, target.split('#')[0], /\/(#.*)?$/.test(target) ? 'index.html' : ''))) errors.push(`redirect to a missing page ${target}`)
 // What the first visit of the home page downloads. The 3D scenes and the diagrams load later and are not in this list.
 const home = readFileSync(join(out, 'index.html'), 'utf8').replace(/<link rel="prefetch"[^>]*>/g, '')
 const files = [...new Set([...home.matchAll(/(?:src|href)="(\/_nuxt\/[^"]+\.(?:js|css))"/g)].map((m) => m[1]))]

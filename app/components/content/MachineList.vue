@@ -10,7 +10,7 @@ const d = computed(() => usesText[lang.value])
       <div class="lid" aria-hidden="true"><img :src="`/images/logos/${one.logo}.svg`" alt="" width="72" height="72" loading="lazy"></div>
       <p class="mt-6 text-sm text-toned">{{ i ? d.before : d.daily }}</p>
       <h3 class="display mt-1 text-2xl">{{ one.name }}</h3>
-      <p class="mt-3 flex flex-wrap gap-2"><span v-for="big in spec(one, lang).slice(1, 4)" :key="big.key" class="rounded-full bg-elevated px-3 py-1 text-sm font-semibold text-highlighted">{{ big.value }}</span></p>
+      <p class="mt-3 flex flex-wrap gap-2"><span v-for="big in spec(one, lang).slice(1, 4)" :key="big.key" class="tag rounded-full px-3 py-1 text-sm font-semibold text-highlighted">{{ big.value }}</span></p>
       <dl class="mt-5 divide-y divide-default text-sm"><div v-for="line in spec(one, lang).filter(({ key }) => !['cpu', 'memory', 'disk'].includes(key))" :key="line.key" class="flex justify-between gap-6 py-2.5"><dt class="text-toned">{{ line.name }}</dt><dd class="text-right font-medium text-highlighted">{{ line.value }}</dd></div></dl>
     </li>
   </ul>

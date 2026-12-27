@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page } from '@playwright/test'
+import { hints } from '../app/utils/hints'
 import { ready, test } from './fixture'
 
 /** The site refuses to draw 3D in software. The tests have nothing else. */
@@ -10,7 +11,7 @@ const allowSoftware = (page: Page) => page.addInitScript(() => {
 })
 const look = (page: Page) => page.evaluate(() => ({ material: document.documentElement.dataset.material, dark: document.documentElement.classList.contains('dark') }))
 
-const pages = ['/', '/fr/', '/blog/', '/blog/pipeline-for-agent-code/', '/fr/experience/', '/agents/', '/connect/', '/software-factory/', '/fr/hello/', '/uses/', '/fr/brand/', '/blog/homelab/', '/fr/blog/ordinateurs-quantiques-et-agents/', '/fr/library/', '/fr/radar/', '/mind/', '/fr/stars/', '/work-with-me/']
+const pages = ['/', '/fr/', '/no-such-page/', '/blog/', '/blog/pipeline-for-agent-code/', '/fr/experience/', '/agents/', '/connect/', '/software-factory/', '/fr/hello/', '/uses/', '/fr/brand/', '/blog/homelab/', '/fr/blog/ordinateurs-quantiques-et-agents/', '/fr/library/', '/fr/radar/', '/mind/', '/fr/stars/', '/work-with-me/']
 for (const material of ['glass', 'soft', 'matte'] as const) {
   for (const hour of [10, 23]) {
     test(`accessible and no overflow: ${material} at ${hour}:00`, async ({ page }) => {
@@ -39,9 +40,8 @@ test('the dials change the whole site, and it remembers', async ({ page, isMobil
   await time.focus()
   for (let i = 0; i < 42; i++) await page.keyboard.press('ArrowRight')
   expect(await look(page)).toEqual({ material: 'soft', dark: true })
-  await page.reload()
-  expect(await look(page)).toEqual({ material: 'soft', dark: true })
-  for (const path of ['/blog/', '/fr/experience/']) { await page.goto(path); expect(await look(page), path).toEqual({ material: 'soft', dark: true }) }
+  await page.reload(); expect(await look(page)).toEqual({ material: 'soft', dark: true }); await ready(page)
+  for (const path of ['/blog/', '/fr/experience/']) { await page.goto(path); expect(await look(page), path).toEqual({ material: 'soft', dark: true }); await ready(page) }
 })
 
 test('the journey can be played to the end', async ({ page }) => {
@@ -59,6 +59,7 @@ test('the journey can be played to the end', async ({ page }) => {
   await game.getByRole('button', { name: 'Open the gate' }).click()
   await expect(game.getByText('The next stop could be yours')).toBeVisible({ timeout: 30_000 })
   await expect(game.getByRole('link', { name: 'Write to Moncef' })).toBeVisible()
+  await expect(game.getByRole('link', { name: 'Contact me' })).toHaveAttribute('href', '/hello/')
 })
 
 test('the systems: a price shows its profit, a payment is taken once, a false transaction is refused, an order changes owner', async ({ page }) => {
@@ -151,7 +152,7 @@ test('the studio: a person writes the headline, and a new scene keeps it', async
   await page.goto('/brand/'); await ready(page)
   const words = page.getByLabel('Headline'), back = page.getByRole('button', { name: 'Back to the words of the scene' })
   // The studio wakes up when it enters the screen.
-  await expect(async () => { await words.fill(''); await words.fill('Calm systems for busy teams'); await expect(back).toBeVisible({ timeout: 500 }) }).toPass()
+  await expect(async () => { await words.fill(''); await words.fill('Calm systems for busy teams'); await expect(back).toBeVisible({ timeout: 500 }); await expect(words).toHaveValue('Calm systems for busy teams', { timeout: 500 }) }).toPass()
   await page.getByRole('button', { name: 'The door', exact: true }).click()
   await expect(words).toHaveValue('Calm systems for busy teams')
   await back.click()
@@ -180,6 +181,14 @@ test('the Fusion show opens, and leaves with Escape', async ({ page }) => {
   await expect(page.locator('dialog.show')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.locator('dialog.show')).toHaveCount(0)
+})
+
+test('the portrait has a button to the fusion from the start, and each language is in the settings', async ({ page, isMobile }) => {
+  await page.goto('/'); await ready(page)
+  await page.getByRole('button', { name: 'See the fusion' }).click(); await expect(page.locator('dialog.show')).toBeVisible()
+  await page.keyboard.press('Escape'); await expect(page.locator('dialog.show')).toHaveCount(0); await expect(page.getByRole('radio', { name: 'Fusion' }).first()).toBeChecked()
+  if (isMobile) await page.getByRole('button', { name: 'Look of the site' }).click()
+  await page.getByRole('group', { name: 'Look of the site' }).filter({ visible: true }).first().getByRole('link', { name: 'FR, Français' }).click(); await expect(page).toHaveURL(/\/fr\/$/)
 })
 
 test('the Fusion show ends on the portrait, even when its 3D cannot start', async ({ page }) => {
@@ -319,8 +328,10 @@ test('the stars: search, theme, subject, year, order, and back to everything', a
   await stars.getByRole('button', { name: 'All the themes' }).click(); await theme.click()
   await stars.getByRole('button', { name: /^Kafka and messaging/ }).click(); await expect(cards.first()).toContainText('Kafka and messaging'); await expect(cards.first()).toHaveAttribute('href', /^https:\/\/github\.com\//)
   await stars.getByRole('button', { name: 'Small gems' }).click(); await expect(stars.getByText('Projects under 1,000 stars')).toBeVisible()
-  const year = stars.getByRole('button', { name: /^2019, / }); await year.click(); await expect(year).toHaveAttribute('aria-pressed', 'true')
   await stars.getByRole('button', { name: 'All the themes' }).click(); await expect(theme).toBeVisible()
+  await stars.getByRole('button', { name: /^2019, / }).click(); await expect(stars.getByLabel('Followed in', { exact: true })).toHaveValue('2019'); const wide = Number.parseInt((await stars.locator('.where b').textContent())!)
+  await stars.getByLabel('Stars', { exact: true }).selectOption('50000'); await stars.getByRole('button', { name: 'Not archived' }).click(); await expect.poll(async () => Number.parseInt((await stars.locator('.where b').textContent())!)).toBeLessThan(wide)
+  await stars.getByRole('button', { name: 'Clear', exact: true }).click(); await expect(theme).toBeVisible()
   await stars.getByRole('button', { name: 'Surprise me' }).click(); await expect(stars.locator('.drawn')).toHaveCount(1)
 })
 test('each material has its variants, and only Symbiose changes everything', async ({ page, isMobile }) => {
@@ -361,9 +372,11 @@ test('the studio draws MAIDAF, as a vector too, and the ZIP holds every size', a
   await page.getByRole('button', { name: 'SVG', exact: true }).click()
   const file = page.waitForEvent('download'); await page.getByRole('button', { name: 'Download', exact: true }).last().click()
   expect((await file).suggestedFilename()).toMatch(/^maidaf-blue-linkedin-400x400-en\.svg$/)
-  await page.getByRole('button', { name: 'ZIP' }).click()
-  const all = page.waitForEvent('download'); await page.getByRole('menuitem', { name: 'These sizes (Icon)' }).click()
-  expect((await all).suggestedFilename()).toBe('maidaf-icons-en.zip')
+  const take = async (name: string) => { const [all] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name, exact: true }).click()]); return { name: all.suggestedFilename(), bytes: (await readFile(await all.path())).toString('latin1') } }
+  expect((await take('Icons for the networks and the web')).name).toBe('maidaf-icons-en.zip')
+  const ios = await take('iPhone and iPad'); expect(ios.name).toBe('maidaf-app-icons-ios.zip'); expect(ios.bytes).toContain('ios/AppIcon.appiconset/Contents.json'); expect(ios.bytes).not.toContain('android/')
+  const every = await take('All the platforms'); expect(every.name).toBe('maidaf-app-icons.zip')
+  for (const one of ['README.txt', 'ios/AppIcon.appiconset/icon-1024.png', 'android/res/mipmap-xxxhdpi/ic_launcher_foreground.png', 'web/icon.svg', 'web/favicon.ico', 'windows/app.ico']) expect(every.bytes).toContain(one)
 })
 
 test('in the studio, the buttons and the dials wear the material that is chosen', async ({ page }) => {
@@ -388,4 +401,119 @@ test('a page already read opens without a network, and an unknown one says so', 
   await page.waitForFunction(async () => !!await caches.match(location.href)); await context.setOffline(true)
   const title = await page.locator('h1').innerText(); await page.reload(); await expect(page.locator('h1')).toHaveText(title)
   await page.goto('/radar/'); await expect(page.locator('h1')).not.toHaveText(title); await expect(page.locator('body')).toContainText(/offline|network|connection/i)
+})
+
+test('a missing page has a light to search with, and ways out', async ({ page }) => {
+  await page.goto('/fr/perdu/'); await ready(page)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('On a cherché partout')
+  await page.getByRole('button', { name: 'Toucher Symbiose' }).press('Enter')
+  await expect(page.getByText('Pas ici.', { exact: true })).toBeVisible()
+  await page.locator('main').getByRole('button', { name: 'Parcours' }).click()
+  await expect(page).toHaveURL(/\/fr\/experience\/$/)
+})
+
+test('the page of the services leads to a message that is already started', async ({ page }) => {
+  await page.goto('/work-with-me/'); await ready(page)
+  const card = page.locator('details').filter({ hasText: 'MCP servers' }), write = card.getByRole('link', { name: 'Write about this' })
+  await expect(write).toBeHidden(); await card.locator('summary').click(); await write.click()
+  await expect(page).toHaveURL(/\/hello\//); await expect(page.getByLabel('What do you want to change?')).toHaveValue('MCP servers')
+})
+
+test('a sign of the brand is downloaded with the chosen background, width and file', async ({ page }) => {
+  await page.goto('/brand/'); await ready(page)
+  const card = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'The two rings' }) })
+  const take = async () => { const [file] = await Promise.all([page.waitForEvent('download'), card.getByRole('button', { name: /^Download/ }).click()]); return { name: file.suggestedFilename(), bytes: await readFile(await file.path()) } }
+  await card.getByRole('button', { name: 'Ink' }).click(); await card.getByLabel('Width').selectOption('256')
+  const svg = await take(); expect(svg.name).toBe('rings-256.svg'); expect(svg.bytes.toString()).toContain('fill="#020618"')
+  await card.getByLabel('File').selectOption('png')
+  const png = await take(); expect(png.name).toBe('rings-256.png'); expect(png.bytes.readUInt32BE(16)).toBe(256)
+  await expect(card.getByLabel('File')).toContainText('JPG'); await card.getByRole('button', { name: 'None' }).click(); await expect(card.getByLabel('File')).not.toContainText('JPG')
+})
+
+test('Symbiose is downloaded larger than its picture on the page', async ({ page }) => {
+  await page.goto('/brand/'); await ready(page)
+  const card = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'At rest' }) })
+  await card.getByRole('button', { name: 'Ink' }).click(); await card.getByLabel('Width').selectOption('2048')
+  const [file] = await Promise.all([page.waitForEvent('download'), card.getByRole('button', { name: /^Download/ }).click()])
+  expect(file.suggestedFilename()).toBe('calm-2048.png'); expect((await readFile(await file.path())).readUInt32BE(16)).toBe(2048)
+})
+
+test('a scene takes the whole window and shows its keys', async ({ page, isMobile }) => {
+  await allowSoftware(page)
+  await page.goto('/uses/'); await ready(page)
+  const desk = page.locator('.pane').filter({ has: page.getByRole('img', { name: 'The desk, in 3D' }) })
+  await desk.getByRole('button', { name: 'Full screen' }).click()
+  await expect.poll(() => desk.evaluate((one) => [one.clientWidth === document.documentElement.clientWidth, one.clientHeight === innerHeight])).toEqual([true, true])
+  if (!isMobile) await expect(desk.getByRole('list', { name: 'Keys' })).toContainText('Esc')
+  await page.keyboard.press('ArrowUp')
+  await expect(desk.getByRole('button', { name: 'Stand' })).toHaveAttribute('aria-pressed', 'true')
+  await page.keyboard.press('Escape')
+  await expect(desk.getByRole('button', { name: 'Full screen', exact: true })).toBeVisible()
+})
+
+test('each picture of the site explains itself: under the mouse, with the keyboard, and under a long press', async ({ page, isMobile }) => {
+  await page.goto('/'); await ready(page)
+  const hint = page.locator('.hint'), header = page.locator('header')
+  // It loads when the page is quiet.
+  await expect(hint).toBeAttached({ timeout: 15_000 })
+  if (isMobile) {
+    const button = header.getByLabel('Look of the site'), box = (await button.boundingBox())!, touch = { pointerType: 'touch', clientX: box.x + 5, clientY: box.y + 5, bubbles: true }
+    await button.dispatchEvent('pointerdown', touch); await expect(hint).toHaveText(/^Change the look/)
+    // The long press does not press the button.
+    await button.dispatchEvent('pointerup', touch); await button.dispatchEvent('click'); await expect(page.getByRole('slider', { name: 'Time' })).toBeHidden()
+    return
+  }
+  for (const [name, text] of [['Look of the site', /^Change the look/], ['Search', /^Search the articles/], ['FR, Français', /^Lire cette page/]] as const) { await header.getByLabel(name).hover(); await expect(hint).toHaveText(text) }
+  await header.getByRole('button', { name: 'Agent' }).hover(); await expect(hint).toHaveText('What an AI agent reads on this page')
+  await header.getByRole('link', { name: 'Moncef AOUDIA' }).hover(); await expect(hint).toHaveText('Back to the home page')
+  await page.keyboard.press('Escape'); await expect(hint).toBeHidden()
+  await header.getByRole('link', { name: 'Blog', exact: true }).focus(); await expect(hint).toHaveText(/^Articles on/)
+})
+
+test('each control of the menus and of the footer has its explanation', async ({ page }) => {
+  for (const path of ['/', '/fr/']) {
+    await page.goto(path); await ready(page)
+    const lang = path === '/' ? 'en' : 'fr', keys = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('header a, header button, .bar a, .bar button, footer li a, footer li button')].map((one) => one.dataset.hint ?? one.getAttribute('href')?.replace(/^\/(fr\/)?/, '/') ?? one.textContent!.trim()))
+    const known = hints[lang]; expect(keys.filter((key) => !known[key] && !key.includes(' ') && !/^(For|Pour)/.test(key))).toEqual([])
+  }
+})
+
+test('no icon is alone: each one has a name, or words beside it', async ({ page }) => {
+  test.setTimeout(120_000)
+  const alone: string[] = []
+  for (const path of pages) {
+    await page.goto(path); await ready(page)
+    alone.push(...await page.evaluate((path) => [...document.querySelectorAll('header .iconify, main .iconify, footer .iconify, main img, footer img')].flatMap((icon) => {
+      if (!(icon as HTMLElement).checkVisibility() || icon.getAttribute('alt') || icon.closest('[aria-label], [title], [data-hint], [role="img"], figure, table, pre')) return []
+      let near: Element | null = icon; for (let i = 0; near && i < 4; i++, near = near.parentElement) if (near.textContent!.trim()) return []
+      if (icon.closest('a, button')?.textContent!.trim()) return []
+      return [`${path} ${icon.outerHTML.slice(0, 160)}`]
+    }), path))
+  }
+  expect(alone).toEqual([])
+})
+
+test('the card of the radar leaves with its button, a touch outside or Escape', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'on a wide screen the card has its own column')
+  await page.goto('/radar/'); await ready(page)
+  const card = page.locator('.detail'), one = page.getByRole('button', { name: 'PostgreSQL' })
+  for (const leave of [() => card.getByRole('button', { name: 'Close' }).click(), () => page.locator('h1').tap(), () => page.keyboard.press('Escape')]) {
+    await one.tap(); await expect(card).toBeVisible(); await leave(); await expect(card).toBeHidden()
+  }
+})
+
+test('a very small phone cuts nothing', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'one size is enough'); test.setTimeout(120_000)
+  await page.setViewportSize({ width: 320, height: 640 }); await page.addInitScript(() => localStorage.setItem('guide', 'asleep'))
+  const cut: string[] = []
+  for (const path of pages) {
+    await page.goto(path); await ready(page); await page.waitForTimeout(300)
+    cut.push(...await page.evaluate((path) => [...document.querySelectorAll('header a, header button, main h1, main h2, main h3, main p, main button, main a, footer a')].flatMap((one) => {
+      const box = one.getBoundingClientRect(); if (!(one as HTMLElement).checkVisibility() || box.width < 3 || (box.left >= -1 && box.right <= innerWidth + 1)) return []
+      // What scrolls sideways, or is only a picture, may go past the edge.
+      for (let up = one.parentElement; up; up = up.parentElement) if (up.matches('[aria-hidden="true"], .flow') || (/auto|scroll/.test(getComputedStyle(up).overflowX) && up.scrollWidth > up.clientWidth && up !== document.documentElement && up !== document.body)) return []
+      return [`${path} ${one.tagName} ${Math.round(box.left)}-${Math.round(box.right)} ${one.textContent!.trim().slice(0, 50)} ${one.className.toString().slice(0, 60)}`]
+    }), path))
+  }
+  expect(cut).toEqual([])
 })

@@ -43,8 +43,8 @@ export async function createFace(canvas: HTMLCanvasElement, options: FaceOptions
   const spring = (name: string, target: number, stiff: number, dt: number, damp = 0.82) => { [now[name], speed[name]] = springStep(now[name] ?? target, speed[name] ?? 0, target, stiff, dt, damp); return now[name] }
   const eye = { x: 0, y: 0 }, clamp = (value: number) => Math.max(0, Math.min(1, value))
   let mood: Mood = 'idle', since = 0, clock = 0, frame = 0, running = false, before = 0, blink = 2, twice = false, touched = 0, night = 0
-  let joy = 0, wink = 0, shock = 0, pet = 0, round = 0, spoken: string[] = [], letter = 0, shape = letterShape(''), scale = Math.min(2, globalThis.devicePixelRatio || 1), slow = 0, dart = { x: 0, y: 0, at: 0 }
-  const sleepy = options.sleepy ?? 45
+  let joy = 0, wink = 0, shock = 0, pet = 0, round = 0, spoken: string[] = [], letter = 0, shape = letterShape(''), scale = Math.min(canvas.clientWidth < 160 ? 3 : 2, globalThis.devicePixelRatio || 1), slow = 0, dart = { x: 0, y: 0, at: 0 }
+  const sleepy = options.sleepy ?? 45, least = Math.min(1.5, scale)
 
   function draw(dt: number) {
     clock += dt; const t = clock, age = t - since, calm = t - touched
@@ -82,9 +82,9 @@ export async function createFace(canvas: HTMLCanvasElement, options: FaceOptions
   function tick(time: number) {
     frame = running ? requestAnimationFrame(tick) : 0
     const gap = time - before; if (dozing && gap < 80) return
-    before = time; const long = !dozing && gap > 26 && gap < 200; slow = Math.max(0, slow + (long ? 1 : -0.5))
-    // A slow machine gets fewer pixels rather than fewer images.
-    if (slow > 24 && scale > 0.8) { scale *= 0.8; slow = 0 }
+    before = time; const long = !dozing && gap > 40 && gap < 200; slow = Math.max(0, slow + (long ? 1 : -0.5))
+    // A slow machine gets fewer pixels rather than fewer images, but never big squares. A phone that saves its battery draws 30 images a second: that is not slow.
+    if (slow > 24 && scale > least) { scale = Math.max(least, scale * 0.8); slow = 0 }
     size(); dozing = draw(Math.min(0.045, gap / 1000))
   }
   const hush = () => { spoken = [] }

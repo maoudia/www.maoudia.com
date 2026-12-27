@@ -4,7 +4,11 @@ import type { Factory } from '~/utils/factory'
 
 const { lang, to } = useSite()
 const { look, night, still } = useLook()
-const root = useTemplateRef('root'), { full, enlarge } = useFullScreen(root), zoom = ref(1)
+const { t } = useSite()
+const root = useTemplateRef('root'), zoom = ref(1)
+/** The numbers press the buttons of the step, in their order. */
+const choose = (i: number) => root.value?.querySelectorAll<HTMLElement>('.now button')[i]?.click()
+const { full, enlarge } = useFullScreen(root, { '+': () => zoomBy(1.5), '=': () => zoomBy(1.5), '-': () => zoomBy(1 / 1.5), ...Object.fromEntries([0, 1, 2].flatMap((i) => [`Digit${i + 1}`, `Numpad${i + 1}`].map((key) => [key, () => choose(i)]))) })
 function zoomBy(by: number) { zoom.value = Math.min(2.5, Math.max(1, zoom.value * by)); if (zoom.value < 1.02) zoom.value = 1; factory?.zoom(zoom.value) }
 const d = computed(() => factoryText[lang.value])
 const phase = ref<'need' | 'ask' | 'work' | 'review' | 'live'>('need'), station = ref(0), picked = ref(0), option = ref(0), calm = ref(false), changed = ref(false)
@@ -63,9 +67,9 @@ function restart() { turn++; phase.value = 'need'; station.value = 0; log.value 
 <template>
   <section ref="root" class="pane r-pane factory overflow-hidden" :class="{ full }" :aria-label="d.title">
     <ol class="steps"><li v-for="(one, i) in d.steps" :key="one.name" :aria-current="station === i ? 'step' : undefined" :class="[station === i && 'on', station > i && 'past', (i === 0 || i === 5) && 'person']"><UIcon :name="one.icon" /><span>{{ one.name }}</span></li></ol>
-    <div ref="box" class="box relative h-72 sm:h-104"><canvas ref="canvas" class="absolute inset-0 h-full w-full" aria-hidden="true" /><ViewTools class="absolute! right-3 bottom-3" :zoom="zoom" :max="2.5" :full="full" @zoom="zoomBy" @fit="zoomBy(1 / 9)" @full="enlarge" /></div>
+    <div ref="box" class="box relative h-72 sm:h-104"><canvas ref="canvas" class="absolute inset-0 h-full w-full" aria-hidden="true" /><ViewTools class="absolute! right-3 bottom-3" :zoom="zoom" :max="2.5" :full="full" @zoom="zoomBy" @fit="zoomBy(1 / 9)" @full="enlarge" /><PlayKeys v-if="full" class="left-4! translate-none!" :keys="[['1 2 3', t.closer.keys.pick], ['+ −', t.closer.keys.zoom]]" :touch="t.closer.keys.tap" /></div>
     <div ref="panel" class="grid gap-8 border-t border-default p-5 outline-none sm:p-8 lg:min-h-88 lg:grid-cols-[1.25fr_1fr] lg:gap-14" tabindex="-1">
-      <div>
+      <div class="now">
         <template v-if="phase === 'need'">
           <h3 class="display text-2xl sm:text-3xl">{{ d.ask }}</h3><p class="mt-2 text-toned">{{ d.text }}</p>
           <div class="mt-6 grid gap-3 sm:grid-cols-3"><button v-for="(one, i) in d.needs" :key="one.id" type="button" class="need" @click="pick(i)"><UIcon :name="one.icon" class="size-7 text-(--person)" /><b>{{ one.name }}</b><span>{{ one.need }}</span></button></div>

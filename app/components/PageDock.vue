@@ -13,7 +13,7 @@ watch(() => route.fullPath, () => sheet.value?.close())
   <div class="no-print lg:hidden">
     <nav class="bar pane pane-thick" :aria-label="t.dock">
       <NuxtLink v-for="one in main" :key="one.slug" :to="one.to" :aria-current="one.active ? 'page' : undefined"><UIcon :name="one.icon" />{{ one.label }}</NuxtLink>
-      <button type="button" class="all key" aria-haspopup="dialog" :aria-expanded="open" @click="show"><UIcon name="i-lucide-layout-grid" />{{ t.dockNames.all }}</button>
+      <button type="button" data-hint="all" class="all key" aria-haspopup="dialog" :aria-expanded="open" @click="show"><UIcon name="i-lucide-layout-grid" />{{ t.dockNames.all }}</button>
     </nav>
     <dialog ref="sheet" class="sheet pane-thick" :aria-label="t.menu" @close="open = false" @click="outside">
       <div class="p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:p-8">

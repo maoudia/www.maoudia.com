@@ -295,7 +295,9 @@ export function createJourney(canvas: HTMLCanvasElement, stops: Stop[], sentence
       for (const mat of [orangeMat, blueMat]) mat.emissiveIntensity = Math.max(mat.emissiveIntensity, dusk * 0.6)
       finale.group.visible = true; names.at(-1)!.visible = false; finale.draw(dt, time, renderer!.domElement.height * 0.9, still())
       const up = Math.min(1, Math.max(0, (s - last) / (LENGTH - 8 - last))) ** 2
-      back.lerp(end.at.clone().addScaledVector(end.ahead, tall ? -40 : -15).setY(end.at.y + 5), up); look.lerp(finale.group.position.clone().setY(square.y + (tall ? -3 : 5.5)), up)
+      back.lerp(end.at.clone().addScaledVector(end.ahead, tall ? -22 : -15).setY(end.at.y + 5), up); look.lerp(finale.group.position.clone().setY(square.y + (tall ? -1 : 5.5)), up)
+      // A narrow screen sees wider, and the sentence shrinks to stay inside.
+      if (tall) { camera.fov = 48 + 20 * up; camera.updateProjectionMatrix(); finale.group.scale.setScalar(Math.min(1, camera.aspect * 1.9)) }
     }
     const ease = dt ? 1 - Math.exp(-dt * 4.2) : 1
     eye.lerp(back, ease); focus.lerp(look, ease)

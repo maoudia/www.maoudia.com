@@ -56,7 +56,7 @@ onBeforeUnmount(() => clearTimeout(timer))
 .track { position: relative; height: 7.4rem; margin-top: 1.5rem; }
 .track::before { content: ''; position: absolute; top: 1.7rem; left: 8%; right: 8%; border-top: 2px dashed var(--ui-border-accented); }
 .actor { position: absolute; top: 0; display: grid; justify-items: center; gap: 0.45rem; width: 6.5rem; translate: -50% 0; text-align: center; font-size: 0.8125rem; line-height: 1.2; font-weight: 570; color: var(--ui-text-toned); }
-.actor i { display: grid; place-items: center; width: 3.4rem; height: 3.4rem; border-radius: 23%; font-size: 1.5rem; color: var(--ui-text-toned); background: var(--ui-bg); box-shadow: inset 0 0 0 1px var(--ui-border-accented); transition: box-shadow 0.4s, color 0.4s; }
+.actor i { display: grid; place-items: center; width: 3.4rem; height: 3.4rem; border-radius: var(--tile-r); font-size: 1.5rem; color: var(--ui-text-toned); background: var(--ui-bg); box-shadow: inset 0 0 0 1px var(--ui-border-accented); transition: box-shadow 0.4s, color 0.4s; }
 .actor.on { color: var(--ui-text-highlighted); } .actor.on i { color: var(--ui-primary); box-shadow: inset 0 0 0 2px var(--agent), 0 0.6rem 1.4rem -0.8rem var(--agent); }
 .parcel { position: absolute; z-index: 1; top: 1.7rem; display: grid; place-items: center; width: 2rem; height: 2rem; translate: -50% -50%; border-radius: 50%; color: #fff; background: var(--ui-color-primary-600); box-shadow: 0 0 0 4px color-mix(in oklab, var(--ui-bg) 70%, transparent), 0 0.5rem 1rem -0.3rem #0006; }
 .parcel.go { transition: left 1.1s cubic-bezier(0.5, 0, 0.2, 1), opacity 0.4s 1.9s; }

@@ -45,11 +45,9 @@ onBeforeUnmount(() => { gone = true; cancelAnimationFrame(frame); removeEventLis
     <div class="scan" aria-hidden="true" />
     <svg class="blocks" aria-hidden="true"><g v-for="(box, i) in blocks" :key="i" :style="{ '--late': `${Math.max(0, box.y) / 1400}s` }"><rect :x="box.x" :y="box.y" :width="box.w" :height="box.h" rx="18" /></g></svg>
     <canvas ref="canvas" aria-hidden="true" />
-    <div class="hud" aria-hidden="true">
-      <div class="photo" :class="(plain || time > END - 1.6) && 'seen'"><img src="/images/moncef-bust.webp" alt=""></div>
-      <svg viewBox="0 0 400 400"><circle cx="200" cy="200" r="196" class="ticks" /><circle cx="200" cy="200" r="184" class="arc" /><circle cx="200" cy="200" r="172" class="arc back" /><circle cx="200" cy="200" r="196" class="loop" pathLength="100" :style="{ strokeDashoffset: 100 - Math.max(0, Math.min(100, (time - 6.4) / 3.6 * 100)) }" /></svg>
+    <PortraitRing class="hud" aria-hidden="true" :filled="Math.max(0, Math.min(100, (time - 6.4) / 3.6 * 100))" :seen="plain || time > END - 1.6">
       <span v-for="(step, i) in d.steps" :key="step" class="step" :class="[lit >= i && 'lit', i % 2 && 'agent']" :style="spot(i)">{{ step }}</span>
-    </div>
+    </PortraitRing>
     <div class="words" aria-live="polite">
       <template v-if="done">
         <h2 class="display">{{ d.end }}</h2><p>{{ d.endText }}</p>
@@ -72,13 +70,7 @@ onBeforeUnmount(() => { gone = true; cancelAnimationFrame(frame); removeEventLis
 .blocks { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity 0.7s 0.25s; } .dark .blocks { opacity: 0; }
 rect { fill: #4d9bff12; stroke: #8cc4ff; stroke-width: 1.5; stroke-dasharray: 24 14; opacity: 0; animation: found 0.35s var(--late) forwards; } g:nth-child(odd) rect { stroke: #ffa566; fill: #ff8a3d10; } @keyframes found { from { opacity: 0; transform: scale(1.03); transform-origin: center; transform-box: fill-box; } to { opacity: 1; } }
 canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.photo { position: absolute; inset: 5%; overflow: hidden; border-radius: 50%; opacity: 0; scale: 0.96; transition: opacity 0.7s, scale 0.7s; } .photo.seen { opacity: 1; scale: 1; } .photo img { position: absolute; bottom: 0; left: 50%; height: 92%; max-width: none; translate: -50% 0; }
-.hud { position: absolute; left: 50%; top: 42.5%; width: min(74vmin, 70dvh); aspect-ratio: 1; translate: -50% -50%; opacity: 0; } .dark .hud { opacity: 1; }
-.hud svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } circle { fill: none; transform-origin: center; }
-.ticks { stroke: #8cc4ff70; stroke-width: 6; stroke-dasharray: 1 9.26; animation: turn 60s linear infinite; }
-.arc { stroke: #4d9bff80; stroke-width: 1.5; stroke-dasharray: 180 60 40 300; animation: turn 18s linear infinite; } .back { stroke: #ff8a3d90; stroke-dasharray: 90 240 210 80; animation-direction: reverse; animation-duration: 13s; }
-.loop { stroke: #ff8a3d; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 100; rotate: -90deg; filter: drop-shadow(0 0 6px #ff8a3d); }
-@keyframes turn { to { transform: rotate(360deg); } }
+.hud { position: absolute; left: 50%; top: 42.5%; width: min(74vmin, 70dvh); translate: -50% -50%; opacity: 0; } .dark .hud { opacity: 1; }
 .step { position: absolute; padding: 0.4rem 1rem; border-radius: 99px; translate: -50% -50%; font-size: 0.875rem; font-weight: 600; white-space: nowrap; color: #b9cdf0; background: #0a1430e6; box-shadow: inset 0 0 0 1px #8cc4ff60; transition: background 0.4s, color 0.4s, scale 0.4s cubic-bezier(0.2, 1.8, 0.4, 1); }
 .lit { scale: 1.08; color: #1a0d02; background: #ff9a55; box-shadow: 0 0 1.6rem #ff8a3d90; } .lit.agent { color: #031026; background: #7db8ff; box-shadow: 0 0 1.6rem #4d9bff90; }
 .words { position: absolute; left: 50%; bottom: max(4dvh, 1.25rem); width: min(44rem, 100vw - 2rem); translate: -50% 0; text-align: center; font-size: 1.0625rem; color: #cfdcf5; }
@@ -89,5 +81,5 @@ canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .done .hud { top: 36%; scale: 0.82; } .hud { transition: opacity 0.7s, top 1.2s cubic-bezier(0.4, 0, 0.2, 1), scale 1.2s cubic-bezier(0.4, 0, 0.2, 1); }
 @media (max-width: 639px) { .hud { width: 78vw; top: 40%; } .done .hud { top: 34%; } .step { font-size: 0.75rem; padding: 0.3rem 0.7rem; } }
 @media (prefers-reduced-motion: no-preference) { .line, .words h2, .words h2 ~ * { animation: up 0.6s cubic-bezier(0.2, 1, 0.4, 1) both; } .words h2 ~ div { animation-delay: 0.15s; } @keyframes up { from { opacity: 0; transform: translateY(1rem); } } }
-@media (prefers-reduced-motion: reduce) { .show::before, .scan, .ticks, .arc, rect { animation: none; } .scan, .blocks { display: none; } }
+@media (prefers-reduced-motion: reduce) { .show::before, .scan, rect { animation: none; } .scan, .blocks { display: none; } }
 </style>

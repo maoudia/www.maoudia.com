@@ -1,6 +1,6 @@
 ---
 title: "Parcours"
-description: "Tech lead. Huit ans de systèmes critiques et distribués dans les télécoms, le paiement, la blockchain et la distribution, du besoin à la production."
+description: "Tech lead. Neuf ans de systèmes critiques et distribués dans les télécoms, le paiement, la blockchain et la distribution, du besoin à la production."
 translation: "/experience/"
 ---
 
@@ -60,5 +60,5 @@ Chacune mène à sa page officielle.
 
 ## Langues
 
-- **Français** : langue maternelle
-- **Anglais** : intermédiaire supérieur, pratiqué dans un rôle de relations développeurs chez Massa Labs
+::language-list
+::

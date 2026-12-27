@@ -18,6 +18,7 @@ usePageSeo({ title: t.value.headline.join(' '), description: t.value.intro, othe
           <UButton :to="to('work-with-me/')" :label="t.seeWork" size="xl" color="neutral" trailing-icon="i-lucide-arrow-right" />
           <UButton :label="t.watch" icon="i-lucide-mouse-pointer-2" size="xl" color="neutral" variant="outline" @click="tour = true" />
         </div>
+        <p class="trust flex items-center gap-3 text-sm font-medium text-toned lg:mt-6"><span class="flex shrink-0 gap-1.5" aria-hidden="true"><img v-for="mark in ['adeo', 'nordnet', 'massa']" :key="mark" :src="`/images/companies/${mark}.webp`" alt="" :data-hint="companyName(mark)" width="36" height="36" class="mark size-9"></span>{{ t.trust }}</p>
       </UContainer>
       <UContainer class="lead w-full">
         <div class="who relative">
@@ -33,32 +34,15 @@ usePageSeo({ title: t.value.headline.join(' '), description: t.value.intro, othe
     <UContainer class="space-y-24 py-20 lg:space-y-32 lg:py-28">
       <RecruiterBrief />
 
+      <CareerGames />
+
       <ValueCycle />
 
       <ExploreRooms />
 
-      <section>
-        <h2 class="display max-w-3xl text-4xl sm:text-5xl">{{ m.title }}</h2>
-        <p class="mt-5 max-w-2xl text-lg text-toned">{{ m.text }}</p>
-        <MethodLevels class="mt-10" />
-        <UButton :to="to('software-factory/')" :label="t.factoryNav" variant="link" color="neutral" trailing-icon="i-lucide-arrow-right" class="mt-6 px-0" />
-      </section>
-
-      <CareerGames />
-
       <section id="services" class="scroll-mt-28">
         <h2 class="display text-4xl sm:text-5xl">{{ t.offersTitle }}</h2>
         <ServiceFinder />
-        <div class="mt-10 grid gap-6 lg:grid-cols-3">
-          <div v-for="offer in t.offers" :key="offer.art" class="pane r-pane rise flex flex-col p-6 sm:p-7">
-            <OfferArt :kind="offer.art" />
-            <h3 class="display mt-6 text-2xl">{{ offer.name }}</h3>
-            <p class="mt-2 text-toned">{{ offer.text }}</p>
-            <ul class="mt-5 space-y-3">
-              <li v-for="one in offer.list" :key="one.name" class="flex items-center gap-3 font-medium text-highlighted"><UIcon :name="one.icon" class="size-5 shrink-0 text-(--person)" />{{ one.name }}</li>
-            </ul>
-          </div>
-        </div>
       </section>
     </UContainer>
 
@@ -95,6 +79,13 @@ usePageSeo({ title: t.value.headline.join(' '), description: t.value.intro, othe
         <div class="pane r-pane rise p-2.5"><img src="/images/lmkit.webp" :alt="t.lmkitShot" width="2200" height="1800" loading="lazy" class="w-full rounded-(--r-in)"></div>
       </section>
 
+      <section>
+        <h2 class="display max-w-3xl text-4xl sm:text-5xl">{{ m.title }}</h2>
+        <p class="mt-5 max-w-2xl text-lg text-toned">{{ m.text }}</p>
+        <MethodLevels class="mt-10" />
+        <UButton :to="to('software-factory/')" :label="t.factoryNav" variant="link" color="neutral" trailing-icon="i-lucide-arrow-right" class="mt-6 px-0" />
+      </section>
+
       <section id="match" class="scroll-mt-28">
         <h2 class="display max-w-3xl text-4xl sm:text-5xl">{{ t.match.title }}</h2>
         <p class="mt-5 max-w-2xl text-lg text-toned">{{ t.match.text }}</p>
@@ -123,12 +114,12 @@ h1 { font-weight: 760; letter-spacing: -0.045em; line-height: 0.95; word-spacing
 h1 span { display: block; width: fit-content; color: var(--ui-text-highlighted); }
 .agent { font-family: var(--font-agent); }
 /* The person and the three levels: beside the text on a wide screen, under it on a small one. */
-.side { text-align: center; margin-bottom: 1.5rem; }
+.side { text-align: center; margin-bottom: 1.5rem; } .side :deep(.seg) { margin-inline: auto; }
 .me { height: 20rem; max-width: 26rem; margin: 0 auto 1rem; }
 /* On a phone the face comes right after the title. */
 @media (max-width: 1023px) {
   .hero { min-height: 0; justify-content: flex-start; gap: 1.5rem; padding-inline: 1rem; }
-  .lead { display: contents; } .who { order: 1; } .lead > p { order: 2; } .lead > .flex { order: 3; } .desk-pane { order: 4; }
+  .lead { display: contents; } .who { order: 1; } .lead > p { order: 2; } .lead > .flex { order: 3; } .lead > .trust { order: 3; } .desk-pane { order: 4; }
   .side { margin-bottom: 0; } .me { height: 19rem; }
 }
 @media (min-width: 1024px) {

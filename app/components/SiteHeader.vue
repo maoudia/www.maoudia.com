@@ -1,6 +1,8 @@
 <script setup lang="ts">
 const { t, to } = useSite()
 const route = useRoute()
+/** Symbiose sleeps beside the name: on a small phone there is room for one of them. */
+const asleep = useState('guide-asleep', () => false)
 const at = (path: string) => path.startsWith('/') ? path : path.startsWith('#') ? `${to()}${path}` : to(path)
 // The menu asks who you are, so that nobody has to explore to find their page.
 const open = ref('')
@@ -15,7 +17,7 @@ const items = computed(() => [
   <UHeader :toggle="false" :ui="{ center: 'hidden lg:flex', left: 'lg:flex-none', right: 'lg:flex-none lg:gap-1' }">
     <template #left>
       <NuxtLink :to="to()" class="me flex shrink-0 items-center gap-2.5 rounded-full font-semibold tracking-tight text-highlighted focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
-        <span class="face size-9"><img src="/images/avatar.webp" alt="" width="36" height="36"><img src="/images/avatar.webp" alt="" width="36" height="36" class="twin"></span><span class="whitespace-nowrap max-sm:text-sm lg:max-xl:sr-only">Moncef AOUDIA</span>
+        <span class="face size-9"><img src="/images/avatar.webp" alt="" width="36" height="36"><img src="/images/avatar.webp" alt="" width="36" height="36" class="twin"></span><span class="whitespace-nowrap max-[22rem]:sr-only max-sm:text-sm lg:max-xl:sr-only" :class="asleep && 'max-[28rem]:sr-only'">Moncef AOUDIA</span>
       </NuxtLink>
       <SleepyBed />
     </template>
@@ -28,7 +30,7 @@ const items = computed(() => [
       <SiteSearch />
       <ViewSwitch short class="shrink-0" />
       <UPopover :content="{ align: 'end', sideOffset: 14 }">
-        <UButton icon="i-lucide-sliders-horizontal" color="neutral" variant="ghost" size="sm" :aria-label="t.look.title" />
+        <UButton icon="i-lucide-sliders-horizontal" data-hint="look" color="neutral" variant="ghost" size="sm" :aria-label="t.look.title" />
         <template #content><LookDesk class="w-[min(92vw,34rem)] justify-center! p-5" /></template>
       </UPopover>
       <LangSwitch short class="shrink-0 max-sm:hidden!" />

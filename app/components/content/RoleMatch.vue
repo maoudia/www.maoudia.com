@@ -30,7 +30,7 @@ function check() { result.value = matchRole(input.value, roles.value); checked.v
           <h3 class="text-sm font-semibold text-highlighted">{{ d.found }}</h3>
           <ul class="mt-3 space-y-2.5">
             <li v-for="(match, i) in result.found" :key="match.skill" class="bar grid grid-cols-[8.5rem_1fr_4.5rem] items-center gap-3 text-sm" :style="{ '--i': i }">
-              <ULink :to="match.url" class="truncate font-medium text-highlighted underline-offset-4 hover:underline" :title="match.roles.join('\n')">{{ match.skill }}</ULink>
+              <ULink :to="match.url" class="truncate font-medium text-highlighted underline-offset-4 hover:underline" :data-hint="match.roles.join('\n')">{{ match.skill }}</ULink>
               <span class="well h-3 rounded-full"><i class="block h-full rounded-full bg-(--person)" :style="{ width: `${100 * age(match) / most}%` }" /></span>
               <span class="text-right tabular-nums text-toned">{{ d.since(match.since) }}</span>
             </li>

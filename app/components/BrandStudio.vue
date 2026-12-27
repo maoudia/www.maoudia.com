@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // The studio: choose a brand, a drawing and a size, look, take the file. Its light starts as the one of the site, then has its own life.
-import { fileOf, moods, scenes, type Banner, type Icon, type Size, type Studio, type Word } from '~/utils/studio'
+import { moods, scenes, type Banner, type Icon, type Size, type Studio, type Word } from '~/utils/studio'
 import { arts, flatBanner, flatFont, flatIcon, paintFlat, ringsIcon, svgOf, svgOver, tints, type Drawing, type FlatBanner, type FlatIcon } from '~/utils/vector'
-import { bytesOf, originals, readme, siteFiles, type File, type Owner } from '~/utils/bundle'
+import { companions, pieces, platforms, type File, type Platform } from '~/utils/app-icons'
+import { appOf, bytesOf, guideTo, originals, readme, type Owner } from '~/utils/bundle'
 import { zip } from '~/utils/zip'
 
 const { lang, t } = useSite()
@@ -96,36 +97,43 @@ const kinds = computed(() => [...(vector.value || lettered(owner.value, kind.val
 const KIND_ICONS = { banner: 'i-lucide-gallery-horizontal', icon: 'i-lucide-app-window', wall: 'i-lucide-smartphone' } as const
 const FOLDERS = { banner: 'banners', icon: 'icons', wall: 'wallpapers' } as const
 const drawingName = (who: Owner, what: StudioKind) => what === 'icon' ? who === 'maidaf' ? flatIcons.value.tint : icon.value.subject : who === 'maidaf' ? flat.value.art : banner.value.scene
-function save(blob: Blob, name: string) { const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name }); link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 5000) }
 async function make(one: Size & { max?: number }, as: typeof wanted.value, who = owner.value, what = kind.value) {
   if (as === 'svg' && lettered(who, what)) { const picture = document.createElement('canvas'), aside: Word[] = []; await paint(picture, one, 2, who, what, aside); return { blob: new Blob([await svgOver(picture, aside, one)], { type: 'image/svg+xml' }), type: 'svg' } }
   if (as === 'svg') return { blob: new Blob([await svgOf(vectorOf(who, what, one)!)], { type: 'image/svg+xml' }), type: 'svg' }
   const target = document.createElement('canvas'); await paint(target, one, 1, who, what); return fileOf(target, one.max, as)
 }
 async function run(work: () => Promise<void>) { if (busy.value) return; busy.value = d.value.busy; flawed.value = false; await new Promise((done) => setTimeout(done, 30)); try { await work() } catch { flawed.value = true } finally { busy.value = '' } }
-const one = () => run(async () => { const { blob, type: made } = await make(size.value, type.value); save(blob, `${owner.value === 'maidaf' ? 'maidaf' : 'maoudia'}-${drawingName(owner.value, kind.value)}-${size.value.id}-${size.value.w}x${size.value.h}-${lang.value}.${made}`) })
+const one = () => run(async () => { const { blob, type: made } = await make(size.value, type.value); saveFile(blob, `${nameOf(owner.value)}-${drawingName(owner.value, kind.value)}-${size.value.id}-${size.value.w}x${size.value.h}-${lang.value}.${made}`) })
 /** Every size of each kind, in one folder per kind and per group. */
-async function draw(jobs: { who: Owner, what: StudioKind, folder: string }[], as: typeof wanted.value) {
-  const files: File[] = [], all = jobs.flatMap((job) => formats[job.what].map((one) => ({ ...job, one })))
+async function draw(jobs: { who: Owner, what: StudioKind, folder: string, group?: string }[], as: typeof wanted.value) {
+  const files: File[] = [], all = jobs.flatMap((job) => formats[job.what].filter((one) => !job.group || one.group === job.group).map((one) => ({ ...job, one })))
   for (const [i, { who, what, folder, one }] of all.entries()) {
     busy.value = d.value.progress(i + 1, all.length); await new Promise((done) => setTimeout(done))
     const { blob, type: made } = await make(one, as === 'svg' && !vectorOf(who, what, one) && !lettered(who, what) ? 'png' : as, who, what); files.push({ name: `${folder}${FOLDERS[what]}/${one.group}/${one.id}.${made}`, bytes: await bytesOf(blob) })
   }
   return files
 }
-const sizes = () => run(async () => { save(zip(await draw([{ who: owner.value, what: kind.value, folder: '' }], type.value)), `${owner.value === 'maidaf' ? 'maidaf' : 'maoudia'}-${FOLDERS[kind.value]}-${lang.value}.zip`) })
+/** The icons of an app, in the folders its tools read. */
+async function pack(who: Owner, list: readonly Platform[]) {
+  const files: File[] = [], all = list.flatMap((platform) => pieces(platform).map((piece) => ({ platform, piece }))), vector = vectorOf(who, 'icon', { w: 512, h: 512 }), svg = vector && await svgOf(vector)
+  for (const [i, { piece }] of all.entries()) { busy.value = d.value.progress(i + 1, all.length); await new Promise((done) => setTimeout(done)); files.push({ name: piece.name, bytes: await bytesOf((await make(piece.size, 'png', who, 'icon')).blob) }) }
+  return [...files, ...list.flatMap((platform) => companions(platform, files, { ...appOf(who), svg }))]
+}
+const nameOf = (who: Owner) => who === 'maidaf' ? 'maidaf' : 'maoudia'
+const app = (list: readonly Platform[]) => run(async () => { saveFile(zip([guideTo(list, lang.value), ...await pack(owner.value, list)]), `${nameOf(owner.value)}-app-icons${list.length > 1 ? '' : `-${{ apple: 'ios', android: 'android', web: 'web', windows: 'windows' }[list[0]!]}`}.zip`) })
+const sizes = () => run(async () => { saveFile(zip(await draw([{ who: owner.value, what: kind.value, folder: '' }], type.value)), `${nameOf(owner.value)}-${FOLDERS[kind.value]}-${lang.value}.zip`) })
 const whole = (owners: Owner[]) => run(async () => {
   const files: File[] = []
   for (const who of owners) {
-    const folder = owners.length > 1 ? `${who === 'maidaf' ? 'maidaf' : 'maoudia'}/` : '', kinds = ['banner', 'icon', 'wall'] as const, drawn = await draw(kinds.map((what) => ({ who, what, folder: '' })), 'png')
-    // The same drawings as vectors, where they are: one icon, and the banners.
-    const icons = vectorOf(who, 'icon', { w: 512, h: 512 }); if (icons) drawn.push({ name: 'icons/web/icon.svg', bytes: await bytesOf(new Blob([await svgOf(icons)])) })
+    const folder = owners.length > 1 ? `${who === 'maidaf' ? 'maidaf' : 'maoudia'}/` : '', kinds = ['banner', 'icon', 'wall'] as const, drawn = await draw(kinds.map((what) => ({ who, what, folder: '', group: what === 'icon' ? 'net' : undefined })), 'png')
+    // The same drawings as vectors, where they are.
     if (who === 'maidaf') for (const what of ['banner', 'wall'] as const) for (const one of formats[what]) drawn.push({ name: `${FOLDERS[what]}/svg/${one.id}.svg`, bytes: await bytesOf(new Blob([await svgOf(vectorOf(who, what, one)!)])) })
-    files.push(...[readme(who, lang.value), ...drawn, ...siteFiles(who, drawn, Boolean(icons)), ...await originals(who)].map((one) => ({ ...one, name: folder + one.name })))
+    files.push(...[readme(who, lang.value), ...drawn, ...(await pack(who, platforms)).map((one) => ({ ...one, name: `apps/${one.name}` })), ...await originals(who)].map((one) => ({ ...one, name: folder + one.name })))
   }
-  save(zip(files), `${owners.length > 1 ? 'maoudia-maidaf' : owners[0] === 'maidaf' ? 'maidaf' : 'maoudia'}-kit-${lang.value}.zip`)
+  saveFile(zip(files), `${owners.length > 1 ? 'maoudia-maidaf' : owners[0] === 'maidaf' ? 'maidaf' : 'maoudia'}-kit-${lang.value}.zip`)
 })
-const zips = computed(() => [{ label: `${d.value.zipSizes} (${d.value.kinds[kind.value]})`, icon: 'i-lucide-ruler', onSelect: sizes }, { label: `${d.value.zipBrand} ${OWNERS[owner.value]}`, icon: 'i-lucide-package', onSelect: () => whole([owner.value]) }, { label: d.value.zipAll, icon: 'i-lucide-boxes', onSelect: () => whole(['moncef', 'maidaf']) }])
+const off = computed(() => (!ready.value && !own.value) || Boolean(busy.value))
+const PLATFORM_ICONS = { apple: 'i-simple-icons-apple', android: 'i-simple-icons-android', web: 'i-lucide-globe', windows: 'i-lucide-monitor' } as const
 /** What the network hides, over the preview only. */
 const hidden = computed(() => { const one = format.value; if (!guides.value || !one || kind.value === 'icon') return; return { photo: one.photo && { left: `${(one.photo[0] - one.photo[2]) * 100}%`, top: `${(one.photo[1] - one.photo[2] * one.w / one.h) * 100}%`, width: `${one.photo[2] * 200}%`, backgroundImage: `url(${own.value ? '/images/brand/maidaf/icon.svg' : '/images/avatar-large.webp'})` }, safe: one.safe && { width: `${one.safe[0] * 100}%`, height: `${one.safe[1] * 100}%` } } })
 /** A network cuts the square in a circle; a phone cuts its own icon alone. */
@@ -147,8 +155,18 @@ const cropped = computed(() => kind.value === 'icon' && guides.value && shape.va
       <div class="bar">
         <div class="seg" role="group" :aria-label="d.preview"><button v-for="(name, id) in d.kinds" :key="id" type="button" class="part" :class="kind === id && 'key'" :aria-pressed="kind === id" @click="kind = id"><UIcon :name="KIND_ICONS[id]" />{{ name }}</button></div>
         <p class="text-sm text-toned"><b class="text-highlighted">{{ size.w }} × {{ size.h }}</b> <template v-if="format">· <NuxtLink v-if="format.source" :to="format.source" target="_blank" class="underline underline-offset-2">{{ d.official }}</NuxtLink><template v-else>{{ d.common }}</template></template></p>
-        <div class="flex flex-wrap gap-2 sm:ml-auto"><UButton icon="i-lucide-dices" :label="d.surprise" color="neutral" variant="outline" @click="surprise" /><div class="seg" role="group" :aria-label="d.file"><button v-for="name in kinds" :key="name" type="button" class="part" :class="type === name && 'key'" :aria-pressed="type === name" @click="wanted = name">{{ name.toUpperCase() }}</button></div><UDropdownMenu :items="zips" :content="{ align: 'end' }"><UButton icon="i-lucide-folder-archive" :label="d.zip" trailing-icon="i-lucide-chevron-down" color="neutral" variant="outline" :disabled="(!ready && !own) || Boolean(busy)" /></UDropdownMenu><UButton icon="i-lucide-download" :label="busy || d.take" color="neutral" :disabled="(!ready && !own) || Boolean(busy)" aria-live="polite" @click="one" /></div>
+        <div class="flex flex-wrap gap-2 sm:ml-auto"><UButton icon="i-lucide-dices" :label="d.surprise" color="neutral" variant="outline" @click="surprise" /><div class="seg" role="group" :aria-label="d.file"><button v-for="name in kinds" :key="name" type="button" class="part" :class="type === name && 'key'" :aria-pressed="type === name" @click="wanted = name">{{ name.toUpperCase() }}</button></div><UButton icon="i-lucide-download" :label="busy || d.take" color="neutral" :disabled="off" aria-live="polite" @click="one" /></div>
       </div>
+
+      <!-- Everything at once: nobody takes forty icons one by one. -->
+      <section class="wide pane r-pane card packs">
+        <div><h3 class="mb-1!">{{ d.packs.title }}</h3><p class="text-sm text-toned">{{ kind === 'icon' ? d.packs.icon : d.packs.other }}</p></div>
+        <div class="flex flex-wrap gap-2">
+          <template v-if="kind === 'icon'"><UButton icon="i-lucide-folder-archive" :label="d.packs.all" color="primary" :disabled="off" @click="app(platforms)" /><UButton v-for="one in platforms" :key="one" :icon="PLATFORM_ICONS[one]" :label="d.groups[one]" color="neutral" variant="outline" :disabled="off" @click="app([one])" /></template>
+          <UButton :icon="KIND_ICONS[kind]" :label="d.packs.kinds[kind]" color="neutral" variant="outline" :disabled="off" @click="sizes" /><UButton icon="i-lucide-package" :label="`${d.zipBrand} ${OWNERS[owner]}`" color="neutral" variant="outline" :disabled="off" @click="whole([owner])" /><UButton icon="i-lucide-boxes" :label="d.zipAll" color="neutral" variant="outline" :disabled="off" @click="whole(['moncef', 'maidaf'])" />
+        </div>
+        <p v-if="busy" class="text-sm font-semibold text-highlighted" role="status">{{ busy }}</p>
+      </section>
 
       <section v-if="kind === 'banner' || (kind === 'wall' && talk)" class="wide pane r-pane card">
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 class="mb-0!">{{ d.words }}</h3><UButton v-if="mine" icon="i-lucide-undo-2" :label="d.reset" size="sm" color="neutral" variant="ghost" @click="reset" /></div>
@@ -204,6 +222,7 @@ const cropped = computed(() => kind.value === 'icon' && guides.value && shape.va
 .frame { position: relative; width: 100%; overflow: hidden; border-radius: 0.75rem; box-shadow: 0 1.5rem 3rem -1.5rem color-mix(in oklab, var(--shade) 90%, transparent); }
 .frame canvas { display: block; width: 100%; height: 100%; } .checks { background: repeating-conic-gradient(#94a3b833 0 25%, #ffffff80 0 50%) 0 0 / 1.5rem 1.5rem; }
 .photo, .safe, .crop { position: absolute; pointer-events: none; } .photo { aspect-ratio: 1; border-radius: 50%; background: center / cover; border: 3px solid #fff; } .safe { left: 50%; top: 50%; translate: -50% -50%; border-radius: 0.5rem; box-shadow: 0 0 0 100rem #0f172a99; outline: 2px dashed #fff; } .crop { inset: 0; border-radius: 50%; box-shadow: 0 0 0 100rem #0f172a99; }
+.packs { display: grid; gap: 1rem; }
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem 1.25rem; }
 .part { display: flex; align-items: center; gap: 0.45rem; padding: 0.45rem 0.95rem; border-radius: 99px; font-size: 0.875rem; font-weight: 600; color: var(--ui-text-toned); cursor: pointer; }
 h4 { margin-bottom: 0.5rem; font-size: 0.8125rem; font-weight: 600; color: var(--ui-text-toned); } .owner { padding-left: 0.4rem; } .owner img { width: 1.5rem; height: 1.5rem; border-radius: 0.4rem; } .dot { width: 0.9rem; height: 0.9rem; border-radius: 50%; box-shadow: inset 0 0 0 1px #0f172a40; }

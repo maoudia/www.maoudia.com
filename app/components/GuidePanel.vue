@@ -109,8 +109,8 @@ async function send(text = words.value) {
 <template>
   <div>
     <div class="mb-4 flex items-center gap-2">
-      <div class="seg flex-1" role="group" :aria-label="t.guide.name"><button v-for="(icon, id) in VIEWS" :key="id" type="button" class="view" :class="view === id && 'key'" :aria-pressed="view === id" @click="view = id"><UIcon :name="icon" /><span>{{ d.views[id] }}</span></button></div>
-      <UButton v-if="voice" :icon="aloud ? 'i-lucide-volume-2' : 'i-lucide-volume-x'" :aria-label="aloud ? d.quiet : d.voice" :aria-pressed="aloud" color="neutral" variant="ghost" @click="setAloud" />
+      <div class="seg flex-1" role="group" :aria-label="t.guide.name"><button v-for="(icon, id) in VIEWS" :key="id" type="button" :data-hint="`view-${id}`" class="view" :class="view === id && 'key'" :aria-pressed="view === id" @click="view = id"><UIcon :name="icon" /><span>{{ d.views[id] }}</span></button></div>
+      <UButton v-if="voice" :icon="aloud ? 'i-lucide-volume-2' : 'i-lucide-volume-x'" :aria-label="aloud ? d.quiet : d.voice" :data-hint="aloud ? 'quiet' : 'voice'" :aria-pressed="aloud" color="neutral" variant="ghost" @click="setAloud" />
     </div>
     <div v-if="view === 'agent'">
       <p class="its">{{ d.agent }}</p><ConnectAgent class="connect" />
@@ -130,7 +130,7 @@ async function send(text = words.value) {
               <UButton :label="d.brain.leave" size="sm" color="neutral" variant="outline" class="mt-2" @click="part" />
             </template>
             <form v-else class="mt-3 grid gap-2" @submit.prevent="join">
-              <div class="flex flex-wrap gap-1.5"><UButton v-for="one in servers" :key="one.name" :title="one.base" size="xs" color="neutral" :variant="base === one.base ? 'solid' : 'outline'" :aria-pressed="base === one.base" @click="base = one.base; failed = ''">{{ one.name }}<small v-if="one.base.match(/:\d+/)" class="font-mono opacity-75">{{ one.base.match(/:\d+/)![0] }}</small></UButton></div>
+              <div class="flex flex-wrap gap-1.5"><UButton v-for="one in servers" :key="one.name" :data-hint="one.base" size="xs" color="neutral" :variant="base === one.base ? 'solid' : 'outline'" :aria-pressed="base === one.base" @click="base = one.base; failed = ''">{{ one.name }}<small v-if="one.base.match(/:\d+/)" class="font-mono opacity-75">{{ one.base.match(/:\d+/)![0] }}</small></UButton></div>
               <UInput v-model="base" type="url" :aria-label="d.brain.address" required /><UInput v-model="key" type="password" autocomplete="off" :aria-label="d.brain.key" :placeholder="`${d.brain.key}. ${d.brain.keyHint}`" />
               <p class="text-xs">{{ help }}<template v-if="remote || key"> {{ d.brain.keyNote }}</template></p>
               <p v-if="failed" class="text-xs font-semibold text-error" role="alert">{{ d.brain[failed] }}</p>
@@ -167,7 +167,7 @@ async function send(text = words.value) {
     </ul>
     </template>
     <p v-if="view !== 'brain' || !lost" class="mt-4 border-t border-default pt-3 text-xs text-muted" :class="lost && 'font-semibold text-error'" aria-live="polite">{{ note }}</p>
-    <div class="mt-3 flex flex-wrap gap-2"><UButton :label="d.hide" icon="i-lucide-panel-right-close" size="sm" color="neutral" variant="outline" @click="emit('hide')" /><UTooltip :text="d.wakeUp"><UButton :label="d.sleep" icon="i-lucide-moon" size="sm" color="neutral" variant="outline" @click="emit('sleep')" /></UTooltip></div>
+    <div class="mt-3 flex flex-wrap gap-2"><UButton :label="d.hide" icon="i-lucide-panel-right-close" size="sm" color="neutral" variant="outline" @click="emit('hide')" /><UButton :data-hint="d.wakeUp" :label="d.sleep" icon="i-lucide-moon" size="sm" color="neutral" variant="outline" @click="emit('sleep')" /></div>
   </div>
 </template>
 

@@ -152,16 +152,18 @@ export function createMind(canvas: HTMLCanvasElement, { neurons, synapses }: Min
   }
   function tick(now: number) {
     const quiet = still(), step = Math.min(50, now - last); last = now
-    shared.time.value = quiet ? 3 : now / 1000; shared.awake.value += (1 - shared.awake.value) * (quiet ? 1 : 0.045)
-    if (!held && !quiet) { turn += step * (calm || zoomTo > 1 ? 0.00001 : 0.00007) + speedX; speedX *= 0.94 }
+    /** The same speed at 30, 60 or 120 images a second: a phone that saves its battery draws 30. */
+    const pace = (share: number) => quiet ? 1 : 1 - (1 - share) ** (step / 16.7)
+    shared.time.value = quiet ? 3 : now / 1000; shared.awake.value += (1 - shared.awake.value) * pace(0.045)
+    if (!held && !quiet) { turn += step * (calm || zoomTo > 1 ? 0.00001 : 0.00007) + speedX * step / 16.7; speedX *= 0.94 ** (step / 16.7) }
     brain.rotation.set(tilt, turn, 0)
-    const faded = lit.size ? 1 : 0; shared.focus.value += (faded - shared.focus.value) * (quiet ? 1 : 0.08)
+    const faded = lit.size ? 1 : 0; shared.focus.value += (faded - shared.focus.value) * pace(0.08)
     if (!settled) {
       settled = true
-      for (let i = 0; i < power.length; i++) { const gap = goal[i]! - power[i]!; power[i] = quiet || Math.abs(gap) < 0.01 ? goal[i]! : power[i]! + gap * 0.09; if (power[i] !== goal[i]) settled = false; on.fill(power[i]!, i * each, (i + 1) * each) }
+      for (let i = 0; i < power.length; i++) { const gap = goal[i]! - power[i]!; power[i] = quiet || Math.abs(gap) < 0.01 ? goal[i]! : power[i]! + gap * pace(0.09); if (power[i] !== goal[i]) settled = false; on.fill(power[i]!, i * each, (i + 1) * each) }
       web.getAttribute('on').needsUpdate = true
     }
-    const ease = quiet ? 1 : 0.16; zoom += (zoomTo - zoom) * ease; panX += (panToX - panX) * ease; panY += (panToY - panY) * ease
+    const ease = pace(0.16); zoom += (zoomTo - zoom) * ease; panX += (panToX - panX) * ease; panY += (panToY - panY) * ease
     camera.zoom = zoom; camera.position.x = panX; camera.position.y = panY; camera.updateProjectionMatrix(); camera.updateMatrixWorld()
     place.forEach((p, i) => {
       const one = box[i]!
@@ -169,10 +171,10 @@ export function createMind(canvas: HTMLCanvasElement, { neurons, synapses }: Min
       one.x = (spot.x + 1) * wide / 2; one.y = (1 - spot.y) * high / 2; one.scale = (lit.has(i) ? fit : 0.7 + one.near * 0.35) * Math.min(1.7, zoom ** 0.4)
     })
     spread(quiet ? 80 : 6)
-    const unit = 2 * HALF / (high * zoom)
+    const unit = 2 * HALF / (high * zoom), slide = pace(0.14)
     labels.forEach((label, i) => {
       const { x, y, near, scale } = box[i]!, [dx, dy] = push[i]!, s = shift[i]!
-      s.x += (dx! * unit - s.x) * (quiet ? 1 : 0.14); s.y += (-dy! * unit - s.y) * (quiet ? 1 : 0.14)
+      s.x += (dx! * unit - s.x) * slide; s.y += (-dy! * unit - s.y) * slide
       label.style.transform = `translate(${(x + s.x / unit).toFixed(1)}px, ${(y - s.y / unit).toFixed(1)}px) translate(-50%, -50%) scale(${scale.toFixed(3)})`
       label.style.zIndex = String(Math.round(near * 100)); label.style.setProperty('--near', Math.max(0.2, Math.min(1, near * 1.15)).toFixed(2))
     })
@@ -221,6 +223,8 @@ export function createMind(canvas: HTMLCanvasElement, { neurons, synapses }: Min
     light, dress,
     /** From the buttons: towards the lit neurons, or the middle. */
     zoom(by: number) { const all = [...lit].map((i) => box[i]!), mean = (of: 'x' | 'y') => all.length ? all.reduce((sum, one) => sum + one[of], 0) / all.length : undefined; zoomAt(by, mean('x'), mean('y')) },
+    /** From the keyboard, in radians. */
+    spin(x: number, y: number) { turn += x; tilt = Math.max(-0.6, Math.min(0.8, tilt + y)); wake() },
     fit() { zoomTo = 1; stale = true; panToX = panToY = 0; onZoom(1); wake() },
     destroy() {
       cancelAnimationFrame(frame); size.disconnect(); seen.disconnect(); removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); stage.removeEventListener('pointerdown', down); stage.removeEventListener('click', click, true); stage.removeEventListener('wheel', wheel); document.removeEventListener('visibilitychange', wake)

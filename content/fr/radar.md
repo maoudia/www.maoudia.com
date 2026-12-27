@@ -1,6 +1,6 @@
 ---
 title: "Tech radar 2027"
-description: "Ce que j'adopte, ce que j'essaie, ce que je surveille et ce dont je me méfie, d'après huit ans de projets et ce qui arrive en 2027."
+description: "Ce que j'adopte, ce que j'essaie, ce que je surveille et ce dont je me méfie, d'après neuf ans de projets et ce qui arrive en 2027."
 translation: "/radar/"
 ---
 

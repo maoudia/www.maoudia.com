@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // The software, as the home screen of a tablet: folders by purpose, a touch tells what an icon is for.
-const { lang } = useSite()
+const { lang, t } = useSite()
 const d = computed(() => usesText[lang.value])
-const one = ref(apps[0]!)
+const one = ref(apps[0]!), touched = ref(false)
+useDismiss('.card, .shelf button', touched, () => { touched.value = false })
 const groups = Object.keys(usesText.en.groups) as App['group'][]
 const blip = (item: App) => ({ name: { en: item.name, fr: item.name }, icon: item.icon })
 </script>
@@ -12,10 +13,11 @@ const blip = (item: App) => ({ name: { en: item.name, fr: item.name }, icon: ite
     <div class="pane r-pane grid gap-x-10 gap-y-9 p-5 sm:p-8 md:grid-cols-2">
       <section v-for="group in groups" :key="group">
         <h3 class="font-semibold text-highlighted">{{ d.groups[group] }}</h3>
-        <ul class="shelf mt-4"><li v-for="item in apps.filter((app) => app.group === group)" :key="item.name"><button type="button" :aria-pressed="one === item" @click="one = item"><AppIcon :blip="blip(item)" /><span>{{ item.name }}</span></button></li></ul>
+        <ul class="shelf mt-4"><li v-for="item in apps.filter((app) => app.group === group)" :key="item.name"><button type="button" :aria-pressed="one === item" @click="one = item; touched = true"><AppIcon :blip="blip(item)" /><span>{{ item.name }}</span></button></li></ul>
       </section>
     </div>
-    <aside class="card pane pane-thick r-pane p-6" aria-live="polite">
+    <aside class="card pane pane-thick r-pane p-6" :class="!touched && 'max-lg:hidden'" aria-live="polite">
+      <UButton icon="i-lucide-x" :aria-label="t.show.close" color="neutral" variant="ghost" class="absolute! top-2 right-2 lg:hidden" @click="touched = false" />
       <AppIcon :key="one.name" :blip="blip(one)" class="big" /><div><p class="text-sm text-toned lg:mt-5">{{ d.groups[one.group] }}</p><h3 class="display mt-1 text-2xl">{{ one.name }}</h3><p class="mt-2 text-toned">{{ one.role[lang] }}</p>
         <NuxtLink :to="one.to" target="_blank" class="mt-3 inline-flex items-center gap-1.5 font-medium text-primary underline underline-offset-4">{{ d.visit }}<UIcon name="i-lucide-arrow-up-right" class="size-4" /></NuxtLink></div>
     </aside>

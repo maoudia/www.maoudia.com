@@ -5,6 +5,7 @@ const { still } = useLook()
 const d = computed(() => t.value.radar), n = computed(() => radarNames[lang.value])
 const quadrant = ref<Quadrant>(), one = ref(radar[0]!), touched = ref(false)
 const board = useTemplateRef('board')
+useDismiss('.detail, .icons button', touched, () => { touched.value = false })
 function lean(event: PointerEvent) {
   const el = board.value!, at = el.getBoundingClientRect(), quiet = still()
   el.style.setProperty('--x', quiet ? '0' : ((event.clientX - at.x) / at.width * 2 - 1).toFixed(3)); el.style.setProperty('--y', quiet ? '0' : (event.clientY / innerHeight * 2 - 1).toFixed(3))
@@ -33,8 +34,9 @@ function filter(key?: Quadrant) { quadrant.value = key; if (key && one.value.qua
         </section>
       </div>
       <aside class="detail" :class="!touched && 'max-lg:hidden'" aria-live="polite">
-        <div class="pane pane-thick r-pane p-5 sm:p-7">
-          <div class="flex items-center gap-4 lg:block">
+        <div class="pane pane-thick r-pane relative p-5 sm:p-7">
+          <UButton icon="i-lucide-x" :aria-label="t.show.close" color="neutral" variant="ghost" class="absolute top-3 right-3 lg:hidden" @click="touched = false" />
+          <div class="flex items-center gap-4 pr-10 lg:block lg:pr-0">
             <AppIcon :blip="one" class="big" />
             <div class="lg:mt-6">
               <p class="text-sm text-toned">{{ n.rings[one.ring] }} · {{ n.quadrants[one.quadrant] }}</p>

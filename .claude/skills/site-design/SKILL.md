@@ -32,11 +32,18 @@ description: The design system of www.maoudia.com and the choices Moncef made or
 | Group of choices | `.seg`, `.toggle`, `.chosen`, `.chip` |
 | Zoom and full screen | `ViewTools.vue`, `useFullScreen()`; `ZoomFrame.vue` around a wide drawing |
 | Craft, boosted, fusion | `EraSwitch.vue`, `LevelMark.vue`, `useLevel()` |
+| Tag, small label | `.tag` (follows the material) |
+| Icon of an app or a logo | `AppIcon.vue`, `.mark` (`--tile-*`: glossy plate, pebble of clay, stamp in ink) |
+| Text under the mouse | `data-hint`, explained in `hints.ts` |
+| Panel that closes on Escape and outside | `useDismiss()` |
 | Color of a scene | `cssColor()`, `cssHex()`, `--agent`, `--person`, `--key` |
 
 ## Rules learned the hard way
 
-- An icon alone is fine for a tool everybody knows, with an `aria-label` and a `title`.
+- An icon alone is fine for a tool everybody knows, with an `aria-label` and a `data-hint`: one short sentence that says what it does. It shows under the mouse, with the keyboard, and with a long press. Never `title`.
+- Everything follows the material: tags, small buttons, icons and logos too. A flat grey capsule on glass was refused.
+- A page that sells is not a wall of text: icons, a small drawing, short lines, and one clear button.
+- A picture inside a frame shares its center and its rounding. Check the smallest width first: 320 pixels.
 - The look is a material, then a variant of it (`variants` in `look.ts`), both in the same case. A variant or "Surprise me" never changes the material. Only Symbiose does it, when somebody asks « Surprenez-moi », with a way back.
 - A selection must make a graph clearer. In the mind the chosen one goes to the middle column, its neighbours sit on two sides, the rest fades (`seat()` in `mind-scene.ts`).
 - A block with inner layers takes `isolation: isolate`, otherwise its buttons come through the guide.

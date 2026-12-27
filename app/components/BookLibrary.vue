@@ -6,7 +6,8 @@ const d = computed(() => pageText[lang.value].library)
 const view = ref<'fold' | Arrangement>('fold'), subject = ref<Shelf>(), picked = ref(Math.floor(books.length / 2)), flat = ref(false), ready = ref(false), zoom = ref(1)
 const views = computed(() => d.value.views.filter((one) => !flat.value || one.value === 'fold'))
 const book = computed(() => books[picked.value])
-const canvas = useTemplateRef('canvas'), root = useTemplateRef('root'), { full, enlarge } = useFullScreen(root)
+const canvas = useTemplateRef('canvas'), root = useTemplateRef('root'), { full, enlarge } = useFullScreen(root, { '+': () => zoomBy(1.5), '=': () => zoomBy(1.5), '-': () => zoomBy(1 / 1.5) })
+const { t } = useSite()
 let scene: Awaited<ReturnType<typeof createLibrary>>, stops: (() => void)[] = [], gone = false, asked = false
 function zoomBy(by: number) { zoom.value = Math.min(4, Math.max(1, zoom.value * by)); if (zoom.value < 1.02) zoom.value = 1; scene?.zoom(zoom.value) }
 /** The wheel alone scrolls the page. In the whole window it zooms. */
@@ -83,6 +84,7 @@ onBeforeUnmount(() => { gone = true; removeEventListener('keydown', keys); stops
         <UButton icon="i-lucide-arrow-right" color="neutral" variant="outline" :aria-label="d.next" @click="step(1)" />
       </div>
     </div>
+    <PlayKeys v-if="full" class="static! mx-auto mt-3 translate-none!" :keys="view === 'fold' ? [['← →', t.closer.keys.book]] : [['← →', t.closer.keys.book], ['+ −', t.closer.keys.zoom]]" :touch="d.hint" />
   </div>
 </template>
 

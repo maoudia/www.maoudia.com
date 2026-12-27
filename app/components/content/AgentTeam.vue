@@ -93,8 +93,8 @@ onMounted(() => {
     const css = getComputedStyle(el), get = (name: string) => css.getPropertyValue(name)
     color = { agent: get('--agent'), person: get('--person'), error: get('--ui-error'), line: get('--ui-border-accented'), ink: get('--ui-text-highlighted'), paper: get('--ui-bg') }
     width = el.clientWidth; height = el.clientHeight
-    el.width = width * devicePixelRatio; el.height = height * devicePixelRatio
-    pen.scale(devicePixelRatio, devicePixelRatio)
+    const sharp = Math.min(2, devicePixelRatio); el.width = width * sharp; el.height = height * sharp
+    pen.scale(sharp, sharp)
     draw()
   }
   const size = new ResizeObserver(layout); size.observe(el)

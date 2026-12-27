@@ -14,9 +14,9 @@ const tags = computed(() => {
 
 <template>
   <nav :aria-label="t.tagTitle" class="mb-8 flex flex-wrap gap-2">
-    <UButton :to="to('blog/')" :label="t.all" :color="tag ? 'neutral' : 'primary'" :variant="tag ? 'outline' : 'soft'" class="rounded-full" />
-    <UButton v-for="[name, count] in tags" :key="name" :to="to(`tags/${tagSlug(name)}/`)" :color="tagSlug(name) === tag ? 'primary' : 'neutral'" :variant="tagSlug(name) === tag ? 'soft' : 'outline'" class="rounded-full">
-      {{ name }} <span class="text-muted tabular-nums">{{ count }}</span>
+    <UButton :to="to('blog/')" :label="t.all" :color="tag ? 'neutral' : 'primary'" :variant="tag ? 'soft' : 'solid'" class="rounded-full" :class="tag && 'tag'" />
+    <UButton v-for="[name, count] in tags" :key="name" :to="to(`tags/${tagSlug(name)}/`)" :color="tagSlug(name) === tag ? 'primary' : 'neutral'" :variant="tagSlug(name) === tag ? 'solid' : 'soft'" class="rounded-full" :class="tagSlug(name) !== tag && 'tag'">
+      {{ name }} <span class="tabular-nums" :class="tagSlug(name) !== tag && 'text-muted'">{{ count }}</span>
     </UButton>
   </nav>
   <div class="grid gap-6 md:grid-cols-2">

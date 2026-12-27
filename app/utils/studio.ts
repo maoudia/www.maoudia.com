@@ -11,7 +11,7 @@ export interface Icon { subject: 'symbiose' | 'portrait' | 'rings', ground: 'duo
 /** Half the width of a scene, for the banners where the profile picture leaves less room. */
 const HALF: Partial<Record<Banner['scene'], number>> = { duo: 1.1, loop: 1.24, orbit: 1.18, door: 0.85, city: 0.8 }
 /** `pad` leaves room around the subject, `solid` is a full square without transparency, `layer` is the subject alone. */
-export interface Size { w: number, h: number, pad?: number, solid?: boolean, layer?: boolean, safe?: [number, number], photo?: [number, number, number] }
+export interface Size { w: number, h: number, pad?: number, solid?: boolean, layer?: boolean, /** The ground alone. */ bare?: boolean, /** This shape, whatever the choice. */ as?: Icon['shape'], safe?: [number, number], photo?: [number, number, number] }
 const ORANGE = '#ff6900', BLUE = '#2b7fff', INK = '#020618'
 
 /** The colours of a look, without touching the page. */
@@ -204,10 +204,10 @@ export async function createStudio() {
   }
 
   function icon(target: HTMLCanvasElement, piece: Icon, size: Size) {
-    const n = target.width = target.height = size.w, pen = target.getContext('2d')!, { material } = piece.look
+    const n = target.width = target.height = size.w, pen = target.getContext('2d')!, { material } = piece.look, shape = size.as ?? piece.shape
     pen.save()
-    if (piece.shape !== 'square' && !size.solid) { pen.beginPath(); pen.roundRect(0, 0, n, n, piece.shape === 'circle' ? n / 2 : n * 0.225); pen.clip() }
-    const ground = size.layer ? 'none' : piece.ground === 'none' && size.solid ? 'duo' : piece.ground, pad = size.pad ?? 1
+    if (shape !== 'square' && !size.solid) { pen.beginPath(); pen.roundRect(0, 0, n, n, shape === 'circle' ? n / 2 : n * 0.225); pen.clip() }
+    const ground = size.layer ? 'none' : piece.ground === 'none' && size.solid ? 'duo' : piece.ground, pad = size.layer && piece.subject === 'portrait' ? 0.7 : size.pad ?? 1 // The cut of the photo stays outside of what a phone shows.
     if (ground === 'sky') sky(pen, n, n, piece.look)
     if (ground === 'duo') {
       const slope = (a: string, b: string) => { const one = pen.createLinearGradient(0, 0, n * 0.25, n); one.addColorStop(0, a); one.addColorStop(1, b); return one }
@@ -216,6 +216,7 @@ export async function createStudio() {
       if (material === 'glass') plate(0.2, 0.62, 0.95, -0.25, '#ffffff30', '#ffffff80')
       plate(1, 0.66, 1.02, 0.22, material === 'matte' ? BLUE : slope('#60a5fa', '#1d4ed8'), '#ffffff90')
     }
+    if (size.bare) { pen.restore(); return }
     if (pad < 1) { pen.translate(n * (1 - pad) / 2, n * (1 - pad) / (piece.subject === 'portrait' && !size.layer ? 1 : 2)); pen.scale(pad, pad) }
     const draw = (image: HTMLImageElement, high: number, x: number, y: number) => pen.drawImage(image, n * x - high * n * image.width / image.height / 2, n * y, high * n * image.width / image.height, high * n)
     // The whole head stays inside the circle that the networks cut.
@@ -232,10 +233,3 @@ export async function createStudio() {
 /** A word that was left out of the picture, to be written above it as a vector. */
 export interface Word { text: string, x: number, y: number, size: number, weight: number, fill: string, spacing: number, middle: boolean }
 export type Studio = NonNullable<Awaited<ReturnType<typeof createStudio>>>
-
-/** The kind of file that was asked. A PNG that is too heavy for the network becomes a JPEG, as good as it can be. */
-export async function fileOf(canvas: HTMLCanvasElement, max = Infinity, type: 'png' | 'webp' | 'jpg' = 'png') {
-  const make = (type: string, quality?: number) => new Promise<Blob>((done, fail) => canvas.toBlob((blob) => blob ? done(blob) : fail(new Error('No picture')), type, quality))
-  const png = type === 'png' && await make('image/png'); if (png && png.size <= max) return { blob: png, type: 'png' }
-  for (let quality = 0.94; ; quality -= 0.08) { const blob = await make(type === 'webp' ? 'image/webp' : 'image/jpeg', quality); if (blob.size <= max || quality < 0.4) return { blob, type: { 'image/webp': 'webp', 'image/png': 'png' }[blob.type] ?? 'jpg' } }
-}

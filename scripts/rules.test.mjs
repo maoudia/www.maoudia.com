@@ -10,6 +10,7 @@ import { ico } from '../app/utils/ico.ts'
 import { drawName, shareBill } from '../app/utils/mini.ts'
 import { paintText } from '../app/utils/paint.ts'
 import { zip } from '../app/utils/zip.ts'
+import { markPlan, markSoft, markSvg, markWidth } from '../shared/utils/mark.ts'
 import { matchRole, monthsOf, sinceOf } from '../shared/utils/match.ts'
 import { assessNeed, method, methodMarkdown, whoDoes } from '../shared/utils/method.ts'
 import { BRAIN, buildMind, recall } from '../shared/utils/mind.ts'
@@ -165,6 +166,8 @@ const small = { date: '2026-01-01', from: 'https://github.com/x', subjects: ['da
 test('the stars: each filter alone, then together, and the order', () => {
   const find = (filter) => findStars(small, filter)
   expect(find({})).toEqual([0, 1, 2, 3, 4, 5]); expect(find({ theme: 'data' })).toEqual([0, 1, 3, 4, 5]); expect(find({ subject: 'agent-mcp' })).toEqual([2]); expect(find({ language: 0 })).toEqual([0, 3, 4, 5]); expect(find({ year: 2020 })).toEqual([3, 4, 5]); expect(find({ year: 2025, language: 1, theme: 'agents', words: 'mcp' })).toEqual(find({ words: 'mcp' }))
+  expect(find({ least: 1000 })).toEqual([0, 2]); expect(find({ least: 1001 })).toEqual([0]); expect(find({ alive: true })).toEqual([0, 1, 2, 4, 5]); expect(find({ least: 1000, order: 'gems' })).toEqual([])
+  expect([starsText.en.atLeast('5'), starsText.fr.atLeast('5')]).toEqual(['5+ stars', '5+ étoiles'])
   expect(find({ order: 'gems' })).toEqual([1, 4, 5]); expect(find({ order: 'top' })).toEqual([0, 2, 1, 3, 5, 4]); expect(find({ order: 'top', words: 'kafka', theme: 'data', language: 0 })).toEqual([0, 3, 5, 4])
   expect(find({ words: ' KAFKA ' })[0]).toBe(1); expect(find({ words: 'elan' })).toEqual([1]); expect(find({ words: 'stream broker java' })).toEqual([0]); expect(find({ words: 'broker rust' })).toEqual([])
 })
@@ -246,4 +249,17 @@ test('the stars: spaces around the words, the place of a name, and each theme al
 test('a call without parameters is refused, not a failure', async () => {
   const answer = await worker.fetch(new Request('https://www.maoudia.com/mcp', { method: 'POST', headers: { 'MCP-Protocol-Version': '2026-07-28' }, body: '{"jsonrpc":"2.0","id":1,"method":"tools/call"}' }), {}); expect(answer.status).toBe(400)
   expect(wantsMarkdown('text/html;q=0.1 , text/markdown ;q=0.5')).toBe(true); expect(wantsMarkdown('text/html ;q=0.9, text/markdown;q=0.5')).toBe(false)
+})
+test('a sign of the brand: its place, its limits, and an SVG that stands alone', () => {
+  const rings = { w: 44, h: 28, type: 'SVG' }, photo = { w: 986, h: 1120, type: 'WebP', sits: true }
+  expect(markPlan(rings, 440, false)).toEqual({ w: 440, h: 280, x: 0, y: 0, dw: 440, dh: 280 })
+  const plan = markPlan(rings, 1000, true); expect(plan.x).toBeCloseTo(plan.y); expect(plan.x * 2 + plan.dw).toBeCloseTo(1000); expect(Math.abs(plan.y * 2 + plan.dh - plan.h)).toBeLessThanOrEqual(0.5)
+  const stands = markPlan(photo, 800, true); expect(stands.y).toBeCloseTo(96.97, 2); expect(Math.abs(stands.y + stands.dh - stands.h)).toBeLessThanOrEqual(0.5)
+  expect(markPlan({ w: 4000, h: 1 }, 16, false).h).toBe(1)
+  expect([5000, 3, '', 99.6].map(markWidth)).toEqual([4096, 16, 16, 100])
+  // The limit is the one of the photo in the file, not of the file.
+  expect([[photo, 986, false], [photo, 987, false], [photo, 1200, true], [{ ...photo, real: 2048 }, 2048, false], [rings, 4096, false]].map((one) => markSoft(...one))).toEqual([false, true, false, false, false])
+  const source = '<?xml version="1.0"?>\n<svg viewBox="0 0 44 28"><g/></svg>', inside = (ground) => markSvg(source, rings, 440, ground)
+  expect(inside('none')).toBe('<svg xmlns="http://www.w3.org/2000/svg" width="440" height="280" viewBox="0 0 440 280"><svg x="0" y="0" width="440" height="280" viewBox="0 0 44 28"><g/></svg></svg>')
+  expect(inside('#020618')).toMatch(/^<svg [^>]+><rect width="100%" height="100%" fill="#020618"\/><svg x="37.22" y="37.22" width="365.56" /); expect(inside('duo')).toContain('<rect width="100%" height="100%" fill="url(#ground)"/><svg x=')
 })

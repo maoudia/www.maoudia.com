@@ -49,19 +49,23 @@ const en = {
     play: 'Play', watch: 'Just watch', start: 'Start', next: 'Next', open: 'Open the gate', skills: 'strengths', helpers: '3 agents joined you', more: 'Read about this role', stops: 'Stops of the journey',
     help: 'Game: arrow keys to roll, space to jump. The same content is in the list of roles on the Journey page.', keys: 'Arrow keys to roll, space to jump. Or drag.', touch: 'Drag to roll.',
     gateTitle: 'The agents wait for you', gateText: 'They collected the work. Opening the gate is a decision, so it stays with a person.',
-    doneTitle: 'The next stop could be yours', doneText: 'I listen first. Then we find the simplest thing that helps your customers. Shall we talk about it?', face: 'Touch Symbiose', call: 'Write to Moncef', pokes: { eyes: 'Hey, my eyes!', mouth: 'Yes, I talk a lot.', top: 'That feels nice.', side: 'Again?', hands: 'Hello, I am Symbiose! Shall we build something?' }, sky: ['Shall we build', 'it together?'], encore: 'More fireworks', none: 'Your browser cannot draw this game. The roles are listed on the Journey page.',
+    doneTitle: 'The next stop could be yours', doneText: 'I listen first. Then we find the simplest thing that helps your customers. Shall we talk about it?', face: 'Touch Symbiose', call: 'Write to Moncef', me: 'Contact me', pokes: { eyes: 'Hey, my eyes!', mouth: 'Yes, I talk a lot.', top: 'That feels nice.', side: 'Again?', hands: 'Hello, I am Symbiose! Shall we build something?' }, sky: ['Shall we build', 'it together?'], encore: 'More fireworks', none: 'Your browser cannot draw this game. The roles are listed on the Journey page.',
   },
   library: {
     title: 'My library', text: 'The books I recommend. Open a subject, or walk around them in three dimensions.', hint: 'Drag to turn. Click a book.', all: 'All of them, as a list', subjects: 'Subjects', previous: 'Previous book', next: 'Next book',
     alt: (count: number) => `${count} books in three dimensions. The list below has the same books.`,
     view: 'How to look at the books', views: [{ label: 'Accordion', value: 'fold' }, { label: 'Bookcase', value: 'shelf' }, { label: 'Constellations', value: 'galaxy' }, { label: 'DNA', value: 'helix' }],
   },
+  languages: [
+    { code: 'fr', name: 'French', level: 'Native language', uses: ['Everyday work with teams and users', 'Half of this site'], to: '/fr/blog/', read: 'Read the articles in French' },
+    { code: 'en', name: 'English', level: 'Upper intermediate', uses: ['Developer relations at Massa Labs', 'Articles, documentation and code'], to: '/blog/', read: 'Read the articles in English' },
+  ] as { code: Lang, name: string, level: string, uses: string[], to: string, read: string }[],
   education: [
     { logo: 'lille', name: "Master's degree in computer science, E-Services", where: 'Université de Lille, with honours', when: '2017 to 2018' },
-    { icon: 'i-lucide-graduation-cap', name: "Bachelor's degree in computer science", where: "Université du Littoral Côte d'Opale, Calais", when: '2014 to 2015' },
-    { icon: 'i-lucide-mic', name: 'DevFest Lille', where: 'Member of the talk selection committee', when: '2024' },
-    { icon: 'i-lucide-presentation', name: 'Kotlin talks inside companies', where: 'PremedIT and AXA', when: '2019' },
-  ] as { logo?: string, icon?: string, name: string, where: string, when: string }[],
+    { logo: 'littoral', name: "Bachelor's degree in computer science", where: "Université du Littoral Côte d'Opale, Calais", when: '2014 to 2015' },
+    { logo: 'devfest-lille', name: 'DevFest Lille', where: 'Member of the talk selection committee', when: '2024' },
+    { logo: 'axa', name: 'Kotlin talks inside companies', where: 'PremedIT and AXA', when: '2019' },
+  ] as { logo: string, name: string, where: string, when: string }[],
 }
 const fr: typeof en = {
   mcp: {
@@ -108,20 +112,25 @@ const fr: typeof en = {
     play: 'Jouer', watch: 'Regarder', start: 'Départ', next: 'Suite', open: 'Ouvrir la porte', skills: 'atouts', helpers: '3 agents vous ont rejoint', more: 'Lire ce rôle', stops: 'Étapes du parcours',
     help: 'Jeu : flèches pour rouler, espace pour sauter. Le même contenu est dans la liste des rôles de la page Parcours.', keys: 'Flèches pour rouler, espace pour sauter. Ou glissez.', touch: 'Glissez pour rouler.',
     gateTitle: 'Les agents vous attendent', gateText: "Ils ont ramassé le travail. Ouvrir la porte est une décision : elle revient à une personne.",
-    doneTitle: "La prochaine étape, c'est peut-être vous", doneText: "J'écoute d'abord. Ensuite, on cherche ensemble le plus simple qui aide vos clients. On en parle ?", face: 'Toucher Symbiose', call: 'Écrire à Moncef', pokes: { eyes: 'Hé, mes yeux !', mouth: 'Oui, je parle beaucoup.', top: 'Ça fait du bien.', side: 'Encore ?', hands: 'Moi, c\'est Symbiose. On construit quelque chose ?' }, sky: ['On le construit', 'ensemble ?'], encore: "Encore un feu d'artifice", none: 'Votre navigateur ne peut pas afficher ce jeu. Les rôles sont listés sur la page Parcours.',
+    doneTitle: "La prochaine étape, c'est peut-être vous", doneText: "J'écoute d'abord. Ensuite, on cherche ensemble le plus simple qui aide vos clients. On en parle ?", face: 'Toucher Symbiose', call: 'Écrire à Moncef', me: 'Me contacter', pokes: { eyes: 'Hé, mes yeux !', mouth: 'Oui, je parle beaucoup.', top: 'Ça fait du bien.', side: 'Encore ?', hands: 'Moi, c\'est Symbiose. On construit quelque chose ?' }, sky: ['On le construit', 'ensemble ?'], encore: "Encore un feu d'artifice", none: 'Votre navigateur ne peut pas afficher ce jeu. Les rôles sont listés sur la page Parcours.',
   },
   library: {
     title: 'Ma bibliothèque', text: 'Les livres que je recommande. Ouvrez un sujet, ou promenez-vous autour en trois dimensions.', hint: 'Glissez pour tourner. Cliquez sur un livre.', all: 'Tous les livres, en liste', subjects: 'Sujets', previous: 'Livre précédent', next: 'Livre suivant',
     alt: (count: number) => `${count} livres en trois dimensions. La liste en dessous contient les mêmes livres.`,
     view: 'Façon de voir les livres', views: [{ label: 'Accordéon', value: 'fold' }, { label: 'Bibliothèque', value: 'shelf' }, { label: 'Constellations', value: 'galaxy' }, { label: 'ADN', value: 'helix' }],
   },
+  languages: [
+    { code: 'fr', name: 'Français', level: 'Langue maternelle', uses: ['Le quotidien avec les équipes et les utilisateurs', 'La moitié de ce site'], to: '/fr/blog/', read: 'Lire les articles en français' },
+    { code: 'en', name: 'Anglais', level: 'Intermédiaire supérieur', uses: ['Relations développeurs chez Massa Labs', 'Articles, documentation et code'], to: '/blog/', read: 'Lire les articles en anglais' },
+  ],
   education: [
     { logo: 'lille', name: 'Master en informatique, E-Services', where: 'Université de Lille, mention bien', when: '2017 à 2018' },
-    { icon: 'i-lucide-graduation-cap', name: 'Licence en informatique', where: "Université du Littoral Côte d'Opale, Calais", when: '2014 à 2015' },
-    { icon: 'i-lucide-mic', name: 'DevFest Lille', where: 'Membre du comité de sélection des conférences', when: '2024' },
-    { icon: 'i-lucide-presentation', name: 'Présentations de Kotlin en entreprise', where: 'PremedIT et AXA', when: '2019' },
+    { logo: 'littoral', name: 'Licence en informatique', where: "Université du Littoral Côte d'Opale, Calais", when: '2014 à 2015' },
+    { logo: 'devfest-lille', name: 'DevFest Lille', where: 'Membre du comité de sélection des conférences', when: '2024' },
+    { logo: 'axa', name: 'Présentations de Kotlin en entreprise', where: 'PremedIT et AXA', when: '2019' },
   ],
 }
 export const pageText = { en, fr }
 
 export const educationMarkdown = (lang: Lang) => pageText[lang].education.map((one) => `- **${one.name}**, ${one.where}, ${one.when}`).join('\n')
+export const languagesMarkdown = (lang: Lang) => pageText[lang].languages.map((one) => `- **${one.name}**, ${one.level.toLowerCase()}: ${one.uses.join(', ').toLowerCase().replace('massa labs', 'Massa Labs')}`).join('\n')

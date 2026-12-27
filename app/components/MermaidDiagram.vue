@@ -66,8 +66,8 @@ onBeforeUnmount(() => { turn++; stop(); watcher?.disconnect(); clearTimeout(late
       <!-- eslint-disable-next-line vue/no-v-html -- Mermaid cleans what it draws (securityLevel: strict), and the source is our own Markdown. -->
       <div ref="drawing" class="drawing" :style="{ '--wide': `${wide}px` }" role="img" :aria-label="t.diagram" v-html="svg" />
       <template #tools>
-        <button v-if="look.energy > 0" type="button" :aria-label="moving ? t.diagramStop : t.diagramPlay" :title="moving ? t.diagramStop : t.diagramPlay" @click="toggle"><UIcon :name="moving ? 'i-lucide-pause' : 'i-lucide-play'" /></button>
-        <button type="button" :aria-label="open ? t.diagramHide : t.diagramSource" :title="open ? t.diagramHide : t.diagramSource" :aria-expanded="open" @click="open = !open"><UIcon name="i-lucide-code-xml" /></button>
+        <button v-if="look.energy > 0" type="button" :aria-label="moving ? t.diagramStop : t.diagramPlay" :data-hint="moving ? t.diagramStop : t.diagramPlay" @click="toggle"><UIcon :name="moving ? 'i-lucide-pause' : 'i-lucide-play'" /></button>
+        <button type="button" :aria-label="open ? t.diagramHide : t.diagramSource" :data-hint="open ? t.diagramHide : t.diagramSource" :aria-expanded="open" @click="open = !open"><UIcon name="i-lucide-code-xml" /></button>
       </template>
     </ZoomFrame>
     <pre v-else tabindex="0" class="shiki overflow-x-auto font-mono text-xs/5 text-toned"><code><slot>{{ code }}</slot></code></pre>

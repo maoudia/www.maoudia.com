@@ -10,11 +10,11 @@ const d = computed(() => t.value.closer)
   <div class="tools">
     <slot />
     <template v-if="props.zoom">
-    <button type="button" :aria-label="d.out" :title="d.out" :disabled="props.zoom <= 1" @click="emit('zoom', 1 / 1.5)"><UIcon name="i-lucide-minus" /></button>
-    <button type="button" :aria-label="`${Math.round(props.zoom * 100)}%, ${d.fit}`" class="tabular-nums" :disabled="props.zoom <= 1" @click="emit('fit')">{{ Math.round(props.zoom * 100) }}%</button>
-    <button type="button" :aria-label="d.in" :title="d.in" :disabled="props.zoom >= (props.max ?? 5)" @click="emit('zoom', 1.5)"><UIcon name="i-lucide-plus" /></button>
+    <button type="button" :aria-label="d.out" data-hint="out" :disabled="props.zoom <= 1" @click="emit('zoom', 1 / 1.5)"><UIcon name="i-lucide-minus" /></button>
+    <button type="button" :aria-label="`${Math.round(props.zoom * 100)}%, ${d.fit}`" data-hint="fit" class="tabular-nums" :disabled="props.zoom <= 1" @click="emit('fit')">{{ Math.round(props.zoom * 100) }}%</button>
+    <button type="button" :aria-label="d.in" data-hint="in" :disabled="props.zoom >= (props.max ?? 5)" @click="emit('zoom', 1.5)"><UIcon name="i-lucide-plus" /></button>
     </template>
-    <button type="button" :aria-label="props.full ? d.leave : d.full" :title="props.full ? d.leave : d.full" @click="emit('full', !props.full)"><UIcon :name="props.full ? 'i-lucide-minimize-2' : 'i-lucide-maximize-2'" /></button>
+    <button type="button" :aria-label="props.full ? d.leave : d.full" :data-hint="props.full ? 'leave' : 'full'" @click="emit('full', !props.full)"><UIcon :name="props.full ? 'i-lucide-minimize-2' : 'i-lucide-maximize-2'" /></button>
   </div>
 </template>
 

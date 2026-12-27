@@ -2,7 +2,7 @@
 
 Personal site of Moncef AOUDIA: Nuxt 4 (static), Nuxt UI, Nuxt Content, three.js, one Cloudflare Worker (`worker/`, `wrangler.jsonc`).
 
-Before you change a text, a page, a scene or a tool, read `.claude/skills/grow-website/SKILL.md`: the decisions behind the site. `site-design` holds the look, `site-architecture` the code.
+Before you change a text, a page, a scene or a tool, read `.claude/skills/grow-website/SKILL.md`: what the site is for, and which of the other `site-*` skills to read.
 
 ```bash
 npm run dev          # while you edit

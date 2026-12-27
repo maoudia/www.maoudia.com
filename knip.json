@@ -10,6 +10,7 @@
   "project": [
     "{app,worker,scripts,server,shared,tests}/**/*.{ts,vue,mjs}"
   ],
+  "ignoreBinaries": ["ffmpeg"],
   "ignoreDependencies": [
     "@iconify-json/.*",
     "vue-tsc",

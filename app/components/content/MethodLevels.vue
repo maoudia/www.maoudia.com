@@ -18,6 +18,7 @@ watch(result, (value) => { level.value = value.level })
         <EraSwitch />
         <ul class="flex flex-wrap gap-x-5 gap-y-1 text-sm text-toned"><li v-for="(name, who) in m.who" :key="who" class="flex items-center gap-2"><span class="flex gap-0.5" aria-hidden="true"><svg v-if="who !== 'agent'" viewBox="-12 -16 24 29" class="who"><PersonFace :seed="first + 20" /></svg><AgentFace v-if="who !== 'person'" /></span>{{ name }}</li></ul>
       </div>
+      <p class="mt-6 sm:min-h-14 max-w-3xl text-toned" aria-live="polite"><strong class="text-highlighted">{{ m.levels[level].short }}.</strong> {{ m.levels[level].text }}</p>
       <ol class="line mt-8">
         <li v-for="(who, i) in whoDoes(level)" :key="i" :style="{ '--i': i }">
           <span class="node" :class="who" aria-hidden="true"><i><svg viewBox="-12 -16 24 29"><PersonFace :seed="first + i" /></svg></i><i><AgentFace :mood="first + i" /></i></span>
@@ -25,7 +26,6 @@ watch(result, (value) => { level.value = value.level })
           <span class="text-sm text-toned">{{ m.who[who] }}</span>
         </li>
       </ol>
-      <p class="mt-8 max-w-3xl text-toned" aria-live="polite"><strong class="text-highlighted">{{ m.levels[level].short }}.</strong> {{ m.levels[level].text }}</p>
     </div>
     <div class="mt-6 grid gap-6 lg:grid-cols-[1.15fr_1fr]">
       <fieldset class="pane r-pane p-5 sm:p-8">

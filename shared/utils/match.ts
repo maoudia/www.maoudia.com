@@ -31,7 +31,7 @@ export function monthsOf(roles: Pick<Role, 'start' | 'end'>[], now = new Date().
 
 /** The first year of a technology when it is older than its first role here: a mission or an internship of 2018, an open source project, a personal product, the servers at home. Dates come from the résumé and from public commits. */
 const FIRST: Record<string, number> = {
-  'Quarkus': 2019, 'GitHub Actions': 2021, 'Terraform': 2023, 'PostgreSQL': 2023, 'Kafka': 2023,
+  'Quarkus': 2019, 'GitHub Actions': 2021, 'Terraform': 2023, 'PostgreSQL': 2023, 'Kafka': 2023, 'MCP': 2025, 'OpenSpec': 2025,
 }
 /** The year a technology was first used. More honest than a sum of months: it says nothing about every day. */
 export const sinceOf = (skill: string, roles: Pick<Role, 'start'>[]) => Math.min(FIRST[skill] ?? Infinity, ...roles.map((role) => Number(role.start.slice(0, 4))))

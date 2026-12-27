@@ -7,7 +7,7 @@ const asleep = useState('guide-asleep', () => false)
 <template>
   <span class="bed" data-bed>
     <Transition name="nap">
-      <UTooltip v-if="asleep" :text="t.guide.show"><button type="button" :aria-label="t.guide.show" @click="asleep = false"><img src="/images/brand/assistant/sleep.webp" alt="" width="360" height="403"><i aria-hidden="true">z</i><i aria-hidden="true">z</i></button></UTooltip>
+      <button v-if="asleep" data-hint="wake" type="button" :aria-label="t.guide.show" @click="asleep = false"><img src="/images/brand/assistant/sleep.webp" alt="" width="360" height="403"><i aria-hidden="true">z</i><i aria-hidden="true">z</i></button>
     </Transition>
   </span>
 </template>

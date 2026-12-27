@@ -46,15 +46,14 @@ const covers = ['clean-architecture', 'domain-driven-design', 'designing-data-in
 .nerve, .pulse { fill: none; vector-effect: non-scaling-stroke; } .nerve { stroke: var(--ui-border-accented); stroke-width: 1.5; }
 .pulse { opacity: 0; stroke: var(--person); stroke-width: 3; stroke-linecap: round; } g:nth-child(even) .pulse { stroke: var(--agent); }
 .head { position: absolute; left: 50%; top: 46%; width: 8rem; height: 8rem; translate: -50% -50%; transition: scale 0.5s cubic-bezier(0.2, 1.5, 0.4, 1); } .room:hover .head { scale: 1.08; }
-.chip { position: absolute; display: grid; place-items: center; width: 3.6rem; height: 3.6rem; translate: -50% -50%; border-radius: 23%; background: #fff; box-shadow: 0 0.8rem 1.4rem -0.7rem #33415590, 0 0 0 1px #0f172a14; }
+.chip { position: absolute; display: grid; place-items: center; width: 3.6rem; height: 3.6rem; translate: -50% -50%; border-radius: var(--tile-r); background: #fff; box-shadow: var(--tile-shadow); }
 .chip img { width: 74%; height: 74%; object-fit: contain; } .tiny { width: 2.4rem; height: 2.4rem; }
 .dish { position: absolute; left: 50%; top: 1.5rem; width: 21rem; max-width: 92%; aspect-ratio: 1; translate: -50% 0; } .radar .art { min-height: 14rem; mask-image: linear-gradient(#000 78%, transparent); }
 .ring, .sweep { position: absolute; inset: 0; border-radius: 50%; } .ring { border: 1.5px solid color-mix(in oklab, var(--ui-text-muted) 38%, transparent); } .two { inset: 17%; } .three { inset: 34%; }
 .sweep { background: conic-gradient(transparent 70%, color-mix(in oklab, var(--agent) 45%, transparent)); }
 .books .art { --gap: clamp(2.5rem, 11vw, 3.4rem); border-bottom: 1px solid var(--ui-border); }
 .book { position: absolute; left: 50%; bottom: -1.5rem; width: 6.5rem; height: 9.25rem; margin-left: -3.25rem; object-fit: cover; border-radius: 5px; box-shadow: 0 1rem 1.6rem -0.6rem #0f172a80; transform-origin: 50% 130%; transform: translateX(calc(var(--i) * var(--gap))) rotate(calc(var(--i) * 5deg)); transition: transform 0.6s cubic-bezier(0.2, 1.3, 0.4, 1); }
-.room:hover .books .art { --gap: clamp(2.5rem, 11vw, 3.4rem); border-bottom: 1px solid var(--ui-border); }
-.book { transform: translateX(calc(var(--i) * var(--gap) * 1.28)) translateY(-0.9rem) rotate(calc(var(--i) * 8deg)); }
+.room:hover .book { transform: translateX(calc(var(--i) * var(--gap) * 1.28)) translateY(-0.9rem) rotate(calc(var(--i) * 8deg)); }
 .door { display: flex; gap: 0.8rem; height: 100%; padding: 1rem; border-radius: var(--r-in); font-size: 0.875rem; line-height: 1.45; color: var(--ui-text-toned); transition: background 0.25s; } .door:hover { background: var(--ui-bg); } .door b { display: block; font-size: 1rem; color: var(--ui-text-highlighted); }
 @media (prefers-reduced-motion: no-preference) {
   .pulse { stroke-dasharray: 9 100; animation: fire 4.8s calc(var(--i) * 0.6s) linear infinite; }

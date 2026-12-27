@@ -15,6 +15,8 @@ export default defineAppConfig({
     popover: { slots: { content: `pane pane-thick ${soft} ring-0` } },
     dropdownMenu: { slots: { content: `pane pane-thick ${soft} ring-0` } },
     header: { slots: { root: 'dock bg-transparent border-0 backdrop-blur-none', container: 'pane pane-thick dock-bar' } },
+    // On a phone, a capsule that floats like the header, not a band across the page.
+    contentToc: { slots: { root: 'max-lg:bg-transparent max-lg:backdrop-blur-none max-lg:top-[4.6rem]', container: 'toc max-lg:border-0 max-lg:rounded-3xl max-lg:px-5 max-lg:py-3' } },
     prose: {
       h2: { slots: { base: 'display text-3xl mt-16 mb-5' } },
       h3: { slots: { base: 'display text-xl' } },

@@ -221,12 +221,12 @@ Everything is in `wrangler.jsonc`: the pages, the Worker, the logs and traces, t
 What wrangler cannot do, once, in the dashboards:
 
 1. GitHub, *Settings > Secrets and variables > Actions* of **this** repository: add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. The token needs *Workers Scripts: Edit* on the account and *Workers Routes: Edit* on the zone `maoudia.com`. Previews start to work.
-2. Cloudflare, just before the first publication: open the Pages project that serves `www.maoudia.com` today, *Custom domains*, and remove `www.maoudia.com`. An address has one owner, and wrangler refuses to take it from another project.
-3. GitHub: set the repository variable `CLOUDFLARE_DEPLOY` to `true`, then merge.
+2. GitHub: set the repository variable `CLOUDFLARE_DEPLOY` to `true`, then run *Deploy* on `main`. It takes over the DNS record of `www.maoudia.com`.
+3. Only if *Deploy* says that the address belongs to another project: Cloudflare, the Pages project that serves `www.maoudia.com`, *Custom domains*, remove it, and run *Deploy* again. To go back to the former site, add it there again.
 
 </details>
 
-Every decision behind this site, from its voice to its checks, is in [grow-website](.claude/skills/grow-website/SKILL.md). Agents load it before they change something. People can read it too.
+Every decision behind this site, from its voice to its checks, is in [the skills of the project](.claude/skills). Start with [grow-website](.claude/skills/grow-website/SKILL.md). Agents load them before they change something. People can read it too.
 
 [Contribute](CONTRIBUTING.adoc) · [Code of conduct](CODE_OF_CONDUCT.adoc) · [MIT licence](LICENCE) · [Write to Moncef](https://www.maoudia.com/hello/)
 

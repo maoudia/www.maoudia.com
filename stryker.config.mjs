@@ -5,7 +5,7 @@ export default {
   // Not here: scripts/stars-sort.mjs, whose weights are a tuning, judged on the list it gives.
   mutate: [
     'shared/utils/{match,method,mind,review,stars}.ts', 'worker/{index,markdown,mcp}.ts',
-    'app/utils/{file-tree,ico,local-model,mini,own-model,paint,zip}.ts',
+    'app/utils/{app-icons,file-tree,ico,local-model,mini,own-model,paint,zip}.ts',
   ],
   // The texts are content: a changed word is for a reader to judge.
   mutator: { excludedMutations: ['StringLiteral'] },

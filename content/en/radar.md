@@ -1,6 +1,6 @@
 ---
 title: "Tech radar 2027"
-description: "What I adopt, what I try, what I follow and what I am wary of, from eight years of projects and what is coming in 2027."
+description: "What I adopt, what I try, what I follow and what I am wary of, from nine years of projects and what is coming in 2027."
 translation: "/fr/radar/"
 ---
 
