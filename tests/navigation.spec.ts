@@ -92,3 +92,39 @@ test('a missing page has a light to search with, and ways out', async ({ page })
   await page.locator('main').getByRole('button', { name: 'Parcours' }).click()
   await expect(page).toHaveURL(/\/fr\/experience\/$/)
 })
+
+test.describe('a French browser', () => {
+  test.use({ locale: 'fr-FR' })
+
+  test('the home page opens in French, until the visitor chooses English', async ({ page }) => {
+    await given('a browser set to French', () => open(page, '/'))
+    await then('the French home page is there', () => expect(page).toHaveURL(/\/fr\/$/))
+    await when('the visitor chooses English', async () => {
+      const english = page.getByRole('link', { name: 'EN, English' }).first()
+      // On a phone the switch is in the settings.
+      if (!(await english.isVisible())) await page.getByRole('button', { name: 'Apparence du site' }).click()
+      await english.click()
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    })
+    await when('they come back later', async () => {
+      await page.goto('about:blank')
+      await open(page, '/')
+    })
+    await then('the home page stays in English', () => expect(page.locator('html')).toHaveAttribute('lang', 'en'))
+  })
+})
+
+test('a page loaded directly leads to the same page in the other language', async ({ page }) => {
+  const choose = async (name: string, settings: string) => {
+    const link = page.getByRole('link', { name })
+    // On a phone the switch is in the settings.
+    if (!(await link.first().isVisible())) await page.getByRole('button', { name: settings }).click()
+    await link.first().click()
+  }
+  await given('a French page, loaded directly', () => open(page, '/fr/experience/'))
+  await when('the visitor chooses English', () => choose('EN, English', 'Apparence du site'))
+  await then('the same page is there in English', () => expect(page).toHaveURL(/\/\/[^/]+\/experience\/$/))
+  await given('an English page, loaded directly', () => open(page, '/blog/'))
+  await when('the visitor chooses French', () => choose('FR, Français', 'Look of the site'))
+  await then('the same page is there in French', () => expect(page).toHaveURL(/\/fr\/blog\/$/))
+})

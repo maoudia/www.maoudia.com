@@ -9,7 +9,7 @@ export default {
     'worker/{index,markdown,mcp}.ts',
     'app/brand/{app-icons,ico,zip}.ts',
     'app/assistant/{keep-session,local-model,own-model}.ts',
-    'app/utils/{file-tree,paint}.ts',
+    'app/utils/{file-tree,home-language,paint}.ts',
     'app/simulations/mini.ts',
   ],
   // The texts are content: a changed word is for a reader to judge.

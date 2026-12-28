@@ -1,0 +1,1 @@
+- [x] Redirect the home page, keep the choice. Verify: `npm test`, `tests/navigation.spec.ts`.

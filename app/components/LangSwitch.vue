@@ -3,6 +3,11 @@
 const props = defineProps<{ /** Only the flags. */ short?: boolean; /** The whole names. */ named?: boolean }>()
 const { lang } = useSite()
 const other = useState<string>('other', () => '/fr/')
+// The header is written before the page names its translation: it starts with the other home page, and takes the address once mounted.
+const mounted = ref(false)
+onMounted(() => (mounted.value = true))
+const otherHome = computed(() => (lang.value === 'fr' ? '/' : '/fr/'))
+const target = computed(() => (mounted.value ? other.value : otherHome.value))
 const route = useRoute()
 const langs = [
   { code: 'fr', name: 'Français' },
@@ -21,12 +26,13 @@ const langs = [
     <NuxtLink
       v-for="one in langs"
       :key="one.code"
-      :to="one.code === lang ? route.path : other"
+      :to="one.code === lang ? route.path : target"
       :lang="one.code"
       :hreflang="one.code"
       :data-hint="one.code"
       :aria-current="one.code === lang ? 'true' : undefined"
       :aria-label="`${one.code.toUpperCase()}, ${one.name}`"
+      @click="saveText(LANG_KEY, one.code)"
     >
       <LangFlag :code="one.code" class="size-4" /><span
         :class="props.short ? 'sr-only' : !props.named && 'max-sm:sr-only'"

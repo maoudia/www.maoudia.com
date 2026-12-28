@@ -8,6 +8,7 @@ import { expect, test, vi } from 'vitest'
 import { fileIcon, readTree } from '../app/utils/file-tree.ts'
 import { ico } from '../app/brand/ico.ts'
 import { drawName, shareBill } from '../app/simulations/mini.ts'
+import { wantsFrench } from '../app/utils/home-language.ts'
 import { paintText } from '../app/utils/paint.ts'
 import { zip } from '../app/brand/zip.ts'
 import { markPlan, markSoft, markSvg, markWidth } from '../shared/domain/mark.ts'
@@ -539,6 +540,17 @@ test('the Worker: which answer for which request', async () => {
   expect((await ask('/', { host: 'workers.dev.example' })).headers.get('x-robots-tag')).toBeNull()
   expect((await ask('/mcp/server-card')).headers.get('content-type')).toMatch(/server-card/)
 })
+test('the home page: French for a French browser, until the visitor says otherwise', () => {
+  expect(wantsFrench(null, ['fr-FR', 'en'], false)).toBe(true)
+  expect(wantsFrench(null, ['de', 'FR'], false)).toBe(true)
+  expect(wantsFrench(null, ['en-US', 'fr'], false)).toBe(false)
+  expect(wantsFrench(null, ['frr', 'de'], false)).toBe(false)
+  expect(wantsFrench(null, [], false)).toBe(false)
+  expect(wantsFrench('en', ['fr'], false)).toBe(false)
+  expect(wantsFrench('fr', ['en'], false)).toBe(true)
+  expect(wantsFrench('fr', ['fr'], true)).toBe(false)
+})
+
 test('what a browser and an agent accept', () => {
   for (const yes of [
     'text/markdown, text/html',
