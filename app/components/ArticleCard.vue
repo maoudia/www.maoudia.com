@@ -1,5 +1,10 @@
 <script setup lang="ts">
-const props = defineProps<{ article: Article; wide?: boolean }>()
+const props = defineProps<{
+  article: Article
+  wide?: boolean
+  /** On a shelf that turns its cards, a tag is too narrow to touch: it is a word, not a link. */
+  turned?: boolean
+}>()
 const { t, day } = useSite()
 /** The tag pages of the language of the article: a card can show an article in the other one. */
 const base = computed(() => (langOf(props.article.path) === 'fr' ? '/fr/tags/' : '/tags/'))
@@ -27,11 +32,20 @@ const name = computed(() => props.article.path.split('/').pop())
     <template #date
       ><time :datetime="article.date">{{ day(article.date!) }}</time> · {{ article.minutes }} {{ t.minutes }}</template
     >
-    <!-- The whole card is a link: the tags stand in front of it. -->
+    <!-- The whole card is a link: the tags stand in front of it, each big enough for a finger. -->
     <template v-if="article.tags?.length" #authors>
-      <ul class="pointer-events-auto relative z-1 flex w-fit flex-wrap gap-1.5">
+      <ul class="relative z-1 flex w-fit flex-wrap gap-2" :class="!turned && 'pointer-events-auto'">
         <li v-for="tag in article.tags.slice(0, 4)" :key="tag">
-          <UButton :to="`${base}${tagSlug(tag)}/`" :label="tag" size="xs" color="neutral" variant="soft" class="tag" />
+          <UBadge v-if="turned" :label="tag" color="neutral" variant="soft" class="tag min-h-6" />
+          <UButton
+            v-else
+            :to="`${base}${tagSlug(tag)}/`"
+            :label="tag"
+            size="xs"
+            color="neutral"
+            variant="soft"
+            class="tag min-h-6"
+          />
         </li>
       </ul>
     </template>

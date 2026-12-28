@@ -14,124 +14,24 @@ function launch() {
 }
 watch(level, () => document.documentElement.classList.remove('fused'))
 const canvas = useTemplateRef('canvas')
-let cleanup = () => {}
+let view: Awaited<ReturnType<(typeof import('~/scenes/portrait-view'))['createPortraitView']>>
 let gone = false
 
 onMounted(async () => {
   await new Promise<void>((done) => onNuxtReady(() => done()))
-  const el = canvas.value
-  const box = el?.parentElement
-  const [{ PerspectiveCamera, Scene }, { loadTwin }, { createRenderer }] = await Promise.all([
-    import('three'),
-    import('~/scenes/portrait'),
-    import('~/scenes/stage'),
-  ])
-  if (gone) return
-  const renderer = el && createRenderer(el)
-  if (!renderer || !box) return
-  const figure = box.parentElement!
-  const portrait = await loadTwin().catch(() => undefined)
-  if (gone || !portrait) {
-    portrait?.dispose()
-    renderer.dispose()
-    return
-  }
-  const { twin, look: twinLook } = portrait
-  const scene = new Scene()
-  const camera = new PerspectiveCamera(22, 1, 0.1, 20)
-  scene.add(twin)
-  const FAR = 0.5 / Math.tan((camera.fov * Math.PI) / 360)
-  camera.position.z = FAR
-
-  let frame = 0
-  let before = 0
-  let visible = false
-  let x = 0
-  let y = 0
-  let leanX = 0
-  let leanY = 0
-  let wide = 1
-  const mix = { twin: 0, merge: 0 }
-  const written: Record<string, string> = {}
-  // Under a finger the layers stay still: moving them makes a phone paint the whole tile again, 60 times a second.
-  const touch = matchMedia('(pointer: coarse)').matches
-  function layout() {
-    const scale = Math.min(devicePixelRatio, 2)
-    renderer!.setPixelRatio(scale)
-    renderer!.setSize(box!.clientWidth, box!.clientHeight, false)
-    wide = camera.aspect = box!.clientWidth / box!.clientHeight
-    camera.updateProjectionMatrix()
-    twinLook.size.value = box!.clientHeight * scale * FAR * 0.0086
-    wake()
-  }
-  function tick(now: number) {
-    const quiet = still()
-    const energy = quiet || touch ? 0 : 0.4 + look.value.energy
-    const time = quiet ? 2.4 : now / 1000
-    const dt = Math.min(0.1, (now - before) / 1000)
-    const ease = quiet ? 1 : 1 - Math.exp(-dt * 3.4)
-    const lean = quiet ? 1 : 1 - Math.exp(-dt * 4.4)
-    before = now
-    mix.twin += (Number(level.value !== 'hand') - mix.twin) * ease
-    mix.merge += (Number(level.value === 'fusion') - mix.merge) * ease
-    // Merged, the twin lies flat on the photo, so that the two halves meet.
-    const free = 1 - mix.merge
-    const apart = mix.twin * (1 - mix.merge)
-    const room = Math.min(0.34, Math.max(0.12, (wide - 0.75) * 0.5))
-    twin.position.set(apart * room * 1.15, apart * 0.015, -apart * 0.32 - 0.004)
-    twinLook.time.value = time
-    twinLook.shown.value = mix.twin
-    twinLook.merge.value = mix.merge
-    twinLook.free.value = free
-    twinLook.seam.value = 0
-    leanX += ((quiet ? 0 : x + Math.sin(time * 0.6) * 0.25 * energy) - leanX) * lean
-    leanY += ((quiet ? 0 : y) - leanY) * lean
-    twin.rotation.set(leanY * 0.05 * free, leanX * 0.16 * free, 0)
-    for (const [name, value] of Object.entries({
-      '--x': leanX,
-      '--y': leanY,
-      '--apart': apart * room * 0.72,
-      '--merge': mix.merge,
-    })) {
-      const text = value.toFixed(3)
-      if (written[name] !== text) figure.style.setProperty(name, (written[name] = text))
-    }
-    renderer!.render(scene, camera)
-    frame = visible && !document.hidden && !quiet ? requestAnimationFrame(tick) : 0
-  }
-  const wake = () => {
-    if (!frame) frame = requestAnimationFrame(tick)
-  }
-  const follow = (event: PointerEvent) => {
-    const at = box.getBoundingClientRect()
-    x = Math.max(-1, Math.min(1, ((event.clientX - at.x - at.width / 2) / innerWidth) * 1.8))
-    y = Math.max(-1, Math.min(1, ((event.clientY - at.y - at.height / 2) / innerHeight) * 1.5))
-  }
-  addEventListener('pointermove', follow, { passive: true })
-  document.addEventListener('visibilitychange', wake)
-  const size = new ResizeObserver(layout)
-  size.observe(box)
-  const seen = new IntersectionObserver(([entry]) => {
-    visible = entry!.isIntersecting
-    if (visible) wake()
-  })
-  seen.observe(box)
-  const stop = watch([look, level], wake)
-  wake()
-  cleanup = () => {
-    stop()
-    size.disconnect()
-    seen.disconnect()
-    cancelAnimationFrame(frame)
-    removeEventListener('pointermove', follow)
-    document.removeEventListener('visibilitychange', wake)
-    portrait.dispose()
-    renderer.dispose()
-  }
+  const { createPortraitView } = await import('~/scenes/portrait-view')
+  if (gone || !canvas.value) return
+  view = await createPortraitView(canvas.value, () => ({
+    level: level.value,
+    energy: look.value.energy,
+    quiet: still(),
+  }))
+  if (gone) view?.destroy()
 })
+watch([look, level], () => view?.wake())
 onBeforeUnmount(() => {
   gone = true
-  cleanup()
+  view?.destroy()
 })
 </script>
 

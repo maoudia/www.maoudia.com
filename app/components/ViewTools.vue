@@ -3,7 +3,7 @@
 const props = defineProps<{ zoom?: number; full: boolean; max?: number }>()
 const emit = defineEmits<{ zoom: [by: number]; fit: []; full: [on: boolean] }>()
 const { t } = useSite()
-const d = computed(() => t.value.closer)
+const words = computed(() => t.value.closer)
 </script>
 
 <template>
@@ -12,7 +12,7 @@ const d = computed(() => t.value.closer)
     <template v-if="props.zoom">
       <button
         type="button"
-        :aria-label="d.out"
+        :aria-label="words.out"
         data-hint="out"
         :disabled="props.zoom <= 1"
         @click="emit('zoom', 1 / 1.5)"
@@ -21,7 +21,7 @@ const d = computed(() => t.value.closer)
       </button>
       <button
         type="button"
-        :aria-label="`${Math.round(props.zoom * 100)}%, ${d.fit}`"
+        :aria-label="`${Math.round(props.zoom * 100)}%, ${words.fit}`"
         data-hint="fit"
         class="tabular-nums"
         :disabled="props.zoom <= 1"
@@ -31,7 +31,7 @@ const d = computed(() => t.value.closer)
       </button>
       <button
         type="button"
-        :aria-label="d.in"
+        :aria-label="words.in"
         data-hint="in"
         :disabled="props.zoom >= (props.max ?? 5)"
         @click="emit('zoom', 1.5)"
@@ -41,7 +41,7 @@ const d = computed(() => t.value.closer)
     </template>
     <button
       type="button"
-      :aria-label="props.full ? d.leave : d.full"
+      :aria-label="props.full ? words.leave : words.full"
       :data-hint="props.full ? 'leave' : 'full'"
       @click="emit('full', !props.full)"
     >

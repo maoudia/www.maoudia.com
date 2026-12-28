@@ -117,7 +117,7 @@ export function factsFor(question: string, count = 4): Fact[] {
     .map(({ fact, ask, said }) => ({
       fact,
       score: words.reduce(
-        (sum, [word, rare]) => sum + (ask.has(word) ? 2 + 2 * rare : said.includes(word) ? 0.8 : 0),
+        (sum, [word, rare]) => sum + (ask.has(word) ? 2 + 2 * rare : Number(said.includes(word)) * 0.8),
         0,
       ),
     }))
@@ -193,6 +193,7 @@ export function passages(
 /** The question alone, as it stays in the memory of the talk: the notes would fill it. */
 export const questionOf = (prompt: string) => prompt.split(/\n\nQuestion ?: /).at(-1)!
 /** What the model reads for one question: short, because a small model gets lost in a long text. The facts are enough when there are some. */
+// eslint-disable-next-line max-params -- the tests in plain Node pin this signature.
 export function promptFor(question: string, facts: Fact[], found: Passage[], lang: Lang, large = false) {
   const text = facts.length
     ? facts

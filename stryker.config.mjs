@@ -5,9 +5,10 @@ export default {
   // Not here: scripts/stars-sort.mjs, whose weights are a tuning, judged on the list it gives.
   mutate: [
     'shared/domain/{match,method,mind,review,stars}.ts',
+    'shared/application/{method,stars}-markdown.ts',
     'worker/{index,markdown,mcp}.ts',
     'app/brand/{app-icons,ico,zip}.ts',
-    'app/assistant/{local-model,own-model}.ts',
+    'app/assistant/{keep-session,local-model,own-model}.ts',
     'app/utils/{file-tree,paint}.ts',
     'app/simulations/mini.ts',
   ],

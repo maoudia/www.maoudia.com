@@ -12,8 +12,8 @@ const icons = [
 ]
 /** Three steps on each side: the head stays free. */
 const place = (i: number) => {
-  const a = ([145, 180, 215, 325, 0, 35][i]! * Math.PI) / 180
-  return { left: `${50 + 47 * Math.cos(a)}%`, top: `${50 + 47 * Math.sin(a)}%` }
+  const angle = ([145, 180, 215, 325, 0, 35][i]! * Math.PI) / 180
+  return { left: `${50 + 47 * Math.cos(angle)}%`, top: `${50 + 47 * Math.sin(angle)}%` }
 }
 /** Six steps, then two beats to enjoy the release. */
 const beat = ref(0)

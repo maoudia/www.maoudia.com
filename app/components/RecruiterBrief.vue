@@ -2,7 +2,7 @@
 // Everything a recruiter needs in half a minute, in view and without a click. One button copies it for their own tool.
 const { t, lang, to } = useSite()
 const { data } = await useRoles()
-const d = computed(() => t.value.brief)
+const texts = computed(() => t.value.brief)
 const jobs = computed(() =>
   (data.value ?? [])
     .filter((role) => !['board', 'local', 'office'].includes(role.world))
@@ -26,13 +26,13 @@ async function copy() {
   await navigator.clipboard.writeText(
     [
       `Moncef AOUDIA, ${t.value.role}`,
-      d.value.text,
+      texts.value.text,
       '',
-      ...d.value.facts.map((fact) => `${fact.name}${lang.value === 'fr' ? ' :' : ':'} ${fact.value}`),
+      ...texts.value.facts.map((fact) => `${fact.name}${lang.value === 'fr' ? ' :' : ':'} ${fact.value}`),
       '',
       ...jobs.value.map((job) => `${period(job, lang.value)}  ${job.title}, ${job.company}`),
       '',
-      ...d.value.proofs.map((proof) => `${proof.name}${lang.value === 'fr' ? ' :' : ':'} ${proof.text}`),
+      ...texts.value.proofs.map((proof) => `${proof.name}${lang.value === 'fr' ? ' :' : ':'} ${proof.text}`),
       `${t.value.strengths.people}${lang.value === 'fr' ? ' :' : ':'} ${t.value.strengths.list.map((one) => one.name.toLowerCase()).join(', ')}`,
       '',
       site.email,
@@ -49,10 +49,10 @@ async function copy() {
 
 <template>
   <section id="brief" class="scroll-mt-28">
-    <h2 class="display text-4xl sm:text-5xl">{{ d.title }}</h2>
-    <p class="mt-4 max-w-2xl text-lg text-toned">{{ d.text }}</p>
+    <h2 class="display text-4xl sm:text-5xl">{{ texts.title }}</h2>
+    <p class="mt-4 max-w-2xl text-lg text-toned">{{ texts.text }}</p>
     <ul class="mt-10 grid gap-5 lg:grid-cols-3">
-      <li v-for="(hat, i) in d.hats" :key="hat.name" class="hat pane r-pane rise flex flex-col p-6 sm:p-7">
+      <li v-for="(hat, i) in texts.hats" :key="hat.name" class="hat pane r-pane rise flex flex-col p-6 sm:p-7">
         <AppIcon :blip="{ name: { en: hat.name, fr: hat.name }, icon: hat.icon, ai: i === 1 || undefined }" />
         <h3 class="display mt-5 text-2xl sm:text-3xl">{{ hat.name }}</h3>
         <p class="mt-2.5 mb-6 text-toned">{{ hat.text }}</p>
@@ -73,7 +73,7 @@ async function copy() {
     </ul>
     <UButton
       :to="to('hello/')"
-      :label="d.call"
+      :label="texts.call"
       color="primary"
       size="xl"
       trailing-icon="i-lucide-arrow-right"
@@ -81,7 +81,7 @@ async function copy() {
     />
     <div class="pane r-pane mt-10 p-5 sm:p-8">
       <dl class="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-5">
-        <div v-for="fact in d.facts" :key="fact.name">
+        <div v-for="fact in texts.facts" :key="fact.name">
           <dt class="text-sm text-muted">{{ fact.name }}</dt>
           <dd class="mt-0.5 font-semibold text-highlighted">{{ fact.value }}</dd>
         </div>
@@ -109,9 +109,9 @@ async function copy() {
 
       <div class="mt-8 grid gap-8 border-t border-default pt-7 lg:grid-cols-[1.35fr_1fr]">
         <div>
-          <p class="text-sm text-muted">{{ d.changed }}</p>
+          <p class="text-sm text-muted">{{ texts.changed }}</p>
           <ul class="mt-4 space-y-4">
-            <li v-for="proof in d.proofs" :key="proof.name" class="flex gap-4">
+            <li v-for="proof in texts.proofs" :key="proof.name" class="flex gap-4">
               <img
                 :src="`/images/companies/${proof.mark}.webp`"
                 alt=""
@@ -141,7 +141,7 @@ async function copy() {
               />
             </li>
           </ul>
-          <p class="text-sm text-muted">{{ d.stack }}</p>
+          <p class="text-sm text-muted">{{ texts.stack }}</p>
           <ul class="mt-3 flex flex-wrap gap-2">
             <li v-for="name in STACK" :key="name" class="grid size-10 place-items-center mark bg-white">
               <img
@@ -158,9 +158,9 @@ async function copy() {
       </div>
 
       <div class="mt-8 flex flex-wrap gap-3">
-        <UButton to="#match" :label="d.match" icon="i-lucide-scan-search" color="neutral" size="lg" />
+        <UButton to="#match" :label="texts.match" icon="i-lucide-scan-search" color="neutral" size="lg" />
         <UButton
-          :label="copied ? t.copied : d.copy"
+          :label="copied ? t.copied : texts.copy"
           :icon="copied ? 'i-lucide-check' : 'i-lucide-clipboard-copy'"
           color="neutral"
           variant="outline"
@@ -169,7 +169,7 @@ async function copy() {
         />
         <UButton
           :to="to('experience/')"
-          :label="d.full"
+          :label="texts.full"
           icon="i-lucide-file-text"
           color="neutral"
           variant="outline"

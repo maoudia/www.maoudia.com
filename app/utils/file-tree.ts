@@ -56,13 +56,7 @@ const ICONS: [RegExp, string][] = [
 /** The logo of a kind of file, or a plain drawing. */
 export function fileIcon(name: string) {
   const logo = ICONS.find(([kind]) => kind.test(name))?.[1]
-  return logo
-    ? { logo: `/images/logos/${logo}.svg` }
-    : {
-        icon: /\.(nd)?json$/.test(name)
-          ? 'i-lucide-file-braces'
-          : /\.(ya?ml|toml|properties|conf)$/.test(name)
-            ? 'i-lucide-file-cog'
-            : 'i-lucide-file-text',
-      }
+  if (logo) return { logo: `/images/logos/${logo}.svg` }
+  if (/\.(nd)?json$/.test(name)) return { icon: 'i-lucide-file-braces' }
+  return { icon: /\.(ya?ml|toml|properties|conf)$/.test(name) ? 'i-lucide-file-cog' : 'i-lucide-file-text' }
 }

@@ -6,11 +6,7 @@ export function useLook() {
     // Choosing an hour stops the clock.
     look.value = { ...look.value, ...(part.hour !== undefined && { real: false }), ...part }
     applyLook(look.value, document.documentElement)
-    try {
-      localStorage.setItem(LOOK_KEY, JSON.stringify(look.value))
-    } catch {
-      /* Storage can be off. */
-    }
+    saveText(LOOK_KEY, JSON.stringify(look.value))
   }
   /** The dials travel to the new look instead of jumping. */
   function travel(part: Partial<Look>) {
@@ -22,10 +18,10 @@ export function useLook() {
     const spin = ((to.hue - from.hue + 540) % 360) - 180
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return set(to)
     const step = (now: number) => {
-      const p = Math.min(1, (now - start) / 900)
-      const e = 1 - (1 - p) ** 3
+      const share = Math.min(1, (now - start) / 900)
+      const eased = 1 - (1 - share) ** 3
       set(
-        p === 1
+        share === 1
           ? to
           : {
               material: to.material,
@@ -33,12 +29,12 @@ export function useLook() {
               energy: to.energy,
               text: to.text,
               contrast: to.contrast,
-              hour: (from.hour + turn * e + 24) % 24,
-              hue: (from.hue + spin * e + 360) % 360,
-              depth: from.depth + (to.depth - from.depth) * e,
+              hour: (from.hour + turn * eased + 24) % 24,
+              hue: (from.hue + spin * eased + 360) % 360,
+              depth: from.depth + (to.depth - from.depth) * eased,
             },
       )
-      if (p < 1) frame = requestAnimationFrame(step)
+      if (share < 1) frame = requestAnimationFrame(step)
     }
     frame = requestAnimationFrame(step)
   }

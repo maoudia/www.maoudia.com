@@ -2,14 +2,14 @@
 // The product cycle as a wheel of human qualities. First what a team does, then what agents add to it.
 const { t, to } = useSite()
 const { still } = useLook()
-const d = computed(() => t.value.strengths)
+const texts = computed(() => t.value.strengths)
 const at = ref(0)
 const agents = ref(true)
 const playing = ref(false)
-const one = computed(() => d.value.list[at.value]!)
+const one = computed(() => texts.value.list[at.value]!)
 const box = useTemplateRef('box')
 const place = (i: number) => {
-  const angle = (i / d.value.list.length - 0.25) * 2 * Math.PI
+  const angle = (i / texts.value.list.length - 0.25) * 2 * Math.PI
   return { left: `${50 + 42 * Math.cos(angle)}%`, top: `${50 + 42 * Math.sin(angle)}%` }
 }
 let timer: ReturnType<typeof setInterval> | undefined
@@ -19,7 +19,7 @@ function run(on: boolean) {
   playing.value = on
   if (on)
     timer = setInterval(() => {
-      at.value = (at.value + 1) % d.value.list.length
+      at.value = (at.value + 1) % texts.value.list.length
     }, 7000)
 }
 function pick(i: number) {
@@ -51,14 +51,14 @@ onBeforeUnmount(() => {
   <section>
     <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
       <div>
-        <h2 class="display max-w-3xl text-4xl sm:text-5xl">{{ d.title }}</h2>
-        <p class="mt-5 max-w-2xl text-lg text-toned">{{ d.text }}</p>
+        <h2 class="display max-w-3xl text-4xl sm:text-5xl">{{ texts.title }}</h2>
+        <p class="mt-5 max-w-2xl text-lg text-toned">{{ texts.text }}</p>
       </div>
-      <div class="seg" role="group" :aria-label="d.cycle">
+      <div class="seg" role="group" :aria-label="texts.cycle">
         <UButton
           v-for="ai in [false, true]"
           :key="String(ai)"
-          :label="ai ? d.now : d.before"
+          :label="ai ? texts.now : texts.before"
           color="neutral"
           :variant="agents === ai ? 'solid' : 'ghost'"
           :aria-pressed="agents === ai"
@@ -69,7 +69,7 @@ onBeforeUnmount(() => {
       </div>
     </div>
     <div ref="box" class="cycle pane r-pane mt-10 p-5 sm:p-8">
-      <div class="wheel" role="group" :aria-label="d.cycle" :class="agents && 'ai'">
+      <div class="wheel" role="group" :aria-label="texts.cycle" :class="agents && 'ai'">
         <svg viewBox="0 0 100 100" aria-hidden="true">
           <circle cx="50" cy="50" r="42" class="rail" />
           <circle
@@ -78,11 +78,11 @@ onBeforeUnmount(() => {
             r="42"
             class="done"
             pathLength="100"
-            :style="{ strokeDashoffset: 100 - ((at + 0.001) / d.list.length) * 100 }"
+            :style="{ strokeDashoffset: 100 - ((at + 0.001) / texts.list.length) * 100 }"
           />
         </svg>
         <button
-          v-for="(item, i) in d.list"
+          v-for="(item, i) in texts.list"
           :key="item.step"
           type="button"
           class="stage"
@@ -95,11 +95,11 @@ onBeforeUnmount(() => {
           <UIcon :name="item.icon" />
         </button>
         <div class="hub">
-          <p class="text-sm text-muted">{{ at + 1 }} / {{ d.list.length }}</p>
+          <p class="text-sm text-muted">{{ at + 1 }} / {{ texts.list.length }}</p>
           <p :key="at" class="display step text-3xl leading-tight max-lg:hidden">{{ one.step }}</p>
           <UButton
             :icon="playing ? 'i-lucide-pause' : 'i-lucide-play'"
-            :aria-label="playing ? d.pause : d.play"
+            :aria-label="playing ? texts.pause : texts.play"
             color="neutral"
             variant="ghost"
             size="sm"
@@ -117,15 +117,15 @@ onBeforeUnmount(() => {
         <div :key="at" class="told">
           <dl class="space-y-5">
             <div class="line person">
-              <dt><UIcon name="i-lucide-users-round" />{{ d.person }}</dt>
+              <dt><UIcon name="i-lucide-users-round" />{{ texts.person }}</dt>
               <dd>{{ one.text }}</dd>
             </div>
             <div v-if="agents" class="line agent">
-              <dt><AgentFace />{{ d.agent }}</dt>
+              <dt><AgentFace />{{ texts.agent }}</dt>
               <dd>{{ one.agent }}</dd>
             </div>
             <div v-if="agents" class="line gain">
-              <dt><UIcon name="i-lucide-trending-up" />{{ d.gain }}</dt>
+              <dt><UIcon name="i-lucide-trending-up" />{{ texts.gain }}</dt>
               <dd class="font-semibold text-highlighted">{{ one.gain }}</dd>
             </div>
           </dl>

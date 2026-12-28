@@ -4,10 +4,13 @@ import type { Face, Place } from '~/scenes/face'
 
 const props = defineProps<{ label: string }>()
 const { t } = useSite()
-const d = computed(() => t.value.closer.keys)
+const words = computed(() => t.value.closer.keys)
 const root = useTemplateRef('root')
 const eye = { x: 0, y: 0 }
 let face: Face | undefined
+function meet(one: Face) {
+  face = one
+}
 const look = (x: number, y: number) => {
   eye.x = Math.max(-1, Math.min(1, eye.x + x))
   eye.y = Math.max(-1, Math.min(1, eye.y + y))
@@ -29,13 +32,13 @@ const { full, enlarge } = useFullScreen(root, {
 
 <template>
   <div ref="root" class="room" :class="{ full }">
-    <Avatar3d :label="props.label" class="who" @ready="face = $event" />
+    <Avatar3d :label="props.label" class="who" @ready="meet" />
     <ViewTools class="tools no-print" :full="full" @full="enlarge" />
     <PlayKeys
       v-if="full"
       :keys="[
-        ['1 2 3 4 5', d.touch],
-        ['← ↑ ↓ →', d.look],
+        ['1 2 3 4 5', words.touch],
+        ['← ↑ ↓ →', words.look],
       ]"
       :touch="props.label"
     />

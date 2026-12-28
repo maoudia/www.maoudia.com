@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs'
 import { test } from 'vitest'
 import { clean, keep, read } from './stars.mjs'
 import { sorter } from './stars-sort.mjs'
-import { findStars, shelvesOf, starsMarkdown } from '../shared/domain/stars.ts'
+import { starsMarkdown } from '../shared/application/stars-markdown.ts'
+import { findStars, shelvesOf } from '../shared/domain/stars.ts'
 import { starSubjects, starThemes } from '../shared/domain/star-themes.ts'
 
 const stars = JSON.parse(readFileSync('public/stars.json', 'utf8'))

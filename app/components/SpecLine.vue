@@ -2,12 +2,12 @@
 // One real rule of RetroBoard, from its sentence to the working feature. The last step is a small copy of it, to try.
 const { t } = useSite()
 const { still } = useLook()
-const d = computed(() => t.value.spec)
+const texts = computed(() => t.value.spec)
 const at = ref(0)
 const LIMIT = 3
 const voted = ref<number[]>([])
 const refused = ref(false)
-const step = computed(() => d.value.steps[at.value]!)
+const step = computed(() => texts.value.steps[at.value]!)
 function vote(i: number) {
   refused.value = false
   if (voted.value.includes(i)) voted.value = voted.value.filter((one) => one !== i)
@@ -22,9 +22,9 @@ function vote(i: number) {
 
 <template>
   <div class="pane r-pane p-5 sm:p-8">
-    <h3 class="display text-2xl sm:text-3xl">{{ d.title }}</h3>
-    <ol class="line mt-7" :style="{ '--at': at / (d.steps.length - 1) }">
-      <li v-for="(one, i) in d.steps" :key="one.name">
+    <h3 class="display text-2xl sm:text-3xl">{{ texts.title }}</h3>
+    <ol class="line mt-7" :style="{ '--at': at / (texts.steps.length - 1) }">
+      <li v-for="(one, i) in texts.steps" :key="one.name">
         <button
           type="button"
           :aria-current="i === at ? 'step' : undefined"
@@ -40,8 +40,8 @@ function vote(i: number) {
       <div aria-live="polite">
         <p class="display text-xl leading-snug sm:text-2xl">{{ step.text }}</p>
         <UButton
-          v-if="at < d.steps.length - 1"
-          :label="d.next"
+          v-if="at < texts.steps.length - 1"
+          :label="texts.next"
           color="neutral"
           size="lg"
           trailing-icon="i-lucide-arrow-right"
@@ -53,19 +53,19 @@ function vote(i: number) {
           to="https://github.com/maoudia/RetroBoard/blob/main/openspec/specs/voting/spec.md"
           target="_blank"
           class="mt-6 inline-block font-medium text-primary underline underline-offset-4"
-          >{{ d.source }}</ULink
+          >{{ texts.source }}</ULink
         >
       </div>
       <div class="stage">
         <div v-if="at === 0" class="paper">
-          <p class="font-semibold text-highlighted">{{ d.rule[0] }}</p>
-          <p class="mt-1.5">{{ d.rule[1] }}</p>
-          <p class="mt-5 font-semibold text-highlighted">{{ d.rule[2] }}</p>
+          <p class="font-semibold text-highlighted">{{ texts.rule[0] }}</p>
+          <p class="mt-1.5">{{ texts.rule[1] }}</p>
+          <p class="mt-5 font-semibold text-highlighted">{{ texts.rule[2] }}</p>
           <p class="mt-1.5">
-            <mark>{{ d.rule[3] }}</mark> {{ d.rule[4] }}
+            <mark>{{ texts.rule[3] }}</mark> {{ texts.rule[4] }}
           </p>
           <p class="mt-1.5">
-            <mark class="then">{{ d.rule[5] }}</mark> {{ d.rule[6] }}
+            <mark class="then">{{ texts.rule[5] }}</mark> {{ texts.rule[6] }}
           </p>
         </div>
         <ul v-else-if="step.list.length" :key="at" class="space-y-3">
@@ -81,23 +81,23 @@ function vote(i: number) {
         <div v-else>
           <div class="flex flex-wrap items-center justify-between gap-3">
             <p class="flex items-center gap-2 text-toned">
-              {{ d.vote.left
+              {{ texts.vote.left
               }}<span class="flex gap-1.5" role="img" :aria-label="String(LIMIT - voted.length)"
                 ><i v-for="i in LIMIT" :key="i" class="ticket" :class="i <= LIMIT - voted.length && 'full'"
               /></span>
             </p>
             <p class="font-semibold text-error" role="alert">
-              <template v-if="refused">{{ d.vote.refused }}</template>
+              <template v-if="refused">{{ texts.vote.refused }}</template>
             </p>
           </div>
           <ul class="mt-4 grid grid-cols-2 gap-3" :class="refused && 'shake'">
-            <li v-for="(note, i) in d.vote.notes" :key="note">
+            <li v-for="(note, i) in texts.vote.notes" :key="note">
               <button
                 type="button"
                 class="note"
                 :class="[`n${i}`, voted.includes(i) && 'mine']"
                 :aria-pressed="voted.includes(i)"
-                :aria-label="`${voted.includes(i) ? d.vote.back : d.vote.add} ${note}`"
+                :aria-label="`${voted.includes(i) ? texts.vote.back : texts.vote.add} ${note}`"
                 @click="vote(i)"
               >
                 {{ note }}<UIcon :name="voted.includes(i) ? 'i-lucide-thumbs-up' : 'i-lucide-plus'" class="size-5" />

@@ -338,10 +338,10 @@ export interface Format {
   safe?: [number, number]
   photo?: [number, number, number]
 }
-const IN = 'https://www.linkedin.com/help/linkedin/answer';
-  const YT = 'https://support.google.com/youtube/answer/10456525';
-  const FB = 'https://www.facebook.com/help/125379114252045';
-  const MA = 'https://docs.joinmastodon.org/user/profile/'
+const IN = 'https://www.linkedin.com/help/linkedin/answer'
+const YT = 'https://support.google.com/youtube/answer/10456525'
+const FB = 'https://www.facebook.com/help/125379114252045'
+const MA = 'https://docs.joinmastodon.org/user/profile/'
 export const formats: Record<StudioKind, Format[]> = {
   banner: [
     {

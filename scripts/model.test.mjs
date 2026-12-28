@@ -331,10 +331,10 @@ test('the notes for a question, in both sizes and both languages', () => {
 })
 
 test('the passages: the best page first, its best lines in their order, and never too long', () => {
-  const page = (path, title, text, description = '', lang = 'en') => ({
+  const page = (path, title, text, description = '') => ({
     title,
     url: `https://www.maoudia.com${path}`,
-    lang,
+    lang: path.startsWith('/fr/') ? 'fr' : 'en',
     description,
     text,
   })
@@ -345,7 +345,7 @@ test('the passages: the best page first, its best lines in their order, and neve
     page('/text/', 'Page', 'A long line that speaks about kafka here.'),
     page('/title/', 'Kafka', 'A long line that speaks about kafka here.'),
     page('/desc/', 'Page', 'A long line that speaks about kafka here.', 'With kafka'),
-    page('/fr/k/', 'Kafka', 'Kafka kafka', '', 'fr'),
+    page('/fr/k/', 'Kafka', 'Kafka kafka'),
     ...filler,
   ]
   expect(passages('kafka', pages, 'en', '/').map((one) => one.path)).toEqual(['/title/', '/desc/'])

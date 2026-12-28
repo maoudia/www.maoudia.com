@@ -115,12 +115,13 @@ const escape = (name: string) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const asked = (name: string, text: string) =>
   new RegExp(`(?<![\\w.])(?:${ALSO[name] ?? escape(name)})(?![\\w+#])`, EXACT.has(name) ? '' : 'i').test(text)
 
+/** The number of a month, from "2024-01" or a whole date. Only the distance between two of them counts. */
 const month = (date: string) => {
-  const [year, m] = date.split('-').map(Number)
-  return year! * 12 + m! - 1
+  const [year, number] = date.split('-').map(Number)
+  return year! * 12 + number!
 }
 /** Months covered by the roles, each month counted once. */
-export function monthsOf(roles: Pick<Role, 'start' | 'end'>[], now = new Date().toISOString().slice(0, 7)) {
+export function monthsOf(roles: Pick<Role, 'start' | 'end'>[], now = new Date().toISOString()) {
   const months = new Set<number>()
   for (const role of roles) for (let m = month(role.start); m <= month(role.end ?? now); m++) months.add(m)
   return months.size

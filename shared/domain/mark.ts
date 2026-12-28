@@ -14,15 +14,15 @@ export const markSoft = (
   width: number,
   ground: boolean,
 ) => one.type !== 'SVG' && markPlan(one, width, ground).dw > (one.real ?? one.w)
+const DUO =
+  '<defs><linearGradient id="ground" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd9bd"/><stop offset="1" stop-color="#c9deff"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#ground)"/>'
+function groundSvg(ground: string) {
+  if (ground === 'none') return ''
+  return ground === 'duo' ? DUO : `<rect width="100%" height="100%" fill="${ground}"/>`
+}
 /** `ground` is a hex colour, `duo` for the two colours of the site, or `none`. The source keeps its own shapes. */
 export function markSvg(source: string, one: { w: number; h: number; sits?: boolean }, width: number, ground: string) {
   const { w, h, x, y, dw, dh } = markPlan(one, width, ground !== 'none')
   const n = (value: number) => +value.toFixed(2)
-  const paint =
-    ground === 'duo'
-      ? '<defs><linearGradient id="ground" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffd9bd"/><stop offset="1" stop-color="#c9deff"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#ground)"/>'
-      : ground === 'none'
-        ? ''
-        : `<rect width="100%" height="100%" fill="${ground}"/>`
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${paint}${source.replace(/^[^]*?<svg/, `<svg x="${n(x)}" y="${n(y)}" width="${n(dw)}" height="${n(dh)}"`)}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${groundSvg(ground)}${source.replace(/^[^]*?<svg/, `<svg x="${n(x)}" y="${n(y)}" width="${n(dw)}" height="${n(dh)}"`)}</svg>`
 }

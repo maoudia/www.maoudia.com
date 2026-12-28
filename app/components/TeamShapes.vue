@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Teams people already know, and what may change in them for each way of working. People keep their place: only the place of agents moves. No model wins.
 const { t } = useSite()
-const d = computed(() => t.value.strengths.shapes)
+const texts = computed(() => t.value.strengths.shapes)
 const level = useLevel()
 type Spot = { x: number; y: number }
 const ring = (count: number, radius: number, turn = 0): Spot[] =>
@@ -39,16 +39,16 @@ const agents = (art: string) => (level.value === 'hand' ? [] : arts[art]![level.
 
 <template>
   <div>
-    <h3 class="display text-2xl sm:text-3xl">{{ d.title }}</h3>
-    <p class="mt-3 max-w-3xl text-toned">{{ d.text }}</p>
+    <h3 class="display text-2xl sm:text-3xl">{{ texts.title }}</h3>
+    <p class="mt-3 max-w-3xl text-toned">{{ texts.text }}</p>
     <EraSwitch class="mt-6" />
     <ul class="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4" aria-live="polite">
-      <li v-for="(one, at) in d.list" :key="one.art" class="pane r-pane flex flex-col p-5 sm:p-6">
+      <li v-for="(one, at) in texts.list" :key="one.art" class="pane r-pane flex flex-col p-5 sm:p-6">
         <svg
           viewBox="0 0 220 124"
           class="h-32 w-full"
           role="img"
-          :aria-label="`${arts[one.art]!.people.length} ${d.people}, ${agents(one.art).length} ${d.agents}`"
+          :aria-label="`${arts[one.art]!.people.length} ${texts.people}, ${agents(one.art).length} ${texts.agents}`"
         >
           <path v-if="one.art === 'scrum'" d="M14 106H208" class="wire" />
           <ellipse v-else-if="one.art === 'squad'" cx="110" cy="62" rx="34" ry="24" class="table" />
@@ -79,9 +79,9 @@ const agents = (art: string) => (level.value === 'hand' ? [] : arts[art]![level.
         <p class="mt-2 text-toned">{{ one[level] }}</p>
       </li>
     </ul>
-    <p class="display mt-9 text-xl">{{ d.dependsTitle }}</p>
+    <p class="display mt-9 text-xl">{{ texts.dependsTitle }}</p>
     <ul class="mt-4 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-5">
-      <li v-for="one in d.depends" :key="one.name">
+      <li v-for="one in texts.depends" :key="one.name">
         <p class="flex items-center gap-2 font-semibold text-highlighted">
           <UIcon :name="one.icon" class="size-5 shrink-0 text-(--person)" />{{ one.name }}
         </p>

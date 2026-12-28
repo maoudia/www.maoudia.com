@@ -4,12 +4,12 @@
 .wrangler
 dist
 reports
-public
+/public
 test-results
 playwright-report
 package-lock.json
 CHANGELOG.md
-content
+/content
 *.adoc
 .github/readme
-brand
+/brand

@@ -12,15 +12,19 @@ import { paintText } from '../app/utils/paint.ts'
 import { zip } from '../app/brand/zip.ts'
 import { markPlan, markSoft, markSvg, markWidth } from '../shared/domain/mark.ts'
 import { matchRole, monthsOf, sinceOf } from '../shared/domain/match.ts'
-import { assessNeed, method, methodMarkdown, whoDoes } from '../shared/domain/method.ts'
+import { assessNeed, whoDoes } from '../shared/domain/method.ts'
+import { method } from '../shared/content/method-text.ts'
+import { methodMarkdown } from '../shared/application/method-markdown.ts'
 import { BRAIN, buildMind, recall } from '../shared/domain/mind.ts'
 import { mindMarkdown } from '../shared/application/mind-markdown.ts'
 import { reviewTools } from '../shared/domain/review.ts'
-import { findStars, starsMarkdown, starsText } from '../shared/domain/stars.ts'
+import { findStars } from '../shared/domain/stars.ts'
+import { starsMarkdown } from '../shared/application/stars-markdown.ts'
+import { starsText } from '../shared/content/stars-text.ts'
 import worker from '../worker/index.ts'
 import { wantsMarkdown } from '../worker/markdown.ts'
 
-const role = (title, start, end, stack, brings = [], summary = '') => ({
+const role = (title, [start, end], stack, { brings = [], summary = '' } = {}) => ({
   title,
   company: 'A',
   start,
@@ -247,8 +251,8 @@ test('a favicon, byte by byte', () => {
 
 test('the matcher: years, months, order and other ways to write a name', () => {
   const roles = [
-    role('Dev', '2019-11', '2020-02', ['Java', 'Kafka']),
-    role('Lead', '2021-01', undefined, ['Java', 'Vue.js', 'NestJS', 'Micro-frontends', 'ADR', 'C4 model']),
+    role('Dev', ['2019-11', '2020-02'], ['Java', 'Kafka']),
+    role('Lead', ['2021-01'], ['Java', 'Vue.js', 'NestJS', 'Micro-frontends', 'ADR', 'C4 model']),
   ]
   expect(monthsOf(roles, '2021-03')).toBe(7)
   expect(monthsOf([], '2021-03')).toBe(0)
@@ -280,14 +284,11 @@ test('the matcher: years, months, order and other ways to write a name', () => {
 })
 
 test('sixteen needs, one way of working each, and a reason', () => {
-  const answers = []
-  for (const clear of [true, false])
-    for (const checkable of [true, false])
-      for (const often of [true, false])
-        for (const costly of [true, false]) {
-          const { level, reason } = assessNeed({ clear, checkable, often, costly })
-          answers.push(`${level} ${reason}`)
-        }
+  const both = [true, false]
+  const needs = both.flatMap((clear) =>
+    both.flatMap((checkable) => both.flatMap((often) => both.map((costly) => ({ clear, checkable, often, costly })))),
+  )
+  const answers = needs.map(assessNeed).map(({ level, reason }) => `${level} ${reason}`)
   expect(answers).toEqual([
     'boosted costly',
     'fusion ready',
@@ -311,22 +312,14 @@ test('sixteen needs, one way of working each, and a reason', () => {
 })
 
 const mindRoles = [
-  role(
-    'Dev',
-    '2020-01',
-    '2020-12',
-    ['Java', 'Kafka', 'Docker'],
-    [{ name: 'Payments', lobe: 'value', proof: 'Seen in production.' }],
-    'Payments for shops',
-  ),
-  role(
-    'Lead',
-    '2021-01',
-    '2021-12',
-    ['Kafka', 'MCP'],
-    [{ name: 'Mentoring', lobe: 'people', proof: 'Reviews every week.' }],
-    'Guides a crew',
-  ),
+  role('Dev', ['2020-01', '2020-12'], ['Java', 'Kafka', 'Docker'], {
+    brings: [{ name: 'Payments', lobe: 'value', proof: 'Seen in production.' }],
+    summary: 'Payments for shops',
+  }),
+  role('Lead', ['2021-01', '2021-12'], ['Kafka', 'MCP'], {
+    brings: [{ name: 'Mentoring', lobe: 'people', proof: 'Reviews every week.' }],
+    summary: 'Guides a crew',
+  }),
 ]
 test('the mind: who is linked to whom, and always the same drawing', () => {
   const { neurons, synapses } = buildMind(mindRoles)
@@ -350,16 +343,16 @@ test('the mind: who is linked to whom, and always the same drawing', () => {
     [1, 6],
     [1, 7],
   ])
-  expect(neurons.map(({ at }) => at.map((value) => value.toFixed(3)).join(' '))).toMatchInlineSnapshot(`
+  expect(neurons.map(({ at }) => at.map((value) => value.toFixed(8)).join(' '))).toMatchInlineSnapshot(`
     [
-      "-0.850 0.080 0.250",
-      "0.850 0.215 -0.126",
-      "-0.714 -0.193 -0.159",
-      "0.477 0.343 -0.176",
-      "0.633 -0.146 0.151",
-      "-1.125 0.308 0.077",
-      "0.145 -0.208 0.273",
-      "-0.198 0.542 -0.024",
+      "-0.85000000 0.08000000 0.25000000",
+      "0.85000000 0.21509264 -0.12621153",
+      "-0.71359969 -0.19272814 -0.15914438",
+      "0.47742663 0.34309896 -0.17601598",
+      "0.63286034 -0.14576640 0.15056120",
+      "-1.12477960 0.30787390 0.07664341",
+      "0.14478053 -0.20793972 0.27294055",
+      "-0.19838797 0.54162302 -0.02443094",
     ]
   `)
   expect(buildMind(mindRoles)).toEqual({ neurons, synapses })
@@ -369,22 +362,21 @@ test('the mind of a long career stays in its brain, and its neurons apart', () =
   const { neurons } = buildMind([
     role(
       'Dev',
-      '2020-01',
-      '2020-12',
+      ['2020-01', '2020-12'],
       Array.from({ length: 40 }, (_, i) => `Tool ${i}`),
     ),
-    role('Lead', '2021-01', '2021-12', []),
+    role('Lead', ['2021-01', '2021-12'], []),
   ])
   const small = neurons.slice(2)
   for (const { at } of small) expect(Math.hypot(...at.map((value, axis) => value / BRAIN[axis]))).toBeLessThan(0.8601)
-  expect(small.slice(0, 6).map(({ at }) => at.map((value) => value.toFixed(3)).join(' '))).toMatchInlineSnapshot(`
+  expect(small.slice(0, 6).map(({ at }) => at.map((value) => value.toFixed(8)).join(' '))).toMatchInlineSnapshot(`
     [
-      "0.761 0.515 0.180",
-      "0.423 0.450 0.359",
-      "0.534 0.478 -0.149",
-      "0.940 0.284 0.398",
-      "0.184 0.381 0.043",
-      "1.150 0.294 0.029",
+      "0.76143927 0.51516725 0.17963121",
+      "0.42255258 0.45008135 0.35888931",
+      "0.53356495 0.47785407 -0.14941235",
+      "0.94047938 0.28410163 0.39842202",
+      "0.18442973 0.38144371 0.04258203",
+      "1.14972616 0.29384553 0.02891991",
     ]
   `)
 })
@@ -644,9 +636,9 @@ test('a tree with spaces at the end of its lines, and a drawn root', () => {
 })
 test('the matcher sorts by the first year, then by the time spent', () => {
   const roles = [
-    role('Now', '2024-01', '2024-02', ['MCP', 'Python']),
-    role('Then', '2020-01', '2020-06', ['Rust', 'Java']),
-    role('More', '2020-01', '2021-06', ['Java', 'Angular']),
+    role('Now', ['2024-01', '2024-02'], ['MCP', 'Python']),
+    role('Then', ['2020-01', '2020-06'], ['Rust', 'Java']),
+    role('More', ['2020-01', '2021-06'], ['Java', 'Angular']),
   ]
   expect(
     matchRole('MCP, Python, Rust, Java, Angular', roles, '2025-01').found.map((one) => [
@@ -667,9 +659,9 @@ test('the matcher sorts by the first year, then by the time spent', () => {
 })
 test('a strength and a technology of the same name are two neurons', () => {
   const roles = [
-    role('Dev', '2020-01', '2020-12', ['Security'], [{ name: 'Security', lobe: 'value', proof: 'x' }]),
-    role('Mid', '2021-01', '2021-12', []),
-    role('Lead', '2022-01', '2022-12', ['Security']),
+    role('Dev', ['2020-01', '2020-12'], ['Security'], { brings: [{ name: 'Security', lobe: 'value', proof: 'x' }] }),
+    role('Mid', ['2021-01', '2021-12'], []),
+    role('Lead', ['2022-01', '2022-12'], ['Security']),
   ]
   const { neurons } = buildMind(roles)
   expect(neurons.slice(3).map(({ kind, roles }) => [kind, roles])).toEqual([
@@ -681,11 +673,13 @@ test('a strength and a technology of the same name are two neurons', () => {
   // Six letters are the root of a word: "deployments" recalls "deploys". A plural is the same word.
   const recalled = (need) =>
     recall(need, [
-      role('Dev', '2020-01', '2020-12', [], [{ name: 'Deploy often', lobe: 'agile', proof: 'Crisis calls.' }]),
+      role('Dev', ['2020-01', '2020-12'], [], {
+        brings: [{ name: 'Deploy often', lobe: 'agile', proof: 'Crisis calls.' }],
+      }),
     ]).strengths
   for (const need of ['deployments', 'DEPLOY', 'crisi', 'call']) expect(recalled(need), need).toEqual(['Deploy often'])
   for (const need of ['', 'a b', 'with this need']) expect(recalled(need), need).toEqual([])
-  expect(recall('team', [role('Team lead', '2020-01', '2020-12', [])]).roles).toEqual([])
+  expect(recall('team', [role('Team lead', ['2020-01', '2020-12'], [])]).roles).toEqual([])
 })
 test('the checker: names with one word, an s in the middle, and the serious ones first', () => {
   const good = {
@@ -694,6 +688,8 @@ test('the checker: names with one word, an s in the middle, and the serious ones
   }
   const review = (...tools) => reviewTools(JSON.stringify(tools)).findings
   expect(review(...['get_user_list', 'find_order_list', 'read_x_list'].map((name) => ({ ...good, name })))).toEqual([])
+  // A name that starts with a mark has no verb to remove.
+  expect(review(...['_get_order', '_find_order', '_read_order'].map((name) => ({ ...good, name })))).toEqual([])
   expect(review(...['get_sale', 'find_ale', 'read_sales'].map((name) => ({ ...good, name })))).toEqual([])
   expect(
     review({ name: 'a_b', annotations: good.annotations, description: 'short' }, { ...good, name: 'pay' }).map(

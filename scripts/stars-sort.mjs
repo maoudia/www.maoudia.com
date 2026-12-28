@@ -188,8 +188,52 @@ const bag = ({ name, description, topics, language }) =>
     `l:${language}`,
     `o:${name.split('/')[0].toLowerCase()}`,
   ])
-/** `sorted` gives the shelf of the projects that already have one: name, then subject. */
-export function sorter(all, sorted = {}) {
+/** The points of each subject for the words of a project. */
+function wordScore({ name, description, topics }) {
+  const title = flat(name.split('/')[1])
+  const text = flat(description)
+  const tags = topics.map(flat)
+  const worth = (found) => 0.6 + 0.4 * found.split(' ').length
+  const score = Object.fromEntries(ids.map((id) => [id, 0]))
+  rules.forEach((rule, i) => {
+    // The start of a description says what a project is, its end what it works with.
+    for (const hit of text.matchAll(rule)) score[ids[i]] += worth(hit[0]) * (hit.index < 45 ? 1.3 : 0.8)
+    for (const hit of title.matchAll(rule)) score[ids[i]] += worth(hit[0]) * 1.5
+    for (const tag of tags) if (tag.match(rule)?.[0] === tag) score[ids[i]] += worth(tag) * 1.1
+  })
+  if (/^awesome\b|\bawesome list\b|\bcurated list\b/.test(`${title} ${text}`)) score['learn-lists'] += 6
+  if (/\b(examples?|samples?|demo|tutorial|workshop|playground|kata)\b/.test(title))
+    score[/tutorial|workshop|kata/.test(title) ? 'learn-courses' : 'learn-samples'] += 3
+  return score
+}
+
+/** A word of the shelf of a language only counts for that language. */
+function languageWeight(id, language) {
+  if (id.startsWith('rust-') && language !== 'Rust') return 0.15
+  if (id.startsWith('jvm-') && !['Java', 'Kotlin', 'Scala', 'Groovy'].includes(language)) return 0.3
+  if (id.startsWith('mobile-') && ['Rust', 'Go', 'Python'].includes(language)) return 0.6
+  return 1
+}
+
+/** The shelf of a project whose words say too little. */
+const BY_LANGUAGE = {
+  Rust: 'rust-crates',
+  Java: 'jvm-libraries',
+  Kotlin: 'jvm-kotlin',
+  Scala: 'jvm-libraries',
+  TypeScript: 'web-tooling',
+  JavaScript: 'web-tooling',
+  HTML: 'web-sites',
+  CSS: 'web-components',
+  Shell: 'tool-terminal',
+  Swift: 'mobile-ios',
+  'Objective-C': 'mobile-ios',
+  C: 'sys-libraries',
+  'C++': 'sys-libraries',
+}
+
+/** Compares projects by their words: a rare word they share says more than a common one. */
+function likeness(all) {
   const bags = new Map(all.map((one) => [one.name, bag(one)]))
   const count = new Map()
   for (const words of bags.values()) for (const word of words) count.set(word, (count.get(word) ?? 0) + 1)
@@ -197,58 +241,29 @@ export function sorter(all, sorted = {}) {
   const size = new Map(
     [...bags].map(([name, words]) => [name, Math.sqrt([...words].reduce((sum, word) => sum + weight(word), 0)) || 1]),
   )
+  return (one, other) => {
+    const own = bags.get(one.name) ?? bag(one)
+    let sum = 0
+    for (const word of bags.get(other.name)) if (own.has(word)) sum += weight(word)
+    return sum / size.get(other.name) / (size.get(one.name) ?? 1)
+  }
+}
+
+/** `sorted` gives the shelf of the projects that already have one: name, then subject. */
+export function sorter(all, sorted = {}) {
+  const like = likeness(all)
   const examples = all.filter((one) => sorted[one.name])
   return (one) => {
     if (sorted[one.name]) return sorted[one.name]
-    const score = Object.fromEntries(ids.map((id) => [id, 0]))
-    const title = flat(one.name.split('/')[1])
-    const text = flat(one.description)
-    const top = one.topics.map(flat)
-    rules.forEach((rule, i) => {
-      const worth = (found) => 0.6 + 0.4 * found.split(' ').length
-      // The start of a description says what a project is, its end what it works with.
-      for (const hit of text.matchAll(rule)) score[ids[i]] += worth(hit[0]) * (hit.index < 45 ? 1.3 : 0.8)
-      for (const hit of title.matchAll(rule)) score[ids[i]] += worth(hit[0]) * 1.5
-      for (const topic of top) if (topic.match(rule)?.[0] === topic) score[ids[i]] += worth(topic) * 1.1
-    })
-    if (/^awesome\b|\bawesome list\b|\bcurated list\b/.test(`${title} ${text}`)) score['learn-lists'] += 6
-    if (/\b(examples?|samples?|demo|tutorial|workshop|playground|kata)\b/.test(title))
-      score[/tutorial|workshop|kata/.test(title) ? 'learn-courses' : 'learn-samples'] += 3
-    const own = bags.get(one.name) ?? bag(one)
+    const score = wordScore(one)
     const near = examples
       .filter((other) => other.name !== one.name)
-      .map((other) => {
-        let sum = 0
-        for (const word of bags.get(other.name)) if (own.has(word)) sum += weight(word)
-        return [sorted[other.name], sum / size.get(other.name) / (size.get(one.name) ?? 1)]
-      })
+      .map((other) => [sorted[other.name], like(one, other)])
       .sort((a, b) => b[1] - a[1])
       .slice(0, 8)
     for (const [id, close] of near) score[id] += close * 9
-    // A word of the shelf of a language only counts for that language.
-    const { language } = one
-    for (const id of ids) {
-      if (id.startsWith('rust-') && language !== 'Rust') score[id] *= 0.15
-      if (id.startsWith('jvm-') && !['Java', 'Kotlin', 'Scala', 'Groovy'].includes(language)) score[id] *= 0.3
-      if (id.startsWith('mobile-') && ['Rust', 'Go', 'Python'].includes(language)) score[id] *= 0.6
-    }
+    for (const id of ids) score[id] *= languageWeight(id, one.language)
     const [best, most] = Object.entries(score).reduce((a, b) => (b[1] > a[1] ? b : a))
-    return most > 0.9
-      ? best
-      : ({
-          Rust: 'rust-crates',
-          Java: 'jvm-libraries',
-          Kotlin: 'jvm-kotlin',
-          Scala: 'jvm-libraries',
-          TypeScript: 'web-tooling',
-          JavaScript: 'web-tooling',
-          HTML: 'web-sites',
-          CSS: 'web-components',
-          Shell: 'tool-terminal',
-          Swift: 'mobile-ios',
-          'Objective-C': 'mobile-ios',
-          C: 'sys-libraries',
-          'C++': 'sys-libraries',
-        }[language] ?? 'sys-libraries')
+    return most > 0.9 ? best : (BY_LANGUAGE[one.language] ?? 'sys-libraries')
   }
 }

@@ -43,18 +43,18 @@ export function animateDiagram(box: HTMLElement, visible: () => boolean) {
     if (now < begin || !visible()) return
     const arrow = arrows[Math.max(0, at)]!
     const length = arrow.getTotalLength()
-    const t = (now - from) / Math.max(550, length * 7)
-    if (at < 0 || t > 1.25) {
+    const done = (now - from) / Math.max(550, length * 7)
+    if (at < 0 || done > 1.25) {
       at = (at + 1) % arrows.length
       from = now
       // In the same group as the arrow, so that both share one system of coordinates.
       arrows[at]!.parentNode!.appendChild(dot)
       return
     }
-    const p = arrow.getPointAtLength(length * Math.min(1, t) ** 0.9)
-    dot.setAttribute('cx', String(p.x))
-    dot.setAttribute('cy', String(p.y))
-    dot.style.opacity = t > 1 ? String(1 - (t - 1) * 4) : String(Math.min(1, t * 8))
+    const place = arrow.getPointAtLength(length * Math.min(1, done) ** 0.9)
+    dot.setAttribute('cx', String(place.x))
+    dot.setAttribute('cy', String(place.y))
+    dot.style.opacity = done > 1 ? String(1 - (done - 1) * 4) : String(Math.min(1, done * 8))
   }
   raf = requestAnimationFrame(step)
   return () => {

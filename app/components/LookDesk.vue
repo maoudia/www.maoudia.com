@@ -1,19 +1,11 @@
 <script setup lang="ts">
 const { t } = useSite()
 const { look, set, travel, surprise, follow } = useLook()
-const asleep = useState('guide-asleep', () => false)
-const nap = useState('guide-nap', () => false)
-const shy = useState('guide-hidden', () => false)
-const guide = computed(() => !asleep.value && !shy.value)
-/** Symbiose goes to bed, or comes back. */
-function call() {
-  if (guide.value) nap.value = true
-  else asleep.value = shy.value = false
-}
+const { there, call } = useGuideState()
 const moved = computed(() =>
   (Object.keys(defaultLook) as (keyof Look)[]).some((key) => look.value[key] !== defaultLook[key]),
 )
-const d = computed(() => t.value.look)
+const words = computed(() => t.value.look)
 const bind = <K extends keyof Look>(key: K) =>
   computed({ get: () => look.value[key], set: (value) => set({ [key]: value }) })
 const hour = bind('hour')
@@ -28,14 +20,14 @@ const percent = (value: number) => `${Math.round(value * 100)}%`
 </script>
 
 <template>
-  <div role="group" :aria-label="d.title" class="desk">
+  <div role="group" :aria-label="words.title" class="desk">
     <!-- One case per material, with its own variants inside. -->
-    <div class="cases" role="group" :aria-label="d.material">
+    <div class="cases" role="group" :aria-label="words.material">
       <div v-for="name in materials" :key="name" class="case" :class="look.material === name && 'on'">
         <button type="button" class="swatch" :aria-pressed="look.material === name" @click="set({ material: name })">
-          <span class="chip" :class="name" aria-hidden="true" />{{ d.materials[name] }}
+          <span class="chip" :class="name" aria-hidden="true" />{{ words.materials[name] }}
         </button>
-        <div v-if="look.material === name" class="variants" role="group" :aria-label="d.materials[name]">
+        <div v-if="look.material === name" class="variants" role="group" :aria-label="words.materials[name]">
           <button
             v-for="one in variantsOf(name)"
             :key="one.id"
@@ -45,13 +37,13 @@ const percent = (value: number) => `${Math.round(value * 100)}%`
             :aria-pressed="wears(look, one.look)"
             @click="travel(one.look)"
           >
-            {{ d.variants[one.id] }}
+            {{ words.variants[one.id] }}
           </button>
           <button
             type="button"
             class="variant ml-auto"
-            :aria-label="d.surprise"
-            :data-hint="d.surprise"
+            :aria-label="words.surprise"
+            :data-hint="words.surprise"
             @click="surprise()"
           >
             <UIcon name="i-lucide-dices" class="size-4.5" />
@@ -67,7 +59,7 @@ const percent = (value: number) => `${Math.round(value * 100)}%`
         endless
         :max="24"
         :step="0.25"
-        :label="d.hour"
+        :label="words.hour"
         :value="clock"
         :icon="isNight(hour) ? 'i-lucide-moon' : 'i-lucide-sun'"
         tone="oklch(0.76 0.16 68)"
@@ -77,7 +69,7 @@ const percent = (value: number) => `${Math.round(value * 100)}%`
         endless
         :max="360"
         :step="5"
-        :label="d.hue"
+        :label="words.hue"
         :value="`${Math.round(hue)}°`"
         icon="i-lucide-palette"
         tone="rainbow"
@@ -86,7 +78,7 @@ const percent = (value: number) => `${Math.round(value * 100)}%`
         v-model="depth"
         :max="1"
         :step="0.05"
-        :label="d.depth"
+        :label="words.depth"
         :value="percent(depth)"
         icon="i-lucide-layers-2"
         tone="var(--agent)"
@@ -95,8 +87,8 @@ const percent = (value: number) => `${Math.round(value * 100)}%`
         v-model="energy"
         :max="1"
         :step="0.05"
-        :label="d.energy"
-        :value="energy === 0 ? d.still : percent(energy)"
+        :label="words.energy"
+        :value="energy === 0 ? words.still : percent(energy)"
         icon="i-lucide-activity"
         tone="oklch(0.68 0.2 5)"
       />
@@ -104,15 +96,15 @@ const percent = (value: number) => `${Math.round(value * 100)}%`
     <!-- Comfort: the language, what helps to read, and who keeps company. -->
     <div class="ease">
       <LangSwitch named />
-      <div class="seg" role="group" :aria-label="d.text">
+      <div class="seg" role="group" :aria-label="words.text">
         <button
           v-for="(size, i) in TEXT_SIZES"
           :key="size"
           type="button"
           class="variant letter"
           :class="look.text === size && 'key'"
-          :aria-label="d.sizes[i]"
-          :data-hint="d.sizes[i]"
+          :aria-label="words.sizes[i]"
+          :data-hint="words.sizes[i]"
           :aria-pressed="look.text === size"
           :style="{ fontSize: `${0.8 + i * 0.2}rem` }"
           @click="set({ text: size })"
@@ -120,7 +112,7 @@ const percent = (value: number) => `${Math.round(value * 100)}%`
           A
         </button>
       </div>
-      <div class="seg" role="group" :aria-label="d.title">
+      <div class="seg" role="group" :aria-label="words.title">
         <button
           type="button"
           class="variant"
@@ -128,7 +120,7 @@ const percent = (value: number) => `${Math.round(value * 100)}%`
           :aria-pressed="look.real"
           @click="follow(!look.real)"
         >
-          <UIcon name="i-lucide-clock" />{{ d.real }}
+          <UIcon name="i-lucide-clock" />{{ words.real }}
         </button>
         <button
           type="button"
@@ -137,18 +129,18 @@ const percent = (value: number) => `${Math.round(value * 100)}%`
           :aria-pressed="look.contrast"
           @click="set({ contrast: !look.contrast })"
         >
-          <UIcon name="i-lucide-contrast" />{{ d.contrast }}
+          <UIcon name="i-lucide-contrast" />{{ words.contrast }}
         </button>
-        <button type="button" class="variant" :class="guide && 'key'" :aria-pressed="guide" @click="call()">
-          <AgentFace class="w-5!" />{{ d.guide }}
+        <button type="button" class="variant" :class="there && 'key'" :aria-pressed="there" @click="call">
+          <AgentFace class="w-5!" />{{ words.guide }}
         </button>
       </div>
       <button
         v-if="moved"
         type="button"
         class="variant"
-        :aria-label="d.reset"
-        :data-hint="d.reset"
+        :aria-label="words.reset"
+        :data-hint="words.reset"
         @click="travel({ ...defaultLook })"
       >
         <UIcon name="i-lucide-rotate-ccw" class="size-4.5" />

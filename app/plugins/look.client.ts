@@ -5,11 +5,7 @@ export default defineNuxtPlugin((nuxt) => {
     if (ready) return
     ready = true
     const { look, set } = useLook()
-    try {
-      look.value = { ...defaultLook, ...cleanLook(JSON.parse(localStorage.getItem(LOOK_KEY) ?? '{}')) }
-    } catch {
-      /* The default look stays. */
-    }
+    look.value = { ...defaultLook, ...cleanLook(savedJson(LOOK_KEY)) }
     if (look.value.real) look.value.hour = hourNow()
     applyLook(look.value, document.documentElement)
     setInterval(() => {

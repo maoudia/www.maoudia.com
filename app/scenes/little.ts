@@ -9,51 +9,56 @@ import {
   SRGBColorSpace,
 } from 'three'
 
-export function littleSymbiose() {
-  const draw = (paint: (pen: CanvasRenderingContext2D) => void) => {
-    const canvas = Object.assign(document.createElement('canvas'), { width: 1024, height: 512 })
-    const pen = canvas.getContext('2d')!
-    paint(pen)
-    const map = new CanvasTexture(canvas)
-    map.colorSpace = SRGBColorSpace
-    map.anisotropy = 4
-    return map
-  }
-  // The face is in the middle of the first half of the map.
-  const eyes = (pen: CanvasRenderingContext2D) => {
-    pen.fillStyle = '#fff'
-    for (const side of [-1, 1]) {
-      pen.beginPath()
-      pen.roundRect(256 + side * 42 - 14, 204, 28, 74, 14)
-      pen.fill()
-    }
-  }
-  const map = draw((pen) => {
-    const skin = pen.createLinearGradient(0, 0, 1024, 0)
-    for (const [at, color] of [
-      [0, '#ff7a1c'],
-      [0.215, '#ff7a1c'],
-      [0.25, '#f3c4e6'],
-      [0.285, '#2f7cf6'],
-      [0.715, '#2f7cf6'],
-      [0.75, '#c58be0'],
-      [0.785, '#ff7a1c'],
-      [1, '#ff7a1c'],
-    ] as const)
-      skin.addColorStop(at, color)
-    pen.fillStyle = skin
-    pen.fillRect(0, 0, 1024, 512)
-    pen.fillStyle = '#0a0e1c'
+type Pen = CanvasRenderingContext2D
+const SKIN = [
+  [0, '#ff7a1c'],
+  [0.215, '#ff7a1c'],
+  [0.25, '#f3c4e6'],
+  [0.285, '#2f7cf6'],
+  [0.715, '#2f7cf6'],
+  [0.75, '#c58be0'],
+  [0.785, '#ff7a1c'],
+  [1, '#ff7a1c'],
+] as const
+
+function draw(paint: (pen: Pen) => void) {
+  const canvas = Object.assign(document.createElement('canvas'), { width: 1024, height: 512 })
+  paint(canvas.getContext('2d')!)
+  const map = new CanvasTexture(canvas)
+  map.colorSpace = SRGBColorSpace
+  map.anisotropy = 4
+  return map
+}
+/** The face is in the middle of the first half of the map. */
+function paintEyes(pen: Pen) {
+  pen.fillStyle = '#fff'
+  for (const side of [-1, 1]) {
     pen.beginPath()
-    pen.roundRect(118, 158, 276, 188, 84)
+    pen.roundRect(256 + side * 42 - 14, 204, 28, 74, 14)
     pen.fill()
-    eyes(pen)
-  })
-  const glow = draw((pen) => {
-    pen.fillStyle = '#000'
-    pen.fillRect(0, 0, 1024, 512)
-    eyes(pen)
-  })
+  }
+}
+function paintSkin(pen: Pen) {
+  const skin = pen.createLinearGradient(0, 0, 1024, 0)
+  for (const [at, color] of SKIN) skin.addColorStop(at, color)
+  pen.fillStyle = skin
+  pen.fillRect(0, 0, 1024, 512)
+  pen.fillStyle = '#0a0e1c'
+  pen.beginPath()
+  pen.roundRect(118, 158, 276, 188, 84)
+  pen.fill()
+  paintEyes(pen)
+}
+/** Only the eyes give light. */
+function paintGlow(pen: Pen) {
+  pen.fillStyle = '#000'
+  pen.fillRect(0, 0, 1024, 512)
+  paintEyes(pen)
+}
+
+export function littleSymbiose() {
+  const map = draw(paintSkin)
+  const glow = draw(paintGlow)
   const skin = new MeshPhysicalMaterial({
     map,
     emissiveMap: glow,

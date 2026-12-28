@@ -1,14 +1,7 @@
 <script setup lang="ts">
 const { t, to, lang } = useSite()
 // Always the same place to call Symbiose, or to send it to sleep.
-const shy = useState('guide-hidden', () => false)
-const asleep = useState('guide-asleep', () => false)
-const nap = useState('guide-nap', () => false)
-const there = computed(() => !shy.value && !asleep.value)
-function call() {
-  if (there.value) nap.value = true
-  else shy.value = asleep.value = false
-}
+const { there, call } = useGuideState()
 const links = computed(() => [
   { label: 'LinkedIn', icon: 'i-simple-icons-linkedin', to: site.linkedin },
   { label: 'GitHub', icon: 'i-simple-icons-github', to: site.github },

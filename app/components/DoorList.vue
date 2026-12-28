@@ -1,8 +1,7 @@
 <script setup lang="ts">
 // Three questions, and the pages that answer them: the menu on a computer, the sheet on a phone.
-const { t, to } = useSite()
+const { t, door } = useSite()
 const emit = defineEmits<{ go: [] }>()
-const at = (path: string) => (path.startsWith('/') ? path : path.startsWith('#') ? `${to()}${path}` : to(path))
 </script>
 
 <template>
@@ -12,9 +11,9 @@ const at = (path: string) => (path.startsWith('/') ? path : path.startsWith('#')
         <span class="key"><UIcon :name="group.icon" /></span>{{ group.name }}
       </h2>
       <ul>
-        <li v-for="door in group.list" :key="door.to">
-          <NuxtLink :to="at(door.to)" class="door" @click="emit('go')"
-            ><i><UIcon :name="door.icon" /></i><span>{{ door.name }}</span></NuxtLink
+        <li v-for="one in group.list" :key="one.to">
+          <NuxtLink :to="door(one.to)" class="door" @click="emit('go')"
+            ><i><UIcon :name="one.icon" /></i><span>{{ one.name }}</span></NuxtLink
           >
         </li>
       </ul>

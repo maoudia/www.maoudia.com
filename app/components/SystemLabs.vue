@@ -1,16 +1,16 @@
 <script setup lang="ts">
 // One small thing to handle per kind of system. No rules to learn, no way to lose.
 const { lang, to } = useSite()
-const d = computed(() => labs[lang.value])
+const texts = computed(() => labs[lang.value])
 const picked = ref<'price' | 'payment' | 'order' | 'address' | 'chain'>('price')
-const lab = computed(() => d.value.list.find((one) => one.id === picked.value)!)
+const lab = computed(() => texts.value.list.find((one) => one.id === picked.value)!)
 </script>
 
 <template>
-  <section class="pane r-pane overflow-hidden" :aria-label="d.list.map((one) => one.name).join(', ')">
+  <section class="pane r-pane overflow-hidden" :aria-label="texts.list.map((one) => one.name).join(', ')">
     <div class="grid grid-cols-2 gap-2 border-b border-default p-3 sm:grid-cols-3 lg:grid-cols-5" role="group">
       <button
-        v-for="one in d.list"
+        v-for="one in texts.list"
         :key="one.id"
         type="button"
         class="lab"
@@ -30,14 +30,14 @@ const lab = computed(() => d.value.list.find((one) => one.id === picked.value)!)
           <LabsPrice v-if="picked === 'price'" /><LabsFlow
             v-else-if="picked === 'payment' || picked === 'order'"
             :key="picked"
-            :story="d[picked]"
+            :story="texts[picked]"
           /><LabsAddress v-else-if="picked === 'address'" /><LabsNetwork v-else />
         </div>
       </div>
       <aside class="flex flex-col justify-between gap-6 border-t border-default p-5 sm:p-8 lg:border-t-0 lg:border-l">
         <div>
           <p class="display text-xl leading-snug">{{ lab.lesson }}</p>
-          <p class="mt-8 text-sm text-muted">{{ d.real }}</p>
+          <p class="mt-8 text-sm text-muted">{{ texts.real }}</p>
           <ul class="mt-3 space-y-3">
             <li v-for="point in lab.points" :key="point" class="flex gap-2.5 text-toned">
               <UIcon name="i-lucide-check" class="mt-1 size-4 shrink-0 text-success" />{{ point }}
@@ -49,9 +49,9 @@ const lab = computed(() => d.value.list.find((one) => one.id === picked.value)!)
             v-if="lab.role"
             :to="`${to('experience/')}#${lab.role}`"
             class="font-medium text-primary underline underline-offset-4"
-            >{{ d.role }}</ULink
+            >{{ texts.role }}</ULink
           >
-          <p class="mt-3 text-sm text-muted">{{ d.note }}</p>
+          <p class="mt-3 text-sm text-muted">{{ texts.note }}</p>
         </div>
       </aside>
     </div>

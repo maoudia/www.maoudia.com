@@ -4,7 +4,7 @@ import type { Face } from '~/scenes/face'
 
 const { t, to } = useSite()
 const { still } = useLook()
-const d = computed(() => t.value.lost)
+const words = computed(() => t.value.lost)
 const root = useTemplateRef('root')
 const host = useTemplateRef('host')
 const spots = [
@@ -16,6 +16,9 @@ const spots = [
 ]
 const said = ref(-1)
 let face: Face | undefined
+function meet(one: Face) {
+  face = one
+}
 let frame = 0
 let x = 0
 let y = 0
@@ -62,9 +65,9 @@ function leave() {
   }, 900)
 }
 function poke() {
-  said.value = (said.value + 1) % d.value.pokes.length
+  said.value = (said.value + 1) % words.value.pokes.length
   face?.hush()
-  face?.say(d.value.pokes[said.value]!)
+  face?.say(words.value.pokes[said.value]!)
 }
 onMounted(() => {
   x = root.value!.clientWidth * 0.62
@@ -86,17 +89,17 @@ onBeforeUnmount(() => {
     <div class="bright" aria-hidden="true">
       <div class="code"><b>4</b><i /><b>4</b></div>
       <span
-        v-for="(thing, i) in d.hidden"
+        v-for="(thing, i) in words.hidden"
         :key="thing"
         :style="{ left: `${spots[i]![0]}%`, top: `${spots[i]![1]}%` }"
         >{{ thing }}</span
       >
     </div>
     <div class="code zero">
-      <b /><NuxtLink :to="to('hello/')" :aria-label="d.me"><PortraitRing /></NuxtLink><b />
+      <b /><NuxtLink :to="to('hello/')" :aria-label="words.me"><PortraitRing /></NuxtLink><b />
     </div>
-    <div ref="host" class="host"><Avatar3d :label="d.face" @press="poke" @ready="face = $event" /></div>
-    <p class="says" aria-live="polite">{{ said < 0 ? d.torch : d.pokes[said] }}</p>
+    <div ref="host" class="host"><Avatar3d :label="words.face" @press="poke" @ready="meet" /></div>
+    <p class="says" aria-live="polite">{{ said < 0 ? words.torch : words.pokes[said] }}</p>
   </div>
 </template>
 

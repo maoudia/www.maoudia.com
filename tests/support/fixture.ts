@@ -1,7 +1,13 @@
 import { expect, test as base, type Page } from '@playwright/test'
 
+declare global {
+  interface Window {
+    useNuxtApp?: () => { isHydrating?: boolean } | undefined
+  }
+}
+
 /** Fails on any error the page reports. */
-export const test = base.extend<{ quiet: void }>({
+export const test = base.extend<{ quiet: undefined }>({
   quiet: [
     async ({ page, browserName }, use) => {
       const errors: string[] = []
@@ -22,16 +28,22 @@ export const test = base.extend<{ quiet: void }>({
         )
           report(message.text())
       })
-      await use()
+      await use(undefined)
       expect(errors).toEqual([])
     },
     { auto: true },
   ],
 })
+
 /** Nuxt marks the page once it is interactive. */
 export const ready = (page: Page) =>
   page.waitForFunction(
     () =>
-      (window as any).useNuxtApp?.()?.isHydrating === false ||
-      !!document.querySelector('#__nuxt')?.hasAttribute('data-v-app'),
+      window.useNuxtApp?.()?.isHydrating === false || !!document.querySelector('#__nuxt')?.hasAttribute('data-v-app'),
   )
+
+/** Goes to a page and waits until it answers to a click. */
+export const open = async (page: Page, path: string) => {
+  await page.goto(path)
+  await ready(page)
+}

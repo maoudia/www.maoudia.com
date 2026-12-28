@@ -39,6 +39,20 @@ watch(words, (value) => {
   }, 140)
 })
 const pathOf = (url: string) => new URL(url).pathname
+/** Every term is on the page, or it scores nothing. A term in the title counts most, then the language of the visitor. */
+function scoreOf(page: SiteIndex['pages'][number], terms: string[]) {
+  const title = page.title.toLowerCase()
+  const text = `${page.description} ${page.text}`.toLowerCase()
+  if (!terms.every((term) => title.includes(term) || text.includes(term))) return 0
+  return terms.filter((term) => title.includes(term)).length * 10 + Number(page.lang === lang.value) * 5 + 1
+}
+/** The words around a term, without the marks of Markdown. */
+function snippetOf(text: string, term: string) {
+  const at = text.toLowerCase().indexOf(term)
+  if (at < 0) return ''
+  const around = text.slice(Math.max(0, at - 30), at + 90)
+  return `…${around.replace(/[*_`#>|\n[\]]+/g, ' ').replace(/\([^)]*\)/g, ' ')}…`
+}
 const pages = computed(() => {
   const all = (data.value?.pages ?? []).map((page) => ({ ...page, path: pathOf(page.url) }))
   const query = words.value.trim().toLowerCase()
@@ -48,33 +62,12 @@ const pages = computed(() => {
     return page ? [{ page, snippet }] : []
   })
   const terms = query.split(/\s+/)
-  const score = (page: (typeof all)[number]) => {
-    const [title, text] = [page.title.toLowerCase(), `${page.description} ${page.text}`.toLowerCase()]
-    return terms.every((term) => title.includes(term) || text.includes(term))
-      ? terms.filter((term) => title.includes(term)).length * 10 + Number(page.lang === lang.value) * 5 + 1
-      : 0
-  }
   const rest = all
     .filter((page) => !first.some((one) => one.page.path === page.path))
-    .map((page) => ({ page, score: score(page) }))
+    .map((page) => ({ page, score: scoreOf(page, terms) }))
     .filter((one) => one.score)
     .sort((a, b) => b.score - a.score)
-  return [
-    ...first,
-    ...rest.map(({ page }) => {
-      const at = page.text.toLowerCase().indexOf(terms[0]!)
-      return {
-        page,
-        snippet:
-          at < 0
-            ? ''
-            : `…${page.text
-                .slice(Math.max(0, at - 30), at + 90)
-                .replace(/[*_`#>|\n[\]]+/g, ' ')
-                .replace(/\([^)]*\)/g, ' ')}…`,
-      }
-    }),
-  ].slice(0, 14)
+  return [...first, ...rest.map(({ page }) => ({ page, snippet: snippetOf(page.text, terms[0]!) }))].slice(0, 14)
 })
 const item = ({ page, snippet }: (typeof pages.value)[number], icon: string) => ({
   label: page.title,

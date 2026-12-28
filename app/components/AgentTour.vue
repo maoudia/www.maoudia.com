@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // An agent visits the site in front of the person: its own cursor, the real tools, and a question at the end.
 const { t, lang, to } = useSite()
-const d = computed(() => t.value.tour)
+const words = computed(() => t.value.tour)
 const open = useState('tour', () => false)
 interface Found {
   url: string
@@ -39,38 +39,39 @@ async function point(selector: string) {
   place()
   await wait(1500)
 }
-async function call<T>(name: string, input: Record<string, string>, sum: (result: any) => string): Promise<T> {
+async function call<T>(name: string, input: Record<string, string>, sum: (result: T) => string): Promise<T> {
   log.value.push({ tool: name, input: Object.values(input)[0] ?? '', result: '…' })
-  const result = await agentTools.find((tool) => tool.name === name)!.run(input)
+  const result = (await agentTools.find((tool) => tool.name === name)!.run(input)) as T
   log.value.at(-1)!.result = sum(result)
   await wait(900)
-  return result as T
+  return result
 }
+const openPage = (path: string) => call<{ opened: string }>('open_page', { url: to(path) }, ({ opened }) => opened)
 async function visit() {
   try {
     cursor.value = { x: innerWidth / 2, y: innerHeight / 2 }
     await wait(900)
     const found = await call<Found[]>(
       'search_site',
-      { query: d.value.query },
-      (pages: Found[]) =>
-        `${pages.length} ${d.value.pages}: ${pages
+      { query: words.value.query },
+      (pages) =>
+        `${pages.length} ${words.value.pages}: ${pages
           .filter((page) => page.lang === lang.value)
           .map((page) => page.title)
           .slice(0, 2)
           .join(', ')}`,
     )
     if (!found.length) throw new Error('nothing found')
-    await call('open_page', { url: to('agents/') }, ({ opened }) => opened)
+    await openPage('agents/')
     await point('main h1')
     await point('main .article h2')
     await point('main .article ul')
-    await call('open_page', { url: to('work-with-me/') }, ({ opened }) => opened)
+    await openPage('work-with-me/')
     await point('main .article h2')
     await point('main .article ul')
     target = null
     place()
-    log.value.push({ tool: 'get_contact', input: '', result: d.value.waiting })
+    log.value.push({ tool: 'get_contact', input: '', result: words.value.waiting })
     asking.value = true
   } catch (error) {
     if (alive) {
@@ -126,14 +127,14 @@ onBeforeUnmount(() => {
     </div>
     <section
       class="fixed inset-x-3 bottom-3 z-50 pane pane-thick r-pane font-agent sm:left-auto sm:w-104"
-      :aria-label="d.title"
+      :aria-label="words.title"
     >
       <div class="flex items-start justify-between gap-3 border-b border-default px-4 py-3">
         <div>
-          <p class="font-medium text-highlighted">{{ d.request }}</p>
-          <p class="mt-0.5 text-xs text-muted">{{ d.note }}</p>
+          <p class="font-medium text-highlighted">{{ words.request }}</p>
+          <p class="mt-0.5 text-xs text-muted">{{ words.note }}</p>
         </div>
-        <UButton :aria-label="d.stop" icon="i-lucide-x" color="neutral" variant="ghost" size="sm" @click="close" />
+        <UButton :aria-label="words.stop" icon="i-lucide-x" color="neutral" variant="ghost" size="sm" @click="close" />
       </div>
       <ol class="max-h-44 space-y-2 overflow-y-auto px-4 py-3 sm:max-h-64" aria-live="polite">
         <li v-for="(line, i) in log" :key="i" class="line text-sm">
@@ -144,10 +145,10 @@ onBeforeUnmount(() => {
         </li>
       </ol>
       <div v-if="asking" class="m-3 mt-0 rounded-(--r-in) border-2 border-(--person) p-3">
-        <p class="font-medium text-highlighted">{{ d.ask }}</p>
+        <p class="font-medium text-highlighted">{{ words.ask }}</p>
         <div class="mt-3 flex flex-wrap gap-2">
-          <UButton :to="to('hello/')" :label="d.yes" color="neutral" @click="close" />
-          <UButton :label="d.no" color="neutral" variant="outline" @click="close" />
+          <UButton :to="to('hello/')" :label="words.yes" color="neutral" @click="close" />
+          <UButton :label="words.no" color="neutral" variant="outline" @click="close" />
         </div>
       </div>
     </section>

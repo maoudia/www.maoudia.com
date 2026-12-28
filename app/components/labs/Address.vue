@@ -2,8 +2,7 @@
 // From a messy address to the offers of one home. The networks answer at their own speed: the visitor sees why waiting for all of them is a bad idea.
 const { lang } = useSite()
 const { still } = useLook()
-const d = computed(() => labs[lang.value].address)
-const NETS = Object.keys(ANSWERS) as Net[]
+const texts = computed(() => labs[lang.value].address)
 const ICONS: Record<Net, string> = {
   box: 'i-lucide-router',
   fibre: 'i-lucide-cable',
@@ -13,6 +12,12 @@ const ICONS: Record<Net, string> = {
 /** The address is read first, then the clock of the networks starts. */
 const READ = 1
 const SLOW = 1.5
+const SIGNS = {
+  waiting: { color: 'text-muted', bar: '' },
+  yes: { color: 'text-success', bar: 'ok' },
+  lost: { color: 'text-error', bar: 'bad' },
+  no: { color: 'text-toned', bar: '' },
+}
 const at = ref(0)
 const down = ref(false)
 const wait = ref(false)
@@ -20,19 +25,8 @@ const time = ref(0)
 const home = computed(() => homes[at.value]!)
 const clock = computed(() => Math.max(0, time.value - READ))
 const first = computed(() => firstOffer(at.value, down.value, wait.value))
-const nets = computed(() =>
-  NETS.map((id) => {
-    const end = answerAt(id, down.value)
-    const lost = down.value && id === 'radio'
-    const speed = lost ? undefined : home.value.speed[id]
-    const done = clock.value >= end
-    return { id, end, lost, speed, done, filled: Math.min(1, clock.value / end) }
-  }),
-)
-const all = computed(() => nets.value.every((net) => net.done))
-const offers = computed(() =>
-  nets.value.filter((net) => net.done && net.speed && (!wait.value || all.value)).sort((a, b) => b.speed! - a.speed!),
-)
+const nets = computed(() => networksAt(at.value, down.value, clock.value))
+const offers = computed(() => offersOf(nets.value, wait.value))
 const speed = (value: number) => (value >= 1000 ? `${value / 1000} Gb/s` : `${value} Mb/s`)
 let frame = 0
 function play() {
@@ -56,7 +50,7 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
 
 <template>
   <div>
-    <p class="text-sm text-muted">{{ d.pick }}</p>
+    <p class="text-sm text-muted">{{ texts.pick }}</p>
     <div class="mt-2 flex flex-wrap gap-2" role="group">
       <UButton
         v-for="(one, i) in homes"
@@ -71,7 +65,7 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
       />
     </div>
 
-    <p class="mt-6 text-sm text-muted">{{ d.found }}</p>
+    <p class="mt-6 text-sm text-muted">{{ texts.found }}</p>
     <ul :key="`${at}`" class="mt-2 flex flex-wrap gap-2">
       <li
         v-for="(part, i) in home.parts"
@@ -81,51 +75,46 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
         :style="{ '--i': i }"
       >
         <small
-          >{{ d.parts[part.kind] }}<template v-if="part.fixed">, {{ d.fixed }}</template></small
+          >{{ texts.parts[part.kind] }}<template v-if="part.fixed">, {{ texts.fixed }}</template></small
         ><b>{{ part.value }}</b>
       </li>
     </ul>
     <p class="mt-3 text-sm text-toned">
-      {{ d.ref }} <code class="font-mono text-highlighted">{{ home.ref }}</code> · {{ d.sure }} {{ home.sure }} %
+      {{ texts.ref }} <code class="font-mono text-highlighted">{{ home.ref }}</code> · {{ texts.sure }}
+      {{ home.sure }} %
     </p>
 
     <div class="mt-6 grid gap-6 md:grid-cols-2">
       <div>
-        <p class="text-sm text-muted">{{ d.ask }}</p>
+        <p class="text-sm text-muted">{{ texts.ask }}</p>
         <ul class="mt-3 space-y-3">
           <li v-for="net in nets" :key="net.id">
             <div class="flex items-center gap-2.5">
               <UIcon :name="ICONS[net.id]" class="size-5 text-(--agent)" /><b class="flex-1 text-highlighted">{{
-                d.nets[net.id]
+                texts.nets[net.id]
               }}</b
-              ><span
-                class="text-sm"
-                :class="!net.done ? 'text-muted' : net.speed ? 'text-success' : net.lost ? 'text-error' : 'text-toned'"
-                >{{ !net.done ? '…' : net.speed ? d.yes : net.lost ? d.lost : d.no }}</span
-              >
+              ><span class="text-sm" :class="SIGNS[net.state].color">{{
+                net.state === 'waiting' ? '…' : texts[net.state]
+              }}</span>
             </div>
-            <i class="bar"
-              ><i
-                :class="net.done && (net.speed ? 'ok' : net.lost && 'bad')"
-                :style="{ transform: `scaleX(${net.filled})` }"
-            /></i>
+            <i class="bar"><i :class="SIGNS[net.state].bar" :style="{ transform: `scaleX(${net.filled})` }" /></i>
           </li>
         </ul>
       </div>
       <div class="screen" aria-live="polite">
-        <p class="text-sm text-muted">{{ d.offers }}</p>
+        <p class="text-sm text-muted">{{ texts.offers }}</p>
         <TransitionGroup v-if="offers.length" tag="ul" name="offer" class="mt-3 space-y-2"
           ><li v-for="net in offers" :key="net.id" class="offer">
-            <UIcon :name="ICONS[net.id]" class="size-5" /><b>{{ d.nets[net.id] }}</b
-            ><span>{{ d.upTo }} {{ speed(net.speed!) }}</span>
+            <UIcon :name="ICONS[net.id]" class="size-5" /><b>{{ texts.nets[net.id] }}</b
+            ><span>{{ texts.upTo }} {{ speed(net.speed) }}</span>
           </li></TransitionGroup
         >
-        <p v-else class="empty">{{ d.none }}</p>
+        <p v-else class="empty">{{ texts.none }}</p>
       </div>
     </div>
     <div class="mt-6 flex flex-wrap items-center gap-x-8 gap-y-3">
-      <USwitch v-model="down" :label="d.down" /><USwitch v-model="wait" :label="d.wait" /><UButton
-        :label="d.again"
+      <USwitch v-model="down" :label="texts.down" /><USwitch v-model="wait" :label="texts.wait" /><UButton
+        :label="texts.again"
         icon="i-lucide-rotate-ccw"
         color="neutral"
         variant="ghost"
@@ -134,8 +123,8 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
       />
     </div>
     <p class="mt-4 font-medium" :class="first > 1 ? 'text-error' : 'text-success'">
-      {{ d.first(new Intl.NumberFormat(lang).format(first)) }}.
-      <span class="font-normal text-toned">{{ wait ? d.lesson.wait : d.lesson.flow }}</span>
+      {{ texts.first(new Intl.NumberFormat(lang).format(first)) }}.
+      <span class="font-normal text-toned">{{ wait ? texts.lesson.wait : texts.lesson.flow }}</span>
     </p>
   </div>
 </template>

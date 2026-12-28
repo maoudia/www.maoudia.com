@@ -27,7 +27,13 @@ async function print() {
   ])
   window.print()
 }
-const cards = /\/(projects|gists|radar|mind|uses|brand|stars)$/.test(path)
+/** Cards and scenes bring their own surfaces. A text is read on a sheet. */
+function frameOf() {
+  if (whole) return 'pt-8 lg:pt-14'
+  if (/\/(projects|gists|radar|mind|uses|brand|stars)$/.test(path)) return 'pt-6'
+  return 'sheet pane r-pane mt-8 px-5 pt-2 pb-10 sm:px-10 lg:max-w-[52rem]'
+}
+const frame = frameOf()
 </script>
 
 <template>
@@ -58,13 +64,7 @@ const cards = /\/(projects|gists|radar|mind|uses|brand|stars)$/.test(path)
     <Portrait v-if="path.endsWith('about')" class="mt-8 h-112 lg:max-w-[52rem]" />
     <div class="grid gap-x-14" :class="toc ? 'lg:grid-cols-[minmax(0,1fr)_16rem]' : ''">
       <UContentToc v-if="toc" :links="page.body.toc!.links" :title="t.toc" highlight class="lg:order-2 print:hidden" />
-      <ContentRenderer
-        :value="page"
-        class="article min-w-0"
-        :class="
-          whole ? 'pt-8 lg:pt-14' : cards ? 'pt-6' : 'sheet pane r-pane mt-8 px-5 pt-2 pb-10 sm:px-10 lg:max-w-[52rem]'
-        "
-      />
+      <ContentRenderer :value="page" class="article min-w-0" :class="frame" />
     </div>
   </UContainer>
 </template>

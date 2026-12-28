@@ -44,5 +44,5 @@ export default createConfigForNuxt({ features: { tooling: false, stylistic: fals
     { files: ['shared/content/**', 'app/assistant/hints.ts'], rules: { 'max-lines': 'off' } },
     // A script talks to the terminal. A test tells one story from start to end.
     { files: ['scripts/**'], rules: { 'no-console': 'off' } },
-    { files: ['tests/**', 'scripts/*.test.mjs'], rules: { 'max-lines': 'off', 'max-lines-per-function': 'off' } },
+    { files: ['tests/**', 'scripts/**/*.test.mjs'], rules: { 'max-lines': 'off', 'max-lines-per-function': 'off' } },
   )

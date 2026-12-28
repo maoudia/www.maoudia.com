@@ -1,9 +1,8 @@
 <script setup lang="ts">
-const { t, to } = useSite()
+const { t, to, door } = useSite()
 const route = useRoute()
 /** Symbiose sleeps beside the name: on a small phone there is room for one of them. */
-const asleep = useState('guide-asleep', () => false)
-const at = (path: string) => (path.startsWith('/') ? path : path.startsWith('#') ? `${to()}${path}` : to(path))
+const { asleep } = useGuideState()
 // The menu asks who you are, so that nobody has to explore to find their page.
 const open = ref('')
 watch(
@@ -22,9 +21,9 @@ const items = computed(() => [
     class: 'for-you',
     slot: 'doors' as const,
     value: 'doors',
-    active: t.value.explore.list.some((room) => route.path.startsWith(at(room.to))),
+    active: t.value.explore.list.some((room) => route.path.startsWith(door(room.to))),
     children: t.value.explore.groups.flatMap((group) =>
-      group.list.map((door) => ({ label: door.name, icon: door.icon, to: at(door.to) })),
+      group.list.map((one) => ({ label: one.name, icon: one.icon, to: door(one.to) })),
     ),
   },
 ])

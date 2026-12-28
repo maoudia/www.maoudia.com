@@ -37,64 +37,90 @@ const HOME: Record<Lobe, [number, number, number]> = {
 }
 export const BRAIN: [number, number, number] = [1.55, 1.02, 0.95]
 
-export function buildMind(roles: MindRole[]): Mind {
-  const neurons: Neuron[] = roles.map((role, i) => ({
+type Place = Neuron['at']
+const AXES = [0, 1, 2] as const
+/** How far two neurons push each other away, and how much of the brain they can fill. */
+const REACH = 0.55
+const FILL = 0.86
+
+/** The roles in one line, from the first to the last. */
+const roleNeurons = (roles: MindRole[]): Neuron[] =>
+  roles.map((role, i) => ({
     name: role.title,
     kind: 'role',
     lobe: 'people',
     roles: [i],
     at: [-0.85 + (1.7 * i) / Math.max(1, roles.length - 1), 0.08 + 0.2 * Math.sin(i * 2.4), 0.25 * Math.cos(i * 2.1)],
   }))
-  const synapses: [number, number][] = roles.slice(1).map((_, i) => [i, i + 1])
+
+/** What a role names: its technologies, then its strengths. */
+const namedBy = (role: MindRole): Pick<Neuron, 'name' | 'kind' | 'lobe'>[] => [
+  ...role.stack.map((name) => ({ name, kind: 'skill' as const, lobe: LOBE[name] ?? 'platform' })),
+  ...role.brings.map(({ name, lobe }) => ({ name, kind: 'strength' as const, lobe })),
+]
+
+/** One neuron for each name, linked to every role that names it. */
+function link(roles: MindRole[]): Mind {
+  const neurons = roleNeurons(roles)
+  const synapses: Mind['synapses'] = roles.slice(1).map((_, i) => [i, i + 1])
   roles.forEach((role, i) => {
-    for (const [kind, names] of [
-      ['skill', role.stack],
-      ['strength', role.brings],
-    ] as const)
-      for (const item of names) {
-        const name = typeof item === 'string' ? item : item.name
-        let at = neurons.findIndex((one) => one.kind === kind && one.name === name)
-        if (at < 0)
-          at =
-            neurons.push({
-              name,
-              kind,
-              lobe: typeof item === 'string' ? (LOBE[name] ?? 'platform') : item.lobe,
-              roles: [],
-              at: [0, 0, 0],
-            }) - 1
-        neurons[at]!.roles.push(i)
-        synapses.push([i, at])
+    for (const named of namedBy(role)) {
+      let neuron = neurons.find((one) => one.kind === named.kind && one.name === named.name)
+      if (!neuron) {
+        neuron = { ...named, roles: [], at: HOME[named.lobe] }
+        neurons.push(neuron)
       }
+      neuron.roles.push(i)
+      synapses.push([i, neurons.indexOf(neuron)])
+    }
   })
-  // Each small neuron is pulled by its lobe and its roles, and pushed by the others. Same input, same brain.
+  return { neurons, synapses }
+}
+
+/** The start: around its lobe, on a small sphere where each neuron has its own direction. */
+function startAt(lobe: Lobe, i: number, count: number) {
+  const turn = i * 2.39996
+  const y = 1 - (2 * (i + 0.5)) / count
+  const r = Math.sqrt(1 - y * y)
+  const direction = [Math.cos(turn) * r, y, Math.sin(turn) * r]
+  return HOME[lobe].map((home, axis) => home + 0.4 * direction[axis]!) as Place
+}
+
+/** Pulled by its lobe and its roles. */
+const pull = (one: Neuron, neurons: Neuron[]) =>
+  AXES.map((axis) => {
+    const middle = one.roles.reduce((sum, i) => sum + neurons[i]!.at[axis], 0) / one.roles.length
+    return (HOME[one.lobe][axis] - one.at[axis]) * 0.05 + (middle - one.at[axis]) * 0.012
+  }) as Place
+
+/** Adds to `move` how another neuron pushes this one. A neuron does not push itself: its gap is zero. */
+function push(move: Place, one: Neuron, other: Neuron) {
+  const gap = one.at.map((value, axis) => value - other.at[axis]!)
+  const far = Math.hypot(...gap) || 0.01
+  const force = Math.max(0, REACH - far)
+  for (const axis of AXES) move[axis] += (gap[axis]! / far) * force * 0.09
+}
+
+/** The same place, or the edge of the brain in its direction. */
+function insideBrain(at: Place) {
+  const out = Math.max(1, Math.hypot(...at.map((value, axis) => value / (BRAIN[axis]! * FILL))))
+  return at.map((value) => value / out) as Place
+}
+
+function settle(one: Neuron, neurons: Neuron[]) {
+  const move = pull(one, neurons)
+  for (const other of neurons) push(move, one, other)
+  one.at = insideBrain(one.at.map((value, axis) => value + move[axis]!) as Place)
+}
+
+/** The career, drawn by a small simulation. Same input, same brain. */
+export function buildMind(roles: MindRole[]): Mind {
+  const { neurons, synapses } = link(roles)
   const small = neurons.slice(roles.length)
   small.forEach((one, i) => {
-    const turn = i * 2.39996
-    const y = 1 - (2 * (i + 0.5)) / small.length
-    const r = Math.sqrt(1 - y * y)
-    one.at = HOME[one.lobe].map(
-      (home, axis) => home + 0.4 * [Math.cos(turn) * r, y, Math.sin(turn) * r][axis]!,
-    ) as Neuron['at']
+    one.at = startAt(one.lobe, i, small.length)
   })
-  for (let step = 0; step < 160; step++) {
-    for (const one of small) {
-      const move = [0, 0, 0]
-      for (let axis = 0; axis < 3; axis++)
-        move[axis]! +=
-          (HOME[one.lobe][axis]! - one.at[axis]!) * 0.05 +
-          (one.roles.reduce((sum, i) => sum + neurons[i]!.at[axis]!, 0) / one.roles.length - one.at[axis]!) * 0.012
-      for (const other of neurons) {
-        if (other === one) continue
-        const gap = one.at.map((value, axis) => value - other.at[axis]!)
-        const far = Math.hypot(...gap) || 0.01
-        if (far < 0.55) for (let axis = 0; axis < 3; axis++) move[axis]! += (gap[axis]! / far) * (0.55 - far) * 0.09
-      }
-      one.at = one.at.map((value, axis) => value + move[axis]!) as Neuron['at']
-      const out = Math.hypot(...one.at.map((value, axis) => value / (BRAIN[axis]! * 0.86)))
-      if (out > 1) one.at = one.at.map((value) => value / out) as Neuron['at']
-    }
-  }
+  for (let step = 0; step < 160; step++) for (const one of small) settle(one, neurons)
   return { neurons, synapses }
 }
 
@@ -102,9 +128,9 @@ const COMMON =
   /^(avec|dans|pour|sans|mais|leur|leurs|notre|votre|cette|sont|être|plus|tout|tous|with|from|that|this|they|their|them|have|what|when|which|your|more|into|team|équipe|first|before|about|need|besoin|reliable|fiables?|clear|clairs?)$/
 const stems = (value: string) =>
   new Set(
-    (value.toLowerCase().match(/\p{L}{4,}/gu) ?? [])
-      .filter((word) => !COMMON.test(word))
-      .map((word) => word.replace(/s$/, '').slice(0, 6)),
+    [...value.toLowerCase().matchAll(/\p{L}{4,}/gu)]
+      .filter(([word]) => !COMMON.test(word))
+      .map(([word]) => word.replace(/s$/, '').slice(0, 6)),
   )
 /** What answers a need: technologies named, strengths and roles that share its words. Reads words, understands nothing more. */
 export function recall(need: string, roles: MindRole[]) {

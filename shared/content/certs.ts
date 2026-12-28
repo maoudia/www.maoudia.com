@@ -1,6 +1,6 @@
 /** Public proofs, newest first. Each address is the official page of the certificate. */
-const CREDLY = 'https://www.credly.com/badges/';
-  const ACCREDIBLE = 'https://www.credential.net/'
+const CREDLY = 'https://www.credly.com/badges/'
+const ACCREDIBLE = 'https://www.credential.net/'
 export const certs: { name: string; by: string; logo: string; date: string; to: string }[] = [
   {
     name: 'Claude Code in Action',

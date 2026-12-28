@@ -2,8 +2,13 @@ export default defineEventHandler(async (event) => {
   const pages = await allPages(event)
   const t = text.en
   setHeader(event, 'content-type', 'text/plain; charset=utf-8')
-  const line = (page: (typeof pages)[number]) =>
-    `- [${page.title}](${site.url}${rawOf(page.path)}): ${page.date ? `${page.date}. ` : ''}${page.description}`
+  const list = (own: typeof pages) =>
+    own
+      .map(
+        (page) =>
+          `- [${page.title}](${site.url}${rawOf(page.path)}): ${page.date ? `${page.date}. ` : ''}${page.description}`,
+      )
+      .join('\n')
   return `# Moncef AOUDIA
 
 > ${t.headline.join(' ')}
@@ -31,24 +36,15 @@ ${work.en.offers.map((offer) => `- ${offer.name}: ${offer.list.map((one) => one.
 
 ## Pages
 
-${pages
-  .filter((page) => !page.date && page.lang === 'en')
-  .map(line)
-  .join('\n')}
+${list(pages.filter((page) => !page.date && page.lang === 'en'))}
 
 ## Articles
 
-${pages
-  .filter((page) => page.date && page.lang === 'en')
-  .map(line)
-  .join('\n')}
+${list(pages.filter((page) => page.date && page.lang === 'en'))}
 
 ## In French
 
-${pages
-  .filter((page) => page.lang === 'fr')
-  .map(line)
-  .join('\n')}
+${list(pages.filter((page) => page.lang === 'fr'))}
 
 ## Tools for agents
 

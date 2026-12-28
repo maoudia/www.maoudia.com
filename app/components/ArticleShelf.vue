@@ -23,7 +23,7 @@ const slide = (way: number) =>
   <div class="relative">
     <ul ref="shelf" class="shelf" tabindex="0" :aria-label="t.latest">
       <li v-for="article in articles" :key="article.path">
-        <div class="slab"><ArticleCard :article="article" class="h-full" /></div>
+        <div class="slab"><ArticleCard :article="article" turned class="h-full" /></div>
       </li>
     </ul>
     <div class="mt-2 flex justify-center gap-2">

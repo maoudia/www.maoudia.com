@@ -1,25 +1,53 @@
 import { globSync, readFileSync } from 'node:fs'
 import codeTheme from './scripts/code-theme'
+import { tagSlug } from './shared/kernel/site'
 
 // The Markdown version of every page. The crawler only follows links to pages, so they are listed here.
 const markdown = globSync('content/{en,fr}/**/*.md', { cwd: import.meta.dirname }).map((file) =>
   file.replace(/^content\/(en\/)?/, '/raw/'),
 )
-// One feed per tag, at the address it always had.
-const tagFeeds = globSync('content/{en,fr}/blog/*.md', { cwd: import.meta.dirname }).flatMap((file) =>
+const tagsOf = (file: string) =>
   (readFileSync(`${import.meta.dirname}/${file}`, 'utf8').match(/^tags: \[(.*)\]$/m)?.[1] ?? '')
     .split(',')
     .map((tag) => tag.trim().replace(/^"|"$/g, ''))
     .filter(Boolean)
-    .map(
-      (tag) =>
-        `${file.startsWith('content/fr') ? '/fr' : ''}/tags/${tag.toLowerCase().replace(/[\s/]+/g, '-')}/index.xml`,
-    ),
+// One feed per tag, at the address it always had.
+const tagFeeds = globSync('content/{en,fr}/blog/*.md', { cwd: import.meta.dirname }).flatMap((file) =>
+  tagsOf(file).map((tag) => `${file.startsWith('content/fr') ? '/fr' : ''}/tags/${tagSlug(tag)}/index.xml`),
 )
 
 const sharedLayers = ['kernel', 'domain', 'content', 'application'].map(
   (layer) => `${import.meta.dirname}/shared/${layer}`,
 )
+
+interface TocLink {
+  id: string
+  text: string
+  children?: TocLink[]
+}
+/** A page as Nuxt Content reads it: each node is a tag, its attributes, then what it holds. */
+interface PageBody {
+  value?: unknown[]
+  toc?: { links: TocLink[] }
+}
+
+/** `## Title {#name}` gives a heading the same address in both languages. */
+function nameHeading(node: unknown[], links: TocLink[] = []) {
+  const last = node.at(-1)
+  if (!/^h[2-4]$/.test(String(node[0])) || typeof last !== 'string') return
+  const [mark, id] = /\s*\{#([\w-]+)\}$/.exec(last) ?? []
+  if (!mark || !id) return
+  const attributes = node[1] as { id: string }
+  const rename = (own: TocLink[] = []) => {
+    for (const link of own) {
+      if (link.id === attributes.id) Object.assign(link, { id, text: link.text.replace(mark, '') })
+      rename(link.children)
+    }
+  }
+  rename(links)
+  node[node.length - 1] = last.slice(0, -mark.length)
+  attributes.id = id
+}
 
 export default defineNuxtConfig({
   modules: ['@nuxt/ui', '@nuxt/content'],
@@ -101,22 +129,8 @@ export default defineNuxtConfig({
       )
     },
     'content:file:afterParse'({ file, content }) {
-      // `## Title {#name}` gives a heading the same address in both languages.
-      for (const node of (content.body as { value?: unknown[] } | undefined)?.value ?? [])
-        if (Array.isArray(node) && /^h[2-4]$/.test(String(node[0])) && typeof node.at(-1) === 'string') {
-          const [mark, id] = /\s*\{#([\w-]+)\}$/.exec(node.at(-1) as string) ?? []
-          if (!mark || !id) continue
-          const attributes = node[1] as { id: string }
-          const rename = (links: { id: string; text: string; children?: never[] }[] = []) => {
-            for (const link of links) {
-              if (link.id === attributes.id) Object.assign(link, { id, text: link.text.replace(mark, '') })
-              rename(link.children)
-            }
-          }
-          rename((content.body as { toc?: { links: never[] } }).toc?.links)
-          node[node.length - 1] = (node.at(-1) as string).slice(0, -mark.length)
-          attributes.id = id
-        }
+      const { value = [], toc } = (content.body ?? {}) as PageBody
+      for (const node of value) if (Array.isArray(node)) nameHeading(node, toc?.links)
       content.minutes = Math.max(1, Math.round(String(file.body).split(/\s+/).length / 220))
     },
   },

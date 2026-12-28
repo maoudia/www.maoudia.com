@@ -28,15 +28,23 @@ function hide() {
     root.value?.hidePopover()
   }
 }
+/** `data-hint` says more than the name: a sentence, or its key. The links of the menus are explained by the page they open. */
+function hintOf(el: Element) {
+  const link = el.matches('header a, .bar a, .groups a') ? el.getAttribute('href') : undefined
+  const hint = (el as HTMLElement).dataset.hint ?? link?.replace(/^\/(fr\/)?/, '/')
+  if (!hint) return
+  return hints[lang.value][hint] ?? (hint.startsWith('/') ? undefined : hint)
+}
+/** Nothing when the element already shows its words. */
+function labelOf(el: Element) {
+  const more = hintOf(el)
+  if (more) return more.trim()
+  return speaks(el) ? '' : (el.getAttribute('aria-label') ?? el.textContent ?? '').trim()
+}
 async function show(el: Element) {
   if (!el.isConnected) return
-  // `data-hint` says more than the name: a sentence, or its key. The links of the menus are explained by the page they open.
-  const hint =
-    (el as HTMLElement).dataset.hint ??
-    (el.matches('header a, .bar a, .groups a') ? el.getAttribute('href')!.replace(/^\/(fr\/)?/, '/') : undefined)
-  const more = hint && (hints[lang.value][hint] ?? (hint.startsWith('/') ? undefined : hint))
-  const text = (more ?? el.getAttribute('aria-label') ?? el.textContent ?? '').trim()
-  if (!text || (!more && speaks(el))) return
+  const text = labelOf(el)
+  if (!text) return
   name.value = text
   await nextTick()
   // Shown again each time: the last one shown is above a scene that takes the whole window.

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 // One sign of the brand: choose what is behind it, a width and a file, see it at once, take it.
+import { markFile } from '~/brand/mark-file'
+
 const props = defineProps<{ one: Mark; colors: { hex: string; name: Record<Lang, string> }[]; ground: string }>()
 const { lang } = useSite()
-const d = computed(() => brandText[lang.value])
+const text = computed(() => brandText[lang.value])
 const id = useId()
 const ground = ref(props.ground)
 const own = ref('#7c3aed')
@@ -12,15 +14,15 @@ const type = ref<'svg' | 'png' | 'webp' | 'jpg'>(props.one.type === 'SVG' ? 'svg
 const failed = ref(false)
 const busy = ref(false)
 const grounds = computed(() => [
-  { value: 'none', name: d.value.none },
-  { value: 'duo', name: d.value.duo },
+  { value: 'none', name: text.value.none },
+  { value: 'duo', name: text.value.duo },
   { value: '#ffffff', name: lang.value === 'fr' ? 'Blanc' : 'White' },
-  ...props.colors.map((one) => ({ value: one.hex, name: one.name[lang.value] })),
+  ...props.colors.map((color) => ({ value: color.hex, name: color.name[lang.value] })),
 ])
 /** A JPG has no transparency. */
 const types = computed(() =>
   (['svg', 'png', 'webp', 'jpg'] as const).filter(
-    (one) => (one !== 'svg' || props.one.type === 'SVG') && (one !== 'jpg' || ground.value !== 'none'),
+    (name) => (name !== 'svg' || props.one.type === 'SVG') && (name !== 'jpg' || ground.value !== 'none'),
   ),
 )
 watch(types, (list) => {
@@ -39,59 +41,26 @@ const at = computed(() => {
     height: `${(dh / h) * 100}%`,
   }
 })
+const cssOf = (value: string, duo: string) => (value === 'duo' ? duo : value)
 const paint = computed(() =>
-  ground.value === 'duo'
-    ? 'linear-gradient(to bottom right, #ffd9bd, #c9deff)'
-    : ground.value === 'none'
-      ? undefined
-      : ground.value,
+  ground.value === 'none' ? undefined : cssOf(ground.value, 'linear-gradient(to bottom right, #ffd9bd, #c9deff)'),
+)
+const swatch = (value: string) =>
+  value === 'none' ? undefined : cssOf(value, 'linear-gradient(135deg, #ffb27a, #86b4ff)')
+const fileName = computed(() =>
+  props.one.file
+    .split('/')
+    .pop()!
+    .replace(/\.\w+$/, ''),
 )
 
-async function draw() {
-  const { w, h, x, y, dw, dh } = plan.value
-  if (type.value === 'svg')
-    return {
-      blob: new Blob([markSvg(await (await fetch(props.one.file)).text(), props.one, w, ground.value)], {
-        type: 'image/svg+xml',
-      }),
-      type: 'svg',
-    }
-  const image = new Image()
-  const canvas = Object.assign(document.createElement('canvas'), { width: w, height: h })
-  const pen = canvas.getContext('2d')!
-  // An SVG is drawn at its final size: scaled up later, it would be soft.
-  image.src =
-    props.one.type === 'SVG'
-      ? `data:image/svg+xml,${encodeURIComponent(markSvg(await (await fetch(props.one.file)).text(), props.one, w, ground.value))}`
-      : (props.one.full ?? props.one.file)
-  await image.decode()
-  if (props.one.type === 'SVG') pen.drawImage(image, 0, 0, w, h)
-  else {
-    if (ground.value === 'duo') {
-      const k = (w * h) / (w * w + h * h)
-      const fade = pen.createLinearGradient(w / 2 - h * k, h / 2 - w * k, w / 2 + h * k, h / 2 + w * k)
-      fade.addColorStop(0, '#ffd9bd')
-      fade.addColorStop(1, '#c9deff')
-      pen.fillStyle = fade
-    } else pen.fillStyle = ground.value
-    if (ground.value !== 'none') pen.fillRect(0, 0, w, h)
-    pen.imageSmoothingQuality = 'high'
-    pen.drawImage(image, x, y, dw, dh)
-  }
-  return fileOf(canvas, Infinity, type.value)
-}
 async function take() {
   busy.value = true
   failed.value = false
   try {
-    const { blob, type: made } = await draw()
-    saveFile(
-      blob,
-      `${props.one.file
-        .split('/')
-        .pop()!
-        .replace(/\.\w+$/, '')}-${wide.value}.${made}`,
-    )
+    const order = { mark: props.one, ground: ground.value, width: plan.value.w, type: type.value }
+    const { blob, type: made } = await markFile(order)
+    saveFile(blob, `${fileName.value}-${wide.value}.${made}`)
   } catch {
     failed.value = true
   }
@@ -113,34 +82,27 @@ async function take() {
     <div class="flex flex-1 flex-col p-5">
       <h3 class="display text-xl">{{ props.one.name[lang] }}</h3>
       <p class="mt-1.5 mb-4 text-sm text-toned">{{ props.one.use[lang] }}</p>
-      <div class="mt-auto flex flex-wrap gap-1.5" role="group" :aria-label="d.ground">
+      <div class="mt-auto flex flex-wrap gap-1.5" role="group" :aria-label="text.ground">
         <button
-          v-for="one in grounds"
-          :key="one.value"
+          v-for="choice in grounds"
+          :key="choice.value"
           type="button"
           class="dot"
-          :class="one.value === 'none' && 'clear'"
-          :style="{
-            background:
-              one.value === 'duo'
-                ? 'linear-gradient(135deg, #ffb27a, #86b4ff)'
-                : one.value === 'none'
-                  ? undefined
-                  : one.value,
-          }"
-          :aria-label="one.name"
-          :aria-pressed="ground === one.value"
-          @click="ground = one.value"
+          :class="choice.value === 'none' && 'clear'"
+          :style="{ background: swatch(choice.value) }"
+          :aria-label="choice.name"
+          :aria-pressed="ground === choice.value"
+          @click="ground = choice.value"
         />
         <label class="dot wheel" :class="ground === own && 'on'"
-          ><input v-model="own" type="color" :aria-label="d.own" @input="ground = own" @click="ground = own"
+          ><input v-model="own" type="color" :aria-label="text.own" @input="ground = own" @click="ground = own"
         /></label>
       </div>
       <div class="mt-4 flex flex-wrap gap-2 text-sm">
         <label :for="`${id}w`" class="field"
-          ><span>{{ d.size }}</span
+          ><span>{{ text.size }}</span
           ><select :id="`${id}w`" v-model="width">
-            <option v-for="one in MARK_WIDTHS" :key="one" :value="one">{{ one }} px</option>
+            <option v-for="pixels in MARK_WIDTHS" :key="pixels" :value="pixels">{{ pixels }} px</option>
             <option value="own">{{ studioText[lang].custom }}</option>
           </select></label
         >
@@ -150,15 +112,15 @@ async function take() {
           ></label
         >
         <label :for="`${id}t`" class="field"
-          ><span>{{ d.format }}</span
+          ><span>{{ text.format }}</span
           ><select :id="`${id}t`" v-model="type">
-            <option v-for="one in types" :key="one" :value="one">{{ one.toUpperCase() }}</option>
+            <option v-for="name in types" :key="name" :value="name">{{ name.toUpperCase() }}</option>
           </select></label
         >
       </div>
-      <p v-if="soft" class="mt-3 text-sm text-muted">{{ d.soft }}</p>
+      <p v-if="soft" class="mt-3 text-sm text-muted">{{ text.soft }}</p>
       <UButton
-        :label="`${d.download}, ${plan.w} × ${plan.h}`"
+        :label="`${text.download}, ${plan.w} × ${plan.h}`"
         icon="i-lucide-download"
         color="neutral"
         variant="outline"
@@ -167,7 +129,7 @@ async function take() {
         :loading="busy"
         @click="take"
       />
-      <p v-if="failed" role="alert" class="mt-2 text-sm text-error">{{ d.failed }}</p>
+      <p v-if="failed" role="alert" class="mt-2 text-sm text-error">{{ text.failed }}</p>
     </div>
   </li>
 </template>

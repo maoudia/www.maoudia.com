@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const { lang, t, to } = useSite()
-const m = computed(() => method[lang.value])
+const ways = computed(() => method[lang.value])
 const tour = useState('tour', () => false)
 const { data } = await useArticles()
 const shelf = computed(() =>
@@ -178,8 +178,8 @@ usePageSeo({
       </section>
 
       <section>
-        <h2 class="display max-w-3xl text-4xl sm:text-5xl">{{ m.title }}</h2>
-        <p class="mt-5 max-w-2xl text-lg text-toned">{{ m.text }}</p>
+        <h2 class="display max-w-3xl text-4xl sm:text-5xl">{{ ways.title }}</h2>
+        <p class="mt-5 max-w-2xl text-lg text-toned">{{ ways.text }}</p>
         <MethodLevels class="mt-10" />
         <UButton
           :to="to('software-factory/')"

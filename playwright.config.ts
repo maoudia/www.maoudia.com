@@ -2,6 +2,9 @@ import { defineConfig, devices } from '@playwright/test'
 
 // No graphics card on the CI machines: the 3D scenes are drawn in software there.
 const gl = { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }
+// Two copies of the site can be tested side by side, each on its port.
+const port = process.env.PORT ?? '8788'
+const url = `http://localhost:${port}`
 
 export default defineConfig({
   testDir: 'tests',
@@ -13,10 +16,10 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
-  use: { baseURL: 'http://localhost:8788', trace: 'retain-on-failure', screenshot: 'only-on-failure' },
+  use: { baseURL: url, trace: 'retain-on-failure', screenshot: 'only-on-failure' },
   webServer: {
-    command: 'npx wrangler dev --port 8788',
-    url: 'http://localhost:8788',
+    command: `npx wrangler dev --port ${port}`,
+    url,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
   },

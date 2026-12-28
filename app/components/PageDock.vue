@@ -40,6 +40,7 @@ watch(
         <UIcon name="i-lucide-layout-grid" />{{ t.dockNames.all }}
       </button>
     </nav>
+    <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -- a click beside the sheet is a shortcut of the mouse: with the keyboard, the browser closes a dialog with Escape, and the sheet has a button. -->
     <dialog ref="sheet" class="sheet pane-thick" :aria-label="t.menu" @close="open = false" @click="outside">
       <div class="p-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:p-8">
         <div class="flex items-center justify-between gap-4">

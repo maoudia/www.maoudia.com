@@ -2,16 +2,16 @@
 // The keys of a scene, shown while it takes the whole window. Under a finger, the gesture is written instead.
 const props = defineProps<{ keys: [keys: string, does: string][]; touch: string }>()
 const { t } = useSite()
-const d = computed(() => t.value.closer.keys)
+const texts = computed(() => t.value.closer.keys)
 </script>
 
 <template>
   <div class="play">
     <p class="finger">{{ props.touch }}</p>
-    <ul :aria-label="d.title">
-      <li v-for="[keys, does] in [...props.keys, ['Esc', d.leave]]" :key="keys">
+    <ul :aria-label="texts.title">
+      <li v-for="[names, does] in [...props.keys, ['Esc', texts.leave]]" :key="names">
         <span
-          ><kbd v-for="one in keys!.split(' ')" :key="one">{{ one }}</kbd></span
+          ><kbd v-for="one in names!.split(' ')" :key="one">{{ one }}</kbd></span
         >{{ does }}
       </li>
     </ul>

@@ -45,6 +45,7 @@ export function period({ start, end }: { start: string; end?: string | null }, l
       year: 'numeric',
       timeZone: 'UTC',
     }).format(new Date(`${date}-01`))
-  const label = `${day(start)} – ${end ? day(end) : lang === 'fr' ? "aujourd'hui" : 'today'}`
+  const today = lang === 'fr' ? "aujourd'hui" : 'today'
+  const label = `${day(start)} – ${end ? day(end) : today}`
   return label[0]!.toUpperCase() + label.slice(1)
 }

@@ -1,15 +1,15 @@
 <script setup lang="ts">
 // Four ways to walk the same books. The accordion is plain HTML; the 3D scene is only built when someone asks for it.
-const { lang } = useSite()
+const { t, lang } = useSite()
 const { look, still } = useLook()
-const d = computed(() => pageText[lang.value].library)
+const texts = computed(() => pageText[lang.value].library)
 const view = ref<'fold' | Arrangement>('fold')
 const subject = ref<Shelf>()
 const picked = ref(Math.floor(books.length / 2))
 const flat = ref(false)
 const ready = ref(false)
 const zoom = ref(1)
-const views = computed(() => d.value.views.filter((one) => !flat.value || one.value === 'fold'))
+const views = computed(() => texts.value.views.filter((one) => !flat.value || one.value === 'fold'))
 const book = computed(() => books[picked.value])
 const canvas = useTemplateRef('canvas')
 const root = useTemplateRef('root')
@@ -18,7 +18,6 @@ const { full, enlarge } = useFullScreen(root, {
   '=': () => zoomBy(1.5),
   '-': () => zoomBy(1 / 1.5),
 })
-const { t } = useSite()
 let scene: Awaited<ReturnType<typeof createLibrary>>
 let stops: (() => void)[] = []
 let gone = false
@@ -60,7 +59,9 @@ function step(by: number) {
     at.value = Math.max(0, Math.min(list.length - 1, now + by))
     return
   }
-  picked.value = list[now < 0 ? (by > 0 ? 0 : list.length - 1) : (now + by + list.length) % list.length]!.i
+  // With no book in hand, it starts from one end.
+  const start = by > 0 ? 0 : list.length - 1
+  picked.value = list[now < 0 ? start : (now + by + list.length) % list.length]!.i
 }
 
 async function build() {
@@ -103,29 +104,28 @@ watch(view, (value) => {
   if (scene) scene.arrange(value)
   else build()
 })
+const FIELDS = 'input, textarea, select, [contenteditable], [role="slider"], [role="menu"], [role="dialog"]'
+const ARROWS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 }
+const hasModifier = (event: KeyboardEvent) => event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
 /** The arrows belong to the books on the screen, wherever the focus is, except in a field that needs them. */
+function ownsKeys(target: HTMLElement) {
+  if (!root.value || target.closest?.(FIELDS)) return false
+  const box = root.value.getBoundingClientRect()
+  return root.value.contains(target) || (box.top <= innerHeight * 0.6 && box.bottom >= innerHeight * 0.4)
+}
 function keys(event: KeyboardEvent) {
-  const on = event.target as HTMLElement
-  const box = root.value?.getBoundingClientRect()
-  const side = event.key === 'ArrowLeft' || event.key === 'ArrowRight'
-  const inside = root.value?.contains(on)
-  if (
-    event.defaultPrevented ||
-    event.altKey ||
-    event.ctrlKey ||
-    event.metaKey ||
-    event.shiftKey ||
-    !box ||
-    on.closest?.('input, textarea, select, [contenteditable], [role="slider"], [role="menu"], [role="dialog"]')
-  )
+  const target = event.target as HTMLElement
+  if (event.defaultPrevented || hasModifier(event) || !ownsKeys(target)) return
+  const by = ARROWS[event.key]
+  if (by) {
+    event.preventDefault()
+    step(by)
     return
-  if (!inside && (box.top > innerHeight * 0.6 || box.bottom < innerHeight * 0.4)) return
+  }
   // Home and End also scroll the page: they are for a person who is already on the covers.
-  const edge = on.closest?.('.flow') && (event.key === 'Home' || event.key === 'End')
-  if (!side && !edge) return
+  if ((event.key !== 'Home' && event.key !== 'End') || !target.closest?.('.flow')) return
   event.preventDefault()
-  if (edge) at.value = event.key === 'Home' ? 0 : inView.value.length - 1
-  else step(event.key === 'ArrowLeft' ? -1 : 1)
+  at.value = event.key === 'Home' ? 0 : inView.value.length - 1
 }
 onMounted(() => addEventListener('keydown', keys))
 onBeforeUnmount(() => {
@@ -139,7 +139,7 @@ onBeforeUnmount(() => {
 <template>
   <div ref="root" class="books" :class="{ full }">
     <div class="flex flex-wrap items-center justify-between gap-4">
-      <div v-if="views.length > 1" class="seg max-sm:w-full" role="group" :aria-label="d.view">
+      <div v-if="views.length > 1" class="seg max-sm:w-full" role="group" :aria-label="texts.view">
         <button
           v-for="one in views"
           :key="one.value"
@@ -161,7 +161,7 @@ onBeforeUnmount(() => {
         @fit="zoomBy(1 / 9)"
         @full="enlarge"
       />
-      <div class="flex w-full flex-wrap gap-2" role="group" :aria-label="d.subjects">
+      <div class="flex w-full flex-wrap gap-2" role="group" :aria-label="texts.subjects">
         <UButton
           v-for="shelf in library()"
           :key="shelf.key"
@@ -191,7 +191,7 @@ onBeforeUnmount(() => {
         ref="canvas"
         class="absolute inset-0 h-full w-full cursor-grab touch-pan-y active:cursor-grabbing"
         role="img"
-        :aria-label="d.alt(books.length)"
+        :aria-label="texts.alt(books.length)"
       />
       <UIcon
         v-if="!ready && view !== 'fold'"
@@ -199,14 +199,14 @@ onBeforeUnmount(() => {
         class="absolute inset-0 m-auto size-8 animate-spin text-toned"
       />
       <p v-if="!book" class="pointer-events-none absolute inset-x-0 top-4 text-center text-sm text-toned">
-        {{ d.hint }}
+        {{ texts.hint }}
       </p>
       <div class="absolute inset-x-3 bottom-3 flex items-end gap-2">
         <UButton
           icon="i-lucide-arrow-left"
           color="neutral"
           variant="outline"
-          :aria-label="d.previous"
+          :aria-label="texts.previous"
           @click="step(-1)"
         />
         <div class="min-w-0 flex-1" aria-live="polite">
@@ -223,7 +223,13 @@ onBeforeUnmount(() => {
             >
           </div>
         </div>
-        <UButton icon="i-lucide-arrow-right" color="neutral" variant="outline" :aria-label="d.next" @click="step(1)" />
+        <UButton
+          icon="i-lucide-arrow-right"
+          color="neutral"
+          variant="outline"
+          :aria-label="texts.next"
+          @click="step(1)"
+        />
       </div>
     </div>
     <PlayKeys
@@ -237,7 +243,7 @@ onBeforeUnmount(() => {
               ['+ −', t.closer.keys.zoom],
             ]
       "
-      :touch="d.hint"
+      :touch="texts.hint"
     />
   </div>
 </template>

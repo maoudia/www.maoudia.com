@@ -10,6 +10,14 @@ const find = async (address: unknown) => {
   const path = new URL(String(address), site.url).pathname.replace(/\/*$/, '/')
   return (await siteIndex()).pages.find((page) => new URL(page.url).pathname === path)
 }
+/** An agent sends JSON as a text, or the object itself. Anything else is empty. */
+function objectOf(value: unknown): Record<string, unknown> {
+  try {
+    return (typeof value === 'string' ? JSON.parse(value) : value) ?? {}
+  } catch {
+    return {}
+  }
+}
 const missing = { error: 'No page at this address. Call search_site first.' }
 
 /** What an agent can do on this site. The Agent view lets people try the same tools. */
@@ -129,21 +137,21 @@ export const agentTools = [
       },
     },
     async run(input: Record<string, unknown>) {
-      let need: Partial<Need>
-      try {
-        need = (typeof input.task === 'string' ? JSON.parse(input.task) : input.task) ?? {}
-      } catch {
-        need = {}
-      }
+      const need: Partial<Need> = objectOf(input.task)
       const missing = (['clear', 'checkable', 'often', 'costly'] as const).filter(
         (key) => typeof need[key] !== 'boolean',
       )
       if (missing.length)
         return { error: `Send true or false for: ${missing.join(', ')}. Ask the person when you do not know.` }
       const { level, reason } = assessNeed(need as Need)
-      const m = method.en
+      const words = method.en
       useLevel().value = level
-      return { fits: m.levels[level].name, why: m.reasons[reason], how: m.levels[level].text, limits: m.limits }
+      return {
+        fits: words.levels[level].name,
+        why: words.reasons[reason],
+        how: words.levels[level].text,
+        limits: words.limits,
+      }
     },
   },
   {
@@ -160,12 +168,7 @@ export const agentTools = [
       },
     },
     async run(input: Record<string, unknown>) {
-      let draft: Record<string, unknown>
-      try {
-        draft = (typeof input.draft === 'string' ? JSON.parse(input.draft) : input.draft) ?? {}
-      } catch {
-        draft = {}
-      }
+      const draft = objectOf(input.draft)
       if (!String(draft.need ?? '').trim())
         return { error: 'The need is empty. Ask the person what they want to change.' }
       const { pathname, hash } = new URL(helloPath({ ...draft, lang: langOf(location.pathname) }), location.origin)
@@ -186,12 +189,7 @@ export const agentTools = [
       },
     },
     async run(input: Record<string, unknown>) {
-      let part: Partial<Look>
-      try {
-        part = cleanLook(typeof input.look === 'string' ? JSON.parse(input.look) : input.look)
-      } catch {
-        part = {}
-      }
+      const part = cleanLook(objectOf(input.look))
       if (!Object.keys(part).length) return { error: 'Nothing to change. Example: {"material":"soft","hour":9}' }
       const { look, set } = useLook()
       set(part)

@@ -7,15 +7,12 @@ const { t } = useSite()
 const moving = useState('diagrams', () => true)
 function toggle() {
   moving.value = !moving.value
-  try {
-    localStorage.setItem('diagrams', moving.value ? 'on' : 'off')
-  } catch {
-    /* Storage can be off. */
-  }
+  saveText('diagrams', moving.value ? 'on' : 'off')
 }
 const svg = ref('')
 const wide = ref(0)
 const open = ref(false)
+const frame = computed(() => ({ style: { '--wide': `${wide.value}px` }, role: 'img', 'aria-label': t.value.diagram }))
 const id = `diagram-${useId().replace(/\W/g, '')}`
 let turn = 0
 const drawing = useTemplateRef('drawing')
@@ -23,82 +20,87 @@ let visible = false
 let stop = () => {}
 let watcher: IntersectionObserver | undefined
 
+/** The colors of the look, under the names Mermaid gives them. */
+function themeOf(dark: boolean) {
+  const color = (name: string) => `#${cssHex(name)}`
+  const tint = (name: string) => `#${cssHex(name, '--ui-bg', dark ? 0.34 : 0.17)}`
+  const ink = color('--ui-text-highlighted')
+  const line = color('--ui-text-muted')
+  const paper = color('--ui-bg')
+  const agent = color('--agent')
+  const person = color('--person')
+  const blue = tint('--agent')
+  const orange = tint('--person')
+  return {
+    darkMode: dark,
+    background: 'transparent',
+    primaryColor: blue,
+    primaryBorderColor: agent,
+    primaryTextColor: ink,
+    secondaryColor: orange,
+    secondaryBorderColor: person,
+    secondaryTextColor: ink,
+    tertiaryColor: paper,
+    tertiaryTextColor: ink,
+    tertiaryBorderColor: line,
+    lineColor: line,
+    textColor: ink,
+    noteBkgColor: orange,
+    noteBorderColor: person,
+    noteTextColor: ink,
+    edgeLabelBackground: paper,
+    actorBkg: blue,
+    actorBorder: agent,
+    actorTextColor: ink,
+    signalColor: line,
+    signalTextColor: ink,
+    labelBoxBkgColor: paper,
+    labelTextColor: ink,
+    loopTextColor: ink,
+    activationBkgColor: orange,
+    activationBorderColor: person,
+  }
+}
+/** The drawing is named by its frame, so its own names are taken away. */
+const withoutNames = (source: string) =>
+  source.replace(/ (?:role|aria-roledescription)="[^"]*"/, '').replace('<svg ', '<svg aria-hidden="true" ')
 async function draw() {
   const now = ++turn
   const { default: mermaid } = await import('mermaid')
-  const hex = (name: string) => `#${cssHex(name)}`
-  const ink = hex('--ui-text-highlighted')
-  const line = hex('--ui-text-muted')
-  const sheet = hex('--ui-bg')
-  const agent = hex('--agent')
-  const person = hex('--person')
-  const tint = (name: string) => `#${cssHex(name, '--ui-bg', night.value ? 0.34 : 0.17)}`
-  const blue = tint('--agent')
-  const orange = tint('--person')
+  const themeVariables = themeOf(night.value)
   mermaid.initialize({
     startOnLoad: false,
     securityLevel: 'strict',
     theme: 'base',
     fontFamily: '"Mona Sans Variable", sans-serif',
-    themeVariables: {
-      darkMode: night.value,
-      background: 'transparent',
-      primaryColor: blue,
-      primaryBorderColor: agent,
-      primaryTextColor: ink,
-      secondaryColor: orange,
-      secondaryBorderColor: person,
-      secondaryTextColor: ink,
-      tertiaryColor: sheet,
-      tertiaryTextColor: ink,
-      tertiaryBorderColor: line,
-      lineColor: line,
-      textColor: ink,
-      noteBkgColor: orange,
-      noteBorderColor: person,
-      noteTextColor: ink,
-      edgeLabelBackground: sheet,
-      actorBkg: blue,
-      actorBorder: agent,
-      actorTextColor: ink,
-      signalColor: line,
-      signalTextColor: ink,
-      labelBoxBkgColor: sheet,
-      labelTextColor: ink,
-      loopTextColor: ink,
-      activationBkgColor: orange,
-      activationBorderColor: person,
-    },
+    themeVariables,
   })
   try {
-    const result = await mermaid.render(`${id}-${now}`, withLogos(props.code.replaceAll('#f97316', person)))
+    const source = withLogos(props.code.replaceAll('#f97316', themeVariables.secondaryBorderColor))
+    const result = await mermaid.render(`${id}-${now}`, source)
     if (now !== turn) return
     wide.value = Number(/viewBox="\S+ \S+ ([\d.]+)/.exec(result.svg)?.[1] ?? 0)
-    svg.value = result.svg
-      .replace(/ (?:role|aria-roledescription)="[^"]*"/, '')
-      .replace('<svg ', '<svg aria-hidden="true" ')
+    svg.value = withoutNames(result.svg)
     await nextTick()
-    brand()
+    addLogos()
     play()
   } catch (error) {
     console.error('Mermaid', error)
   }
 }
+const LOGO = 28
 /** Mermaid has no pictures in sequence diagrams: the logo goes in the box of the product. */
-function brand() {
+function addLogos() {
   for (const box of drawing.value?.querySelectorAll('rect.actor') ?? []) {
     const logo = logoOf(box.parentElement!.textContent!.trim())
     if (!logo) continue
+    const read = (key: string) => Number(box.getAttribute(key))
     const image = document.createElementNS('http://www.w3.org/2000/svg', 'image')
-    const at = (key: string) => Number(box.getAttribute(key))
-    for (const [key, value] of Object.entries({
-      href: logo,
-      width: 28,
-      height: 28,
-      x: at('x') + 7,
-      y: at('y') + at('height') / 2 - 14,
-    }))
-      image.setAttribute(key, String(value))
+    image.setAttribute('href', logo)
+    image.setAttribute('width', String(LOGO))
+    image.setAttribute('height', String(LOGO))
+    image.setAttribute('x', String(read('x') + 7))
+    image.setAttribute('y', String(read('y') + read('height') / 2 - LOGO / 2))
     box.after(image)
   }
 }
@@ -122,14 +124,11 @@ function play() {
 }
 watch([() => look.value.energy === 0, moving], play)
 onMounted(() => {
-  try {
-    if (localStorage.getItem('diagrams') === 'off') moving.value = false
-  } catch {
-    /* Storage can be off. */
-  }
+  if (savedText('diagrams') === 'off') moving.value = false
   draw()
 })
 watch(() => night.value, draw)
+let later: ReturnType<typeof setTimeout> | undefined
 watch(
   () => look.value.hue,
   () => {
@@ -137,7 +136,6 @@ watch(
     later = setTimeout(draw, 300)
   },
 )
-let later: ReturnType<typeof setTimeout> | undefined
 onBeforeUnmount(() => {
   turn++
   stop()
@@ -150,14 +148,7 @@ onBeforeUnmount(() => {
   <figure class="diagram pane r-pane not-prose relative my-8 p-4 sm:p-6">
     <ZoomFrame v-if="svg">
       <!-- eslint-disable-next-line vue/no-v-html -- Mermaid cleans what it draws (securityLevel: strict), and the source is our own Markdown. -->
-      <div
-        ref="drawing"
-        class="drawing"
-        :style="{ '--wide': `${wide}px` }"
-        role="img"
-        :aria-label="t.diagram"
-        v-html="svg"
-      />
+      <div ref="drawing" class="drawing" v-bind="frame" v-html="svg" />
       <template #tools>
         <button
           v-if="look.energy > 0"

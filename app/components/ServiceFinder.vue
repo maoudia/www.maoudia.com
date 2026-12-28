@@ -2,18 +2,18 @@
 // The visitor picks the sentence that sounds like their week. The answer says what they get, before any contact.
 const props = defineProps<{ /** Already on the page of the services. */ here?: boolean }>()
 const { t, lang, to } = useSite()
-const d = computed(() => t.value.finder)
+const texts = computed(() => t.value.finder)
 const at = ref(0)
-const one = computed(() => d.value.list[at.value]!)
+const one = computed(() => texts.value.list[at.value]!)
 </script>
 
 <template>
   <div class="pane r-pane mt-10 grid overflow-hidden lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
     <div class="p-5 sm:p-7">
-      <p class="font-semibold text-highlighted">{{ d.ask }}</p>
-      <div class="mt-4 space-y-1.5" role="group" :aria-label="d.ask">
+      <p class="font-semibold text-highlighted">{{ texts.ask }}</p>
+      <div class="mt-4 space-y-1.5" role="group" :aria-label="texts.ask">
         <button
-          v-for="(item, i) in d.list"
+          v-for="(item, i) in texts.list"
           :key="item.say"
           type="button"
           class="say"
@@ -27,7 +27,7 @@ const one = computed(() => d.value.list[at.value]!)
     </div>
     <div class="answer border-t border-default p-5 sm:p-8 lg:border-t-0 lg:border-l" aria-live="polite">
       <div :key="at">
-        <p class="text-sm text-muted">{{ d.answer }}</p>
+        <p class="text-sm text-muted">{{ texts.answer }}</p>
         <h3 class="display mt-1 text-3xl">{{ one.name }}</h3>
         <ul class="mt-6 space-y-4">
           <li v-for="(item, i) in one.get" :key="item" class="get" :style="{ '--i': i }">
@@ -38,7 +38,7 @@ const one = computed(() => d.value.list[at.value]!)
         <div class="mt-7 flex flex-wrap gap-3">
           <UButton
             :to="helloPath({ need: one.say, lang })"
-            :label="d.write"
+            :label="texts.write"
             icon="i-lucide-pen-line"
             color="neutral"
             size="lg"
@@ -55,8 +55,8 @@ const one = computed(() => d.value.list[at.value]!)
         </div>
       </div>
     </div>
-    <ol class="path border-t border-default lg:col-span-2" :aria-label="d.how">
-      <li v-for="(step, i) in d.path" :key="step.name" :style="{ '--i': i }">
+    <ol class="path border-t border-default lg:col-span-2" :aria-label="texts.how">
+      <li v-for="(step, i) in texts.path" :key="step.name" :style="{ '--i': i }">
         <i>{{ i + 1 }}</i><span
           ><b>{{ step.name }}</b
           >{{ step.text }}</span

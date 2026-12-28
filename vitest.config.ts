@@ -3,16 +3,16 @@ import { defineConfig } from 'vitest/config'
 // The rules of the site: what it answers, sorts, reads and writes. Scenes and pages belong to the browser tests.
 const logic = [
   'shared/domain/{mark,match,method,mind,review,stars}.ts',
-  'shared/application/mind-markdown.ts',
+  'shared/application/{method,mind,stars}-markdown.ts',
   'worker/{index,markdown,mcp}.ts',
   'app/brand/{app-icons,ico,zip}.ts',
-  'app/assistant/{local-model,own-model}.ts',
+  'app/assistant/{keep-session,local-model,own-model}.ts',
   'app/utils/{file-tree,paint}.ts',
-  'app/simulations/mini.ts',
+  'app/simulations/*.ts',
 ]
 export default defineConfig({
   test: {
-    include: ['scripts/*.test.mjs'],
+    include: ['scripts/**/*.test.mjs'],
     coverage: {
       include: logic,
       reporter: ['text', 'json-summary', 'html'],

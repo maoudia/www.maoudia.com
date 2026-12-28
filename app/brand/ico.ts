@@ -1,8 +1,8 @@
 /** A favicon.ico with several sizes. Each one is a PNG, which every browser reads since Internet Explorer 11. */
 export function ico(pictures: { size: number; bytes: Uint8Array }[]) {
-  const head = 6 + pictures.length * 16;
-    const all = new Uint8Array(head + pictures.reduce((sum, one) => sum + one.bytes.length, 0));
-    const view = new DataView(all.buffer)
+  const head = 6 + pictures.length * 16
+  const all = new Uint8Array(head + pictures.reduce((sum, one) => sum + one.bytes.length, 0))
+  const view = new DataView(all.buffer)
   view.setUint16(2, 1, true)
   view.setUint16(4, pictures.length, true)
   let at = head

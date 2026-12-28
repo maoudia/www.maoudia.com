@@ -1,7 +1,7 @@
 // The icons of an app, as the tools want them: the folder of Xcode, the resources of Android Studio, the root of a website, the assets of Windows.
 // `pieces` says what to draw, `companions` writes the files that go with the pictures.
 import { ico } from './ico.ts'
-import type { Size } from './studio.ts'
+import type { Size } from './model.ts'
 
 export const platforms = ['apple', 'android', 'web', 'windows'] as const
 export type Platform = (typeof platforms)[number]
@@ -27,15 +27,15 @@ const APPLE: [string, number, number[]][] = [
   ['ipad', 83.5, [2]],
   ['ios-marketing', 1024, [1]],
 ]
-const SET = 'ios/AppIcon.appiconset';
-  const appleIcons = APPLE.flatMap(([idiom, points, scales]) =>
-    scales.map((scale) => ({
-      idiom,
-      size: `${points}x${points}`,
-      scale: `${scale}x`,
-      filename: `icon-${points * scale}.png`,
-    })),
-  )
+const SET = 'ios/AppIcon.appiconset'
+const appleIcons = APPLE.flatMap(([idiom, points, scales]) =>
+  scales.map((scale) => ({
+    idiom,
+    size: `${points}x${points}`,
+    scale: `${scale}x`,
+    filename: `icon-${points * scale}.png`,
+  })),
+)
 const DENSITIES = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 }
 /** Name, width at 100 %. https://learn.microsoft.com/windows/apps/design/style/iconography/app-icon-construction */
 const TILES: [string, number][] = [
@@ -45,8 +45,8 @@ const TILES: [string, number][] = [
   ['Square310x310Logo', 310],
   ['StoreLogo', 50],
 ]
-const FAVICONS = [16, 32, 48];
-  const WINDOWS = [16, 24, 32, 48, 256]
+const FAVICONS = [16, 32, 48]
+const WINDOWS = [16, 24, 32, 48, 256]
 const square = (w: number, more: Partial<Size> = {}): Size => ({ w, h: w, ...more })
 
 export function pieces(platform: Platform): Piece[] {
@@ -89,8 +89,8 @@ export function pieces(platform: Platform): Piece[] {
   ]
 }
 
-const write = (name: string, value: string): File => ({ name, bytes: new TextEncoder().encode(`${value}\n`) });
-  const json = (name: string, value: unknown) => write(name, JSON.stringify(value, null, 2))
+const write = (name: string, value: string): File => ({ name, bytes: new TextEncoder().encode(`${value}\n`) })
+const json = (name: string, value: unknown) => write(name, JSON.stringify(value, null, 2))
 const adaptive =
   '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@mipmap/ic_launcher_background" />\n    <foreground android:drawable="@mipmap/ic_launcher_foreground" />\n</adaptive-icon>'
 export function companions(

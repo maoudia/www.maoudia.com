@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Three ways into the same career: the systems it was about, the way of working, and the roles along a road.
 const { t } = useSite()
-const d = computed(() => t.value.games)
+const texts = computed(() => t.value.games)
 const game = ref('labs')
 const root = useTemplateRef('root')
 /** The two 3D ways are fetched when the section comes near, so that a click shows them at once. */
@@ -29,11 +29,11 @@ onBeforeUnmount(() => near?.disconnect())
 
 <template>
   <div id="labs" ref="root" class="no-print scroll-mt-28">
-    <h2 class="display text-4xl text-balance sm:text-5xl">{{ d.title }}</h2>
-    <p class="mt-3 max-w-2xl text-lg text-toned">{{ d.text }}</p>
-    <div class="mt-7 grid gap-3 sm:grid-cols-3 sm:gap-4" role="group" :aria-label="d.title">
+    <h2 class="display text-4xl text-balance sm:text-5xl">{{ texts.title }}</h2>
+    <p class="mt-3 max-w-2xl text-lg text-toned">{{ texts.text }}</p>
+    <div class="mt-7 grid gap-3 sm:grid-cols-3 sm:gap-4" role="group" :aria-label="texts.title">
       <button
-        v-for="one in d.list"
+        v-for="one in texts.list"
         :key="one.value"
         type="button"
         class="way pane-press"

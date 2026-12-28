@@ -9,8 +9,8 @@ export const crc32 = (bytes: Uint8Array) => {
   return ~c >>> 0
 }
 export function zip(files: { name: string; bytes: Uint8Array }[]) {
-  const parts: Uint8Array[] = [];
-    const list: Uint8Array[] = []
+  const parts: Uint8Array[] = []
+  const list: Uint8Array[] = []
   let at = 0
   const record = (length: number, fields: [number, number, 2 | 4][]) => {
     const view = new DataView(new ArrayBuffer(length))
@@ -20,9 +20,9 @@ export function zip(files: { name: string; bytes: Uint8Array }[]) {
     return new Uint8Array(view.buffer)
   }
   for (const { name, bytes } of files) {
-    const label = new TextEncoder().encode(name);
-      const crc = crc32(bytes);
-      const n = bytes.length
+    const label = new TextEncoder().encode(name)
+    const crc = crc32(bytes)
+    const n = bytes.length
     // Names are UTF-8 (0x800), the date is the first of January 1980.
     parts.push(
       record(30, [

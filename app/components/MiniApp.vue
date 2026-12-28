@@ -3,7 +3,7 @@
 const props = defineProps<{ id: string; option: number; calm?: boolean }>()
 const { lang } = useSite()
 const { still } = useLook()
-const d = computed(() => factoryText[lang.value].apps)
+const texts = computed(() => factoryText[lang.value].apps)
 const money = (cents: number) =>
   new Intl.NumberFormat(lang.value === 'fr' ? 'fr-FR' : 'en-GB', { style: 'currency', currency: 'EUR' }).format(
     cents / 100,
@@ -12,6 +12,12 @@ const money = (cents: number) =>
 const total = ref(50)
 const people = ref(3)
 const shares = computed(() => shareBill(Math.round((total.value || 0) * 100), people.value, props.option))
+
+const split = computed(() => {
+  const { first, each, tip } = shares.value
+  if (first !== each) return texts.value.split.first(money(first))
+  return tip ? texts.value.split.tip(money(tip)) : texts.value.split.even
+})
 
 const on = ref(false)
 const inhale = ref(true)
@@ -29,6 +35,10 @@ function breathe() {
     (inhale.value ? IN : OUT.value) * 1000,
   )
 }
+const word = computed(() => {
+  if (!on.value) return texts.value.breathe.ready
+  return inhale.value ? texts.value.breathe.in : texts.value.breathe.out
+})
 function toggle() {
   on.value = !on.value
   inhale.value = true
@@ -36,7 +46,7 @@ function toggle() {
 }
 onBeforeUnmount(() => clearTimeout(timer))
 
-const list = ref(d.value.pick.names)
+const list = ref(texts.value.pick.names)
 const chosen = ref('')
 const turning = ref(false)
 const names = computed(() =>
@@ -63,40 +73,34 @@ async function draw() {
 <template>
   <div class="mini" :class="calm && 'calm'">
     <template v-if="id === 'split'">
-      <h4>{{ d.split.title }}</h4>
+      <h4>{{ texts.split.title }}</h4>
       <div class="grid grid-cols-2 gap-3">
-        <UFormField :label="d.split.total"
+        <UFormField :label="texts.split.total"
           ><UInput v-model.number="total" type="number" min="0" max="99999" step="0.01" class="w-full" /></UFormField
-        ><UFormField :label="d.split.people"
+        ><UFormField :label="texts.split.people"
           ><UInputNumber v-model="people" :min="1" :max="12" class="w-full"
         /></UFormField>
       </div>
       <p class="big">{{ money(shares.each) }}</p>
       <p class="text-sm">
-        {{
-          shares.first !== shares.each
-            ? d.split.first(money(shares.first))
-            : shares.tip
-              ? d.split.tip(money(shares.tip))
-              : d.split.even
-        }}
+        {{ split }}
       </p>
     </template>
     <template v-else-if="id === 'breathe'">
-      <h4>{{ d.breathe.title }}</h4>
+      <h4>{{ texts.breathe.title }}</h4>
       <div class="circle">
         <i :class="on && inhale && 'full'" :style="{ transitionDuration: `${on ? (inhale ? IN : OUT) : 0.6}s` }" /><b
           aria-live="polite"
-          >{{ !on ? d.breathe.ready : inhale ? d.breathe.in : d.breathe.out }}</b
+          >{{ word }}</b
         >
       </div>
-      <UButton :label="on ? d.breathe.stop : d.breathe.start" color="neutral" class="mx-auto" @click="toggle" />
+      <UButton :label="on ? texts.breathe.stop : texts.breathe.start" color="neutral" class="mx-auto" @click="toggle" />
     </template>
     <template v-else>
-      <h4>{{ d.pick.title }}</h4>
-      <UFormField :label="d.pick.who"><UInput v-model="list" class="w-full" /></UFormField>
+      <h4>{{ texts.pick.title }}</h4>
+      <UFormField :label="texts.pick.who"><UInput v-model="list" class="w-full" /></UFormField>
       <p class="big" :class="turning && 'opacity-50'" aria-live="polite">{{ chosen || '?' }}</p>
-      <UButton :label="d.pick.go" color="neutral" class="mx-auto" :disabled="turning" @click="draw" />
+      <UButton :label="texts.pick.go" color="neutral" class="mx-auto" :disabled="turning" @click="draw" />
     </template>
   </div>
 </template>

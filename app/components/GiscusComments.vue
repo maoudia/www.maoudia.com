@@ -4,7 +4,6 @@ const { look, night } = useLook()
 const box = useTemplateRef('box')
 /** The comments live in a frame of giscus.app. It accepts a style sheet as an address, so the look of the site travels in the address itself. */
 function theme() {
-  const css = getComputedStyle(document.documentElement)
   const hex = (name: string) => `#${cssHex(name)}`
   // On opaque colors only: these variables are transparent on the page.
   const text = hex('--ui-text-highlighted')

@@ -3,7 +3,7 @@
 const props = defineProps<{ line?: boolean }>()
 const { lang } = useSite()
 const level = useLevel()
-const m = computed(() => method[lang.value])
+const texts = computed(() => method[lang.value])
 const id = useId()
 // In the hero, Fusion starts at once with its show. Under the teams, it only changes the drawings.
 const show = useState('show', () => false)
@@ -11,15 +11,15 @@ function choose(next: Level) {
   level.value = next
   if (props.line && next === 'fusion') show.value = true
 }
-const said = computed(() => m.value.levels[level.value].line)
+const said = computed(() => texts.value.levels[level.value].line)
 </script>
 
 <template>
   <div class="era">
-    <div class="seg w-fit max-w-full" role="radiogroup" :aria-label="m.pick">
+    <div class="seg w-fit max-w-full" role="radiogroup" :aria-label="texts.pick">
       <label v-for="item in LEVELS" :key="item" :class="level === item && 'on'">
         <input type="radio" :name="id" :value="item" :checked="level === item" class="sr-only" @change="choose(item)" />
-        <LevelMark :level="item" class="h-4" />{{ m.levels[item].name }}
+        <LevelMark :level="item" class="h-4" />{{ texts.levels[item].name }}
       </label>
     </div>
     <p v-if="line" class="mt-2.5 min-h-10 text-sm text-balance text-toned" aria-live="polite">{{ said }}</p>

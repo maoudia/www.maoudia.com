@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect } from '@playwright/test'
-import { ready, test } from './fixture'
+import { ready, test } from './support/fixture'
 
 // Every page of the sitemap, in both languages: a new page is tested the day it is written.
 const paths = [...readFileSync('.output/public/sitemap.xml', 'utf8').matchAll(/<loc>https:\/\/[^/]+([^<]*)/g)].map(
@@ -9,7 +9,7 @@ const paths = [...readFileSync('.output/public/sitemap.xml', 'utf8').matchAll(/<
 test.describe('each page opens, fits the screen and shows its pictures', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } })
   for (const path of paths) {
-    test(path, async ({ page }) => {
+    test(`${path} opens`, async ({ page }) => {
       expect((await page.goto(path))?.status()).toBe(200)
       await ready(page)
       await expect(page.locator('html')).toHaveAttribute('lang', path.startsWith('/fr/') ? /^fr/ : /^en/)

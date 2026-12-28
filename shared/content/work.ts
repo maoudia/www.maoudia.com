@@ -317,9 +317,9 @@ export const work: Record<Lang, Work> = {
   },
 }
 export function workMarkdown(lang: Lang) {
-  const w = work[lang];
-    const base = lang === 'fr' ? '/fr/' : '/';
-    const to = (path: string) => (path.startsWith('http') ? path : base + path)
+  const w = work[lang]
+  const base = lang === 'fr' ? '/fr/' : '/'
+  const to = (path: string) => (path.startsWith('http') ? path : base + path)
   return [
     w.text,
     ...w.offers.map((offer) =>

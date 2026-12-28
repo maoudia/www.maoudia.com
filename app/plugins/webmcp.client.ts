@@ -1,7 +1,18 @@
 // WebMCP: tools for agents that run in the browser. https://webmachinelearning.github.io/webmcp/
+interface ModelContext {
+  registerTool?: (tool: {
+    name: string
+    description: string
+    inputSchema: object
+    annotations: { readOnlyHint: boolean }
+    execute: (input?: Record<string, unknown>) => Promise<{ content: { type: 'text'; text: string }[] }>
+  }) => void
+}
+type Holder = { modelContext?: ModelContext }
+
 export default defineNuxtPlugin((nuxt) => {
   // The draft moved the entry point from navigator to document.
-  const context = (document as any).modelContext ?? (navigator as any).modelContext
+  const context = (document as Holder).modelContext ?? (navigator as Holder).modelContext
   if (!context?.registerTool) return
   for (const tool of agentTools) {
     context.registerTool({

@@ -32,8 +32,8 @@ export const guideTo = (list: readonly Platform[], lang: Lang): File => ({
   bytes: text(`${list.map((one) => howTo[lang][one]).join('\n\n')}\n`),
 })
 export const readme = (owner: Owner, lang: Lang): File => {
-  const own = owner === 'maidaf';
-    const colors = (own ? brand.maidafColors : brand.colors).map((one) => `  ${one.hex}  ${one.name[lang]}`).join('\n')
+  const own = owner === 'maidaf'
+  const colors = (own ? brand.maidafColors : brand.colors).map((one) => `  ${one.hex}  ${one.name[lang]}`).join('\n')
   return {
     name: 'README.txt',
     bytes: text(

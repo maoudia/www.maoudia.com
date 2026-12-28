@@ -5,22 +5,24 @@ import type { Symbiosis } from '~/scenes/symbiosis'
 const { t, to } = useSite()
 const { still } = useLook()
 const show = useState('show', () => false)
-const d = computed(() => t.value.show)
+const texts = computed(() => t.value.show)
 const dialog = useTemplateRef('dialog')
 const canvas = useTemplateRef('canvas')
 /** The scene has its own clock: it runs faster than the real one, so that the show takes less than seven seconds. */
 const END = 12.6
 const PACE = 1.9
 const time = ref(0)
-const blocks = ref<{ x: number; y: number; w: number; h: number }[]>([])
+const blocks = ref<DOMRect[]>([])
 const plain = ref(false)
 const done = computed(() => time.value >= END)
 const lit = computed(() => Math.floor((time.value - 6.4) / 0.55))
-const said = computed(() => (time.value < 1.2 ? 0 : time.value < 5 ? 1 : time.value < 8.8 ? 2 : 3))
+/** When each sentence after the first one starts, on the clock of the scene. */
+const LINES_AT = [1.2, 5, 8.8]
+const said = computed(() => LINES_AT.filter((start) => time.value >= start).length)
 /** Where each step is on the ring, in degrees from the top. */
 const spot = (i: number) => {
-  const a = (i / d.value.steps.length - 0.25) * 2 * Math.PI
-  return { left: `${50 + 50 * Math.cos(a)}%`, top: `${50 + 50 * Math.sin(a)}%` }
+  const angle = (i / texts.value.steps.length - 0.25) * 2 * Math.PI
+  return { left: `${50 + 50 * Math.cos(angle)}%`, top: `${50 + 50 * Math.sin(angle)}%` }
 }
 let scene: Symbiosis | undefined
 let frame = 0
@@ -44,13 +46,17 @@ function close() {
   show.value = false
 }
 const size = () => scene?.size()
-onMounted(async () => {
-  dialog.value!.showModal()
-  const seen = [...document.querySelectorAll('#main .pane, #main h1, #main h2, #main img, header .dock-bar')]
+/** The parts of the page that are on the screen: the scan finds them, and the scene builds with them. */
+const visibleParts = () =>
+  [...document.querySelectorAll('#main .pane, #main h1, #main h2, #main img, header .dock-bar')]
     .map((one) => one.getBoundingClientRect())
     .filter((box) => box.width > 60 && box.height > 24 && box.bottom > 0 && box.top < innerHeight)
     .slice(0, 14)
-  blocks.value = seen.map((box) => ({ x: box.x, y: box.y, w: box.width, h: box.height }))
+
+onMounted(async () => {
+  dialog.value!.showModal()
+  const seen = visibleParts()
+  blocks.value = seen
   if (still()) time.value = END
   else frame = requestAnimationFrame(tick)
   // The 3D can fail in many ways: no graphics card, a file that a new version replaced, a context the browser took back. The photo does not need it.
@@ -85,13 +91,13 @@ onBeforeUnmount(() => {
     ref="dialog"
     class="show"
     :class="[done && 'done', time > 1.2 && 'dark']"
-    :aria-label="d.title"
+    :aria-label="texts.title"
     @cancel.prevent="close"
   >
     <div class="scan" aria-hidden="true" />
     <svg class="blocks" aria-hidden="true">
       <g v-for="(box, i) in blocks" :key="i" :style="{ '--late': `${Math.max(0, box.y) / 1400}s` }">
-        <rect :x="box.x" :y="box.y" :width="box.w" :height="box.h" rx="18" />
+        <rect :x="box.x" :y="box.y" :width="box.width" :height="box.height" rx="18" />
       </g>
     </svg>
     <canvas ref="canvas" aria-hidden="true" />
@@ -102,7 +108,7 @@ onBeforeUnmount(() => {
       :seen="plain || time > END - 1.6"
     >
       <span
-        v-for="(step, i) in d.steps"
+        v-for="(step, i) in texts.steps"
         :key="step"
         class="step"
         :class="[lit >= i && 'lit', i % 2 && 'agent']"
@@ -112,8 +118,8 @@ onBeforeUnmount(() => {
     </PortraitRing>
     <div class="words" aria-live="polite">
       <template v-if="done">
-        <h2 class="display">{{ d.end }}</h2>
-        <p>{{ d.endText }}</p>
+        <h2 class="display">{{ texts.end }}</h2>
+        <p>{{ texts.endText }}</p>
         <div class="mt-6 flex flex-wrap justify-center gap-3">
           <UButton
             :to="to('hello/')"
@@ -123,15 +129,15 @@ onBeforeUnmount(() => {
             trailing-icon="i-lucide-arrow-right"
             class="text-(--ui-color-neutral-950)"
             @click="close"
-          /><UButton :label="d.back" color="neutral" variant="ghost" size="xl" class="light" @click="close" />
+          /><UButton :label="texts.back" color="neutral" variant="ghost" size="xl" class="light" @click="close" />
         </div>
       </template>
-      <p v-else :key="said" class="line" :class="!said && 'first'">{{ d.lines[said] }}</p>
+      <p v-else :key="said" class="line" :class="!said && 'first'">{{ texts.lines[said] }}</p>
     </div>
     <div class="corner">
       <UButton
         v-if="done"
-        :label="d.again"
+        :label="texts.again"
         icon="i-lucide-rotate-ccw"
         color="neutral"
         variant="ghost"
@@ -139,13 +145,20 @@ onBeforeUnmount(() => {
         @click="jump(0)"
       /><UButton
         v-else
-        :label="d.skip"
+        :label="texts.skip"
         icon="i-lucide-skip-forward"
         color="neutral"
         variant="ghost"
         class="light"
         @click="jump(END)"
-      /><UButton icon="i-lucide-x" :aria-label="d.close" color="neutral" variant="ghost" class="light" @click="close" />
+      /><UButton
+        icon="i-lucide-x"
+        :aria-label="texts.close"
+        color="neutral"
+        variant="ghost"
+        class="light"
+        @click="close"
+      />
     </div>
   </dialog>
 </template>

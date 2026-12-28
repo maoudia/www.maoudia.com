@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Where Symbiose sleeps: in the bar, beside the name. A click wakes it up. The empty bed stays in the page, so that it knows where to fly.
 const { t } = useSite()
-const asleep = useState('guide-asleep', () => false)
+const { asleep } = useGuideState()
 </script>
 
 <template>

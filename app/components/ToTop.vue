@@ -2,7 +2,7 @@
 // Back to the top of any page. The ring shows how far the reader is. It stands on the right, above Symbiose, until a person drags it somewhere else: that place is kept.
 const { t } = useSite()
 const { still } = useLook()
-const asleep = useState('guide-asleep', () => false)
+const { asleep } = useGuideState()
 const share = ref(0)
 const shown = ref(false)
 let frame = 0
@@ -36,21 +36,19 @@ function stick(side: 'left' | 'right', top: number) {
   let y = high(top)
   if (same && y + 56 > face.top && y < face.bottom + 8) y = face.top - 56 >= 84 ? face.top - 56 : high(face.bottom + 8)
   at.value = { side, y: y / (innerHeight - 48) }
-  try {
-    localStorage.setItem(KEY, JSON.stringify(at.value))
-  } catch {
-    /* Storage can be off. */
-  }
+  saveText(KEY, JSON.stringify(at.value))
 }
+/** The side of the window, for the left edge of the button. */
+const sideOf = (left: number) => (left + 24 > innerWidth / 2 ? 'right' : 'left')
 const place = computed(() => {
   if (held.value) return { left: `${held.value.x}px`, top: `${held.value.y}px`, right: 'auto', bottom: 'auto' }
-  if (at.value)
-    return {
-      left: at.value.side === 'left' ? '1rem' : 'calc(100% - 4rem)',
-      top: `calc(${at.value.y} * (100dvh - 3rem))`,
-      right: 'auto',
-      bottom: 'auto',
-    }
+  if (!at.value) return undefined
+  return {
+    left: at.value.side === 'left' ? '1rem' : 'calc(100% - 4rem)',
+    top: `calc(${at.value.y} * (100dvh - 3rem))`,
+    right: 'auto',
+    bottom: 'auto',
+  }
 })
 function take(event: PointerEvent) {
   dragged = false
@@ -73,29 +71,23 @@ function drop() {
   const last = held.value
   if (!last) return
   held.value = undefined
-  stick(last.x + 24 > innerWidth / 2 ? 'right' : 'left', last.y)
+  stick(sideOf(last.x), last.y)
 }
+const SIDES: Record<string, 'left' | 'right'> = { ArrowLeft: 'left', ArrowRight: 'right' }
+const JUMPS: Record<string, number> = { ArrowUp: -40, ArrowDown: 40 }
 function nudge(event: KeyboardEvent) {
   if (!/^Arrow/.test(event.key)) return
   event.preventDefault()
   const { left, top } = button.value!.getBoundingClientRect()
-  const side = left + 24 > innerWidth / 2 ? 'right' : 'left'
-  stick(
-    event.key === 'ArrowLeft' ? 'left' : event.key === 'ArrowRight' ? 'right' : side,
-    top + (event.key === 'ArrowUp' ? -40 : event.key === 'ArrowDown' ? 40 : 0),
-  )
+  stick(SIDES[event.key] ?? sideOf(left), top + (JUMPS[event.key] ?? 0))
 }
 const click = () => {
   if (dragged) dragged = false
   else up()
 }
 onMounted(() => {
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as { side: string; y: number } | null
-    if (saved) at.value = { side: saved.side === 'left' ? 'left' : 'right', y: within(Number(saved.y) || 0, 0.1, 1) }
-  } catch {
-    /* Storage can be off. */
-  }
+  const saved = savedJson(KEY) as { side: string; y: number } | null | undefined
+  if (saved) at.value = { side: saved.side === 'left' ? 'left' : 'right', y: within(Number(saved.y) || 0, 0.1, 1) }
   addEventListener('scroll', read, { passive: true })
   read()
 })
