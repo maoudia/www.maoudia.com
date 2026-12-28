@@ -3,8 +3,9 @@ name: Dependabot auto-merge
 # Patch and minor updates of the development tools merge by themselves once the required checks are green.
 # What the site ships, a major version and an action wait for a person.
 on:
-  # Dependabot gets a read token otherwise. Nothing of the pull request is checked out or run.
-  pull_request_target: # zizmor: ignore[dangerous-triggers]
+  # Not pull_request_target, which GitHub refuses on a public repository. The permissions of the job give Dependabot the
+  # write token. Nothing of the pull request is checked out or run.
+  pull_request:
     types: [opened, reopened, synchronize]
 
 permissions: {}
