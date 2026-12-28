@@ -33,8 +33,10 @@ const covers = [
 </script>
 
 <template>
-  <section>
-    <h2 class="display max-w-3xl text-4xl sm:text-5xl">{{ t.explore.title }}</h2>
+  <section id="rooms" class="scroll-mt-28">
+    <h2 class="display max-w-3xl text-4xl sm:text-5xl">
+      <a class="anchor" href="#rooms">{{ t.explore.title }}</a>
+    </h2>
     <p class="mt-5 max-w-2xl text-lg text-toned">{{ t.explore.text }}</p>
     <ul class="mt-10 grid gap-5 lg:grid-cols-12">
       <li

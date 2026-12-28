@@ -68,6 +68,16 @@ usePageSeo({
       </UContainer>
     </section>
 
+    <nav class="flex justify-center-safe gap-2 overflow-x-auto px-4 py-3" :aria-label="t.onPage.label">
+      <a
+        v-for="(name, id) in t.onPage.parts"
+        :key="id"
+        class="pane pane-press shrink-0 rounded-full px-4 py-1.5 text-sm font-medium"
+        :href="`#${id}`"
+        >{{ name }}</a
+      >
+    </nav>
+
     <UContainer class="space-y-24 py-20 lg:space-y-32 lg:py-28">
       <RecruiterBrief />
 
@@ -78,15 +88,19 @@ usePageSeo({
       <ExploreRooms />
 
       <section id="services" class="scroll-mt-28">
-        <h2 class="display text-4xl sm:text-5xl">{{ t.offersTitle }}</h2>
+        <h2 class="display text-4xl sm:text-5xl">
+          <a class="anchor" href="#services">{{ t.offersTitle }}</a>
+        </h2>
         <ServiceFinder />
       </section>
     </UContainer>
 
-    <section class="overflow-x-clip">
+    <section id="articles" class="scroll-mt-28 overflow-x-clip">
       <UContainer class="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 class="display text-4xl sm:text-5xl">{{ t.latest }}</h2>
+          <h2 class="display text-4xl sm:text-5xl">
+            <a class="anchor" href="#articles">{{ t.latest }}</a>
+          </h2>
           <p class="mt-3 max-w-2xl text-lg text-toned">{{ t.blogText }}</p>
         </div>
         <UButton
@@ -102,10 +116,12 @@ usePageSeo({
     </section>
 
     <UContainer class="space-y-24 py-20 lg:space-y-32 lg:py-28">
-      <section>
+      <section id="proof" class="scroll-mt-28">
         <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <div>
-            <h2 class="display text-4xl sm:text-5xl">{{ t.proofTitle }}</h2>
+            <h2 class="display text-4xl sm:text-5xl">
+              <a class="anchor" href="#proof">{{ t.proofTitle }}</a>
+            </h2>
             <p class="mt-5 text-lg text-toned">{{ t.proofText }}</p>
             <UButton
               to="https://retroboard.maoudia.com"
@@ -136,12 +152,14 @@ usePageSeo({
             />
           </div>
         </div>
-        <SpecLine class="mt-14" />
+        <LazySpecLine hydrate-on-visible class="mt-14" />
       </section>
 
-      <section class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+      <section id="lmkit" class="grid scroll-mt-28 items-center gap-10 lg:grid-cols-2 lg:gap-16">
         <div class="lg:order-2">
-          <h2 class="display text-4xl sm:text-5xl">{{ t.lmkitTitle }}</h2>
+          <h2 class="display text-4xl sm:text-5xl">
+            <a class="anchor" href="#lmkit">{{ t.lmkitTitle }}</a>
+          </h2>
           <p class="mt-5 text-lg text-toned">{{ t.lmkitText }}</p>
           <div class="mt-7 flex flex-wrap gap-3">
             <UButton
@@ -177,10 +195,12 @@ usePageSeo({
         </div>
       </section>
 
-      <section>
-        <h2 class="display max-w-3xl text-4xl sm:text-5xl">{{ ways.title }}</h2>
+      <section id="method" class="scroll-mt-28">
+        <h2 class="display max-w-3xl text-4xl sm:text-5xl">
+          <a class="anchor" href="#method">{{ ways.title }}</a>
+        </h2>
         <p class="mt-5 max-w-2xl text-lg text-toned">{{ ways.text }}</p>
-        <MethodLevels class="mt-10" />
+        <LazyMethodLevels hydrate-on-visible class="mt-10" />
         <UButton
           :to="to('software-factory/')"
           :label="t.factoryNav"
@@ -192,14 +212,18 @@ usePageSeo({
       </section>
 
       <section id="match" class="scroll-mt-28">
-        <h2 class="display max-w-3xl text-4xl sm:text-5xl">{{ t.match.title }}</h2>
+        <h2 class="display max-w-3xl text-4xl sm:text-5xl">
+          <a class="anchor" href="#match">{{ t.match.title }}</a>
+        </h2>
         <p class="mt-5 max-w-2xl text-lg text-toned">{{ t.match.text }}</p>
-        <RoleMatch class="mt-10" />
+        <LazyRoleMatch hydrate-on-visible class="mt-10" />
       </section>
 
-      <section>
+      <section id="connect" class="scroll-mt-28">
         <div class="flex flex-wrap items-end justify-between gap-4">
-          <h2 class="display text-4xl sm:text-5xl">{{ t.connectTitle }}</h2>
+          <h2 class="display text-4xl sm:text-5xl">
+            <a class="anchor" href="#connect">{{ t.connectTitle }}</a>
+          </h2>
           <UButton
             :to="to('connect/')"
             :label="t.connectLink"

@@ -49,7 +49,9 @@ async function copy() {
 
 <template>
   <section id="brief" class="scroll-mt-28">
-    <h2 class="display text-4xl sm:text-5xl">{{ texts.title }}</h2>
+    <h2 class="display text-4xl sm:text-5xl">
+      <a class="anchor" href="#brief">{{ texts.title }}</a>
+    </h2>
     <p class="mt-4 max-w-2xl text-lg text-toned">{{ texts.text }}</p>
     <ul class="mt-10 grid gap-5 lg:grid-cols-3">
       <li v-for="(hat, i) in texts.hats" :key="hat.name" class="hat pane r-pane rise flex flex-col p-6 sm:p-7">

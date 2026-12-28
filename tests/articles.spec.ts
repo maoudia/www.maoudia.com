@@ -35,3 +35,18 @@ test('security: a longer secret is at risk, and one right less stops the trap', 
   await page.getByRole('switch', { name: 'A person approves each message that leaves' }).click()
   await expect(page.getByText('The list stays home')).toBeVisible()
 })
+
+test('the feed gives each article its banner, and the banner of the site without one', async ({ request }) => {
+  for (const feed of ['/index.xml', '/fr/index.xml']) {
+    const xml = await (await request.get(feed)).text()
+    const items = xml.split('<item>').slice(1)
+    expect(items.length).toBeGreaterThan(0)
+    for (const item of items) {
+      const image = item.match(/<enclosure url="https:\/\/www\.maoudia\.com(\/og\/[^"]+\.png)" length="(\d+)"/)!
+      expect(item).toContain(`<media:content url="https://www.maoudia.com${image[1]}"`)
+      expect(item).toContain('<content:encoded><![CDATA[<p><img src=')
+      const file = await request.get(image[1]!)
+      expect((await file.body()).length, image[1]).toBe(Number(image[2]))
+    }
+  }
+})

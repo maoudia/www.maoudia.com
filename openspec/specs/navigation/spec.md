@@ -58,6 +58,18 @@ Test: tests/navigation.spec.ts > the home page opens in French, until the visito
 
 Test: tests/navigation.spec.ts > a page loaded directly leads to the same page in the other language
 
+### Requirement: Parts of the home page
+
+Each part of the home page SHALL have its own address, reachable from a list and from its title.
+
+#### Scenario: Share a part
+
+- **GIVEN** a visitor on the home page
+- **WHEN** they pick a part in the list, or press its title
+- **THEN** the part is shown, and its address is in the bar
+
+Test: tests/navigation.spec.ts > each part of the home page has its own address
+
 ### Requirement: Menu and first choices
 
 The menu SHALL lead to the rooms, and the home page SHALL answer a situation and give each agent its command.
