@@ -42,7 +42,7 @@ jobs:
           green=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/checks.yml/runs?head_sha=$sha&branch=main&status=success&per_page=1" --jq .total_count)
           if [ "$green" = 0 ]; then echo "::notice::Checks is not green on the newest commit of main: its own run will release"; exit 0; fi
           echo "green=true" >> "$GITHUB_OUTPUT"
-      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         if: steps.gate.outputs.green
         with:
           config-file: release-please-config.json
