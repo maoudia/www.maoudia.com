@@ -1,28 +1,74 @@
 {
-    "name": "maoudia.com-pwa",
-    "version": "1.0.0",
-    "description": "maoudia.com-pwa",
-    "private": true,
-    "scripts": {
-        "build": "webpack --config webpack.config.js",
-        "dev": "webpack --config webpack.config.js --mode development",
-        "prod": "webpack --config webpack.config.js --mode production"
+  "name": "www.maoudia.com",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt generate",
+    "preview": "wrangler dev --port 8788",
+    "typecheck": "nuxt typecheck && tsc -p shared && tsc -p worker",
+    "test": "node scripts/check.mjs && vitest run",
+    "coverage": "vitest run --coverage",
+    "mutation": "stryker run",
+    "e2e": "playwright test",
+    "knip": "knip",
+    "lint": "eslint . && prettier --check .",
+    "format": "eslint . --fix && prettier --write .",
+    "arch": "depcruise shared app worker server --config .dependency-cruiser.cjs",
+    "duplication": "jscpd",
+    "adr:check": "node scripts/adr/check.mjs",
+    "adr:new": "node scripts/adr/new.mjs",
+    "adr:index": "node scripts/adr/index.mjs",
+    "specs": "node scripts/specs/check.mjs",
+    "commits:check": "node scripts/commits/check.mjs",
+    "verify": "npm run typecheck && npm run lint && npm run arch && npm run duplication && npm run knip && npm run adr:check && npm run specs && npm run build && npm test",
+    "prepush": "npm run commits:check && npm run verify && npm run coverage && npm run e2e -- --project=desktop",
+    "prepare": "git config core.hooksPath .githooks || true"
+  },
+  "dependencies": {
+    "@fontsource-variable/hubot-sans": "^5.3.1",
+    "@fontsource-variable/mona-sans": "^5.3.1",
+    "@iconify-json/lucide": "^1.2.169",
+    "@iconify-json/simple-icons": "^1.2.107",
+    "@nuxt/content": "^3.17.1",
+    "@nuxt/ui": "^4.13.3",
+    "mermaid": "^13.0.0",
+    "nuxt": "^4.7.1",
+    "tailwindcss": "^4.3.5",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@nuxt/eslint-config": "^1.17.0",
+    "@playwright/test": "^1.66.1",
+    "@stryker-mutator/core": "^10.2.0",
+    "@stryker-mutator/vitest-runner": "^10.2.0",
+    "@types/node": "^24.19.5",
+    "@types/three": "^0.188.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "dependency-cruiser": "^18.9.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-sonarjs": "^4.2.3",
+    "eslint-plugin-vuejs-accessibility": "^2.6.3",
+    "fast-check": "^5.0.1",
+    "jscpd": "^5.4.4",
+    "knip": "^6.58.0",
+    "lighthouse": "^13.9.1",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2",
+    "vue-tsc": "^3.4.4",
+    "wrangler": "^4.177.0"
+  },
+  "overrides": {
+    "tar": "^8.2.1",
+    "@nuxt/content": {
+      "zod": "^4.6.6"
     },
-    "keywords": [
-        "PWA",
-        "SW"
-    ],
-    "author": "Moncef AOUDIA",
-    "license": "MIT",
-    "dependencies": {
-        "@mermaid-js/mermaid-cli": "^11.4.1",
-        "clean-webpack-plugin": "4.0.0",
-        "copy-webpack-plugin": "9.0.1",
-        "webpack": "5.53.0",
-        "webpack-cli": "4.8.0",
-        "workbox-webpack-plugin": "6.3.0"
-    },
-    "volta": {
-        "node": "16.15.1"
+    "@nuxt/ui": {
+      "zod": "^4.6.6"
     }
+  }
 }

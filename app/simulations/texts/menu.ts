@@ -1,0 +1,183 @@
+// The words around the five systems: their names, their questions and what each one teaches.
+import type { Lang } from '../../../shared/kernel/site.ts'
+
+const en = {
+  note: 'Simplified models with made-up numbers and addresses.',
+  role: 'Read about this role',
+  real: 'In a real system',
+  play: 'Play',
+  pause: 'Pause',
+  again: 'Play again',
+  steps: 'Steps',
+  list: [
+    {
+      id: 'price',
+      icon: 'i-lucide-tags',
+      name: 'Prices and profit',
+      where: 'A shop',
+      role: '',
+      ask: 'A cordless drill at €89. Should its price change?',
+      text: 'Move the price, and see at once what the shop wins or loses each month.',
+      lesson: 'The best price is rarely the highest one. A simulation shows it before the customers do.',
+      points: [
+        'Customers react to a price, and so do the other shops',
+        'A small change on one product, a big one on thousands',
+        'A simulation costs less than a mistake',
+      ],
+    },
+    {
+      id: 'payment',
+      icon: 'i-lucide-credit-card',
+      name: 'Payments',
+      where: 'A subscription',
+      role: '',
+      ask: 'An internet subscription, paid by card each month. What can go wrong?',
+      text: 'You give your card once. Follow the first payment, then the next months, then what happens in real life.',
+      lesson: 'The provider never sees the card, never trusts the browser, and never charges twice for one month.',
+      points: [
+        'One key per invoice: ten tries, one payment',
+        'The bank answers the provider directly, with a signed message',
+        'Invoices and payments are compared, to find what is missing',
+      ],
+    },
+    {
+      id: 'order',
+      icon: 'i-lucide-package-check',
+      name: 'Orders',
+      where: 'Order execution',
+      role: '',
+      ask: 'When does the drill become yours?',
+      text: 'Not at the click, and not always when you pay. Follow the owner, on the web, at the till, and when you change your mind.',
+      lesson:
+        'Paying is not owning. The transfer of ownership has strict rules: one moment, one proof, one date, and everybody keeps the same one.',
+      points: [
+        'Before the transfer, a lost or broken product is the problem of the shop',
+        'Stock, invoice and accounts change at the date of the transfer, not at the click',
+        'A return gives ownership back only once the product has been checked',
+        'Each step is written down, so a crash resumes where it stopped',
+      ],
+    },
+    {
+      id: 'address',
+      icon: 'i-lucide-map-pin-house',
+      name: 'Addresses and eligibility',
+      where: 'An internet offer',
+      role: '',
+      ask: 'Which offers can this home get?',
+      text: 'Customers type addresses as they speak. Choose one, and watch the site find the real place, then ask four networks at the same time.',
+      lesson: 'One clean address, then every network asked at once. The first offers appear before the slowest answer.',
+      points: [
+        'One address, written one way',
+        'A network that does not answer never blocks the others',
+        'The offers match the exact home, not the city',
+      ],
+    },
+    {
+      id: 'chain',
+      icon: 'i-lucide-waypoints',
+      name: 'Blockchain',
+      where: 'Massa Labs',
+      role: 'massa',
+      ask: 'Alice sends 25 coins to Bob. Who checks, without a bank?',
+      text: 'Sign the transaction and send it. Then try to change the amount on the way.',
+      lesson: 'Nobody has to be trusted. Anyone can check the signature, and one changed digit breaks it.',
+      points: [
+        'The signature is real: your browser makes the key and checks it',
+        'Each block holds the fingerprint of the one before',
+        'Thousands of machines keep the same list, with no owner',
+      ],
+    },
+  ],
+}
+const fr: typeof en = {
+  note: 'Des modèles simplifiés, avec des chiffres et des adresses inventés.',
+  role: 'Lire cette mission',
+  real: 'Dans un vrai système',
+  play: 'Lancer',
+  pause: 'Pause',
+  again: 'Revoir',
+  steps: 'Étapes',
+  list: [
+    {
+      id: 'price',
+      icon: 'i-lucide-tags',
+      name: 'Prix et profits',
+      where: 'Un magasin',
+      role: '',
+      ask: 'Une perceuse à 89 €. Faut-il changer son prix ?',
+      text: 'Bougez le prix, et voyez tout de suite ce que le magasin gagne ou perd chaque mois.',
+      lesson: 'Le meilleur prix est rarement le plus haut. Une simulation le montre avant les clients.',
+      points: [
+        'Les clients réagissent à un prix, et les autres magasins aussi',
+        'Un petit changement sur un produit, un grand sur des milliers',
+        "Une simulation coûte moins cher qu'une erreur",
+      ],
+    },
+    {
+      id: 'payment',
+      icon: 'i-lucide-credit-card',
+      name: 'Paiements',
+      where: 'Un abonnement',
+      role: '',
+      ask: 'Un abonnement internet, payé par carte chaque mois. Que peut-il arriver ?',
+      text: 'Vous donnez votre carte une fois. Suivez le premier paiement, puis les mois suivants, puis ce qui arrive dans la vraie vie.',
+      lesson:
+        'Le fournisseur ne voit jamais la carte, ne croit jamais le navigateur, et ne débite jamais deux fois le même mois.',
+      points: [
+        'Une clé par facture : dix essais, un seul paiement',
+        'La banque répond au fournisseur en direct, par un message signé',
+        'Les factures et les paiements sont comparés, pour trouver ce qui manque',
+      ],
+    },
+    {
+      id: 'order',
+      icon: 'i-lucide-package-check',
+      name: 'Commandes',
+      where: 'Exécution de commandes',
+      role: '',
+      ask: 'Quand la perceuse devient-elle la vôtre ?',
+      text: "Pas au clic, et pas toujours au paiement. Suivez le propriétaire, sur le web, en caisse, et quand on change d'avis.",
+      lesson:
+        "Payer, ce n'est pas encore posséder. Le transfert de propriété a des règles strictes : un seul moment, une preuve, une date, la même pour tous.",
+      points: [
+        "Avant le transfert, un produit perdu ou cassé reste l'affaire du magasin",
+        'Le stock, la facture et la comptabilité changent à la date du transfert, pas au clic',
+        'Un retour rend la propriété seulement quand le produit a été contrôlé',
+        "Chaque étape est écrite : après une panne, on reprend où on s'était arrêté",
+      ],
+    },
+    {
+      id: 'address',
+      icon: 'i-lucide-map-pin-house',
+      name: 'Adresses et éligibilité',
+      where: 'Une offre internet',
+      role: '',
+      ask: 'Quelles offres pour ce logement ?',
+      text: 'Les clients écrivent leur adresse comme ils parlent. Choisissez-en une, et regardez le site retrouver le vrai lieu, puis interroger quatre réseaux en même temps.',
+      lesson:
+        'Une adresse propre, puis tous les réseaux interrogés en même temps. Les premières offres arrivent avant la réponse la plus lente.',
+      points: [
+        "Une adresse, écrite d'une seule façon",
+        'Un réseau qui ne répond pas ne bloque jamais les autres',
+        'Les offres correspondent au logement exact, pas à la ville',
+      ],
+    },
+    {
+      id: 'chain',
+      icon: 'i-lucide-waypoints',
+      name: 'Blockchain',
+      where: 'Massa Labs',
+      role: 'massa',
+      ask: 'Alice envoie 25 jetons à Bob. Qui vérifie, sans banque ?',
+      text: 'Signez la transaction et envoyez-la. Puis essayez de changer le montant en route.',
+      lesson:
+        "Personne n'a besoin de faire confiance. Chacun peut vérifier la signature, et un seul chiffre changé la casse.",
+      points: [
+        'La signature est vraie : votre navigateur crée la clé et la vérifie',
+        "Chaque bloc contient l'empreinte du bloc précédent",
+        'Des milliers de machines gardent la même liste, sans propriétaire',
+      ],
+    },
+  ],
+}
+export const menuText: Record<Lang, typeof en> = { en, fr }

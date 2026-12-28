@@ -1,0 +1,35 @@
+schema: spec-driven
+
+# Constraints an agent cannot infer from the code. Read AGENTS.md and the skill that fits (.claude/skills) before planning.
+context: |
+  www.maoudia.com is the personal site of Moncef AOUDIA. It has to make a company want to work with Moncef: the need of the
+  client comes first, the value second, the technology last.
+  Hard constraints (never trade them away in a design):
+  - A static Nuxt site and one Cloudflare Worker, within the Workers Free plan (10 ms of CPU per request). Heavy work goes in
+    the build or in the browser. Ask Moncef before anything that can cost money.
+  - Zero storage on our side: no database, no account, no cookie, no tracker. The choices of a visitor stay in their browser.
+  - French and English, always both, each written naturally. Works from 320 px wide.
+  - WCAG 2.2 AA in the three materials, day and night. Motion stops when the visitor or the system asks for it.
+  - The home page loads at most 360 kB of scripts and styles (scripts/check.mjs). 3D and diagrams load later.
+  - Every scene and game works without WebGL: HTML does the same thing.
+  - The work of clients is confidential: no product, team, tool, architecture or figure, in a page, a test, a fact of the
+    assistant or a commit. The repository is public.
+  - An agent never sends a message, books or pays: it prepares a draft, a person sends it.
+  - No model on a server. The assistant knows only what is public. The key of a visitor stays in their tab.
+  - Every claim has evidence a reader can open. A game or an example made up for a page says so.
+  Specs are written in English. Requirements use SHALL and every requirement has scenarios.
+  Under each scenario, one line per proof: "Test: <file> > <title as written in the code>". scripts/specs/check.mjs checks them.
+
+rules:
+  proposal:
+    - Say what changes for the visitor, then state what is out of scope.
+    - State the impact on the 360 kB of the home page and on the free plan.
+    - A new text, claim or placement on the radar speaks for Moncef, so ask before.
+  design:
+    - Show where each new piece lives (shared, app, server, worker) and what does the same without WebGL.
+    - Say what the site, or a third party, could learn about the visitor.
+  specs:
+    - Give each scenario the test that proves it. A browser test that no scenario names fails the check.
+  tasks:
+    - Tasks are sized for one agent session, and each states how it is verified.
+    - Each group brings its tests, its texts in both languages and its plain version for agents.

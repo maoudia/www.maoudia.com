@@ -1,0 +1,38 @@
+name: Dependabot auto-merge
+
+# Patch and minor updates of the development tools merge by themselves once the required checks are green.
+# What the site ships, a major version and an action wait for a person.
+on:
+  # Dependabot gets a read token otherwise. Nothing of the pull request is checked out or run.
+  pull_request_target: # zizmor: ignore[dangerous-triggers]
+    types: [opened, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  automerge:
+    name: Merge an update of a tool
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # It refuses a pull request that holds a commit of somebody else.
+      - id: update
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+        with:
+          github-token: ${{ github.token }}
+      - if: steps.update.outputs.dependency-type == 'direct:development' && contains(fromJSON('["version-update:semver-patch", "version-update:semver-minor"]'), steps.update.outputs.update-type)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          # Without a required check, GitHub would merge at once, before any test.
+          required=$(gh api "repos/$GH_REPO/rules/branches/main" --jq '[.[] | select(.type == "required_status_checks")] | length')
+          if [ "$required" = 0 ]; then echo "::notice::main requires no check, so a person merges: see docs/runbooks/repo-settings.md"; exit 0; fi
+          gh pr merge "$PR" --auto --squash --match-head-commit "$HEAD"

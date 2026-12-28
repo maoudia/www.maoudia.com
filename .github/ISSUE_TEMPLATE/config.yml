@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Write to Moncef
+    url: https://www.maoudia.com/hello/
+    about: A project, a question, or something that should stay private.
+  - name: A hole in security
+    url: https://github.com/maoudia/www.maoudia.com/security/advisories/new
+    about: Please report it in private.

@@ -1,0 +1,9 @@
+{
+  "path": ["app", "shared", "server", "worker"],
+  "ignore": ["**/shared/content/**"],
+  "minLines": 6,
+  "minTokens": 60,
+  "threshold": 1,
+  "reporters": ["console"],
+  "silent": true
+}

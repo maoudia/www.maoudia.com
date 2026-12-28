@@ -1,0 +1,20 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "ff3fbef50339d17ff8a78cad92fe073a4e3beee4",
+  "packages": {
+    ".": {
+      "release-type": "node",
+      "initial-version": "2.0.0",
+      "include-component-in-tag": false,
+      "pull-request-title-pattern": "chore(main): release ${version}",
+      "extra-label": "no-spec",
+      "changelog-sections": [
+        { "type": "feat", "section": "What is new" },
+        { "type": "fix", "section": "Fixed" },
+        { "type": "perf", "section": "Faster" },
+        { "type": "refactor", "section": "For people who read the code" },
+        { "type": "revert", "section": "Taken back" }
+      ]
+    }
+  }
+}

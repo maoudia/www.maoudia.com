@@ -1,0 +1,81 @@
+/* The shapes every cover is made of. `a` is the agent, `b` is the person. */
+.back {
+  fill: color-mix(in oklab, var(--sky-c) 34%, var(--ui-bg));
+}
+.gate {
+  fill: var(--ui-text-highlighted);
+}
+.fault {
+  fill: none;
+  stroke: var(--ui-error);
+  stroke-width: 5;
+  opacity: 0;
+}
+.wire {
+  stroke: var(--ui-border-accented);
+  stroke-width: 2.5;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.box {
+  fill: var(--ui-bg);
+  stroke: var(--ui-border-accented);
+  stroke-width: 2.5;
+}
+.soft {
+  fill: var(--ui-bg-accented);
+}
+.hidden-line {
+  fill: none;
+  stroke: var(--ui-border-accented);
+  stroke-width: 2;
+  stroke-dasharray: 4 5;
+}
+.a {
+  --c: var(--agent);
+}
+.b {
+  --c: var(--person);
+}
+.node {
+  fill: var(--c);
+  stroke: var(--ui-bg);
+  stroke-width: 5;
+}
+.event,
+.log,
+.trace {
+  fill: var(--c);
+}
+.fill-a {
+  fill: var(--agent);
+}
+.fill-b {
+  fill: var(--person);
+}
+.ghost {
+  fill: none;
+  stroke: var(--ui-border-accented);
+  stroke-width: 2.5;
+  stroke-dasharray: 5 7;
+}
+.cross {
+  stroke: var(--ui-text-dimmed);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.yes {
+  fill: none;
+  stroke: var(--person);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 50;
+}
+.gear {
+  fill: none;
+  stroke: var(--agent);
+  stroke-width: 9;
+  transform-origin: 320px 170px;
+}

@@ -21,18 +21,12 @@ format that includes a *type* and a *subject*:
 <footer>
 ----
 
-The *header* is mandatory .
-
-Any line of the commit message cannot be longer 100 characters! This allows the message to be easier
-to read on GitHub as well as in various git tools.
-
 The *header* is mandatory, and the *scope* of the header is optional.
 
-Any line of the commit message cannot be longer 100 characters! This allows the message to be easier
-to read on GitHub as well as in various git tools.
+The header has 100 characters at most, so that it is easy to read on GitHub and in git tools. Keep the
+other lines short too.
 
 The footer should contain a https://help.github.com/articles/closing-issues-via-commit-messages/[closing reference to an issue] if any.
-It could be replaced by the reference of your Jira ticket.
 
 Samples:
 
@@ -86,11 +80,11 @@ reference GitHub issues that this commit *Closes*.
 
 *Breaking Changes* should start with the word `BREAKING CHANGE:` with a space or two newlines. The rest of the commit message is then used for this.
 
-IMPORTANT: Please enable GitHooks in order to check your commit messages:
+A git hook checks the header of each commit. `npm install` turns it on. Check the commits of your branch at any time:
 
 [source,bash]
 ----
-   git config core.hooksPath .githooks
+npm run commits:check
 ----
 More information about https://www.conventionalcommits.org/en/v1.0.0/[conventional commits].
 
@@ -103,10 +97,18 @@ TIP: Force using Linux EOF in your Windows machine repositories:
 	git diff --cached --name-only -z | xargs -n 50 -0 git add -f
 ----
 
-== WorkFlow
+== Workflow
 
-===  GitlabFlow
+. Open an issue: an idea, a bug, or a task for an agent.
+. A change of what the site does starts with its specification, in `openspec/changes/<name>`.
+. Work on a branch. Run `npm run verify` while you work, and `npm run prepush` before you push.
+. Open a pull request. A `feat`, a `fix`, a `perf` or a breaking change has the line `Change: <name>` in its
+description. The others carry the label `no-spec`. Only a maintainer can add a label: ask for it.
+. The checks run, and an agent may review. Then a person merges, squashed: the title of the pull request becomes
+the commit.
 
-See https://docs.gitlab.com/ee/topics/gitlab_flow.html[GitlabFlow] documentation.
+Decisions about the architecture are in `docs/adr`. A new one starts with `npm run adr:new "<title>"`.
 
-IMPORTANT: Create a new pull request on Github (only if Github don't find any conflict).
+Versions, `CHANGELOG.md` and releases are written by the release workflow. Do not edit them by hand.
+
+Found a hole in security? Read `SECURITY.md` first, and do not open an issue.
