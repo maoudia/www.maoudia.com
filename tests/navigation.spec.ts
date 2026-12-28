@@ -128,3 +128,22 @@ test('a page loaded directly leads to the same page in the other language', asyn
   await when('the visitor chooses French', () => choose('FR, Français', 'Look of the site'))
   await then('the same page is there in French', () => expect(page).toHaveURL(/\/fr\/blog\/$/))
 })
+
+test('each part of the home page has its own address', async ({ page }) => {
+  await given('the home page', () => open(page, '/'))
+  await when('the visitor picks a part in the list', () =>
+    page.getByRole('navigation', { name: 'On this page' }).getByRole('link', { name: 'For your team' }).click(),
+  )
+  await then('its address is in the bar', () => expect(page).toHaveURL(/#services$/))
+  await then('its title is on screen', () =>
+    expect(page.getByRole('heading', { name: 'What I can do for your team' })).toBeInViewport(),
+  )
+  await when('they press the title of another part', () =>
+    page.getByRole('link', { name: 'Bring your own agent' }).click(),
+  )
+  await then('the address follows', () => expect(page).toHaveURL(/#connect$/))
+  await then('every entry of the list leads somewhere', async () => {
+    for (const link of await page.getByRole('navigation', { name: 'On this page' }).getByRole('link').all())
+      await expect(page.locator((await link.getAttribute('href'))!)).toHaveCount(1)
+  })
+})

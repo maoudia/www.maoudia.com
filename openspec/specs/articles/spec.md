@@ -73,3 +73,14 @@ Test: tests/articles.spec.ts > security: a longer secret is at risk, and one rig
 - **THEN** the list stays home
 
 Test: tests/articles.spec.ts > security: a longer secret is at risk, and one right less stops the trap
+
+### Requirement: Pictures in the feed
+
+Each article of an RSS feed SHALL carry a picture: its own banner, or the banner of the site.
+
+#### Scenario: A feed reader
+
+- **WHEN** a reader opens the feed
+- **THEN** each article has a picture it can show, with its size
+
+Test: tests/articles.spec.ts > the feed gives each article its banner, and the banner of the site without one

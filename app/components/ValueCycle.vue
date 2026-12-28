@@ -48,10 +48,12 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section>
+  <section id="value" class="scroll-mt-28">
     <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
       <div>
-        <h2 class="display max-w-3xl text-4xl sm:text-5xl">{{ texts.title }}</h2>
+        <h2 class="display max-w-3xl text-4xl sm:text-5xl">
+          <a class="anchor" href="#value">{{ texts.title }}</a>
+        </h2>
         <p class="mt-5 max-w-2xl text-lg text-toned">{{ texts.text }}</p>
       </div>
       <div class="seg" role="group" :aria-label="texts.cycle">

@@ -1,0 +1,1 @@
+- [x] Banners in feeds, anchors on the home page, MAIDAF mark. Verify: `npm run verify`, browser tests of articles and navigation.
