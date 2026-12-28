@@ -12,6 +12,8 @@ updates:
     ignore:
       # The types follow the Node version of .node-version, not the newest one.
       - { dependency-name: '@types/node', update-types: ['version-update:semver-major'] }
+      # typescript-eslint stops below 6.1: remove this line when it takes the next major.
+      - { dependency-name: typescript, update-types: ['version-update:semver-major'] }
   - package-ecosystem: github-actions
     directories: [/, /.github/actions/setup]
     schedule: { interval: weekly }
