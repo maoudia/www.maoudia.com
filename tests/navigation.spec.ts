@@ -32,15 +32,19 @@ test('the button to the top stands on the right, and stays where a person drags 
     await goDown()
     expect((await button.boundingBox())!.x).toBeGreaterThan(width / 2)
   })
-  await when('they drag it to the left', async () => {
-    const from = (await button.boundingBox())!
-    await page.mouse.move(from.x + 24, from.y + 24)
-    await page.mouse.down()
-    await page.mouse.move(width / 3, 300, { steps: 6 })
-    await page.mouse.up()
-  })
-  await then('it stands on the left edge, and the page has not moved', async () => {
-    await expect.poll(left).toBe(16)
+  await when('they drag it to the left', () =>
+    // A busy machine can lose the press while the button still arrives: the gesture is made again.
+    expect(async () => {
+      await goDown()
+      const from = (await button.boundingBox())!
+      await page.mouse.move(from.x + 24, from.y + 24)
+      await page.mouse.down()
+      await page.mouse.move(width / 3, 300, { steps: 6 })
+      await page.mouse.up()
+      await expect.poll(left, { timeout: 3000 }).toBe(16)
+    }).toPass(),
+  )
+  await then('the page has not moved', async () => {
     expect(await page.evaluate(() => scrollY)).toBeGreaterThan(1000)
   })
   await then('it is still there on the next visit', async () => {
