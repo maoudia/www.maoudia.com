@@ -5,7 +5,7 @@ description: The agent side of www.maoudia.com: the MCP server, WebMCP, Markdown
 
 # Agents on www.maoudia.com
 
-- MCP server: tools and prompts in `shared/application/mcp.ts`, transport in `worker/mcp.ts`. Card at `/mcp/server-card`, catalog at `/.well-known/ai-catalog.json`. The version is in one place, `serverInfo`: raise it when a tool changes.
+- MCP server: tools and prompts in `shared/application/mcp/`, transport in `worker/mcp.ts`. Card at `/mcp/server-card`, catalog at `/.well-known/ai-catalog.json`. The version is in one place, `serverInfo`: raise it when a tool changes.
 - WebMCP: `app/assistant/agent-tools.ts`. The Agent view shows the same list. Keep both servers in step, with `llms.txt`, the Connect page and the counts in the tests.
 - Rules for a tool: one tool per task, a description that says what comes back and when to use it, every input described, errors that name the next step, `readOnlyHint` always set. `npm test` runs our own checker on our own tools.
 - An agent never sends a message, books or pays. `prepare_intro` opens a draft, a person sends it. The draft stays behind the `#` of the address.

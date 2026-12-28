@@ -16,7 +16,7 @@ description: How www.maoudia.com is previewed, merged, published, released and r
 2. Moncef says yes. The variable is set, _Deploy_ runs.
 3. Open the live site on a phone and a computer: home page in both languages, one article, the contact page, a page that does not exist, one old address.
 4. The search answers with the new pages.
-5. Publish the draft release.
+5. Merge the pull request of the release.
 
 ## Going back
 
@@ -25,4 +25,4 @@ description: How www.maoudia.com is previewed, merged, published, released and r
 
 ## A release
 
-The version follows the changes (`feat!` is a major one). The notes say what a visitor gains, then what changed for people who read the code. It stays a draft until the site is live.
+release-please keeps one pull request open with the next version and `CHANGELOG.md`, written from the Conventional Commits (`docs/runbooks/release.md`). A person merges it, once the site is live. The notes say what a visitor gains.

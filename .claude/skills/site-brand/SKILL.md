@@ -15,4 +15,4 @@ description: The brand page of www.maoudia.com: marks, Symbiose, banners, app ic
 
 ## Prove it
 
-`scripts/studio.test.mjs` checks the list of files and what is in the ZIP. `tests/site.spec.ts` downloads for real. Open one file of each kind yourself.
+`scripts/studio.test.mjs` checks the list of files and what is in the ZIP. `tests/brand-studio.spec.ts` downloads for real. Open one file of each kind yourself.
