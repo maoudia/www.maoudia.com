@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test'
 import { open, test } from './support/fixture'
 import { allowSoftware } from './support/look'
-import { given, then } from './support/steps'
+import { given, then, when } from './support/steps'
 
 test('the radar shows the note of the icon that is picked', async ({ page }) => {
   await open(page, '/radar/')
@@ -125,4 +125,18 @@ test('a scene takes the whole window and shows its keys', async ({ page, isMobil
   await expect(desk.getByRole('button', { name: 'Stand' })).toHaveAttribute('aria-pressed', 'true')
   await page.keyboard.press('Escape')
   await expect(desk.getByRole('button', { name: 'Full screen', exact: true })).toBeVisible()
+})
+
+test('the stars: a filter has its own address', async ({ page }) => {
+  const stars = page.locator('.stars')
+  await given('a shared address', () => open(page, '/stars/?theme=agents&stars=50000&order=new'))
+  await then('it opens on what it asks for', async () => {
+    await expect(stars.getByRole('heading', { name: 'Agents and MCP' })).toBeVisible()
+    await expect(stars.getByLabel('Stars', { exact: true })).toHaveValue('50000')
+    await expect(stars.getByRole('button', { name: 'Latest' })).toHaveAttribute('aria-pressed', 'true')
+  })
+  await when('the visitor picks a subject', () => stars.getByRole('button', { name: /^MCP servers/ }).click())
+  await then('the address follows', () => expect(page).toHaveURL(/subject=agent-mcp/))
+  await when('they go back to everything', () => stars.getByRole('button', { name: 'All the themes' }).click())
+  await then('the address is clean', () => expect(page).toHaveURL(/\/stars\/$/))
 })

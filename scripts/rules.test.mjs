@@ -19,7 +19,7 @@ import { methodMarkdown } from '../shared/application/method-markdown.ts'
 import { BRAIN, buildMind, recall } from '../shared/domain/mind.ts'
 import { mindMarkdown } from '../shared/application/mind-markdown.ts'
 import { reviewTools } from '../shared/domain/review.ts'
-import { findStars } from '../shared/domain/stars.ts'
+import { filterFromQuery, filterToQuery, findStars } from '../shared/domain/stars.ts'
 import { starsMarkdown } from '../shared/application/stars-markdown.ts'
 import { starsText } from '../shared/content/stars-text.ts'
 import worker from '../worker/index.ts'
@@ -500,6 +500,25 @@ test('the stars, written for agents', () => {
   expect([0, 1, 2].map(starsText.fr.found)).toEqual(['0 projet', '1 projet', '2 projets'])
   expect(starsText.en.stars('5')).toBe('5 stars on GitHub')
   expect(starsText.fr.stars('5')).toBe('5 étoiles sur GitHub')
+})
+
+test('the stars: a filter goes into an address and comes back', () => {
+  const languages = ['', 'Rust', 'C++']
+  const filter = {
+    words: 'mcp server',
+    theme: 'agents',
+    subject: 'agent-mcp',
+    language: 2,
+    year: 2025,
+    least: 50_000,
+    alive: true,
+    order: 'gems',
+  }
+  expect(filterFromQuery(filterToQuery(filter, languages), languages)).toEqual(filter)
+  expect(filterToQuery({ words: ' ', order: 'top', least: 0 }, languages)).toBe('')
+  const nothing = filterFromQuery('?theme=toString&subject=agent-mcp&language=Cobol&year=x&stars=5&order=no', languages)
+  expect(filterToQuery(nothing, languages)).toBe('')
+  expect(filterFromQuery('?theme=agents', languages).language).toBeUndefined()
 })
 
 test('the Worker: which answer for which request', async () => {

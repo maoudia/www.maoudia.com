@@ -22,6 +22,8 @@ onMounted(async () => {
     const answer = await fetch('/stars.json')
     if (!answer.ok) throw new Error(String(answer.status))
     data.value = (await answer.json()) as Stars
+    // A shared address opens on what it asks for.
+    if (location.search) Object.assign(filter, filterFromQuery(location.search, data.value.languages))
   } catch {
     failed.value = true
   }
@@ -84,7 +86,17 @@ function lucky() {
 watch(filter, () => {
   shown.value = 24
   picked.value = -1
+  if (!data.value) return
+  // The address follows the choices, without a new step in the history.
+  const query = filterToQuery(filter, data.value.languages)
+  history.replaceState(history.state, '', `${location.pathname}${query}${location.hash}`)
 })
+const copied = ref(false)
+async function share() {
+  await navigator.clipboard.writeText(location.href)
+  copied.value = true
+  setTimeout(() => (copied.value = false), 2000)
+}
 </script>
 
 <template>
@@ -118,6 +130,9 @@ watch(filter, () => {
             <p aria-live="polite">
               <b>{{ texts.found(found.length) }}</b><span v-if="filter.order === 'gems'"> {{ texts.gemsNote }}</span>
             </p>
+            <button type="button" class="back" @click="share">
+              <UIcon :name="copied ? 'i-lucide-check' : 'i-lucide-link'" />{{ copied ? texts.shared : texts.share }}
+            </button>
           </div>
           <div v-if="subjects.length" class="seg subjects" role="group" :aria-label="texts.subjects">
             <button

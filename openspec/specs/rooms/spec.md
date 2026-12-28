@@ -106,3 +106,15 @@ A scene SHALL take the whole window, answer to its keys and leave with Escape.
 - **THEN** the desk stands, then goes back into the page
 
 Test: tests/rooms.spec.ts > a scene takes the whole window and shows its keys
+
+### Requirement: A filter to share
+
+The choices of the followed projects SHALL be in the address, and an address SHALL open on its choices.
+
+#### Scenario: Shared address
+
+- **GIVEN** an address with a theme, a size and an order
+- **WHEN** a visitor opens it, then changes a choice
+- **THEN** the page shows those choices, and the address follows
+
+Test: tests/rooms.spec.ts > the stars: a filter has its own address
