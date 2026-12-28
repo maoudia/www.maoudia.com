@@ -10,8 +10,9 @@ const { data } = await useRoles()
       :id="roleId(role.path)"
       :key="role.path"
       class="role relative grid scroll-mt-28 gap-x-8 pb-12 pl-8 sm:grid-cols-[9.5rem_minmax(0,1fr)]"
+      :class="['board', 'local'].includes(role.world) && 'own'"
     >
-      <p class="pt-0.5 text-sm text-muted">{{ period(role, lang) }}</p>
+      <p class="when pt-0.5 text-sm text-muted">{{ period(role, lang) }}</p>
       <div>
         <div class="flex items-center gap-4">
           <span class="flex shrink-0 gap-2"
@@ -32,13 +33,13 @@ const { data } = await useRoles()
           </div>
         </div>
         <p class="mt-3 font-medium text-highlighted">{{ role.summary }}</p>
-        <ul class="mt-3 flex flex-wrap gap-1.5">
+        <ul class="brings mt-3 flex flex-wrap gap-1.5">
           <li v-for="item in role.brings" :key="item.name">
             <UBadge :label="item.name" color="secondary" variant="subtle" class="tag" />
           </li>
         </ul>
         <ContentRenderer :value="role" />
-        <ul class="mt-4 flex flex-wrap gap-1.5">
+        <ul class="stack mt-4 flex flex-wrap gap-1.5">
           <li v-for="item in role.stack" :key="item">
             <UBadge color="neutral" variant="soft" class="tag gap-1.5"
               ><img
@@ -77,10 +78,5 @@ const { data } = await useRoles()
   height: 12px;
   border-radius: 50%;
   background: var(--person);
-}
-@media print {
-  .role {
-    padding-bottom: 1.25rem;
-  }
 }
 </style>
