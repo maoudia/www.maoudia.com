@@ -3,6 +3,9 @@ import { expect, type Locator, type Page } from '@playwright/test'
 import { open, test } from './support/fixture'
 import { allowSoftware, look } from './support/look'
 
+// The studio draws in 3D: without a graphics card, on the CI, a minute is not enough.
+test.describe.configure({ timeout: 180_000 })
+
 /** Presses a button and reads the file that comes. */
 const download = async (page: Page, button: Locator) => {
   const [file] = await Promise.all([page.waitForEvent('download'), button.click()])
@@ -31,7 +34,6 @@ test('the studio: a person writes the headline, and a new scene keeps it', async
 })
 
 test('the studio draws MAIDAF, as a vector too, and the ZIP holds every size', async ({ page }) => {
-  test.setTimeout(180_000) // More than a hundred icons, drawn without a graphics card on the CI.
   await allowSoftware(page)
   await open(page, '/brand/')
   // A banner of the site: the words are letters in the SVG, above the picture of the scene.

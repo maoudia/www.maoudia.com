@@ -9,6 +9,7 @@ test-results
 playwright-report
 package-lock.json
 CHANGELOG.md
+.release-please-manifest.json
 /content
 *.adoc
 .github/readme
