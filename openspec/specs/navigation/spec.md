@@ -30,6 +30,34 @@ The content of a page SHALL be in its HTML.
 
 Test: tests/pages.spec.ts > ${path} can be read
 
+### Requirement: Language of the home page
+
+The English home page SHALL give way to the French one for a browser that prefers French, unless the visitor chose a language. Every other address SHALL open in its own language. The choice stays in the browser.
+
+#### Scenario: French browser
+
+- **GIVEN** a browser that prefers French
+- **WHEN** it opens the home page
+- **THEN** the French home page is there
+
+Test: tests/navigation.spec.ts > the home page opens in French, until the visitor chooses English
+
+#### Scenario: Chosen language
+
+- **GIVEN** a visitor who chose English with the language switch
+- **WHEN** they come back to the home page
+- **THEN** it stays in English
+
+Test: tests/navigation.spec.ts > the home page opens in French, until the visitor chooses English
+
+#### Scenario: Same page in the other language
+
+- **GIVEN** a visitor on a page they loaded directly
+- **WHEN** they choose the other language
+- **THEN** the same page opens in that language
+
+Test: tests/navigation.spec.ts > a page loaded directly leads to the same page in the other language
+
 ### Requirement: Menu and first choices
 
 The menu SHALL lead to the rooms, and the home page SHALL answer a situation and give each agent its command.

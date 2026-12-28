@@ -16,7 +16,10 @@ const show = useState('show', () => false)
 // The chosen look is on the page before the first paint. Only the server writes the default one: in the browser it would come back on every new page.
 if (import.meta.server)
   useHead({
-    script: [{ innerHTML: lookScript, tagPosition: 'head', tagPriority: 'critical' }],
+    script: [
+      { innerHTML: homeLanguageScript, tagPosition: 'head', tagPriority: 'critical' },
+      { innerHTML: lookScript, tagPosition: 'head', tagPriority: 'critical' },
+    ],
     htmlAttrs: { class: 'light', 'data-material': 'glass' },
   })
 </script>
