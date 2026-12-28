@@ -632,7 +632,15 @@ html.fused .sky i:nth-child(2) {
 }
 
 /* The journey prints as a CV. */
+@page {
+  margin: 11mm 12mm;
+}
+
 @media print {
+  html,
+  body {
+    background: #fff !important;
+  }
   * {
     print-color-adjust: exact;
   }

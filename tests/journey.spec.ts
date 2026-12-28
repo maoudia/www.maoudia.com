@@ -63,3 +63,17 @@ test('the factory: a need becomes an app that follows the specification', async 
   await game.getByLabel('Total').fill('100')
   await expect(game.getByText('€34.00')).toBeVisible()
 })
+
+test('the printed career is a CV: who to write to, and no screen furniture', async ({ page }) => {
+  await given('the career', () => open(page, '/experience/'))
+  await when('it is printed', () => page.emulateMedia({ media: 'print' }))
+  await then('it starts with the name and the ways to write', async () => {
+    await expect(page.locator('.cv-head')).toContainText('Moncef AOUDIA')
+    await expect(page.locator('.cv-head address a')).toHaveCount(4)
+  })
+  await then('the tags, the other pages buttons and the table of contents are gone', async () => {
+    await expect(page.locator('.role .brings').first()).toBeHidden()
+    await expect(page.locator('header[data-slot="root"]')).toBeHidden()
+    await expect(page.getByRole('navigation', { name: 'On this page' })).toBeHidden()
+  })
+})
