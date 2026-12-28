@@ -31,6 +31,7 @@ test('the studio: a person writes the headline, and a new scene keeps it', async
 })
 
 test('the studio draws MAIDAF, as a vector too, and the ZIP holds every size', async ({ page }) => {
+  test.setTimeout(180_000) // More than a hundred icons, drawn without a graphics card on the CI.
   await allowSoftware(page)
   await open(page, '/brand/')
   // A banner of the site: the words are letters in the SVG, above the picture of the scene.
