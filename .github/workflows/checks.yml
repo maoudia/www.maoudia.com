@@ -14,6 +14,23 @@ permissions:
   contents: read
 
 jobs:
+  code:
+    name: Lint, layers, duplicates, decisions, specifications
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: npm run lint
+      # The layers are read with the paths that Nuxt writes.
+      - run: npx nuxt prepare
+      - run: npm run arch
+      - run: npm run duplication
+      - run: npm run adr:check
+      - run: npm run specs
+
   site:
     name: Types, unused code, build, links, size, agents
     runs-on: ubuntu-latest
@@ -105,13 +122,46 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
       - name: Titles of the commits and of the pull request
         env:
           RANGE: ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}
           TITLE: ${{ github.event.pull_request.title }}
         run: |
-          bad=$({ git log --no-merges --format=%s "$RANGE"; echo "$TITLE"; } | grep -vE '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9-]+\))?!?: .+' || true)
-          if [ -n "$bad" ]; then echo "::error::Not a conventional title: $bad"; exit 1; fi
+          node scripts/commits/check.mjs --range "$RANGE"
+          node scripts/commits/check.mjs --title "$TITLE"
+
+  specification:
+    name: Specification gate
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: The change that the pull request names
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PULL: repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          # Read now, not from the event: after a new label or a new description, running this job again is enough.
+          TITLE=$(gh api "$PULL" --jq .title)
+          BODY=$(gh api "$PULL" --jq '.body // ""')
+          LABELS=$(gh api "$PULL" --jq '[.labels[].name] | join(",")')
+          export TITLE BODY LABELS
+          node scripts/ci/spec-gate.mjs
 
   workflows:
     name: Workflow lint (actionlint, zizmor)

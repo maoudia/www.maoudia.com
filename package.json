@@ -1,5 +1,6 @@
 {
   "name": "www.maoudia.com",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -15,7 +16,15 @@
     "lint": "eslint . && prettier --check .",
     "format": "eslint . --fix && prettier --write .",
     "arch": "depcruise shared app worker server --config .dependency-cruiser.cjs",
-    "duplication": "jscpd"
+    "duplication": "jscpd",
+    "adr:check": "node scripts/adr/check.mjs",
+    "adr:new": "node scripts/adr/new.mjs",
+    "adr:index": "node scripts/adr/index.mjs",
+    "specs": "node scripts/specs/check.mjs",
+    "commits:check": "node scripts/commits/check.mjs",
+    "verify": "npm run typecheck && npm run lint && npm run arch && npm run duplication && npm run knip && npm run adr:check && npm run specs && npm run build && npm test",
+    "prepush": "npm run commits:check && npm run verify && npm run coverage && npm run e2e -- --project=desktop",
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
     "@fontsource-variable/hubot-sans": "^5.3.1",

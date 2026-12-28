@@ -1,0 +1,23 @@
+name: Task for an agent
+description: Build a specification that is already in openspec/changes, in one pull request
+body:
+  - type: input
+    id: change
+    attributes:
+      label: Change
+      description: The name of its folder in openspec/changes. Nothing there yet? Open an idea and give it the label agent:spec.
+      placeholder: a-new-room
+    validations:
+      required: true
+  - type: input
+    id: group
+    attributes:
+      label: Group of tasks
+      description: Empty means the whole change.
+  - type: textarea
+    id: notes
+    attributes:
+      label: What the specification does not say
+  - type: markdown
+    attributes:
+      value: A maintainer then adds the label `agent:claude` or `agent:opencode`. A person can take the task too.

@@ -1,7 +1,7 @@
 name: Preview
 
 # Each pull request of this repository gets its own address: a version of the Worker that is uploaded, not deployed. Forks get no secrets, so no preview.
-# It needs two repository secrets: CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN (README). Without them it says so and stops.
+# It needs two repository secrets: CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN (docs/runbooks/deploy.md). Without them it says so and stops.
 # It never touches production: deploy.yml does, and stays off until the variable CLOUDFLARE_DEPLOY is "true".
 on:
   pull_request:

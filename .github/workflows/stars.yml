@@ -39,4 +39,6 @@ jobs:
           git switch -C chore/stars
           git commit -am 'chore: refresh the list of stars'
           git push --force "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" chore/stars
-          gh pr view chore/stars --json state --jq .state 2>/dev/null | grep -q OPEN || gh pr create --head chore/stars --title 'chore: refresh the list of stars' --body 'The weekly reading of the GitHub stars behind /stars/.'
+          if [ "$(gh pr list --head chore/stars --state open --json number --jq length)" = 0 ]; then
+            gh pr create --head chore/stars --label no-spec --title 'chore: refresh the list of stars' --body 'The weekly reading of the GitHub stars behind /stars/.'
+          fi

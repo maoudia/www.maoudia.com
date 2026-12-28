@@ -4,7 +4,7 @@ name: Deploy
 # 2. Deploy the Worker with wrangler.jsonc: pages, functions, logs and the address of the site.
 # 3. Smoke test the live site. If it fails, the previous version comes back and the run stays red.
 # 4. Send the pages to the Algolia index of the site. Its name, records and secrets are the ones of the former site.
-# Off until the variable CLOUDFLARE_DEPLOY is "true" and both Cloudflare secrets exist (README).
+# Off until the variable CLOUDFLARE_DEPLOY is "true" and both Cloudflare secrets exist (docs/runbooks/deploy.md).
 on:
   # Builds the commit of a successful run on main, never the code of a pull request.
   workflow_run: # zizmor: ignore[dangerous-triggers]

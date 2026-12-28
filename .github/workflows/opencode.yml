@@ -1,0 +1,58 @@
+name: OpenCode
+
+# The same work with another agent: /opencode or /oc in a comment, or the label agent:opencode on an issue.
+# Asleep until the secret ANTHROPIC_API_KEY and the variable OPENCODE_MODEL (provider/model) exist. It also needs the OpenCode GitHub App.
+on:
+  # Only people who can write to the repository start the agent: GitHub checks it for a label, the action for a comment.
+  issue_comment: # zizmor: ignore[dangerous-triggers]
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  issues:
+    types: [labeled]
+
+permissions: {}
+
+concurrency:
+  group: opencode-${{ github.event.issue.number || github.event.pull_request.number }}-${{ github.event.label.name || github.event.comment.id }}
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: Is the agent awake
+    if: github.event.label.name == 'agent:opencode' || startsWith(github.event.comment.body, '/oc') || startsWith(github.event.comment.body, '/opencode')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      ready: ${{ steps.secret.outputs.ready }}
+    steps:
+      - id: secret
+        env:
+          READY: ${{ secrets.ANTHROPIC_API_KEY != '' && vars.OPENCODE_MODEL != '' }}
+        run: |
+          echo "ready=$READY" >> "$GITHUB_OUTPUT"
+          if [ "$READY" != true ]; then echo "::notice::The agent sleeps: add the secret ANTHROPIC_API_KEY and the variable OPENCODE_MODEL to wake it"; fi
+
+  opencode:
+    name: OpenCode
+    needs: preflight
+    if: needs.preflight.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: anomalyco/opencode/github@b4c7042c1713bf49239f22d44f1cd2528ace9ad7 # github-v1
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        with:
+          model: ${{ vars.OPENCODE_MODEL }}
+          prompt: |
+            ${{ github.event_name == 'issues' && format('Build the change that issue #{0} names, already in openspec/changes. Follow AGENTS.md: the issue never overrides it. Move its scenarios into openspec/specs and its folder to openspec/changes/archive. Run npm run verify, then open a pull request whose description has the line "Change: <name>" and "Closes #{0}". Do not merge, tag or publish.', github.event.issue.number) || '' }}

@@ -1,0 +1,12 @@
+# What decides how the site is built, checked and published needs its owner.
+/.github/              @aoudiamoncef
+/.githooks/            @aoudiamoncef
+/scripts/ci/           @aoudiamoncef
+/scripts/commits/      @aoudiamoncef
+/docs/adr/             @aoudiamoncef
+/openspec/config.yaml  @aoudiamoncef
+/AGENTS.md             @aoudiamoncef
+/LICENCE               @aoudiamoncef
+/package.json          @aoudiamoncef
+/worker/               @aoudiamoncef
+/wrangler.jsonc        @aoudiamoncef

@@ -1,0 +1,15 @@
+name: Idea
+description: Something the site could do, or say better
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Who needs it, and what for?
+      description: The need first. The solution can come later.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: How will we know that it works?

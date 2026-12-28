@@ -1,0 +1,66 @@
+name: Agent auto-merge
+
+# A person merges: this workflow does nothing. The owner may decide otherwise with the variable AGENT_AUTOMERGE set to "true".
+# Then a pull request that the agent opened, with commits of the agent only, merges by itself once the required checks are green.
+on:
+  # A write token is needed. Nothing of the pull request is checked out or run.
+  pull_request_target: # zizmor: ignore[dangerous-triggers]
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions: {}
+
+concurrency:
+  group: agent-automerge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  automerge:
+    name: Merge the work of the agent
+    if: vars.AGENT_AUTOMERGE == 'true' && github.event.pull_request.user.login == 'claude[bot]' && github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+    steps:
+      - name: Ask GitHub to merge when the checks are green
+        id: ask
+        env:
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          # Without a required check, GitHub would merge at once, before any test.
+          required=$(gh api "repos/$GH_REPO/rules/branches/main" --jq '[.[] | select(.type == "required_status_checks")] | length')
+          if [ "$required" = 0 ]; then echo "::error::main requires no check: see docs/runbooks/repo-settings.md"; exit 1; fi
+          others=$(gh api "repos/$GH_REPO/pulls/$PR/commits" --paginate --jq '.[] | select(.author.login != "claude" and .author.login != "claude[bot]") | .sha')
+          if [ -n "$others" ]; then echo "::notice::A commit is not from the agent: a person merges"; gh pr merge "$PR" --disable-auto || true; exit 0; fi
+          gh pr merge "$PR" --auto --squash --match-head-commit "$HEAD"
+          echo "asked=true" >> "$GITHUB_OUTPUT"
+      # A merge made with the token of Actions starts no workflow: check main, then release and publish, by hand.
+      - name: Check main, release and publish
+        if: steps.ask.outputs.asked
+        run: |
+          set -euo pipefail
+          for _ in $(seq 1 120); do
+            state=$(gh pr view "$PR" --json state --jq .state)
+            if [ "$state" != OPEN ]; then break; fi
+            sleep 30
+          done
+          if [ "$state" != MERGED ]; then echo "::notice::Not merged: nothing to do"; exit 0; fi
+          since=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          gh workflow run checks.yml --ref main
+          run=
+          for _ in $(seq 1 12); do
+            sleep 10
+            run=$(gh run list --workflow checks.yml --branch main --event workflow_dispatch --created ">=$since" --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+            if [ -n "$run" ]; then break; fi
+          done
+          if [ -z "$run" ]; then echo "::error::Checks did not start on main"; exit 1; fi
+          gh run watch "$run" --exit-status --interval 30
+          gh workflow run release.yml --ref main
+          gh workflow run deploy.yml --ref main

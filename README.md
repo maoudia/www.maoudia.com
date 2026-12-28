@@ -6,7 +6,7 @@
 <p align="center">
   <a href="https://www.maoudia.com"><img alt="site: maoudia.com" src="https://img.shields.io/badge/site-maoudia.com-ff6900?style=for-the-badge&labelColor=020618"></a>
   <a href="https://www.maoudia.com/fr/"><img alt="speaks: English + français" src="https://img.shields.io/badge/speaks-English%20%2B%20fran%C3%A7ais-ff6900?style=for-the-badge&labelColor=020618"></a>
-  <a href="tests/site.spec.ts"><img alt="access: tested with axe" src="https://img.shields.io/badge/access-tested%20with%20axe-ff6900?style=for-the-badge&labelColor=020618"></a>
+  <a href="tests/accessibility.spec.ts"><img alt="access: tested with axe" src="https://img.shields.io/badge/access-tested%20with%20axe-ff6900?style=for-the-badge&labelColor=020618"></a>
   <a href="public/sw.js"><img alt="offline: works too" src="https://img.shields.io/badge/offline-works%20too-ff6900?style=for-the-badge&labelColor=020618&logo=pwa&logoColor=white"></a>
 </p>
 <p align="center">
@@ -198,7 +198,7 @@ The games, the timeline, `/resume.json` and the MCP server all read these files.
 <details>
 <summary><b>What agents get</b></summary>
 
-- `/mcp`: an MCP server over HTTP (`worker/mcp.ts`, tools in `shared/application/mcp.ts`).
+- `/mcp`: an MCP server over HTTP (`worker/mcp.ts`, tools in `shared/application/mcp/`).
 - Every page answers in Markdown when the request says `Accept: text/markdown` (`worker/markdown.ts`).
 - `/mcp/server-card` and `/.well-known/ai-catalog.json` let agents find that server.
 - `/llms.txt`, `/index.json`, `/resume.json` and `/.well-known/agent-skills/`.
@@ -214,15 +214,31 @@ The search asks the Algolia index of the site, with its public search key (`shar
 </details>
 
 <details>
-<summary><b>Deploy</b></summary>
+<summary><b>From an idea to the live site</b></summary>
 
-Everything is in `wrangler.jsonc`: the pages, the Worker, the logs and traces, the previews and the address of the site. Pull requests run `Checks`, `Security` and `Preview`. `Preview` uploads a version of the Worker without deploying it, and writes its address in a comment. When `Checks` is green on `main`, `Deploy` publishes, tests the live site, puts the previous version back if a test fails, then sends the pages to the Algolia index.
+```mermaid
+flowchart LR
+  issue[Issue] --> spec[Specification]
+  spec --> pr[Pull request]
+  pr --> review[Review by an agent]
+  review --> checks[Checks]
+  checks --> merge([A person merges])
+  merge --> release[Release]
+  merge --> live[Live site]
+  classDef orange fill:#ff6900,stroke:#ff6900,color:#1a0a00
+  classDef blue fill:#2b7fff,stroke:#2b7fff,color:#000a1f
+  class merge orange
+  class spec,pr,review blue
+```
 
-What wrangler cannot do, once, in the dashboards:
+- **Specification**: what the site does is in `openspec/specs`, what will change in `openspec/changes`. A pull request that changes a behaviour names its change.
+- **Agents**: the labels `agent:spec` and `agent:claude` give an issue to an agent. They sleep until the owner adds their secret. A person can do each step too.
+- **Checks**: lint, layers, duplicates, types, tests, mutations, browsers, Lighthouse, security. `npm run verify` runs the ones that need no browser.
+- **Preview**: each pull request gets its own address, in a comment.
+- **Release**: the version and the changelog come from the titles of the commits. A person merges the release.
+- **Live site**: when `Checks` is green on `main`, `Deploy` publishes, tests the live site, and puts the previous version back if a test fails. It stays off until the owner turns it on.
 
-1. GitHub, _Settings > Secrets and variables > Actions_ of **this** repository: add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. The token needs _Workers Scripts: Edit_ on the account and _Workers Routes: Edit_ on the zone `maoudia.com`. Previews start to work.
-2. GitHub: set the repository variable `CLOUDFLARE_DEPLOY` to `true`, then run _Deploy_ on `main`. It takes over the DNS record of `www.maoudia.com`.
-3. Only if _Deploy_ says that the address belongs to another project: Cloudflare, the Pages project that serves `www.maoudia.com`, _Custom domains_, remove it, and run _Deploy_ again. To go back to the former site, add it there again.
+The runbooks: [deploy](docs/runbooks/deploy.md), [release](docs/runbooks/release.md), [incident](docs/runbooks/incident.md), [maintenance](docs/runbooks/maintenance.md), [settings of the repository](docs/runbooks/repo-settings.md).
 
 </details>
 
