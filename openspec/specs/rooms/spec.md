@@ -106,3 +106,14 @@ A scene SHALL take the whole window, answer to its keys and leave with Escape.
 - **THEN** the desk stands, then goes back into the page
 
 Test: tests/rooms.spec.ts > a scene takes the whole window and shows its keys
+
+### Requirement: Recommendations
+
+The site SHALL show what people wrote about Moncef AOUDIA word for word, with their name, how they worked together and the language of the quote.
+
+#### Scenario: Reading them
+
+- **WHEN** a visitor opens the recommendations
+- **THEN** each quote has its author, and says its language
+
+Test: tests/rooms.spec.ts > the recommendations: each quote with its author and its language

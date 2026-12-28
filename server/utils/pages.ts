@@ -45,7 +45,8 @@ export async function allPages(event: H3Event) {
         lang,
         markdown: plainMarkdown(rawbody, lang)
           .replace(/^::journey-roles\n::$/m, () => careerMarkdown(own, lang))
-          .replace(/^::mind-graph\n::$/m, () => mindMarkdown(own, lang)),
+          .replace(/^::mind-graph\n::$/m, () => mindMarkdown(own, lang))
+          .replace(/^::recommendation-list\n::$/m, () => recommendationsMarkdown(lang)),
       }
     })
     .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? '') || a.path.localeCompare(b.path))

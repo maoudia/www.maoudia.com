@@ -1,0 +1,1 @@
+- [x] Page, Markdown and menu. Verify: `tests/rooms.spec.ts`, accessibility, `npm run verify`.
