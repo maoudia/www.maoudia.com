@@ -3,8 +3,9 @@ name: Agent auto-merge
 # A person merges: this workflow does nothing. The owner may decide otherwise with the variable AGENT_AUTOMERGE set to "true".
 # Then a pull request that the agent opened, with commits of the agent only, merges by itself once the required checks are green.
 on:
-  # A write token is needed. Nothing of the pull request is checked out or run.
-  pull_request_target: # zizmor: ignore[dangerous-triggers]
+  # Not pull_request_target, which GitHub refuses on a public repository. A branch of this repository gets the write token
+  # of the job. Nothing of the pull request is checked out or run.
+  pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
 
 permissions: {}
