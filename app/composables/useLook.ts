@@ -2,11 +2,16 @@ let frame = 0
 /** The look the visitor chose. The server always renders the default one. */
 export function useLook() {
   const look = useState<Look>('look', () => ({ ...defaultLook }))
-  const set = (part: Partial<Look>) => {
+  const apply = (part: Partial<Look>) => {
     // Choosing an hour stops the clock.
     look.value = { ...look.value, ...(part.hour !== undefined && { real: false }), ...part }
     applyLook(look.value, document.documentElement)
     saveText(LOOK_KEY, JSON.stringify(look.value))
+  }
+  /** A choice of the hand: it stops a look that is still on its way. */
+  const set = (part: Partial<Look>) => {
+    cancelAnimationFrame(frame)
+    apply(part)
   }
   /** The dials travel to the new look instead of jumping. */
   function travel(part: Partial<Look>) {
@@ -17,10 +22,12 @@ export function useLook() {
     const turn = ((to.hour - from.hour + 36) % 24) - 12
     const spin = ((to.hue - from.hue + 540) % 360) - 180
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return set(to)
+    // The material is taken at once: a hand that stops the journey keeps it.
+    apply({ material: to.material })
     const step = (now: number) => {
       const share = Math.min(1, (now - start) / 900)
       const eased = 1 - (1 - share) ** 3
-      set(
+      apply(
         share === 1
           ? to
           : {
