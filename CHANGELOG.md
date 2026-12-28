@@ -2,6 +2,16 @@
 
 Written by the release workflow from the titles of the commits. Do not edit it by hand.
 
+## [2.1.0](https://github.com/maoudia/www.maoudia.com/compare/v2.0.0...v2.1.0) (2026-12-28)
+
+
+### What is new
+
+* a printed career that reads as a CV ([#19](https://github.com/maoudia/www.maoudia.com/issues/19)) ([3c05700](https://github.com/maoudia/www.maoudia.com/commit/3c057007a56dfc35debad9c11f29da3da9fae254))
+* open the home page in the language of the browser ([#16](https://github.com/maoudia/www.maoudia.com/issues/16)) ([2608a2a](https://github.com/maoudia/www.maoudia.com/commit/2608a2a7a3f0e071580a33286e8915ecf1ce31e1))
+* pictures in the feeds, addresses on the home page, the MAIDAF mark ([#18](https://github.com/maoudia/www.maoudia.com/issues/18)) ([73b9b26](https://github.com/maoudia/www.maoudia.com/commit/73b9b26d9403cfedf17dc9e4394756218a118026))
+* the filters of the followed projects in the address ([#21](https://github.com/maoudia/www.maoudia.com/issues/21)) ([0c8e192](https://github.com/maoudia/www.maoudia.com/commit/0c8e192d8d517f15b2a960b3fde6c4660538214e))
+
 ## 2.0.0 (2026-12-28)
 
 
