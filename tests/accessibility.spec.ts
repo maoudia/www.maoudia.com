@@ -20,6 +20,7 @@ const pages = [
   '/fr/blog/ordinateurs-quantiques-et-agents/',
   '/fr/library/',
   '/fr/radar/',
+  '/fr/recommendations/',
   '/mind/',
   '/fr/stars/',
   '/work-with-me/',

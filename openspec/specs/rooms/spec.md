@@ -107,6 +107,17 @@ A scene SHALL take the whole window, answer to its keys and leave with Escape.
 
 Test: tests/rooms.spec.ts > a scene takes the whole window and shows its keys
 
+### Requirement: Recommendations
+
+The site SHALL show what people wrote about Moncef AOUDIA word for word, with their name, how they worked together and the language of the quote.
+
+#### Scenario: Reading them
+
+- **WHEN** a visitor opens the recommendations
+- **THEN** each quote has its author, and says its language
+
+Test: tests/rooms.spec.ts > the recommendations: each quote with its author and its language
+
 ### Requirement: A filter to share
 
 The choices of the followed projects SHALL be in the address, and an address SHALL open on its choices.

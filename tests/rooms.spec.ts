@@ -127,6 +127,15 @@ test('a scene takes the whole window and shows its keys', async ({ page, isMobil
   await expect(desk.getByRole('button', { name: 'Full screen', exact: true })).toBeVisible()
 })
 
+test('the recommendations: each quote with its author and its language', async ({ page }) => {
+  await given('the recommendations in French', () => open(page, '/fr/recommendations/'))
+  await then('every quote has a name, and says its language', async () => {
+    await expect(page.locator('figure')).toHaveCount(4)
+    await expect(page.locator('figure figcaption').first()).toContainText('Soufiane Berrachdi')
+    await expect(page.locator('blockquote[lang="en"]')).toHaveCount(2)
+  })
+})
+
 test('the stars: a filter has its own address', async ({ page }) => {
   const stars = page.locator('.stars')
   await given('a shared address', () => open(page, '/stars/?theme=agents&stars=50000&order=new'))
