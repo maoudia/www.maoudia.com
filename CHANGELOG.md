@@ -2,6 +2,19 @@
 
 Written by the release workflow from the titles of the commits. Do not edit it by hand.
 
+## [2.2.0](https://github.com/maoudia/www.maoudia.com/compare/v2.1.0...v2.2.0) (2026-12-31)
+
+
+### What is new
+
+* a page of recommendations ([#22](https://github.com/maoudia/www.maoudia.com/issues/22)) ([b1ec988](https://github.com/maoudia/www.maoudia.com/commit/b1ec98864e15e5a1d7b20a03c930f13f242269ba))
+* one dial per material in the look panel ([#20](https://github.com/maoudia/www.maoudia.com/issues/20)) ([14e378c](https://github.com/maoudia/www.maoudia.com/commit/14e378cb155c813d5d589d2d8d611931ba684412))
+
+
+### Faster
+
+* a home page that shows sooner, mostly on phones ([#26](https://github.com/maoudia/www.maoudia.com/issues/26)) ([cf736fb](https://github.com/maoudia/www.maoudia.com/commit/cf736fb63f6495caf0b5301493a46ad5a731dd38))
+
 ## [2.1.0](https://github.com/maoudia/www.maoudia.com/compare/v2.0.0...v2.1.0) (2026-12-28)
 
 
