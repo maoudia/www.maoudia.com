@@ -17,8 +17,21 @@ const canvas = useTemplateRef('canvas')
 let view: Awaited<ReturnType<(typeof import('~/scenes/portrait-view'))['createPortraitView']>>
 let gone = false
 
+const GESTURES = ['pointerdown', 'keydown', 'scroll'] as const
+const firstGesture = () =>
+  new Promise<void>((done) => {
+    const heard = () => {
+      GESTURES.forEach((name) => removeEventListener(name, heard))
+      done()
+    }
+    GESTURES.forEach((name) => addEventListener(name, heard, { passive: true }))
+  })
+
 onMounted(async () => {
   await new Promise<void>((done) => onNuxtReady(() => done()))
+  // On a phone the 3D waits for a first gesture: it costs a slow processor seconds, and data, for a reader who may never move.
+  if (matchMedia('(pointer: coarse)').matches) await firstGesture()
+  if (gone) return
   const { createPortraitView } = await import('~/scenes/portrait-view')
   if (gone || !canvas.value) return
   view = await createPortraitView(canvas.value, () => ({
@@ -42,6 +55,8 @@ onBeforeUnmount(() => {
       <canvas ref="canvas" class="absolute inset-0 h-full w-full" aria-hidden="true" />
       <img
         src="/images/moncef-bust.webp"
+        srcset="/images/moncef-bust-640.webp 640w, /images/moncef-bust.webp 1153w"
+        sizes="(max-width: 639px) 83vw, 36rem"
         :alt="t.avatar.alt"
         width="1153"
         height="1025"

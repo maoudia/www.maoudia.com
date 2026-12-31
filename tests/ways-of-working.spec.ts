@@ -55,3 +55,14 @@ test('the Fusion show ends on the portrait, even when its 3D cannot start', asyn
   await expect(page.locator('dialog.show .photo')).toHaveCSS('opacity', '1', { timeout: 30_000 })
   await expect(page.getByRole('heading', { name: 'The best of both' })).toBeVisible({ timeout: 15_000 })
 })
+
+test('on a phone the 3D of the portrait waits for a first touch', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'a touch screen only')
+  const scene: string[] = []
+  page.on('request', (request) => request.url().includes('/moncef-depth') && scene.push(request.url()))
+  await open(page, '/')
+  await page.waitForTimeout(2000)
+  expect(scene, 'before any gesture').toHaveLength(0)
+  await page.locator('.portrait .who').tap()
+  await expect.poll(() => scene.length).toBeGreaterThan(0)
+})
