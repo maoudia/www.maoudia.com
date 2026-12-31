@@ -82,3 +82,15 @@ Test: scripts/mini.test.mjs > a bill is always paid in full, whatever the rule
 - **THEN** it is not the last one, unless there is only one person
 
 Test: scripts/mini.test.mjs > the draw never repeats a name when asked, and works with one person
+
+### Requirement: The career on paper
+
+Printed, the career SHALL read as a CV: the name and ways to write first, black on white, without the furniture of the screen.
+
+#### Scenario: Print
+
+- **WHEN** a visitor prints the career
+- **THEN** it starts with the name and the ways to write
+- **AND** the menu, the tags and the table of contents are not on the paper
+
+Test: tests/journey.spec.ts > the printed career is a CV: who to write to, and no screen furniture

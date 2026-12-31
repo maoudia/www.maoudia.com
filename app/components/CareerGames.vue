@@ -29,7 +29,9 @@ onBeforeUnmount(() => near?.disconnect())
 
 <template>
   <div id="labs" ref="root" class="no-print scroll-mt-28">
-    <h2 class="display text-4xl text-balance sm:text-5xl">{{ texts.title }}</h2>
+    <h2 class="display text-4xl text-balance sm:text-5xl">
+      <a class="anchor" href="#labs">{{ texts.title }}</a>
+    </h2>
     <p class="mt-3 max-w-2xl text-lg text-toned">{{ texts.text }}</p>
     <div class="mt-7 grid gap-3 sm:grid-cols-3 sm:gap-4" role="group" :aria-label="texts.title">
       <button

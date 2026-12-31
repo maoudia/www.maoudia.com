@@ -1,0 +1,1 @@
+- [x] Filters in the address. Verify: `scripts/rules.test.mjs`, `tests/rooms.spec.ts`.

@@ -632,7 +632,15 @@ html.fused .sky i:nth-child(2) {
 }
 
 /* The journey prints as a CV. */
+@page {
+  margin: 11mm 12mm;
+}
+
 @media print {
+  html,
+  body {
+    background: #fff !important;
+  }
   * {
     print-color-adjust: exact;
   }
@@ -673,4 +681,17 @@ html.switching::view-transition-new(root) {
 .article [class*='i-logo'] {
   width: 2.75rem;
   height: 2.75rem;
+}
+
+/* A title that is its own address: a press puts it in the bar, ready to share. */
+.anchor::after {
+  content: '#';
+  margin-inline-start: 0.3em;
+  color: var(--ui-text-dimmed);
+  font-weight: 400;
+  opacity: 0;
+}
+.anchor:hover::after,
+.anchor:focus-visible::after {
+  opacity: 1;
 }

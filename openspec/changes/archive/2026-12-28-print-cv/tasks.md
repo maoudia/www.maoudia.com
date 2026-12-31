@@ -1,0 +1,1 @@
+- [x] Print layout of the career. Verify: `tests/journey.spec.ts`, a PDF of both languages.
