@@ -71,6 +71,18 @@ Test: tests/ways-of-working.spec.ts > the portrait has a button to the fusion fr
 
 Test: tests/ways-of-working.spec.ts > the Fusion show ends on the portrait, even when its 3D cannot start
 
+### Requirement: 3D of the portrait on a phone
+
+On a touch screen the 3D of the portrait SHALL wait for a first gesture; the photo shows at once.
+
+#### Scenario: First touch
+
+- **GIVEN** a visitor on a phone
+- **WHEN** the home page is open and they have not touched it
+- **THEN** the 3D is not loaded, and a first touch loads it
+
+Test: tests/ways-of-working.spec.ts > on a phone the 3D of the portrait waits for a first touch
+
 ### Requirement: Language in the settings
 
 The settings of the look SHALL also offer the other language.

@@ -56,7 +56,7 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-12-01',
   css: ['@fontsource-variable/mona-sans/wdth.css', '@fontsource-variable/hubot-sans/wdth.css', '~/assets/main.css'],
   // The look of the site (app/utils/look.ts) decides between light and dark.
-  ui: { colorMode: false },
+  ui: { colorMode: false, experimental: { componentDetection: true } },
   fonts: { families: [{ name: 'Geist Mono', weights: ['400 600'], global: true }] },
   icon: {
     serverBundle: 'local',

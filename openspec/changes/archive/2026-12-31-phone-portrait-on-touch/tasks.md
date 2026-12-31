@@ -1,0 +1,1 @@
+- [x] Wait for a gesture, smaller photo. Verify: `tests/ways-of-working.spec.ts`, `scripts/lighthouse.mjs`.
