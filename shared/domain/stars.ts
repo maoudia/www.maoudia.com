@@ -32,6 +32,48 @@ export interface StarFilter {
 }
 
 export const STAR_STEPS = [1000, 10_000, 50_000]
+const ORDERS: Order[] = ['new', 'top', 'gems']
+
+/** The filter as the end of an address, to share it. The language goes by its name: its number changes with the list. */
+export function filterToQuery(filter: StarFilter, languages: string[]) {
+  const { words, theme, subject, language, year, least, alive, order } = filter
+  const parts = {
+    q: words?.trim(),
+    theme,
+    subject,
+    language: language === undefined ? undefined : languages[language],
+    year,
+    stars: least || undefined,
+    alive: alive ? 1 : undefined,
+    order: order === 'top' ? undefined : order,
+  }
+  const query = new URLSearchParams(
+    Object.entries(parts).flatMap(([key, value]) => (value ? [[key, String(value)]] : [])),
+  ).toString()
+  return query && `?${query}`
+}
+/** What an address asks for. Anybody can write one: what does not exist is left out. */
+export function filterFromQuery(query: string, languages: string[]): StarFilter {
+  const asked = new URLSearchParams(query)
+  const theme = asked.get('theme') ?? ''
+  const shelf = starSubjects.find((one) => one.id === asked.get('subject') && one.theme === theme)
+  // One entry of the list is the empty name, for no language: an address that says nothing must not choose it.
+  const spoken = asked.get('language')
+  const language = spoken ? languages.indexOf(spoken) : -1
+  const year = Number(asked.get('year'))
+  const least = Number(asked.get('stars'))
+  const order = ORDERS.find((one) => one === asked.get('order'))
+  return {
+    words: asked.get('q')?.slice(0, 100) ?? '',
+    theme: Object.hasOwn(starThemes, theme) ? (theme as ThemeId) : undefined,
+    subject: shelf?.id,
+    language: language < 0 ? undefined : language,
+    year: Number.isInteger(year) && year > 2000 ? year : undefined,
+    least: STAR_STEPS.includes(least) ? least : 0,
+    alive: asked.get('alive') === '1',
+    order: order ?? 'top',
+  }
+}
 export const plain = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 /** The shelves by the number the list gives them. */
 export const shelvesOf = ({ subjects }: Pick<Stars, 'subjects'>) =>

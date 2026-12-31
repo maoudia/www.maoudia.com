@@ -1,6 +1,6 @@
 {
   "name": "www.maoudia.com",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -71,6 +71,12 @@
       "zod": "^4.6.6"
     },
     "qs": "^6.16.1",
-    "minimatch": "^11.0.22"
+    "minimatch": "^11.0.22",
+    "miniflare": {
+      "ws": "^8.23.4"
+    },
+    "@vercel/nft": {
+      "glob": "^15.0.14"
+    }
   }
 }

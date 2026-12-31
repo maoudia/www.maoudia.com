@@ -117,3 +117,15 @@ The site SHALL show what people wrote about Moncef AOUDIA word for word, with th
 - **THEN** each quote has its author, and says its language
 
 Test: tests/rooms.spec.ts > the recommendations: each quote with its author and its language
+
+### Requirement: A filter to share
+
+The choices of the followed projects SHALL be in the address, and an address SHALL open on its choices.
+
+#### Scenario: Shared address
+
+- **GIVEN** an address with a theme, a size and an order
+- **WHEN** a visitor opens it, then changes a choice
+- **THEN** the page shows those choices, and the address follows
+
+Test: tests/rooms.spec.ts > the stars: a filter has its own address

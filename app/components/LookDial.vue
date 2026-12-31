@@ -10,6 +10,8 @@ const props = defineProps<{
   endless?: boolean
   tone?: string
   material?: Look['material']
+  /** The dial stops on its steps only, as for a choice among a few. */
+  snap?: boolean
 }>()
 const { look } = useLook()
 const model = defineModel<number>({ required: true })
@@ -19,13 +21,18 @@ const share = computed(() => (model.value - min.value) / (props.max - min.value)
 const angle = computed(() => (props.endless ? share.value * 360 : share.value * 280 - 140))
 const id = useId()
 
+// A dial that stops on steps remembers how far the hand went between two of them.
+let raw: number | undefined
 function turnBy(degrees: number) {
-  const next = model.value + (degrees / (props.endless ? 360 : 280)) * (props.max - min.value)
+  const next = (raw ?? model.value) + (degrees / (props.endless ? 360 : 280)) * (props.max - min.value)
   const size = props.max - min.value
-  model.value = props.endless
+  const held = props.endless
     ? ((((next - min.value) % size) + size) % size) + min.value
     : Math.min(props.max, Math.max(min.value, next))
+  raw = props.snap ? held : undefined
+  model.value = props.snap ? Math.round(held / props.step) * props.step : held
 }
+const rest = () => (raw = undefined)
 let last = 0
 const point = (event: PointerEvent) => {
   const box = ring.value!.getBoundingClientRect()
@@ -69,6 +76,7 @@ const wheel = (event: WheelEvent) => {
       }"
       @pointerdown="grab"
       @pointermove="drag"
+      @lostpointercapture="rest"
     >
       <svg viewBox="0 0 100 100" aria-hidden="true">
         <g :transform="`rotate(${endless ? -90 : 130} 50 50)`">
@@ -113,9 +121,12 @@ const wheel = (event: WheelEvent) => {
         :step="step"
         :aria-label="label"
         :aria-valuetext="value"
+        @blur="rest"
       />
     </div>
-    <span class="text-xs font-medium text-highlighted">{{ label }}</span>
+    <slot name="label"
+      ><span class="text-xs font-medium text-highlighted">{{ label }}</span></slot
+    >
     <span class="-mt-1 text-xs tabular-nums text-muted">{{ value }}</span>
   </div>
 </template>
