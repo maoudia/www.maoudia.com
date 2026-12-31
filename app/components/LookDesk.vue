@@ -22,10 +22,14 @@ const percent = (value: number) => `${Math.round(value * 100)}%`
 const PICKED = 'look-moods'
 const picked = useState<Partial<Record<Look['material'], number>>>('moods', () => ({}))
 onMounted(() => Object.assign(picked.value, savedJson(PICKED) as object | null))
-watch(look, (now) => {
-  const worn = variantsOf(now.material).findIndex((one) => wears(now, one.look))
-  if (worn >= 0) picked.value[now.material] = worn
-})
+// Only a change of the variant worn: while a look travels, the old one must not take back the place of the chosen one.
+watch(
+  () => `${look.value.material}:${variantsOf(look.value.material).findIndex((one) => wears(look.value, one.look))}`,
+  (now) => {
+    const [material, worn] = now.split(':') as [Look['material'], string]
+    if (Number(worn) >= 0) picked.value[material] = Number(worn)
+  },
+)
 const moods = computed(() =>
   materials.map((material) => {
     const list = variantsOf(material)
