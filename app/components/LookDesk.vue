@@ -17,39 +17,70 @@ const clock = computed(
     `${String(Math.floor(hour.value) % 24).padStart(2, '0')}:${String(Math.floor((hour.value % 1) * 60)).padStart(2, '0')}`,
 )
 const percent = (value: number) => `${Math.round(value * 100)}%`
+
+// One dial per material, with its own moods. Each material keeps the one that was chosen for it.
+const PICKED = 'look-moods'
+const picked = useState<Partial<Record<Look['material'], number>>>('moods', () => ({}))
+onMounted(() => Object.assign(picked.value, savedJson(PICKED) as object | null))
+// Only a change of the variant worn: while a look travels, the old one must not take back the place of the chosen one.
+watch(
+  () => `${look.value.material}:${variantsOf(look.value.material).findIndex((one) => wears(look.value, one.look))}`,
+  (now) => {
+    const [material, worn] = now.split(':') as [Look['material'], string]
+    if (Number(worn) >= 0) picked.value[material] = Number(worn)
+  },
+)
+const moods = computed(() =>
+  materials.map((material) => {
+    const list = variantsOf(material)
+    const at = Math.min(list.length - 1, Math.max(0, Math.trunc(Number(picked.value[material]) || 0)))
+    return { material, list, at }
+  }),
+)
+function choose(material: Look['material'], at: number) {
+  picked.value[material] = at
+  saveText(PICKED, JSON.stringify(picked.value))
+  travel(variantsOf(material)[at]!.look)
+}
 </script>
 
 <template>
   <div role="group" :aria-label="words.title" class="desk">
-    <!-- One case per material, with its own variants inside. -->
-    <div class="cases" role="group" :aria-label="words.material">
-      <div v-for="name in materials" :key="name" class="case" :class="look.material === name && 'on'">
-        <button type="button" class="swatch" :aria-pressed="look.material === name" @click="set({ material: name })">
-          <span class="chip" :class="name" aria-hidden="true" />{{ words.materials[name] }}
-        </button>
-        <div v-if="look.material === name" class="variants" role="group" :aria-label="words.materials[name]">
-          <button
-            v-for="one in variantsOf(name)"
-            :key="one.id"
-            type="button"
-            class="variant"
-            :class="wears(look, one.look) && 'key'"
-            :aria-pressed="wears(look, one.look)"
-            @click="travel(one.look)"
+    <div class="moods" role="group" :aria-label="words.material">
+      <!-- eslint-disable-next-line vuejs-accessibility/click-events-have-key-events, vuejs-accessibility/no-static-element-interactions -- a press anywhere on the dial is a shortcut of the hand: the keyboard has the button with the name, whose click comes here. -->
+      <div
+        v-for="mood in moods"
+        :key="mood.material"
+        class="mood"
+        :class="look.material === mood.material && 'on'"
+        @click="choose(mood.material, mood.at)"
+      >
+        <LookDial
+          :model-value="mood.at"
+          snap
+          :max="mood.list.length - 1"
+          :step="1"
+          :material="mood.material"
+          :label="words.materials[mood.material]"
+          :value="words.variants[mood.list[mood.at]!.id]"
+          @update:model-value="(at: number) => choose(mood.material, at)"
+        >
+          <template #label
+            ><button type="button" class="name" :aria-pressed="look.material === mood.material">
+              {{ words.materials[mood.material] }}
+            </button></template
           >
-            {{ words.variants[one.id] }}
-          </button>
-          <button
-            type="button"
-            class="variant ml-auto"
-            :aria-label="words.surprise"
-            :data-hint="words.surprise"
-            @click="surprise()"
-          >
-            <UIcon name="i-lucide-dices" class="size-4.5" />
-          </button>
-        </div>
+        </LookDial>
       </div>
+      <button
+        type="button"
+        class="variant self-center"
+        :aria-label="words.surprise"
+        :data-hint="words.surprise"
+        @click="surprise()"
+      >
+        <UIcon name="i-lucide-dices" class="size-4.5" />
+      </button>
     </div>
     <div
       class="flex flex-wrap justify-center gap-x-4 gap-y-3 max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-10 sm:gap-x-6"
@@ -158,60 +189,38 @@ const percent = (value: number) => `${Math.round(value * 100)}%`
   justify-content: center;
   gap: 1rem 2rem;
 }
-.cases {
+.moods {
   display: flex;
-  gap: 0.6rem;
-  min-width: 0;
-}
-.case {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.4rem;
-  border-radius: var(--r-in);
   justify-content: center;
-  background: var(--chip);
-  box-shadow: var(--chip-shadow);
+  align-items: stretch;
+  gap: 0.5rem;
+  width: 100%;
 }
-.case.on {
-  flex: 0 1 30rem;
+.mood {
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--r-in);
+  cursor: pointer;
+}
+.mood.on {
   background: color-mix(in oklab, var(--ground) 45%, transparent);
   box-shadow:
     inset 0 2px 5px color-mix(in oklab, var(--shade) 30%, transparent),
     inset 0 -1px 1px var(--lit);
 }
-:global([data-material='matte'] .case.on) {
+:global([data-material='matte'] .mood.on) {
   box-shadow: inset 0 0 0 1.5px var(--ui-border-accented);
 }
-.swatch {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.4rem 0.9rem 0.4rem 0.5rem;
+.name {
   border-radius: 99px;
-  font-size: 0.875rem;
+  padding: 0.1rem 0.6rem;
+  font-size: 0.8125rem;
   font-weight: 620;
-  color: var(--ui-text-toned);
+  color: var(--ui-text-highlighted);
   cursor: pointer;
 }
-.on .swatch {
-  color: var(--ui-text-highlighted);
-  cursor: default;
-}
-.case:not(.on) .swatch::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: var(--r-in);
-}
-.case:not(.on):hover .swatch {
-  color: var(--ui-text-highlighted);
-}
-.variants {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.2rem;
+.on .name {
+  background: var(--ui-text-highlighted);
+  color: var(--ui-bg);
 }
 .variant {
   display: grid;
@@ -253,62 +262,8 @@ const percent = (value: number) => `${Math.round(value * 100)}%`
   font-weight: 680;
   line-height: 1;
 }
-:is(.swatch, .variant):focus-visible {
+:is(.name, .variant):focus-visible {
   outline: 2px solid var(--ui-primary);
   outline-offset: 1px;
-}
-@container (max-width: 40rem) {
-  .cases {
-    width: 100%;
-    flex-wrap: wrap;
-  }
-  .case {
-    flex: 1;
-  }
-  .case.on {
-    flex: 1 0 100%;
-  }
-}
-.chip {
-  position: relative;
-  width: 1.5rem;
-  height: 1.5rem;
-  border-radius: 0.45rem;
-}
-.chip.glass::before {
-  content: '';
-  position: absolute;
-  inset: 0.1rem;
-  rotate: 45deg;
-  border-radius: 0.3rem;
-  background: linear-gradient(135deg, var(--agent), var(--person));
-}
-.chip.glass::after {
-  content: '';
-  position: absolute;
-  inset: 0.14rem;
-  border: 1.5px solid #fff;
-  border-radius: 0.38rem;
-  background: #ffffff73;
-  backdrop-filter: blur(2px);
-}
-.chip.soft {
-  width: 1.35rem;
-  height: 1.35rem;
-  margin: 0.075rem;
-  border-radius: 50%;
-  background: var(--ground);
-  box-shadow:
-    2px 3px 5px color-mix(in oklab, var(--shade) 70%, transparent),
-    -2px -2px 4px var(--lit);
-}
-.chip.matte {
-  width: 1.2rem;
-  height: 1.2rem;
-  margin: 0.075rem 0.2rem 0.2rem 0.075rem;
-  background: var(--ui-bg);
-  box-shadow:
-    inset 0 0 0 1.5px var(--ui-text-highlighted),
-    3px 3px 0 var(--person);
 }
 </style>
