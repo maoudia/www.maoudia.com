@@ -4,7 +4,14 @@ import { isColor, isThemed, themeFrom, themeOf } from '../app/brand/dress.ts'
 import { groundShapes, svgBox, svgUrl } from '../app/brand/ground.ts'
 import {
   cleanSize,
+  canCrop,
   cleanTurn,
+  cropTo,
+  cutAt,
+  leftOf,
+  partOf,
+  pullEdge,
+  squareTrim,
   coverWith,
   createHistory,
   dragTo,
@@ -131,7 +138,6 @@ test('the sides of a layer follow the short side of the picture, its letters and
   const sides = (layer, page = full) => sidesOf(layer, page, wide)
   assert.deepEqual(sides(photo), { w: 100, h: 50 })
   assert.deepEqual(sides({ ...photo, ratio: 0.5 }), { w: 50, h: 100 })
-  assert.deepEqual(sides({ ...photo, crop: true }), { w: 100, h: 100 })
   assert.deepEqual(sides({ id: 's', kind: 'sign', src: 'a', ratio: 4, ...still }), { w: 100, h: 25 })
   assert.deepEqual(sides(shape('disc')), { w: 100, h: 100 })
   assert.deepEqual(sides(shape('capsule')), { w: 100, h: 100 / 2.6 })
@@ -140,7 +146,7 @@ test('the sides of a layer follow the short side of the picture, its letters and
   assert.deepEqual(sides({ ...text, text: '' }), { w: 30, h: 112.00000000000001 })
 })
 test('a photo that fills the picture never shows its edges, in any size', () => {
-  const cover = { ...photo, cover: true, crop: true, size: 1 }
+  const cover = { ...photo, cover: true, size: 1 }
   assert.deepEqual(
     sidesOf(cover, full, () => 0),
     { w: 400, h: 200 },
@@ -154,8 +160,8 @@ test('a photo that fills the picture never shows its edges, in any size', () => 
     sidesOf({ ...cover, size: 2 }, full, () => 0),
     { w: 800, h: 400 },
   )
-  // Only a photo fills a picture, or is cut: another layer ignores it.
-  const sign = { id: 's', kind: 'sign', src: 'a', ratio: 4, cover: true, crop: true, ...still }
+  // Only a photo fills a picture: another layer ignores it.
+  const sign = { id: 's', kind: 'sign', src: 'a', ratio: 4, cover: true, ...still }
   assert.equal(isCover(sign), false)
   assert.deepEqual(
     sidesOf(sign, full, () => 0),
@@ -256,6 +262,88 @@ test('a finger takes what is in front, or what is already chosen', () => {
   // Turned by 90 degrees, the frame is as high as it was wide.
   assert.equal(frameAt([{ ...frame, turn: 90 }], { x: 0.25, y: 0.7 }, full).id, 'p')
   assert.equal(frameAt([{ ...frame, turn: 90 }], { x: 0.35, y: 0.5 }, full), undefined)
+})
+test('an edge is cut, and what is left does not move', () => {
+  const whole = { w: 100, h: 50 }
+  const seen = (layer) => {
+    const left = leftOf(whole, layer.trim)
+    return { ...extraFrame(layer, left, full), dx: left.dx, dy: left.dy }
+  }
+  /** Where the middle of the whole photo is on the page, in pixels. */
+  const origin = (layer) => {
+    const { x, y, dx, dy } = seen(layer)
+    const angle = (layer.turn * Math.PI) / 180
+    const side = layer.flip ? -dx : dx
+    return [
+      x * 400 - (side * Math.cos(angle) - dy * Math.sin(angle)),
+      y * 200 - (side * Math.sin(angle) + dy * Math.cos(angle)),
+    ]
+  }
+  for (const layer of [photo, { ...photo, turn: 30 }, { ...photo, turn: -70, flip: true }])
+    for (const side of [0, 1, 2, 3]) {
+      let cut = { ...layer, trim: [0.1, 0.05, 0.1, 0.2] }
+      const before = origin(cut)
+      cut = { ...cut, ...cropTo(cut, side, 0.3, { frame: seen(cut), full }) }
+      near(cutAt(cut, side), 0.3)
+      const after = origin(cut)
+      near(before[0], after[0])
+      near(before[1], after[1])
+    }
+  const [art] = startLayers('icon')
+  const part = { x: 200, y: 100, w: 100, h: 50 }
+  // The drawing of the studio is larger and turned: a point of it stays where it was.
+  const placeOf = (layer) => {
+    const { x, y, turn } = frameOf(layer, partOf(part, layer), full)
+    const { dx, dy } = leftOf(part, layer.trim)
+    const angle = (turn * Math.PI) / 180
+    const [px, py] = [dx * layer.size, dy * layer.size]
+    return [
+      x * 400 - px * Math.cos(angle) + py * Math.sin(angle),
+      y * 200 - px * Math.sin(angle) - py * Math.cos(angle),
+    ]
+  }
+  const big = { ...art, size: 2, turn: 40, x: 0.1 }
+  const view = { frame: frameOf(big, part, full), full }
+  for (const side of [0, 1, 2, 3]) {
+    const cut = { ...big, ...cropTo(big, side, 0.4, view) }
+    near(placeOf(cut)[0], placeOf(big)[0])
+    near(placeOf(cut)[1], placeOf(big)[1])
+  }
+  // An icon that shrinks its subject by two: the frame is smaller, the layer moves the same.
+  const plain = cropTo(big, 1, 0.4, view)
+  const small = cropTo(big, 1, 0.4, { frame: zoomFrame(view.frame, { by: 0.5 }), full, zoom: 0.5 })
+  near(plain.x, small.x)
+  near(plain.y, small.y)
+})
+test('an edge follows the hand, and something always stays', () => {
+  const view = { id: 'p', x: 0.5, y: 0.5, w: 0.25, h: 0.25, turn: 0 }
+  const pull = (side, by, layer = photo, from = view) => pullEdge(layer, side, by, { frame: from, full }).trim[side]
+  near(pull(3, { x: 0.05, y: 0 }), 0.2)
+  near(pull(1, { x: -0.05, y: 0 }), 0.2)
+  near(pull(0, { x: 0, y: 0.05 }), 0.2)
+  near(pull(2, { x: 0, y: -0.05 }), 0.2)
+  near(pull(3, { x: -1, y: 0 }), 0)
+  near(pull(3, { x: 1, y: 0 }), 0.95)
+  // Half is already cut: the same hand moves half as much of the photo.
+  near(pull(3, { x: 0.05, y: 0 }, { ...photo, trim: [0, 0.5, 0, 0] }), 0.1)
+  // Turned by 90 degrees, the left edge is at the top.
+  near(pull(3, { x: 0, y: 0.1 }, photo, { ...view, turn: 90 }), 0.2)
+  // In a mirror, the left edge cuts the right of the photo.
+  near(pullEdge({ ...photo, flip: true }, 3, { x: 0.05, y: 0 }, { frame: view, full }).trim[1], 0.2)
+  assert.deepEqual(squareTrim(photo, view, full), [0, 0.25, 0, 0.25])
+  assert.deepEqual(
+    squareTrim({ ...photo, trim: [0.5, 0, 0, 0] }, { ...view, w: 0.125, h: 0.5 }, full),
+    [0.625, 0, 0.125, 0],
+  )
+})
+test('only a picture has edges to cut', () => {
+  const [art, words] = startLayers('banner')
+  const sign = { id: 's', kind: 'sign', src: 'a', ratio: 4, ...still }
+  const can = (flat) => [art, words, photo, { ...photo, cover: true }, sign, text].map((one) => canCrop(one, flat))
+  assert.deepEqual(can(true), [true, false, true, false, true, false])
+  assert.deepEqual(can(false), [false, false, true, false, true, false])
+  const [cover] = coverWith([{ ...photo, trim: [0.1, 0, 0, 0] }], 'p', true)
+  assert.equal(cover.trim, undefined)
 })
 test('a layer goes to the front or to the back, one step at a time', () => {
   const ids = (layers) => layers.map(({ id }) => id).join('')

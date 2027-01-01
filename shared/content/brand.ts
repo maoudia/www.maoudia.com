@@ -1,4 +1,5 @@
 // The brand kit: what the page shows and what agents read come from here.
+import type { Tile } from '../domain/mark.ts'
 import { type Lang, site } from '../kernel/site.ts'
 
 export type BrandPart =
@@ -16,6 +17,7 @@ export interface Mark {
   /** The same picture, larger, for the download. */ full?: string
   /** The width in pixels of that picture, when `w` is not it. */ real?: number
   /** A light copy, for the page. */ see?: string
+  /** An icon: what stays in front when its background changes. */ tile?: Tile
 }
 const pose = (name: string) => ({
   file: `/images/brand/assistant/${name}.png`,
@@ -51,6 +53,7 @@ export const brand = {
       w: 512,
       h: 512,
       type: 'PNG',
+      tile: { file: '/images/moncef-bust.webp', real: 1153, at: [-0.0062, 0.1, 1.0124, 0.9], round: 0.225 },
     },
     {
       name: { en: 'The portrait', fr: 'Le portrait' },
@@ -213,6 +216,12 @@ export const brand = {
       w: 64,
       h: 64,
       type: 'SVG',
+      tile: {
+        file: '/images/brand/maidaf/mark.svg',
+        onDark: '/images/brand/maidaf/mark-white.svg',
+        at: [6 / 64, 11 / 64, 52 / 64, 48 / 64],
+        round: 0.25,
+      },
     },
     {
       name: { en: 'The mark', fr: 'Le signe' },
@@ -277,6 +286,9 @@ export const brandText = {
     download: 'Download',
     ground: 'Background',
     none: 'None',
+    original: 'Original',
+    inside: 'In the icon',
+    around: 'Around it',
     own: 'Your colour',
     size: 'Width',
     format: 'File',
@@ -299,6 +311,9 @@ export const brandText = {
     download: 'Télécharger',
     ground: 'Arrière-plan',
     none: 'Aucun',
+    original: "D'origine",
+    inside: "Dans l'icône",
+    around: 'Autour',
     own: 'Votre couleur',
     size: 'Largeur',
     format: 'Fichier',
@@ -948,7 +963,10 @@ export const editorText = {
     middle: 'Center',
     upright: 'Back to its place',
     cover: 'Fill the background',
-    crop: 'Cut a square',
+    crop: 'Crop',
+    square: 'Square',
+    whole: 'Whole',
+    sides: ['Top cut', 'Right cut', 'Bottom cut', 'Left cut'],
     effect: 'Colours of the photo',
     effects: { none: 'Its own', mono: 'Black and white', duo: 'The theme' },
     color: 'Colour',
@@ -1015,7 +1033,10 @@ export const editorText = {
     middle: 'Centrer',
     upright: 'Remettre à sa place',
     cover: 'Remplir le fond',
-    crop: 'Couper en carré',
+    crop: 'Recadrer',
+    square: 'Carré',
+    whole: 'Entière',
+    sides: ['Coupe du haut', 'Coupe de droite', 'Coupe du bas', 'Coupe de gauche'],
     effect: 'Couleurs de la photo',
     effects: { none: 'Les siennes', mono: 'Noir et blanc', duo: 'Le thème' },
     color: 'Couleur',

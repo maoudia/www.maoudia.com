@@ -5,11 +5,12 @@ import {
   dragTo,
   frameAt,
   isCover,
+  pullEdge,
   reach,
   type Frame,
   type Layer,
-  type Pose,
   type Point,
+  type Side,
   type Sides,
 } from '~/brand/layers'
 
@@ -19,7 +20,7 @@ interface Scene {
   full: Sides
   zoom: number
 }
-type Grip = 'move' | 'size' | 'turn' | 'pinch'
+type Grip = 'move' | 'size' | 'turn' | 'pinch' | 'crop'
 interface Hold {
   grip: Grip
   layer: Layer
@@ -27,10 +28,20 @@ interface Hold {
   from: Point
   far: number
   angle: number
+  /** The edge that is cut. */
+  side: Side
 }
 interface Signals {
   pick: (id: string) => void
-  place: (part: Partial<Pose>) => void
+  place: (part: Partial<Layer>) => void
+}
+
+const cutBy = ({ layer, frame, from, side }: Hold, to: Point, { full, zoom }: Scene) =>
+  pullEdge(layer, side, { x: to.x - from.x, y: to.y - from.y }, { frame, full, zoom })
+/** What was taken: a handle, or the picture itself. */
+function gripIn({ target }: Event) {
+  const { grip, side = 0 } = (target as HTMLElement).dataset as { grip?: Grip; side?: string }
+  return { grip, side: Number(side) as Side }
 }
 
 export function useHandles(board: Readonly<Ref<HTMLElement | null>>, scene: () => Scene, { pick, place }: Signals) {
@@ -50,18 +61,17 @@ export function useHandles(board: Readonly<Ref<HTMLElement | null>>, scene: () =
     return second ? reach(second, first!, scene().full) : reach(first!, middle, scene().full)
   }
   /** Starts from what is on the picture now. It starts again when a finger comes or goes. */
-  function take(grip: Grip) {
+  function take(grip: Grip, side: Side = 0) {
     const { frames, layer } = scene()
     const frame = frames.find(({ id }) => id === layer?.id)
     hold = undefined
     const from = [...fingers.values()][0]
     if (!frame || !layer || !from) return
-    hold = { grip, layer: { ...layer }, frame, from, ...span(frame) }
+    hold = { grip, layer: { ...layer }, frame, from, side, ...span(frame) }
   }
   function move({ layer, frame, from }: Hold, to: Point) {
-    const by = { x: to.x - from.x, y: to.y - from.y }
     const zoom = isCover(layer) ? 1 : scene().zoom
-    const next = dragTo(layer, frame, by, { zoom })
+    const next = dragTo(layer, frame, { x: to.x - from.x, y: to.y - from.y }, { zoom })
     lines.value = next.lines
     place(next.place)
   }
@@ -82,7 +92,7 @@ export function useHandles(board: Readonly<Ref<HTMLElement | null>>, scene: () =
     if (event.button) return
     const { layer } = scene()
     const point = pointOf(event)
-    const grip = (event.target as HTMLElement).dataset.grip as Grip | undefined
+    const { grip, side } = gripIn(event)
     still = !grip
     const id = grip ? layer?.id : under(point)?.id
     // On a touch screen, a finger on something else may be scrolling the page: only a tap chooses it.
@@ -93,7 +103,7 @@ export function useHandles(board: Readonly<Ref<HTMLElement | null>>, scene: () =
     board.value!.setPointerCapture(event.pointerId)
     held.value = true
     await nextTick()
-    take(fingers.size > 1 ? 'pinch' : (grip ?? 'move'))
+    take(fingers.size > 1 ? 'pinch' : (grip ?? 'move'), side)
   }
   function drag(event: PointerEvent) {
     if (!fingers.has(event.pointerId)) return
@@ -103,6 +113,7 @@ export function useHandles(board: Readonly<Ref<HTMLElement | null>>, scene: () =
     if (still && reach(point, hold.from, sidesNow()).far < 4) return
     still = false
     if (hold.grip === 'move') move(hold, point)
+    else if (hold.grip === 'crop') place(cutBy(hold, point, scene()))
     else stretch(hold)
   }
   const sidesNow = () => ({ w: board.value!.clientWidth, h: board.value!.clientHeight })
@@ -115,7 +126,7 @@ export function useHandles(board: Readonly<Ref<HTMLElement | null>>, scene: () =
   }
   /** A click that moved nothing chooses what is in front. */
   function tap(event: MouseEvent) {
-    if (!still || (event.target as HTMLElement).dataset.grip) return
+    if (!still || gripIn(event).grip) return
     pick(frameAt(scene().frames, pointOf(event as PointerEvent), scene().full)?.id ?? '')
   }
   return { lines, held, down, drag, up, tap }

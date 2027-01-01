@@ -100,6 +100,22 @@ Test: tests/brand-editor.spec.ts > the scene in 3D turns too, and its banner sta
 
 Test: tests/brand-editor.spec.ts > every sign of the page wears a theme and opens in the editor
 
+#### Scenario: The background of an icon, and a portrait to cut
+
+- **GIVEN** the icon of the page
+- **WHEN** the person chooses a background, opens the editor and pulls an edge of the portrait
+- **THEN** the background fills the icon, and only that edge moves
+
+Test: tests/brand-editor.spec.ts > the background fills the icon, and the portrait is cut in the editor
+
+#### Scenario: An edge that is cut
+
+- **GIVEN** a picture that was moved, turned, resized or mirrored
+- **WHEN** one of its edges is cut
+- **THEN** what is left does not move on the page
+
+Test: scripts/studio-editor.test.mjs > an edge is cut, and what is left does not move
+
 ### Requirement: Themes
 
 The studio SHALL offer light and dark themes that let orange and blue stand out, easy to read, each with the background it was made for. Some take the colours of the companies and products of the journey, under a generic name.

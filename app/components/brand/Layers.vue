@@ -1,9 +1,15 @@
 <script setup lang="ts">
 // The layers of the picture, and the settings of the one that is chosen.
 import type { Owner } from '~/brand/bundle'
-import { isExtra, type Layer } from '~/brand/layers'
+import { isExtra, type Layer, type Sides } from '~/brand/layers'
 
-const props = defineProps<{ editor: BrandEditor; owner: Owner; icon: boolean; colors: readonly string[] }>()
+const props = defineProps<{
+  editor: BrandEditor
+  owner: Owner
+  icon: boolean
+  colors: readonly string[]
+  full: Sides
+}>()
 const { lang } = useSite()
 const text = computed(() => editorText[lang.value])
 const ICONS: Record<Layer['kind'], string> = {
@@ -51,7 +57,7 @@ const list = computed(() =>
           <UIcon name="i-lucide-lock" class="mt-0.5 shrink-0" />{{ text.private }}
         </p>
       </div>
-      <BrandInspector v-if="layer" :key="layer.id" :editor="editor" :layer="layer" :colors="colors" />
+      <BrandInspector v-if="layer" :key="layer.id" :editor="editor" :layer="layer" :colors="colors" :full="full" />
       <div v-else class="grid content-center gap-3 text-toned">
         <p>{{ text.hint }}</p>
         <p class="hidden text-sm text-muted lg:block">{{ text.keys }}</p>

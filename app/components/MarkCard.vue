@@ -11,7 +11,10 @@ const id = useId()
 const edit = computed(() => editorText[lang.value])
 const { send } = useStudioOrder()
 /** A colour, `none`, or `theme-` and the id of a theme. */
-const ground = ref(props.ground)
+/** An icon starts as it is. Then the background fills it, or goes around it. */
+const ground = ref(props.one.tile ? 'none' : props.ground)
+const place = ref<'inside' | 'around'>('inside')
+const inside = computed(() => Boolean(props.one.tile) && place.value === 'inside')
 const worn = themes.find(({ id: name }) => props.ground === `theme-${name}`)
 const pattern = ref<Pattern>(worn?.pattern ?? 'glow')
 const dress = computed(() => ({ theme: ground.value.replace('theme-', ''), pattern: pattern.value }))
@@ -32,7 +35,10 @@ const themeChoice = ({ id: name, name: names, colors: [first, second, third] }: 
 })
 /** A row of light ones, a row of dark ones that ends with the colour of the person, then the journey. */
 const grounds = computed(() => [
-  { ...plain('none', text.value.none), dot: undefined },
+  {
+    ...plain('none', inside.value ? text.value.original : text.value.none),
+    dot: inside.value ? `url("${props.one.file}") center / cover` : undefined,
+  },
   plain('#ffffff', lang.value === 'fr' ? 'Blanc' : 'White'),
   ...themes.filter(({ dark, path }) => !path && !dark).map(themeChoice),
   plain('#020618', lang.value === 'fr' ? 'Encre' : 'Ink'),
@@ -47,18 +53,32 @@ function choose(value: string) {
   const theme = themes.find(({ id: name }) => value === `theme-${name}`)
   if (theme) pattern.value = theme.pattern
 }
-/** A JPG has no transparency. */
+/** A JPG has no transparency, even in the corners of an icon. */
 const types = computed(() =>
   (['svg', 'png', 'webp', 'jpg'] as const).filter(
-    (name) => (name !== 'svg' || props.one.type === 'SVG') && (name !== 'jpg' || ground.value !== 'none'),
+    (name) =>
+      (name !== 'svg' || props.one.type === 'SVG') && (name !== 'jpg' || (ground.value !== 'none' && !inside.value)),
   ),
 )
 watch(types, (list) => {
   if (!list.includes(type.value)) type.value = 'png'
 })
 const wide = computed(() => markWidth(width.value === 'own' ? mine.value : width.value))
-const plan = computed(() => markPlan(props.one, wide.value, ground.value !== 'none'))
-const soft = computed(() => markSoft(props.one, wide.value, ground.value !== 'none'))
+/** What stays in front of the background that fills the icon. */
+const front = computed(() => (inside.value && ground.value !== 'none' ? props.one.tile : undefined))
+const dark = computed(() => ground.value !== 'none' && themeOf(dress.value).dark)
+const picture = computed(() => {
+  const { value: tile } = front
+  return tile ? (dark.value && tile.onDark) || tile.file : (props.one.full ?? props.one.file)
+})
+const plan = computed<MarkPlan>(() =>
+  front.value ? tilePlan(front.value, wide.value) : markPlan(props.one, wide.value, ground.value !== 'none'),
+)
+const soft = computed(() =>
+  front.value
+    ? plan.value.dw > (front.value.real ?? Infinity)
+    : markSoft(props.one, wide.value, ground.value !== 'none'),
+)
 /** The preview is the file: the same plan, in percent. */
 const at = computed(() => {
   const { w, h, x, y, dw, dh } = plan.value
@@ -83,7 +103,9 @@ function open() {
     ground.value === 'none'
       ? { theme: 'own', pattern: pattern.value }
       : { ...dress.value, ...(!themed.value && { pattern: 'plain' as const }) }
-  send({ who: file.includes('/maidaf/') ? 'maidaf' : 'moncef', sign: { file, dress: look, w, h } })
+  const who = file.includes('/maidaf/') ? 'maidaf' : 'moncef'
+  // The background of an icon is the one of the studio: each part can move.
+  send(inside.value ? { who, icon: { dress: look, w } } : { who, sign: { file, dress: look, w, h } })
 }
 const fileName = computed(() =>
   props.one.file
@@ -97,9 +119,9 @@ async function take() {
   failed.value = false
   try {
     const order = {
-      mark: props.one,
+      file: picture.value,
+      plan: plan.value,
       ground: themed.value ? shapes.value : ground.value,
-      width: plan.value.w,
       type: type.value,
     }
     const { blob, type: made } = await markFile(order)
@@ -117,9 +139,19 @@ async function take() {
       <div
         class="sheet"
         :class="ground === 'none' && 'clear'"
-        :style="{ background: paint, aspectRatio: `${plan.w} / ${plan.h}`, '--ratio': plan.w / plan.h }"
+        :style="{
+          background: paint,
+          aspectRatio: `${plan.w} / ${plan.h}`,
+          '--ratio': plan.w / plan.h,
+          borderRadius: plan.round && `${(plan.round / plan.w) * 100}%`,
+        }"
       >
-        <img :src="props.one.see ?? props.one.file" :alt="props.one.name[lang]" loading="lazy" :style="at" />
+        <img
+          :src="front ? picture : (props.one.see ?? props.one.file)"
+          :alt="props.one.name[lang]"
+          loading="lazy"
+          :style="at"
+        />
       </div>
     </div>
     <div class="flex flex-1 flex-col p-5">
@@ -128,13 +160,20 @@ async function take() {
       <p class="mt-auto mb-2.5 text-sm text-toned">
         {{ text.ground }} <b class="ml-1 font-semibold text-highlighted">{{ groundName }}</b>
       </p>
+      <BrandSegments
+        v-if="props.one.tile"
+        v-model="place"
+        :label="text.ground"
+        :names="{ inside: text.inside, around: text.around }"
+        class="mb-3 w-fit"
+      />
       <div class="dots" role="group" :aria-label="text.ground">
         <button
           v-for="choice in grounds"
           :key="choice.value"
           type="button"
           class="dot"
-          :class="choice.value === 'none' && 'clear'"
+          :class="!choice.dot && 'clear'"
           :style="{ background: choice.dot }"
           :aria-label="choice.label"
           :aria-pressed="ground === choice.value"

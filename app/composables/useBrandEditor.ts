@@ -3,6 +3,7 @@ import { startArrangement, type Choices, type Subject } from '~/brand/choices'
 import { isThemed, themeOf } from '~/brand/dress'
 import { inksOf } from '~/brand/flat/art'
 import {
+  canCrop,
   coverWith,
   createHistory,
   isExtra,
@@ -73,6 +74,16 @@ export function useBrandEditor(choices: Choices, subject: Readonly<Ref<Subject>>
     },
   })
   const layer = computed(() => layers.value.find(({ id }) => id === chosen.value))
+  const cropping = ref(false)
+  /** A scene in 3D has no edges. */
+  const crops = computed(() => {
+    const { who, what } = subject.value
+    const flat = who === 'maidaf' || what === 'icon' || what === 'sign'
+    return Boolean(layer.value && canCrop(layer.value, flat))
+  })
+  watch([chosen, crops], () => {
+    cropping.value = false
+  })
   watch(subject, () => {
     chosen.value = ''
     frames.value = []
@@ -102,6 +113,11 @@ export function useBrandEditor(choices: Choices, subject: Readonly<Ref<Subject>>
     chosen,
     layers,
     layer,
+    crops,
+    cropping: readonly(cropping),
+    toggleCrop() {
+      cropping.value = !cropping.value
+    },
     change,
     addPhoto,
     remove,
@@ -122,7 +138,7 @@ export function useBrandEditor(choices: Choices, subject: Readonly<Ref<Subject>>
     /** Extras go to the middle; the drawing and the words go back where the studio puts them. */
     home() {
       const middle = layer.value && isExtra(layer.value) ? 0.5 : 0
-      change({ x: middle, y: middle, turn: 0, ...(!middle && { size: 1, opacity: 1 }) })
+      change({ x: middle, y: middle, turn: 0, trim: undefined, ...(!middle && { size: 1, opacity: 1 }) })
     },
     restart() {
       layers.value = startArrangement()[subject.value.what]

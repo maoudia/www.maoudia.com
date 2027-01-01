@@ -9,11 +9,15 @@ export interface Pose {
   /** In degrees. */
   turn: number
 }
+/** What is cut from the top, the right, the bottom and the left of a picture, as shares of it. */
+export type Trim = readonly [number, number, number, number]
+const WHOLE: Trim = [0, 0, 0, 0]
 interface Base extends Pose {
   id: string
   opacity: number
   hidden?: boolean
   flip?: boolean
+  trim?: Trim
 }
 export type Effect = 'none' | 'mono' | 'duo'
 export const figures = ['disc', 'ring', 'tile', 'capsule'] as const
@@ -22,8 +26,8 @@ export type Layer = Base &
   (
     | { kind: 'art' }
     | { kind: 'words' }
-    /** `round`: the corners, from 0 to 1. `crop` cuts a square. `cover` fills the whole picture. */
-    | { kind: 'photo'; src: string; ratio: number; round: number; crop?: boolean; cover?: boolean; effect: Effect }
+    /** `round`: the corners, from 0 to 1. `cover` fills the whole picture. */
+    | { kind: 'photo'; src: string; ratio: number; round: number; cover?: boolean; effect: Effect }
     | { kind: 'sign'; src: string; ratio: number }
     | { kind: 'text'; text: string; color: string }
     | { kind: 'shape'; figure: Figure; color: string }
@@ -58,10 +62,9 @@ function coverSides(ratio: number, size: number, { w, h }: Sides): Sides {
 }
 export const isCover = (layer: Layer) => layer.kind === 'photo' && Boolean(layer.cover)
 function ratioOf(layer: Exclude<Extra, { kind: 'text' }>) {
-  if (layer.kind === 'shape') return RATIOS[layer.figure]
-  return layer.kind === 'photo' && layer.crop ? 1 : layer.ratio
+  return layer.kind === 'shape' ? RATIOS[layer.figure] : layer.ratio
 }
-/** The sides of a layer in pixels. The ones of a text depend on its letters: `wide` measures them, for a size of 1. */
+/** The sides of a whole layer in pixels, before its edges are cut. The ones of a text depend on its letters: `wide` measures them, for a size of 1. */
 export function sidesOf(layer: Extra, full: Sides, wide: (text: string) => number): Sides {
   const unit = Math.min(full.w, full.h) * layer.size
   if (layer.kind === 'text') {
@@ -91,6 +94,19 @@ export function signPart({ w, h, sits }: Sides & { sits?: boolean }, full: Sides
   const scale = Math.min(full.w / (w + air * 2), full.h / (h + air * (sits ? 1 : 2)))
   const sides = { w: w * scale, h: h * scale }
   return { ...sides, x: full.w / 2, y: sits ? full.h - sides.h / 2 : full.h / 2 }
+}
+/** What is left once the edges are cut: its sides, and how far its middle moved. */
+export function leftOf({ w, h }: Sides, [top, right, bottom, left] = WHOLE) {
+  return {
+    w: w * (1 - left - right),
+    h: h * (1 - top - bottom),
+    dx: (w * (left - right)) / 2,
+    dy: (h * (top - bottom)) / 2,
+  }
+}
+export function partOf(part: Part, { trim }: Layer): Part {
+  const { w, h, dx, dy } = leftOf(part, trim)
+  return { x: part.x + dx, y: part.y + dy, w, h }
 }
 export const frameOf = (layer: Layer, { x, y, w, h }: Part, full: Sides): Frame => ({
   id: layer.id,
@@ -168,6 +184,61 @@ export function frameAt(frames: readonly Frame[], point: Point, full: Sides, cho
   return under.find(({ id }) => id === chosen) ?? under.at(-1)
 }
 
+/** A picture has edges to cut. A scene in 3D and words have none, and a photo that fills is cut by the picture itself. */
+export const canCrop = (layer: Layer, flat: boolean) =>
+  layer.kind === 'sign' || (layer.kind === 'photo' && !layer.cover) || (layer.kind === 'art' && flat)
+/** The top, the right, the bottom, the left. */
+export type Side = 0 | 1 | 2 | 3
+/** The frame as it is seen, on its page. */
+interface View {
+  frame: Frame
+  full: Sides
+  /** How much an icon shrinks its subject. */
+  zoom?: number
+}
+const spin = ({ x, y }: Point, turn: number): Point => {
+  const angle = (turn * Math.PI) / 180
+  return { x: x * Math.cos(angle) - y * Math.sin(angle), y: x * Math.sin(angle) + y * Math.cos(angle) }
+}
+/** In a mirror, the left of the frame is the right of the picture. */
+const edgeOf = ({ flip }: Layer, side: Side) => (flip && side % 2 ? (side + 2) % 4 : side) as Side
+export const cutAt = (layer: Layer, side: Side) => (layer.trim ?? WHOLE)[edgeOf(layer, side)]
+/** Moves one edge, up to a share of the picture that is cut. What is left does not move on the page. */
+export function cropTo(layer: Layer, side: Side, to: number, { frame, full, zoom = 1 }: View) {
+  const trim = [...(layer.trim ?? WHOLE)] as [number, number, number, number]
+  const edge = edgeOf(layer, side)
+  const rest = 1 - trim[edge] - trim[((edge + 2) % 4) as Side]
+  const held = clamp(to, 0, trim[edge] + rest - 0.05)
+  // The middle goes half as far as the edge.
+  const half = ((held - trim[edge]) / rest / 2) * (side === 0 || side === 3 ? 1 : -1)
+  trim[edge] = held
+  const moved = side % 2 ? { x: half * frame.w * full.w, y: 0 } : { x: 0, y: half * frame.h * full.h }
+  const seen = spin(moved, frame.turn)
+  // The drawing of the studio counts from its own middle, which moved too.
+  const own = isExtra(layer) ? 0 : 1 / layer.size
+  return {
+    trim,
+    x: layer.x + (seen.x - moved.x * own) / full.w / zoom,
+    y: layer.y + (seen.y - moved.y * own) / full.h / zoom,
+  }
+}
+/** An edge that follows a hand, which moved by a share of the page. */
+export function pullEdge(layer: Layer, side: Side, by: Point, view: View) {
+  const { frame, full } = view
+  const { x, y } = spin({ x: by.x * full.w, y: by.y * full.h }, -frame.turn)
+  const inward = [y / frame.h / full.h, -x / frame.w / full.w, -y / frame.h / full.h, x / frame.w / full.w][side]!
+  const rest = 1 - cutAt(layer, side) - cutAt(layer, ((side + 2) % 4) as Side)
+  return cropTo(layer, side, cutAt(layer, side) + inward * rest, view)
+}
+/** The largest square in the middle of what is left. */
+export function squareTrim({ trim = WHOLE }: Layer, frame: Frame, full: Sides): Trim {
+  const [w, h] = [frame.w * full.w, frame.h * full.h]
+  const [top, right, bottom, left] = trim
+  const across = (Math.max(0, 1 - h / w) / 2) * (1 - left - right)
+  const down = (Math.max(0, 1 - w / h) / 2) * (1 - top - bottom)
+  return [top + down, right + across, bottom + down, left + across]
+}
+
 /** Puts a layer one step to the front or to the back. */
 export function stepLayer(layers: readonly Layer[], id: string, by: 1 | -1): Layer[] {
   const from = layers.findIndex((layer) => layer.id === id)
@@ -181,7 +252,15 @@ export function stepLayer(layers: readonly Layer[], id: string, by: 1 | -1): Lay
 export function coverWith(layers: readonly Layer[], id: string, cover: boolean): Layer[] {
   const layer = layers.find((one) => one.id === id)
   if (layer?.kind !== 'photo') return [...layers]
-  const placed = { ...layer, cover, x: 0.5, y: 0.5, turn: 0, size: cover ? 1 : 0.6 }
+  const placed = {
+    ...layer,
+    cover,
+    ...(layer.trim && { trim: undefined }),
+    x: 0.5,
+    y: 0.5,
+    turn: 0,
+    size: cover ? 1 : 0.6,
+  }
   const rest = layers.filter((one) => one.id !== id)
   return cover ? [placed, ...rest] : layers.map((one) => (one.id === id ? placed : one))
 }

@@ -135,21 +135,7 @@ const without = computed(() => {
     ? { name: edit.value.ownTint, icon: 'i-lucide-palette' }
     : { name: edit.value.ownTheme, icon: 'i-lucide-sun-moon' }
 })
-const { order } = useStudioOrder()
-function obey() {
-  const { value: next } = order
-  if (!next) return
-  order.value = undefined
-  owner.value = next.who
-  if (!next.sign) return
-  kind.value = 'sign'
-  const { file, dress: look, w, h } = next.sign
-  choices.sign[next.who] = file
-  choices.dress[next.who] = look
-  chosen.sign = 'custom'
-  Object.assign(custom, { w, h })
-}
-watch(order, obey)
+const obey = useStudioOrders({ owner, kind, choices, chosen, custom })
 const { badPhoto, addPhoto, paste, shortcut } = useEditorInput(editor)
 const { refresh, stop } = createPreview(
   press,
@@ -264,6 +250,7 @@ const takeBrands = (owners: Owner[]) => run((shop) => brandPack(shop, owners))
           :layers="editor.layers.value"
           :full="size"
           :zoom="zoom"
+          :crop="editor.cropping.value"
           @place="editor.change"
           @remove="editor.remove"
       /></BrandStage>
@@ -284,6 +271,7 @@ const takeBrands = (owners: Owner[]) => run((shop) => brandPack(shop, owners))
         :owner="owner"
         :icon="kind === 'icon' || kind === 'sign'"
         :colors="colors"
+        :full="size"
         class="wide"
       />
       <BrandThemes

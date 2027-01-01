@@ -9,7 +9,9 @@ import {
   isCover,
   isExtra,
   LEADING,
+  leftOf,
   middleOf,
+  partOf,
   sidesOf,
   type Extra,
   type Frame,
@@ -73,23 +75,16 @@ function figureOf({ figure }: Of<'shape'>, { w, h }: Sides) {
   const box = { w: w - line, h: h - line }
   return { ...box, line, radius: figure === 'tile' ? h * 0.22 : box.h / 2 }
 }
-const cornerOf = ({ round, cover }: Of<'photo'>, { w, h }: Sides) => (cover ? 0 : (round * Math.min(w, h)) / 2)
-/** The part of a photo that a square keeps. */
-function cutOf({ width, height }: { width: number; height: number }, square?: boolean) {
-  if (!square) return [0, 0, width, height] as const
-  const side = Math.min(width, height)
-  return [(width - side) / 2, (height - side) / 2, side, side] as const
-}
+/** The corners of what is left of a photo. */
+const cornerOf = (layer: Extra, { w, h }: Sides) =>
+  layer.kind === 'photo' && !layer.cover ? (layer.round * Math.min(w, h)) / 2 : 0
 /** The foot of each row, from the middle of the text. */
 const footOf = (i: number, h: number, unit: number) => -h / 2 + unit * (LEADING * (i + 0.5) + 0.35)
 
 const PAINT: { [Kind in Extra['kind']]: (layer: Of<Kind>, sides: Sides, board: Board) => void } = {
   photo(layer, { w, h }, { pen, sheet }) {
     const { board } = photoOf(layer.src, layer.effect, duoOf(sheet))
-    pen.beginPath()
-    pen.roundRect(-w / 2, -h / 2, w, h, cornerOf(layer, { w, h }))
-    pen.clip()
-    pen.drawImage(board, ...cutOf(board, layer.crop && !layer.cover), -w / 2, -h / 2, w, h)
+    pen.drawImage(board, -w / 2, -h / 2, w, h)
   },
   sign: ({ src }, { w, h }, { pen }) => pen.drawImage(signOf(src).board, -w / 2, -h / 2, w, h),
   shape(layer, sides, { pen }) {
@@ -112,21 +107,34 @@ const PAINT: { [Kind in Extra['kind']]: (layer: Of<Kind>, sides: Sides, board: B
 }
 function paintExtra(board: Board, layer: Extra): Frame {
   const { pen, full, sheet } = board
-  const sides = sidesIn(layer, full, sheet.who)
-  const { x, y } = middleOf(layer, sides, full)
+  const whole = sidesIn(layer, full, sheet.who)
+  const left = leftOf(whole, layer.trim)
+  const { x, y } = middleOf(layer, left, full)
   pen.translate(x * full.w, y * full.h)
   pen.rotate((layer.turn * Math.PI) / 180)
   if (layer.flip) pen.scale(-1, 1)
+  const corner = cornerOf(layer, left)
+  if (corner || layer.trim) {
+    pen.beginPath()
+    pen.roundRect(-left.w / 2, -left.h / 2, left.w, left.h, corner)
+    pen.clip()
+    pen.translate(-left.dx, -left.dy)
+  }
   pen.imageSmoothingQuality = 'high'
-  ;(PAINT[layer.kind] as (layer: Extra, sides: Sides, board: Board) => void)(layer, sides, board)
-  return extraFrame(layer, sides, full)
+  ;(PAINT[layer.kind] as (layer: Extra, sides: Sides, board: Board) => void)(layer, whole, board)
+  return extraFrame(layer, left, full)
 }
-/** Puts the pen where the person moved a part of the studio. */
-export function pose(pen: Pen, layer: Layer, { x, y }: Part, full: Sides) {
+/** Puts the pen where the person moved a part of the studio, and cuts its edges. */
+export function pose(pen: Pen, layer: Layer, part: Part, full: Sides) {
+  const { x, y, w, h } = partOf(part, layer)
   pen.translate(x + layer.x * full.w, y + layer.y * full.h)
   pen.rotate((layer.turn * Math.PI) / 180)
   pen.scale(layer.size, layer.size)
   pen.translate(-x, -y)
+  if (!layer.trim) return
+  pen.beginPath()
+  pen.rect(x - w / 2, y - h / 2, w, h)
+  pen.clip()
 }
 function zoomPen(pen: Pen, { w, h }: Sides, { by, foot }: Zoom) {
   pen.translate((w * (1 - by)) / 2, (h * (1 - by)) / (foot ? 1 : 2))
@@ -142,7 +150,7 @@ export function paintLayers(board: Board, owns: Owns): Frame[] {
     pen.globalAlpha = layer.opacity
     if (zoom && !isCover(layer)) zoomPen(pen, full, zoom)
     if (own) own.paint(layer)
-    const frame = isExtra(layer) ? paintExtra(board, layer) : frameOf(layer, own!, full)
+    const frame = isExtra(layer) ? paintExtra(board, layer) : frameOf(layer, partOf(own!, layer), full)
     pen.restore()
     return [frame]
   })
@@ -151,8 +159,10 @@ export function paintLayers(board: Board, owns: Owns): Frame[] {
 export const safe = (text: string) => text.replace(/[&<>"]/g, (sign) => `&#${sign.charCodeAt(0)};`)
 const rect = ({ w, h }: Sides, more: string) =>
   `<rect x="${short(-w / 2)}" y="${short(-h / 2)}" width="${short(w)}" height="${short(h)}" ${more}/>`
-const imageTag = ({ w, h }: Sides, url: string, more = '') =>
-  `<image x="${short(-w / 2)}" y="${short(-h / 2)}" width="${short(w)}" height="${short(h)}" ${more}href="${url}"/>`
+const imageTag = ({ w, h }: Sides, url: string) =>
+  `<image x="${short(-w / 2)}" y="${short(-h / 2)}" width="${short(w)}" height="${short(h)}" href="${url}"/>`
+const clipTag = ({ id }: Layer, shape: string, inside: string) =>
+  `<clipPath id="cut-${safe(id)}">${shape}</clipPath><g clip-path="url(#cut-${safe(id)})">${inside}</g>`
 /** A sign stays a vector when it is one. Its middle is at 0. */
 export function signTag(src: string, { w, h }: Sides) {
   const picture = signOf(src)
@@ -161,12 +171,7 @@ export function signTag(src: string, { w, h }: Sides) {
   return picture.source.replace(/^[^]*?<svg/, `<svg ${at}`)
 }
 const TAG: { [Kind in Extra['kind']]: (layer: Of<Kind>, sides: Sides, board: Omit<Board, 'pen'>) => string } = {
-  photo(layer, sides, { sheet }) {
-    const id = `cut-${safe(layer.id)}`
-    const more = `preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})" `
-    const url = urlOf(photoOf(layer.src, layer.effect, duoOf(sheet)))
-    return `<clipPath id="${id}">${rect(sides, `rx="${short(cornerOf(layer, sides))}"`)}</clipPath>${imageTag(sides, url, more)}`
-  },
+  photo: ({ src, effect }, sides, { sheet }) => imageTag(sides, urlOf(photoOf(src, effect, duoOf(sheet)))),
   sign: ({ src }, sides) => signTag(src, sides),
   shape(layer, sides) {
     const { w, h, line, radius } = figureOf(layer, sides)
@@ -183,21 +188,28 @@ const TAG: { [Kind in Extra['kind']]: (layer: Of<Kind>, sides: Sides, board: Omi
 }
 const four = (value: number) => +value.toFixed(4)
 /** The same moves as `pose`, for an SVG. */
-export function poseTag(layer: Layer, { x, y }: Part, full: Sides, inside: string) {
-  const { turn, size, opacity } = layer
+export function poseTag(layer: Layer, whole: Part, full: Sides, drawn: string) {
+  const { turn, size, opacity, trim } = layer
+  const { x, y, w, h } = partOf(whole, layer)
+  const box = `<rect x="${short(x - w / 2)}" y="${short(y - h / 2)}" width="${short(w)}" height="${short(h)}"/>`
+  const inside = trim ? clipTag(layer, box, drawn) : drawn
   if (!layer.x && !layer.y && !turn && size === 1 && opacity === 1) return inside
   const at = `translate(${short(x + layer.x * full.w)} ${short(y + layer.y * full.h)}) rotate(${turn}) scale(${four(size)}) translate(${short(-x)} ${short(-y)})`
   return `<g transform="${at}"${opacity < 1 ? ` opacity="${opacity}"` : ''}>${inside}</g>`
 }
 function extraTag(layer: Extra, board: Omit<Board, 'pen'>) {
   const { full, sheet } = board
-  const sides = sidesIn(layer, full, sheet.who)
-  const { x, y } = middleOf(layer, sides, full)
-  const inside = (TAG[layer.kind] as (layer: Extra, sides: Sides, board: Omit<Board, 'pen'>) => string)(
+  const whole = sidesIn(layer, full, sheet.who)
+  const left = leftOf(whole, layer.trim)
+  const { x, y } = middleOf(layer, left, full)
+  const drawn = (TAG[layer.kind] as (layer: Extra, sides: Sides, board: Omit<Board, 'pen'>) => string)(
     layer,
-    sides,
+    whole,
     board,
   )
+  const corner = cornerOf(layer, left)
+  const moved = layer.trim ? `<g transform="translate(${short(-left.dx)} ${short(-left.dy)})">${drawn}</g>` : drawn
+  const inside = corner || layer.trim ? clipTag(layer, rect(left, `rx="${short(corner)}"`), moved) : drawn
   const at = `translate(${short(x * full.w)} ${short(y * full.h)}) rotate(${layer.turn})${layer.flip ? ' scale(-1 1)' : ''}`
   return `<g transform="${at}"${layer.opacity < 1 ? ` opacity="${layer.opacity}"` : ''}>${inside}</g>`
 }

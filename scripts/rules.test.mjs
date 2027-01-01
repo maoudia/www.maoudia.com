@@ -11,7 +11,7 @@ import { drawName, shareBill } from '../app/simulations/mini.ts'
 import { wantsFrench } from '../app/utils/home-language.ts'
 import { paintText } from '../app/utils/paint.ts'
 import { zip } from '../app/brand/zip.ts'
-import { markPlan, markSoft, markSvg, markWidth } from '../shared/domain/mark.ts'
+import { markPlan, markSoft, markSvg, markWidth, tilePlan } from '../shared/domain/mark.ts'
 import { matchRole, monthsOf, sinceOf } from '../shared/domain/match.ts'
 import { assessNeed, whoDoes } from '../shared/domain/method.ts'
 import { method } from '../shared/content/method-text.ts'
@@ -790,7 +790,7 @@ test('a sign of the brand: its place, its limits, and an SVG that stands alone',
     ].map((one) => markSoft(...one)),
   ).toEqual([false, true, false, false, false])
   const source = '<?xml version="1.0"?>\n<svg viewBox="0 0 44 28"><g/></svg>'
-  const inside = (ground) => markSvg(source, rings, 440, ground)
+  const inside = (ground) => markSvg(source, markPlan(rings, 440, ground !== 'none'), ground)
   expect(inside('none')).toBe(
     '<svg xmlns="http://www.w3.org/2000/svg" width="440" height="280" viewBox="0 0 440 280"><svg x="0" y="0" width="440" height="280" viewBox="0 0 44 28"><g/></svg></svg>',
   )
@@ -798,4 +798,10 @@ test('a sign of the brand: its place, its limits, and an SVG that stands alone',
     /^<svg [^>]+><rect width="100%" height="100%" fill="#020618"\/><svg x="37.22" y="37.22" width="365.56" /,
   )
   expect(inside('<rect fill="#fff"/>')).toContain('><rect fill="#fff"/><svg x="37.22"')
+  // The background fills an icon: the sign keeps its place, and the corners are cut.
+  const plan64 = tilePlan({ file: 'a.svg', at: [0.1, 0.2, 0.5, 0.25], round: 0.25 }, 400)
+  expect(plan64).toEqual({ w: 400, h: 400, x: 40, y: 80, dw: 200, dh: 100, round: 100 })
+  const tile = markSvg(source, plan64, '#020618')
+  expect(tile).toContain('<rect width="400" height="400" rx="100"/></clipPath><g clip-path="url(#tile)"><rect ')
+  expect(tile).toContain('<svg x="40" y="80" width="200" height="100" viewBox="0 0 44 28"><g/></svg></g></svg>')
 })

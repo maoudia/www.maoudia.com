@@ -153,6 +153,42 @@ test('every sign of the page wears a theme and opens in the editor', async ({ pa
   await expect(studio.getByRole('button', { name: 'JPG', exact: true })).toHaveCount(0)
 })
 
+test('the background fills the icon, and the portrait is cut in the editor', async ({ page }) => {
+  await allowSoftware(page)
+  await open(page, '/brand/')
+  const card = page.getByRole('listitem').filter({ hasText: 'The portrait on orange and blue.' })
+  const picture = card.getByRole('img', { name: 'The icon' })
+  await expect(picture).toHaveAttribute('src', /icon-512/)
+  await card.getByRole('button', { name: 'Theme: Sage' }).click()
+  await expect(picture).toHaveAttribute('src', /moncef-bust/)
+  await card.getByRole('button', { name: 'Around it' }).click()
+  await expect(picture).toHaveAttribute('src', /icon-512/)
+  await card.getByRole('button', { name: 'In the icon' }).click()
+  const take = card.getByRole('button', { name: /^Download/ })
+  const [file] = await Promise.all([page.waitForEvent('download'), take.click()])
+  expect((await readFile(await file.path())).readUInt32BE(16)).toBe(1024)
+  await card.getByRole('button', { name: 'Edit: The icon' }).click()
+  const studio = page.locator('.studio')
+  const pressed = (name: string) =>
+    expect(studio.getByRole('button', { name, exact: true }).first()).toHaveAttribute('aria-pressed', 'true')
+  for (const name of ['Icon', 'Portrait', 'Sage']) await pressed(name)
+  await expect(page.getByRole('button', { name: 'Download', exact: true }).last()).toBeEnabled({ timeout: 90_000 })
+  await studio.getByRole('button', { name: 'The subject', exact: true }).click()
+  await studio.getByRole('button', { name: 'Crop', exact: true }).click()
+  const edge = page.locator('[data-grip=crop]').last()
+  await edge.scrollIntoViewIfNeeded()
+  const before = await middle(page.locator('.sel'))
+  await pull(page, edge, [40, 0])
+  const dial = page.getByRole('slider', { name: 'Left cut' })
+  await expect.poll(async () => Number(await dial.inputValue())).toBeGreaterThan(0.05)
+  // The right edge stays where it was.
+  const after = await middle(page.locator('.sel'))
+  expect(after.width).toBeLessThan(before.width - 20)
+  expect(Math.abs(after.x + after.width / 2 - before.x - before.width / 2)).toBeLessThan(3)
+  await studio.getByRole('button', { name: 'Whole', exact: true }).click()
+  await expect(dial).toHaveValue('0')
+})
+
 test('the scene in 3D turns too, and its banner stays an SVG with real words', async ({ page }) => {
   const { dial, layer, board, button } = await openEditor(page, 'Moncef AOUDIA')
   // The engine is ready when the file can be taken.

@@ -1,8 +1,21 @@
 <script setup lang="ts">
 // The settings of one layer: dials for its place, its words, its colour, its order.
-import { cleanSize, cleanTurn, isCover, isExtra, limitsOf, type Effect, type Layer } from '~/brand/layers'
+import {
+  cleanSize,
+  cleanTurn,
+  cropTo,
+  cutAt,
+  squareTrim,
+  isCover,
+  isExtra,
+  limitsOf,
+  type Effect,
+  type Layer,
+  type Side,
+  type Sides,
+} from '~/brand/layers'
 
-const props = defineProps<{ editor: BrandEditor; layer: Layer; colors: readonly string[] }>()
+const props = defineProps<{ editor: BrandEditor; layer: Layer; colors: readonly string[]; full: Sides }>()
 const { lang } = useSite()
 const text = computed(() => editorText[lang.value])
 const id = useId()
@@ -63,6 +76,22 @@ const dials = computed(() => {
       },
   ].filter((dial) => dial !== false)
 })
+/** One dial for each edge, for the keyboard too. */
+const SIDES = [
+  { side: 0, icon: 'i-lucide-panel-top' },
+  { side: 1, icon: 'i-lucide-panel-right' },
+  { side: 2, icon: 'i-lucide-panel-bottom' },
+  { side: 3, icon: 'i-lucide-panel-left' },
+] as const
+const frame = computed(() => props.editor.frames.value.find(({ id: name }) => name === props.layer.id))
+function cut(side: Side, to: number) {
+  const { editor, layer, full } = props
+  if (frame.value) editor.change(cropTo(layer, side, to, { frame: frame.value, full }))
+}
+function square() {
+  const { editor, layer, full } = props
+  if (frame.value) editor.change({ trim: squareTrim(layer, frame.value, full) })
+}
 const actions = computed(() => {
   const { editor } = props
   const { kind, flip } = props.layer
@@ -133,11 +162,34 @@ const effect = computed({
       <BrandSegments v-model="effect" :label="text.effect" :names="text.effects" class="w-fit" />
       <div class="chips">
         <BrandChip :on="fills" @pick="editor.cover(!fills)">{{ text.cover }}</BrandChip>
-        <BrandChip v-if="!fills" :on="Boolean(layer.crop)" @pick="editor.change({ crop: !layer.crop })">{{
-          text.crop
-        }}</BrandChip>
       </div>
     </template>
+    <div v-if="editor.crops.value" class="grid gap-4">
+      <div class="chips">
+        <BrandChip :on="editor.cropping.value" @pick="editor.toggleCrop"
+          ><UIcon name="i-lucide-crop" class="mr-1.5" />{{ text.crop }}</BrandChip
+        ><template v-if="editor.cropping.value"
+          ><BrandChip :on="false" @pick="square">{{ text.square }}</BrandChip
+          ><BrandChip :on="!layer.trim" @pick="editor.change({ trim: undefined })">{{
+            text.whole
+          }}</BrandChip></template
+        >
+      </div>
+      <div v-if="editor.cropping.value" class="flex flex-wrap gap-x-5 gap-y-4">
+        <LookDial
+          v-for="{ side, icon } in SIDES"
+          :key="side"
+          :model-value="cutAt(layer, side)"
+          :label="text.sides[side]!"
+          :icon="icon"
+          :min="0"
+          :max="0.95"
+          :step="0.01"
+          :value="percent(cutAt(layer, side))"
+          @update:model-value="cut(side, $event)"
+        />
+      </div>
+    </div>
     <div class="flex flex-wrap gap-1">
       <UButton
         v-for="{ icon, label, run } in actions"

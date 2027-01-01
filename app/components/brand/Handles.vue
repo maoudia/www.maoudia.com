@@ -3,7 +3,13 @@
 import { cleanSize, cleanTurn, gripOf, isCover, zoomFrame, type Frame, type Layer, type Sides } from '~/brand/layers'
 import type { Zoom } from '~/brand/sheet'
 
-const props = defineProps<{ frames: readonly Frame[]; layers: readonly Layer[]; full: Sides; zoom: Zoom }>()
+const props = defineProps<{
+  frames: readonly Frame[]
+  layers: readonly Layer[]
+  full: Sides
+  zoom: Zoom
+  crop: boolean
+}>()
 const emit = defineEmits<{ place: [part: Partial<Layer>]; remove: [] }>()
 const chosen = defineModel<string>('chosen', { required: true })
 const { lang } = useSite()
@@ -48,6 +54,22 @@ const corners = computed(() => {
     const turn = (((one.turn + (i % 2 ? -45 : 45)) % 180) + 180) % 180
     const aside = `rotate(${one.turn}deg) translate(${corner[0] * away}rem, ${corner[1] * away}rem)`
     return { left: share(x), top: share(y), transform: aside, cursor: turn > 90 ? 'nesw-resize' : 'nwse-resize' }
+  })
+})
+const EDGES = [
+  [0, -1],
+  [1, 0],
+  [0, 1],
+  [-1, 0],
+] as const
+const edges = computed(() => {
+  const { value: one } = frame
+  if (!one) return []
+  return EDGES.map((edge, i) => {
+    const { x, y } = gripOf(one, edge, props.full)
+    const along = (((one.turn + (i % 2 ? 90 : 0)) % 180) + 180) % 180
+    const cursor = along > 45 && along < 135 ? 'ew-resize' : 'ns-resize'
+    return { left: share(x), top: share(y), rotate: `${one.turn + (i % 2 ? 90 : 0)}deg`, cursor }
   })
 })
 /** Above the frame; under it when there is no room, inside when it fills the picture. */
@@ -126,10 +148,15 @@ function press(event: KeyboardEvent) {
           rotate: `${frame.turn}deg`,
         }"
       />
-      <i v-if="turner" class="grip turn" data-grip="turn" :style="turner"
-        ><UIcon name="i-lucide-rotate-cw" class="pointer-events-none"
-      /></i>
-      <i v-for="(corner, i) in corners" :key="i" class="grip" data-grip="size" :style="corner" />
+      <template v-if="crop"
+        ><i v-for="(edge, i) in edges" :key="i" class="grip edge" data-grip="crop" :data-side="i" :style="edge"
+      /></template>
+      <template v-else>
+        <i v-if="turner" class="grip turn" data-grip="turn" :style="turner"
+          ><UIcon name="i-lucide-rotate-cw" class="pointer-events-none"
+        /></i>
+        <i v-for="(corner, i) in corners" :key="i" class="grip" data-grip="size" :style="corner" />
+      </template>
     </template>
   </div>
 </template>
@@ -182,6 +209,11 @@ function press(event: KeyboardEvent) {
   box-shadow:
     0 0 0 2px #1d4ed8,
     0 2px 6px #0206184d;
+}
+.edge::before {
+  width: 2rem;
+  height: 0.5rem;
+  border-radius: 99px;
 }
 .turn {
   cursor: grab;
