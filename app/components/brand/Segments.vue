@@ -17,7 +17,7 @@ const ids = computed(() => Object.keys(props.names) as Id[])
       :key="id"
       type="button"
       class="part"
-      :class="[chosen === id && 'key', pictures && 'owner']"
+      :class="[chosen === id && 'key', pictures && 'owner', icons && 'iconed']"
       :aria-pressed="chosen === id"
       @click="chosen = id"
     >
@@ -44,6 +44,22 @@ const ids = computed(() => Object.keys(props.names) as Id[])
 .part:focus-visible {
   outline: 3px solid var(--ui-primary);
   outline-offset: 2px;
+}
+.part {
+  white-space: nowrap;
+}
+@media (max-width: 400px) {
+  .part {
+    gap: 0.3rem;
+    padding-inline: 0.55rem;
+    font-size: 0.8125rem;
+  }
+  /* Four names side by side do not fit: each one goes under its icon. */
+  .iconed {
+    flex-direction: column;
+    gap: 0.1rem;
+    font-size: 0.75rem;
+  }
 }
 .owner {
   padding-left: 0.4rem;

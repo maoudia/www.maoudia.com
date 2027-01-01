@@ -41,7 +41,7 @@ What is checked, with which command, down to which floor, and when. The numbers 
 | `firefox` | Firefox    | Every night                              |
 | `webkit`  | Safari     | Every night, it reports without blocking |
 
-Each file of `tests/` is one thing the site does, with the same name as its specification in `openspec/specs`: journey, assistant, look, brand studio, contact. `tests/pages.spec.ts` opens every page of the sitemap. A test fails on any error the page writes in its console.
+Each file of `tests/` is one thing the site does, with the same name as its specification in `openspec/specs`: journey, assistant, look, brand studio and its editor, contact. `tests/pages.spec.ts` opens every page of the sitemap. A test fails on any error the page writes in its console.
 
 ## Which rules are measured
 

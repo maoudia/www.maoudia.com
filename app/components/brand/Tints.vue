@@ -4,7 +4,8 @@ import { tints } from '~/brand/flat/art'
 import type { FlatIcon } from '~/brand/vector'
 
 defineProps<{ kind: StudioKind }>()
-const chosen = defineModel<FlatIcon['tint']>('tint', { required: true })
+/** Nothing when a theme replaces these colours: each of them is then a new choice. */
+const chosen = defineModel<FlatIcon['tint'] | undefined>('tint', { required: true })
 const shape = defineModel<FlatIcon['shape']>('shape', { required: true })
 const { lang } = useSite()
 const text = computed(() => studioText[lang.value])

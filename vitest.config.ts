@@ -5,7 +5,7 @@ const logic = [
   'shared/domain/{mark,match,method,mind,review,stars}.ts',
   'shared/application/{method,mind,stars}-markdown.ts',
   'worker/{index,markdown,mcp}.ts',
-  'app/brand/{app-icons,ico,zip}.ts',
+  'app/brand/{app-icons,dress,ground,ico,layers,zip}.ts',
   'app/assistant/{keep-session,local-model,own-model}.ts',
   'app/utils/{file-tree,home-language,paint}.ts',
   'app/simulations/*.ts',

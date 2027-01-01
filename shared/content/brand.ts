@@ -1,4 +1,5 @@
 // The brand kit: what the page shows and what agents read come from here.
+import type { Tile } from '../domain/mark.ts'
 import { type Lang, site } from '../kernel/site.ts'
 
 export type BrandPart =
@@ -16,6 +17,7 @@ export interface Mark {
   /** The same picture, larger, for the download. */ full?: string
   /** The width in pixels of that picture, when `w` is not it. */ real?: number
   /** A light copy, for the page. */ see?: string
+  /** An icon: what stays in front when its background changes. */ tile?: Tile
 }
 const pose = (name: string) => ({
   file: `/images/brand/assistant/${name}.png`,
@@ -51,6 +53,7 @@ export const brand = {
       w: 512,
       h: 512,
       type: 'PNG',
+      tile: { file: '/images/moncef-bust.webp', real: 1153, at: [-0.0062, 0.1, 1.0124, 0.9], round: 0.225 },
     },
     {
       name: { en: 'The portrait', fr: 'Le portrait' },
@@ -213,6 +216,12 @@ export const brand = {
       w: 64,
       h: 64,
       type: 'SVG',
+      tile: {
+        file: '/images/brand/maidaf/mark.svg',
+        onDark: '/images/brand/maidaf/mark-white.svg',
+        at: [6 / 64, 11 / 64, 52 / 64, 48 / 64],
+        round: 0.25,
+      },
     },
     {
       name: { en: 'The mark', fr: 'Le signe' },
@@ -277,7 +286,9 @@ export const brandText = {
     download: 'Download',
     ground: 'Background',
     none: 'None',
-    duo: 'Orange and blue',
+    original: 'Original',
+    inside: 'In the icon',
+    around: 'Around it',
     own: 'Your colour',
     size: 'Width',
     format: 'File',
@@ -300,7 +311,9 @@ export const brandText = {
     download: 'Télécharger',
     ground: 'Arrière-plan',
     none: 'Aucun',
-    duo: 'Orange et bleu',
+    original: "D'origine",
+    inside: "Dans l'icône",
+    around: 'Autour',
     own: 'Votre couleur',
     size: 'Largeur',
     format: 'Fichier',
@@ -322,7 +335,7 @@ export const brandText = {
 }
 /** The sizes of the studio. With a source, the size is the one the network asks for; without, it is the one in common use. `max` is a weight in bytes, `safe` the middle part that every screen shows, `photo` the place that the profile picture hides, about: x, y and radius, in widths and heights of the picture.
  * An icon can be a full square without transparency (`solid`), leave room for the mask of the phone (`pad`), or be the subject alone (`layer`). */
-export type StudioKind = 'banner' | 'icon' | 'wall'
+export type StudioKind = 'banner' | 'icon' | 'wall' | 'sign'
 export interface Format {
   id: string
   group: string
@@ -343,6 +356,33 @@ const YT = 'https://support.google.com/youtube/answer/10456525'
 const FB = 'https://www.facebook.com/help/125379114252045'
 const MA = 'https://docs.joinmastodon.org/user/profile/'
 export const formats: Record<StudioKind, Format[]> = {
+  sign: [
+    { group: 'work', id: 'square', name: { en: 'Square', fr: 'Carré' }, icon: 'i-lucide-square', w: 1080, h: 1080 },
+    {
+      group: 'work',
+      id: 'slide',
+      name: { en: 'Slide', fr: 'Diapositive' },
+      icon: 'i-lucide-presentation',
+      w: 1920,
+      h: 1080,
+    },
+    {
+      group: 'work',
+      id: 'strip',
+      name: { en: 'Strip', fr: 'Bandeau' },
+      icon: 'i-lucide-rectangle-horizontal',
+      w: 1600,
+      h: 500,
+    },
+    {
+      group: 'work',
+      id: 'sticker',
+      name: { en: 'Sticker', fr: 'Autocollant' },
+      icon: 'i-lucide-sticker',
+      w: 512,
+      h: 512,
+    },
+  ],
   banner: [
     {
       group: 'net',
@@ -650,11 +690,389 @@ export const formats: Record<StudioKind, Format[]> = {
   ],
 }
 export const formatName = (one: Format, lang: Lang) => (typeof one.name === 'string' ? one.name : one.name[lang])
+/** A mood for a drawing. The signs are orange and blue: no ground is, so that they stand out. The words keep a contrast of 4.5 on each of its colours: `scripts/studio-editor.test.mjs` checks it. */
+export interface Theme {
+  id: string
+  name: Words
+  /** The ground, then the two lights of its background. */
+  colors: readonly [string, string, string]
+  ink: string
+  soft: string
+  /** What stands out: a stroke, a tile. */
+  accent: string
+  key: string
+  keyInk: string
+  dark: boolean
+  /** It comes from the journey. */
+  path?: boolean
+  /** The background it was made for. */
+  pattern: Pattern
+}
+export const patterns = ['plain', 'fade', 'glow', 'dots', 'waves', 'grid', 'rings'] as const
+export type Pattern = (typeof patterns)[number]
+/** Five light ones, five dark ones, then the ones of the journey. */
+export const themes: readonly Theme[] = [
+  {
+    id: 'peach',
+    name: { en: 'Peach', fr: 'Pêche' },
+    colors: ['#ffeee2', '#ffcba8', '#c7dcff'],
+    ink: '#1b1430',
+    soft: '#463a52',
+    accent: '#1d4ed8',
+    key: '#1d3fae',
+    keyInk: '#ffffff',
+    dark: false,
+    pattern: 'glow',
+  },
+  {
+    id: 'linen',
+    name: { en: 'Linen', fr: 'Lin' },
+    colors: ['#f7f2e8', '#eadfca', '#fbe6d2'],
+    ink: '#221b14',
+    soft: '#574a3c',
+    accent: '#c2410c',
+    key: '#221b14',
+    keyInk: '#fff6ea',
+    dark: false,
+    pattern: 'grid',
+  },
+  {
+    id: 'mist',
+    name: { en: 'Mist', fr: 'Brume' },
+    colors: ['#edf1f7', '#cfdbec', '#ffffff'],
+    ink: '#111a2e',
+    soft: '#3d4963',
+    accent: '#1d4ed8',
+    key: '#111a2e',
+    keyInk: '#ffffff',
+    dark: false,
+    pattern: 'glow',
+  },
+  {
+    id: 'sage',
+    name: { en: 'Sage', fr: 'Sauge' },
+    colors: ['#e3ebdd', '#c3d5bd', '#f6efd9'],
+    ink: '#12261c',
+    soft: '#36493d',
+    accent: '#1f5a43',
+    key: '#1f5a43',
+    keyInk: '#ffffff',
+    dark: false,
+    pattern: 'waves',
+  },
+  {
+    id: 'iris',
+    name: { en: 'Iris', fr: 'Iris' },
+    colors: ['#eee8fb', '#cfc0f3', '#ffdcd0'],
+    ink: '#1e1438',
+    soft: '#483c66',
+    accent: '#5b34b5',
+    key: '#4c2aa0',
+    keyInk: '#ffffff',
+    dark: false,
+    pattern: 'glow',
+  },
+  {
+    id: 'midnight',
+    name: { en: 'Midnight', fr: 'Minuit' },
+    colors: ['#0a0f22', '#1f3f9c', '#8a3d12'],
+    ink: '#ffffff',
+    soft: '#d5def5',
+    accent: '#ff9a52',
+    key: '#ff9a52',
+    keyInk: '#1a0e06',
+    dark: true,
+    pattern: 'glow',
+  },
+  {
+    id: 'graphite',
+    name: { en: 'Graphite', fr: 'Graphite' },
+    colors: ['#1a1b1f', '#33353c', '#4a3527'],
+    ink: '#fbf7f2',
+    soft: '#d2cdc6',
+    accent: '#ffb37a',
+    key: '#f4ece2',
+    keyInk: '#1a1b1f',
+    dark: true,
+    pattern: 'dots',
+  },
+  {
+    id: 'forest',
+    name: { en: 'Forest', fr: 'Forêt' },
+    colors: ['#0c2822', '#1c5546', '#0f5f66'],
+    ink: '#f4f8ee',
+    soft: '#cbdccf',
+    accent: '#f2c879',
+    key: '#f2c879',
+    keyInk: '#14231a',
+    dark: true,
+    pattern: 'glow',
+  },
+  {
+    id: 'plum',
+    name: { en: 'Plum', fr: 'Prune' },
+    colors: ['#25102f', '#5c2468', '#9a3b34'],
+    ink: '#fff5f2',
+    soft: '#e6d0e2',
+    accent: '#ffb59a',
+    key: '#ffb59a',
+    keyInk: '#2a1030',
+    dark: true,
+    pattern: 'glow',
+  },
+  {
+    id: 'cocoa',
+    name: { en: 'Cocoa', fr: 'Cacao' },
+    colors: ['#241711', '#5b3927', '#7a4f2a'],
+    ink: '#fff8f0',
+    soft: '#e6d5c5',
+    accent: '#ffd3a1',
+    key: '#ffd9ae',
+    keyInk: '#2a1a12',
+    dark: true,
+    pattern: 'glow',
+  },
+  // The charts of the companies and of the products of the journey, read on their logos. Their names stay generic: a theme is a mood, not a brand.
+  {
+    id: 'cobalt',
+    name: { en: 'Cobalt', fr: 'Cobalt' },
+    colors: ['#1a22b8', '#2c3cf0', '#0e1360'],
+    ink: '#ffffff',
+    soft: '#dfe3ff',
+    accent: '#9cf0c4',
+    key: '#ff7d61',
+    keyInk: '#0b1033',
+    dark: true,
+    path: true,
+    pattern: 'waves',
+  },
+  {
+    id: 'turquoise',
+    name: { en: 'Turquoise', fr: 'Turquoise' },
+    colors: ['#ecf9fa', '#a5dfe3', '#e9e3d4'],
+    ink: '#05282c',
+    soft: '#234a4f',
+    accent: '#067580',
+    key: '#06646e',
+    keyInk: '#ffffff',
+    dark: false,
+    path: true,
+    pattern: 'waves',
+  },
+  {
+    id: 'signal',
+    name: { en: 'Signal', fr: 'Signal' },
+    colors: ['#f7f7f7', '#e4e4e4', '#ffd0cc'],
+    ink: '#010101',
+    soft: '#3b3b3b',
+    accent: '#c40505',
+    key: '#c40505',
+    keyInk: '#ffffff',
+    dark: false,
+    path: true,
+    pattern: 'rings',
+  },
+  {
+    id: 'raspberry',
+    name: { en: 'Raspberry', fr: 'Framboise' },
+    colors: ['#fff0f4', '#f9b4c8', '#ffdccb'],
+    ink: '#2b0613',
+    soft: '#5e2237',
+    accent: '#c0174a',
+    key: '#bd1848',
+    keyInk: '#ffffff',
+    dark: false,
+    path: true,
+    pattern: 'glow',
+  },
+  {
+    id: 'onyx',
+    name: { en: 'Onyx', fr: 'Onyx' },
+    colors: ['#000000', '#242424', '#3b3b3b'],
+    ink: '#ffffff',
+    soft: '#c9c9c9',
+    accent: '#ffffff',
+    key: '#ffffff',
+    keyInk: '#000000',
+    dark: true,
+    path: true,
+    pattern: 'grid',
+  },
+  {
+    id: 'spark',
+    name: { en: 'Spark', fr: 'Étincelle' },
+    colors: ['#17162b', '#38295f', '#8c3720'],
+    ink: '#fff7f2',
+    soft: '#dcd3e6',
+    accent: '#fe965e',
+    key: '#fe8a63',
+    keyInk: '#170b18',
+    dark: true,
+    path: true,
+    pattern: 'glow',
+  },
+  {
+    id: 'reef',
+    name: { en: 'Reef', fr: 'Récif' },
+    colors: ['#0c1e1c', '#1f6b60', '#7a3a33'],
+    ink: '#f1fffc',
+    soft: '#d6ede8',
+    accent: '#fe8f7e',
+    key: '#7fe9d5',
+    keyInk: '#07211d',
+    dark: true,
+    path: true,
+    pattern: 'glow',
+  },
+]
+/** The words of the editor: what a person adds on a drawing, and what they do with it. */
+export const editorText = {
+  en: {
+    title: 'Editor',
+    hint: 'Touch something on the picture: drag it, pull a corner, turn it with the round handle. With two fingers, pinch and turn.',
+    keys: 'Keyboard: arrows move, + and − resize, [ and ] turn, Delete removes, Ctrl Z goes back.',
+    board: 'Picture to edit',
+    private:
+      'Your photos stay in your browser. Nothing is sent, and the file you take has none of their hidden data, such as the place.',
+    photo: 'Photo',
+    text: 'Text',
+    sign: 'Sign',
+    shape: 'Shape',
+    drop: 'Drop your photo here',
+    badPhoto: 'This file cannot be read as a picture. Try a JPG, a PNG or a WebP.',
+    undo: 'Undo',
+    redo: 'Redo',
+    restart: 'Start again',
+    layers: 'Layers',
+    empty: 'Choose a layer to change it.',
+    names: { art: 'The drawing', words: 'Your words', photo: 'Photo', text: 'Text', sign: 'Sign', shape: 'Shape' },
+    subject: 'The subject',
+    shapes: { disc: 'Disc', ring: 'Ring', tile: 'Tile', capsule: 'Capsule' },
+    newText: 'Your text',
+    size: 'Size',
+    turn: 'Rotation',
+    opacity: 'Opacity',
+    corner: 'Rounding',
+    up: 'Bring forward',
+    down: 'Send back',
+    hide: 'Hide',
+    show: 'Show',
+    copy: 'Duplicate',
+    remove: 'Remove',
+    flip: 'Mirror',
+    middle: 'Center',
+    upright: 'Back to its place',
+    cover: 'Fill the background',
+    crop: 'Crop',
+    square: 'Square',
+    whole: 'Whole',
+    sides: ['Top cut', 'Right cut', 'Bottom cut', 'Left cut'],
+    effect: 'Colours of the photo',
+    effects: { none: 'Its own', mono: 'Black and white', duo: 'The theme' },
+    color: 'Colour',
+    own: 'Your colour',
+    themes: 'Theme',
+    themesNote:
+      'Each one is a mood made for orange and blue: the background, the words, the button and the light go together. The ones of the journey take the colours of the companies and products met on the way.',
+    ownTheme: 'By the light',
+    ownTint: 'By the colour',
+    noTheme: 'No background',
+    customTheme: 'Your colour',
+    lights: 'Light',
+    darks: 'Dark',
+    path: 'From the journey',
+    yours: 'Yours',
+    pickSign: 'Sign to edit',
+    edit: 'Edit',
+    pattern: 'Pattern',
+    patterns: {
+      plain: 'Plain',
+      fade: 'Fade',
+      glow: 'Glow',
+      dots: 'Dots',
+      waves: 'Waves',
+      grid: 'Grid',
+      rings: 'Rings',
+    },
+    corners: 'Resize',
+    handle: 'Turn',
+  },
+  fr: {
+    title: 'Éditeur',
+    hint: "Touchez un élément de l'image : glissez-le, tirez un coin, tournez-le avec la poignée ronde. À deux doigts, pincez et tournez.",
+    keys: 'Clavier : les flèches déplacent, + et − redimensionnent, [ et ] tournent, Suppr retire, Ctrl Z revient en arrière.',
+    board: 'Image à modifier',
+    private:
+      "Vos photos restent dans votre navigateur. Rien n'est envoyé, et le fichier que vous prenez ne contient aucune de leurs données cachées, comme le lieu.",
+    photo: 'Photo',
+    text: 'Texte',
+    sign: 'Signe',
+    shape: 'Forme',
+    drop: 'Déposez votre photo ici',
+    badPhoto: 'Ce fichier ne se lit pas comme une image. Essayez un JPG, un PNG ou un WebP.',
+    undo: 'Annuler',
+    redo: 'Rétablir',
+    restart: 'Recommencer',
+    layers: 'Calques',
+    empty: 'Choisissez un calque pour le modifier.',
+    names: { art: 'Le dessin', words: 'Votre accroche', photo: 'Photo', text: 'Texte', sign: 'Signe', shape: 'Forme' },
+    subject: 'Le sujet',
+    shapes: { disc: 'Disque', ring: 'Anneau', tile: 'Tuile', capsule: 'Capsule' },
+    newText: 'Votre texte',
+    size: 'Taille',
+    turn: 'Rotation',
+    opacity: 'Opacité',
+    corner: 'Arrondi',
+    up: 'Mettre devant',
+    down: 'Mettre derrière',
+    hide: 'Masquer',
+    show: 'Afficher',
+    copy: 'Dupliquer',
+    remove: 'Retirer',
+    flip: 'Miroir',
+    middle: 'Centrer',
+    upright: 'Remettre à sa place',
+    cover: 'Remplir le fond',
+    crop: 'Recadrer',
+    square: 'Carré',
+    whole: 'Entière',
+    sides: ['Coupe du haut', 'Coupe de droite', 'Coupe du bas', 'Coupe de gauche'],
+    effect: 'Couleurs de la photo',
+    effects: { none: 'Les siennes', mono: 'Noir et blanc', duo: 'Le thème' },
+    color: 'Couleur',
+    own: 'Votre couleur',
+    themes: 'Thème',
+    themesNote:
+      "Chacun est une ambiance pensée pour l'orange et le bleu : le fond, les mots, le bouton et la lumière vont ensemble. Ceux du parcours reprennent les couleurs des entreprises et des produits croisés en route.",
+    ownTheme: 'Selon la lumière',
+    ownTint: 'Selon la couleur',
+    noTheme: 'Sans fond',
+    customTheme: 'Votre couleur',
+    lights: 'Clairs',
+    darks: 'Sombres',
+    path: 'Au fil du parcours',
+    yours: 'À vous',
+    pickSign: 'Signe à modifier',
+    edit: 'Modifier',
+    pattern: 'Motif',
+    patterns: {
+      plain: 'Uni',
+      fade: 'Dégradé',
+      glow: 'Lueurs',
+      dots: 'Points',
+      waves: 'Vagues',
+      grid: 'Grille',
+      rings: 'Anneaux',
+    },
+    corners: 'Redimensionner',
+    handle: 'Tourner',
+  },
+}
 export const studioText = {
   en: {
     intro:
-      'Banners, icons and wallpapers, for Moncef AOUDIA and for MAIDAF. Choose a drawing and a size, then take one file, or everything in one ZIP. All of it is drawn in your browser.',
-    kinds: { banner: 'Banner', icon: 'Icon', wall: 'Wallpaper' },
+      'Banners, icons, wallpapers and signs, for Moncef AOUDIA and for MAIDAF. Choose a theme, move what you want, add your photo, then take one file, or everything in one ZIP. All of it is drawn in your browser.',
+    kinds: { banner: 'Banner', icon: 'Icon', wall: 'Wallpaper', sign: 'Sign' },
     owner: 'Brand',
     groups: {
       net: 'Networks',
@@ -668,7 +1086,16 @@ export const studioText = {
       computer: 'Computer',
     },
     art: 'Drawing',
-    arts: { mark: 'The mark', lines: 'The waves', tiles: 'The tiles', plain: 'Words only' },
+    arts: {
+      mark: 'The mark',
+      lines: 'The waves',
+      tiles: 'The tiles',
+      arcs: 'The arcs',
+      bars: 'The bars',
+      dots: 'The dots',
+      window: 'The window',
+      plain: 'Words only',
+    },
     tint: 'Colour',
     tints: { blue: 'Blue', navy: 'Navy', light: 'Light', mint: 'Mint' },
     file: 'File',
@@ -681,7 +1108,12 @@ export const studioText = {
       icon: 'Ready for Xcode, Android Studio, a website and Windows: the right names, the right folders, and the files that go with them.',
       other: 'One ZIP, with a folder for each use.',
       all: 'All the platforms',
-      kinds: { banner: 'All the banners', icon: 'Icons for the networks and the web', wall: 'All the wallpapers' },
+      kinds: {
+        banner: 'All the banners',
+        icon: 'Icons for the networks and the web',
+        wall: 'All the wallpapers',
+        sign: 'This sign, every size',
+      },
     },
     zipBrand: 'Everything for',
     zipAll: 'Everything, both brands',
@@ -717,6 +1149,12 @@ export const studioText = {
       duo: { name: 'The duo', title: 'Build what matters\nwith AI.', line: 'Moncef AOUDIA and Symbiose' },
       orbit: { name: 'The orbit', title: 'A question?\nAsk Symbiose.', line: 'The assistant of maoudia.com' },
       shy: { name: 'The shy one', title: 'Moncef\nAOUDIA', line: 'AI-boosted tech lead' },
+      steps: { name: 'The steps', title: 'One step\nat a time.', line: 'Small releases, real progress' },
+      cubes: { name: 'The blocks', title: 'Piece by piece,\nwell built.', line: 'Simple parts that fit together' },
+      network: { name: 'The network', title: 'Everything\nconnects.', line: 'People, tools and agents' },
+      wave: { name: 'The wave', title: 'Calm,\neven when it moves.', line: 'Moncef AOUDIA, AI-boosted tech lead' },
+      screen: { name: 'The screen', title: 'From the idea\nto the screen.', line: 'Design, build, put online' },
+      rings: { name: 'The rings', title: 'A person\nand an agent.', line: 'Moncef AOUDIA and Symbiose' },
     },
     calls: [
       'Visit maoudia.com',
@@ -748,8 +1186,8 @@ export const studioText = {
   },
   fr: {
     intro:
-      "Des bannières, des icônes et des fonds d'écran, pour Moncef AOUDIA et pour MAIDAF. Choisissez un dessin et une taille, puis prenez un fichier, ou tout dans un seul ZIP. Tout est dessiné dans votre navigateur.",
-    kinds: { banner: 'Bannière', icon: 'Icône', wall: "Fond d'écran" },
+      "Des bannières, des icônes, des fonds d'écran et des signes, pour Moncef AOUDIA et pour MAIDAF. Choisissez un thème, déplacez ce que vous voulez, ajoutez votre photo, puis prenez un fichier, ou tout dans un seul ZIP. Tout est dessiné dans votre navigateur.",
+    kinds: { banner: 'Bannière', icon: 'Icône', wall: "Fond d'écran", sign: 'Signe' },
     owner: 'Marque',
     groups: {
       net: 'Réseaux',
@@ -763,7 +1201,16 @@ export const studioText = {
       computer: 'Ordinateur',
     },
     art: 'Dessin',
-    arts: { mark: 'Le signe', lines: 'Les vagues', tiles: 'Les tuiles', plain: 'Des mots seuls' },
+    arts: {
+      mark: 'Le signe',
+      lines: 'Les vagues',
+      tiles: 'Les tuiles',
+      arcs: 'Les arcs',
+      bars: 'Les barres',
+      dots: 'Les points',
+      window: 'La fenêtre',
+      plain: 'Des mots seuls',
+    },
     tint: 'Couleur',
     tints: { blue: 'Bleu', navy: 'Marine', light: 'Clair', mint: 'Menthe' },
     file: 'Fichier',
@@ -780,6 +1227,7 @@ export const studioText = {
         banner: 'Toutes les bannières',
         icon: 'Icônes pour les réseaux et le web',
         wall: "Tous les fonds d'écran",
+        sign: 'Ce signe, toutes les tailles',
       },
     },
     zipBrand: 'Tout pour',
@@ -820,6 +1268,20 @@ export const studioText = {
       duo: { name: 'Le duo', title: "Bâtir l'essentiel\navec l'IA.", line: 'Moncef AOUDIA et Symbiose' },
       orbit: { name: "L'orbite", title: 'Une question ?\nSymbiose répond.', line: "L'assistant de maoudia.com" },
       shy: { name: 'Le timide', title: 'Moncef\nAOUDIA', line: "Tech lead boosté à l'IA" },
+      steps: { name: 'Les marches', title: "Un pas\naprès l'autre.", line: 'De petites livraisons, de vrais progrès' },
+      cubes: {
+        name: 'Les blocs',
+        title: 'Pièce par pièce,\nbien assemblé.',
+        line: 'Des éléments simples qui vont ensemble',
+      },
+      network: { name: 'Le réseau', title: 'Tout se relie.', line: 'Des personnes, des outils et des agents' },
+      wave: {
+        name: 'La vague',
+        title: 'Du calme,\nmême quand ça bouge.',
+        line: "Moncef AOUDIA, tech lead boosté à l'IA",
+      },
+      screen: { name: "L'écran", title: "De l'idée\nà l'écran.", line: 'Concevoir, construire, mettre en ligne' },
+      rings: { name: 'Les anneaux', title: 'Une personne\net un agent.', line: 'Moncef AOUDIA et Symbiose' },
     },
     calls: [
       'Visitez maoudia.com',
@@ -862,7 +1324,7 @@ export function brandMarkdown(part: BrandPart, lang: Lang) {
       .map((one) => `- ${one.why[lang]}. ${t.yes}: "${one.yes[lang]}" ${t.no}: "${one.no[lang]}"`)
       .join('\n')
   if (part === 'studio')
-    return `${studioText[lang].intro}\n\n${(['banner', 'icon', 'wall'] as const).map((kind) => `${studioText[lang].kinds[kind]}:\n\n${formats[kind].map((one) => `- ${formatName(one, lang)}: ${one.w} × ${one.h}${one.source ? ` ([source](${one.source}))` : ''}`).join('\n')}`).join('\n\n')}`
+    return `${studioText[lang].intro}\n\n${(['banner', 'icon', 'wall', 'sign'] as const).map((kind) => `${studioText[lang].kinds[kind]}:\n\n${formats[kind].map((one) => `- ${formatName(one, lang)}: ${one.w} × ${one.h}${one.source ? ` ([source](${one.source}))` : ''}`).join('\n')}`).join('\n\n')}`
   if (part === 'maidaf')
     return `${t.company}\n\n${brand.maidaf.map((one) => `- [${one.name[lang]}](${site.url}${one.file}): ${one.use[lang]}`).join('\n')}\n\n${brand.maidafColors.map((one) => `- ${one.name[lang]} \`${one.hex}\``).join('\n')}`
   return (

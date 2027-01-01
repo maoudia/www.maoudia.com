@@ -29,7 +29,7 @@ defineExpose({ canvases })
 <style scoped>
 .scenes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(13rem, 42%), 1fr));
   gap: 0.9rem;
 }
 .scene {

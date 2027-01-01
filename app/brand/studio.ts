@@ -15,12 +15,15 @@ import {
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import { drawIcon } from './canvas/icon'
 import { placementOf, type Spot } from './canvas/placement'
-import { drawSky } from './canvas/sky'
-import { clearOf, type Tones } from './canvas/tones'
-import { drawWords } from './canvas/words'
-import { moods, type Banner, type Icon, type Size, type Word } from './model'
+import { drawSky, type Backdrop } from './canvas/sky'
+import type { Tones } from './canvas/tones'
+import { drawWords, planWords } from './canvas/words'
+import type { Layer, Sides } from './layers'
+import { moods, type Banner, type Icon, type Size } from './model'
+import { paintLayers, pose, type Owns, type Sheet } from './sheet'
 import type { Supplies } from './stage/kit'
-import { buildSet } from './stage/set'
+import { createSets } from './stage/set'
+import type { Aside } from './svg'
 
 async function loadPicture(src: string) {
   const image = new Image()
@@ -73,24 +76,47 @@ function createRenderer() {
   }
 }
 
-function aim(camera: PerspectiveCamera, { x, y, scale }: Spot, w: number, h: number) {
+interface Aim extends Spot {
+  /** In degrees, around the middle of the scene. */
+  turn: number
+}
+/** Where the person moved the scene. The camera does it, so that it is drawn sharp at any size. */
+const aimOf = ({ x, y, scale }: Spot, layer: Layer, { w, h }: Sides): Aim => ({
+  x: x + layer.x * w,
+  y: y + layer.y * h,
+  scale: scale * layer.size,
+  turn: layer.turn,
+})
+function aim(camera: PerspectiveCamera, { x, y, scale, turn }: Aim, { w, h }: Sides) {
+  camera.rotation.z = (turn * Math.PI) / 180
   camera.aspect = w / h
   camera.position.z = h / (2 * Math.tan((camera.fov * Math.PI) / 360) * scale)
   camera.setViewOffset(w, h, w / 2 - x, h / 2 - y, w, h)
   camera.updateProjectionMatrix()
 }
 /** The city goes away in the light, under the words. */
-function drawMist(pen: CanvasRenderingContext2D, { area }: ReturnType<typeof placementOf>, ground: Tones['ground']) {
-  const { x, y, w, h, full } = area
-  const mist = area.wide
+function drawMist(pen: CanvasRenderingContext2D, { x, y, w, h, full, wide }: ReturnType<typeof placementOf>['area']) {
+  const mist = wide
     ? pen.createLinearGradient(x + w * 0.34, 0, x + w * 0.56, 0)
     : pen.createLinearGradient(0, y + h * 0.52, 0, y + h * 0.36)
-  mist.addColorStop(0, clearOf(ground))
-  mist.addColorStop(1, ground)
+  mist.addColorStop(0, '#0000')
+  mist.addColorStop(1, '#000')
+  pen.globalCompositeOperation = 'destination-out'
   pen.fillStyle = mist
   pen.fillRect(0, 0, full.w, full.h)
 }
+export interface Order extends Backdrop {
+  sheet: Sheet
+  scale?: number
+  /** Takes the words instead of the picture, for an SVG. */
+  aside?: Aside
+  /** Keep the scene for the next drawing: a person moves a photo above it, and it does not change. */
+  keep?: boolean
+}
 
+interface SceneOrder extends Pick<ReturnType<typeof placementOf>, 'area' | 'bare'>, Pick<Order, 'keep'> {
+  at: Aim
+}
 export async function createStudio() {
   const renderer = createRenderer()
   if (!renderer) return
@@ -106,37 +132,68 @@ export async function createStudio() {
   }
   const camera = new PerspectiveCamera(24, 1, 0.1, 60)
 
-  function render(piece: Banner, tones: Tones, spot: Spot, { w, h }: { w: number; h: number }) {
-    const { scene, dispose } = buildSet(piece, tones, supplies)
-    renderer!.setPixelRatio(Math.max(w, h) <= 2048 ? 2 : 1)
-    renderer!.setSize(w, h, false)
-    aim(camera, spot, w, h)
-    renderer!.render(scene, camera)
-    return dispose
+  const sets = createSets(supplies)
+  let last: { name: string; board: HTMLCanvasElement } | undefined
+  /** The scene alone, without its sky. */
+  function sceneOf(piece: Banner, tones: Tones, { at, area, bare, keep }: SceneOrder) {
+    const { scene, mood, look } = piece
+    const name = JSON.stringify([scene, mood, look, tones, at, area, bare])
+    if (last?.name === name) return last.board
+    const { w, h } = area.full
+    const set = sets.take(piece, tones, keep)
+    const ratio = Math.max(w, h) <= 2048 ? 2 : 1
+    const { domElement } = renderer!
+    // To give the same size again would make the canvas again.
+    if (domElement.width !== w * ratio || domElement.height !== h * ratio) {
+      renderer!.setPixelRatio(ratio)
+      renderer!.setSize(w, h, false)
+    }
+    // The camera moves, not the light: the shadows of a scene that stays are still right.
+    renderer!.shadowMap.autoUpdate = set.fresh
+    aim(camera, at, area.full)
+    renderer!.render(set.scene, camera)
+    const board = Object.assign(document.createElement('canvas'), { width: w, height: h })
+    const pen = board.getContext('2d')!
+    pen.drawImage(renderer!.domElement, 0, 0, w, h)
+    set.done()
+    if (scene === 'city' && !bare) drawMist(pen, area)
+    if (keep) last = { name, board }
+    return board
   }
-  /** With `aside`, the words go in that list instead of the picture. */
-  function banner(
-    target: HTMLCanvasElement,
-    piece: Banner,
-    size: Size,
-    { scale = 1, aside }: { scale?: number; aside?: Word[] } = {},
-  ) {
+  function banner(target: HTMLCanvasElement, piece: Banner, size: Size, order: Order) {
+    const { sheet, scale = 1, aside, keep } = order
     const w = (target.width = Math.round(size.w * scale))
     const h = (target.height = Math.round(size.h * scale))
     const pen = target.getContext('2d')!
-    const tones = drawSky(pen, w, h, piece.look)
-    const placement = placementOf(piece, size, w, h)
-    const dispose = render(piece, tones, placement.spot, { w, h })
-    pen.drawImage(renderer!.domElement, 0, 0, w, h)
-    dispose()
-    if (placement.bare) return
-    if (piece.scene === 'city') drawMist(pen, placement, tones.ground)
-    drawWords(pen, piece, tones, { box: placement.box, middle: !placement.area.wide, aside })
+    const full = { w, h }
+    const tones = drawSky(pen, full, piece.look, order)
+    const { spot, part, bare, box, area } = placementOf(piece, size, w, h)
+    const plan = bare ? undefined : planWords(pen, piece, { box, middle: !area.wide })
+    const owns: Owns = {
+      art: {
+        ...part,
+        paint: (layer) =>
+          pen.drawImage(sceneOf(piece, tones, { at: aimOf(spot, layer, full), area, bare, keep }), 0, 0),
+      },
+      ...(plan && {
+        words: {
+          ...plan.part,
+          paint(layer) {
+            if (aside) Object.assign(aside, { part: plan.part, layer })
+            pose(pen, layer, plan.part, full)
+            drawWords(pen, piece, tones, { plan, aside: aside?.words })
+          },
+        },
+      }),
+    }
+    return paintLayers({ pen, full, sheet }, owns)
   }
   return {
     banner,
-    icon: (target: HTMLCanvasElement, piece: Icon, size: Size) => drawIcon(target, piece, size, pictures),
+    icon: (target: HTMLCanvasElement, piece: Icon, size: Size, { sheet, ground }: Order) =>
+      drawIcon(target, piece, size, { pictures, sheet, ground }),
     dispose() {
+      sets.dispose()
       for (const texture of [...supplies.faces, supplies.person, steps, room]) texture.dispose()
       maker.dispose()
       renderer.dispose()

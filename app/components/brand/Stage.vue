@@ -12,7 +12,16 @@ const props = defineProps<{
   picture: string
   /** A network cuts the square in a circle. */
   cropped: boolean
+  /** What to say when a photo comes over the picture. */
+  drop: string
 }>()
+const emit = defineEmits<{ photo: [file: File] }>()
+const over = ref(false)
+function receive(event: DragEvent) {
+  over.value = false
+  const [file] = event.dataTransfer?.files ?? []
+  if (file) emit('photo', file)
+}
 const canvas = useTemplateRef('canvas')
 defineExpose({ canvas })
 const photo = computed(() => {
@@ -33,34 +42,57 @@ const safe = computed(() => {
 </script>
 
 <template>
-  <div class="view pane r-pane">
+  <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- A second way to add a photo: the button does the same. -->
+  <div class="view pane r-pane" @dragover.prevent="over = true" @dragleave.self="over = false" @drop.prevent="receive">
     <div
-      class="frame"
+      class="place"
       :style="{
         aspectRatio: `${size.w} / ${size.h}`,
         maxWidth: `${kind === 'icon' ? 22 : (34 * size.w) / size.h}rem`,
       }"
     >
-      <canvas ref="canvas" role="img" :aria-label="label" :class="kind === 'icon' && 'checks'" />
-      <i v-if="cropped" class="crop" /><i v-if="photo" class="photo" :style="photo" /><i
-        v-if="safe"
-        class="safe"
-        :style="safe"
-      />
+      <div class="frame">
+        <canvas ref="canvas" role="img" :aria-label="label" :class="(kind === 'icon' || kind === 'sign') && 'checks'" />
+        <i v-if="cropped" class="crop" /><i v-if="photo" class="photo" :style="photo" /><i
+          v-if="safe"
+          class="safe"
+          :style="safe"
+        />
+      </div>
+      <slot />
     </div>
+    <p v-if="over" class="drop">{{ drop }}</p>
   </div>
 </template>
 
 <style scoped>
 .view {
+  position: relative;
+  overflow: clip;
   display: grid;
   place-items: center;
-  min-height: 18rem;
+  min-height: clamp(12rem, 30vw, 18rem);
   padding: clamp(0.75rem, 2.5vw, 2rem);
+}
+.place {
+  position: relative;
+  width: 100%;
+}
+.drop {
+  position: absolute;
+  inset: 0.75rem;
+  display: grid;
+  place-items: center;
+  border: 3px dashed #fff;
+  border-radius: inherit;
+  background: #0f172acc;
+  color: #fff;
+  font-weight: 650;
+  pointer-events: none;
 }
 .frame {
   position: relative;
-  width: 100%;
+  height: 100%;
   overflow: hidden;
   border-radius: 0.75rem;
   box-shadow: 0 1.5rem 3rem -1.5rem color-mix(in oklab, var(--shade) 90%, transparent);

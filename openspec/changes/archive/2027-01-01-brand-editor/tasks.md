@@ -1,0 +1,3 @@
+- [x] Layers, their frames and their history. Verify: `scripts/studio-editor.test.mjs`.
+- [x] Photos, texts, signs and shapes on the canvas and in the SVG. Verify: `tests/brand-editor.spec.ts`.
+- [x] Themes and backgrounds. Verify: `scripts/studio-editor.test.mjs`.

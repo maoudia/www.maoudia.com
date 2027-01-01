@@ -1,5 +1,5 @@
 import { choicesOf, largest, type Box } from '../canvas/lines'
-import { CORAL, NAVY, signature, signatureWide, tints, type Tint } from './art'
+import { signature, signatureWide, type Inks } from './art'
 import { FLAT_FONT, gapOf, short } from './letters'
 
 export interface FlatWord {
@@ -11,7 +11,6 @@ export interface FlatWord {
   fill: string
 }
 interface Text {
-  tint: Tint
   title: string
   line: string
   call: string
@@ -52,15 +51,14 @@ function fitFlat(piece: Text, box: Box, wide: Measure) {
 }
 
 /** The words that fit in the box, as large as they can be, under the signature. */
-export function setWords(piece: Text, box: Box) {
+export function setWords(piece: Text, box: Box, tint: Inks) {
   const wide = createMeasure()
-  const tint = tints[piece.tint]
   const { rows, size } = fitFlat(piece, box, wide)
   const parts = partsOf(piece, box, size)
   const { top, line, call } = parts
   const words: FlatWord[] = []
   let y = box.y + (box.h - highOf(rows, size, parts)) / 2
-  let shapes = signature({ x: box.x, y: y + top / 2, high: top }, tint.ink)
+  let shapes = signature({ x: box.x, y: y + top / 2, high: top }, tint)
   y += top * 1.75
   for (const text of rows) {
     words.push({ text, x: box.x, y: y + size * 0.8, size, weight: 800, fill: tint.ink })
@@ -74,8 +72,13 @@ export function setWords(piece: Text, box: Box) {
     const w = wide(piece.call, 750, call) + call * 2.8
     const h = call * 2.6
     y += call * 0.8
-    shapes += `<rect x="${short(box.x)}" y="${short(y)}" width="${short(w)}" height="${short(h)}" rx="${short(h / 2)}" fill="${CORAL}"/>`
-    words.push({ text: piece.call, x: box.x + call * 1.4, y: y + h * 0.63, size: call, weight: 750, fill: NAVY })
+    shapes += `<rect x="${short(box.x)}" y="${short(y)}" width="${short(w)}" height="${short(h)}" rx="${short(h / 2)}" fill="${tint.key}"/>`
+    words.push({ text: piece.call, x: box.x + call * 1.4, y: y + h * 0.63, size: call, weight: 750, fill: tint.keyInk })
   }
-  return { shapes, words }
+  const widest = Math.max(
+    signatureWide(top),
+    ...rows.map((row) => wide(row, 800, size)),
+    line && wide(piece.line, 500, line),
+  )
+  return { shapes, words, sides: { w: Math.min(box.w, widest), h: highOf(rows, size, parts) } }
 }

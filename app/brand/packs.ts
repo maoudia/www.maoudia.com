@@ -2,8 +2,7 @@
 import { companions, pieces, platforms, type File, type Platform } from './app-icons'
 import { appOf, bytesOf, guideTo, originals, readme, type Owner } from './bundle'
 import { drawingName, fileTypesOf, vectorOf, type FileType, type Subject } from './choices'
-import { makeFile, type Job, type Press } from './press'
-import { svgOf } from './svg'
+import { drawSvg, makeFile, type Job, type Press } from './press'
 import { zip } from './zip'
 
 export interface Workshop {
@@ -15,7 +14,7 @@ interface Pack {
   name: string
   blob: Blob
 }
-const FOLDERS = { banner: 'banners', icon: 'icons', wall: 'wallpapers' } as const
+const FOLDERS = { banner: 'banners', icon: 'icons', wall: 'wallpapers', sign: 'signs' } as const
 const PLATFORM_NAMES = { apple: 'ios', android: 'android', web: 'web', windows: 'windows' } as const
 const nameOf = (who: Owner) => (who === 'maidaf' ? 'maidaf' : 'maoudia')
 
@@ -45,8 +44,8 @@ async function drawSizes(shop: Workshop, subjects: (Subject & { group?: string }
 async function drawAppIcons(shop: Workshop, who: Owner, list: readonly Platform[]) {
   const files: File[] = []
   const all = list.flatMap(pieces)
-  const vector = vectorOf(shop.press.choices, { who, what: 'icon' }, { w: 512, h: 512 })
-  const svg = vector && (await svgOf(vector))
+  const whole = { who, what: 'icon', size: { w: 512, h: 512 } } as const
+  const svg = vectorOf(shop.press.choices, whole, whole.size) && (await drawSvg(shop.press, whole))
   for (const [i, { name, size }] of all.entries()) {
     await tell(shop, i + 1, all.length)
     const { blob } = await makeFile(shop.press, { who, what: 'icon', size }, 'png')
@@ -60,7 +59,7 @@ async function drawVectors({ press }: Workshop, who: Owner) {
   const files: File[] = []
   for (const what of ['banner', 'wall'] as const)
     for (const format of formats[what]) {
-      const svg = await svgOf(vectorOf(press.choices, { who, what }, format)!)
+      const svg = await drawSvg(press, { who, what, size: format })
       files.push({ name: `${FOLDERS[what]}/svg/${format.id}.svg`, bytes: await bytesOf(new Blob([svg])) })
     }
   return files

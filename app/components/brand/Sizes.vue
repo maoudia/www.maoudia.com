@@ -45,7 +45,7 @@ const hasPhoto = computed(() => formats[props.kind].some((format) => format.id =
     </div>
     <USwitch v-if="kind === 'wall'" v-model="talk" :label="text.withWords" class="mt-5" />
     <USwitch v-if="kind === 'banner' && hasPhoto" v-model="room" :label="text.room" class="mt-5" /><USwitch
-      v-if="kind !== 'wall'"
+      v-if="kind === 'banner' || kind === 'icon'"
       v-model="guides"
       :label="text.guides"
       class="mt-3"

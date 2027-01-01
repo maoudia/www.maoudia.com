@@ -1,3 +1,5 @@
+import type { Dress } from '../dress'
+import type { Sides } from '../layers'
 import { clearOf, tonesOf } from './tones'
 
 type Pen = CanvasRenderingContext2D
@@ -32,9 +34,18 @@ function inkDots(pen: Pen, w: number, h: number, color: string) {
     for (let x = 0; x * step < w + step; x++) dot((x + (y % 2) / 2) * step, y * step)
 }
 
-/** Fills the picture with the sky of a look, and gives its colours. */
-export function drawSky(pen: Pen, w: number, h: number, look: Look) {
-  const tones = tonesOf(look)
+/** A theme, and its background once it is loaded. */
+export interface Backdrop {
+  dress?: Dress
+  ground?: HTMLImageElement
+}
+/** Fills the picture with the sky of a look, or with the background of a theme, and gives its colours. */
+export function drawSky(pen: Pen, { w, h }: Sides, look: Look, { dress, ground }: Backdrop = {}) {
+  const tones = tonesOf(look, dress)
+  if (ground) {
+    pen.drawImage(ground, 0, 0, w, h)
+    return tones
+  }
   const [first, second, third] = tones.sky
   const long = Math.max(w, h)
   pen.fillStyle = tones.ground

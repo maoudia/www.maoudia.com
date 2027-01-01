@@ -1,5 +1,18 @@
 // What the studio can draw: the choices, their sizes and their words. No engine here, so a page reads it for free.
-export const scenes = ['duo', 'orbit', 'loop', 'door', 'city', 'shy'] as const
+export const scenes = [
+  'duo',
+  'orbit',
+  'loop',
+  'door',
+  'city',
+  'shy',
+  'steps',
+  'cubes',
+  'network',
+  'wave',
+  'screen',
+  'rings',
+] as const
 export const moods = ['calm', 'wink', 'laugh', 'talk', 'think', 'sleep'] as const
 export interface Banner {
   scene: (typeof scenes)[number]

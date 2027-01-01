@@ -1,5 +1,9 @@
 // An icon, drawn flat: its ground, then its subject.
+import { isThemed } from '../dress'
+import type { Part } from '../layers'
 import { moods, type Icon, type Size } from '../model'
+import { paintLayers, pose, type Sheet, type Zoom } from '../sheet'
+import { ringInks } from '../vector'
 import { drawSky } from './sky'
 import { BLUE, ORANGE } from './tones'
 
@@ -65,23 +69,14 @@ function drawDuo(pen: Pen, width: number, material: Look['material']) {
   drawPlate(pen, width, material, { x: 1, y: 0.66, side: 1.02, turn: 0.22, fill, line: '#ffffff90' })
 }
 
-/** Leaves room around the subject. A portrait stands on the bottom edge. */
-function padSubject(pen: Pen, width: number, piece: Icon, size: Size) {
-  const portrait = piece.subject === 'portrait'
+/** The room around the subject. A portrait stands on the bottom edge. */
+export function zoomOf({ subject }: Pick<Icon, 'subject'>, size: Size): Zoom {
+  const portrait = subject === 'portrait'
   // The cut of the photo stays outside of what a phone shows.
-  const pad = size.layer && portrait ? 0.7 : (size.pad ?? 1)
-  if (pad >= 1) return
-  const left = width * (1 - pad)
-  pen.translate(left / 2, left / (portrait && !size.layer ? 1 : 2))
-  pen.scale(pad, pad)
+  return { by: size.layer && portrait ? 0.7 : (size.pad ?? 1), foot: portrait && !size.layer }
 }
 
-function drawPicture(pen: Pen, width: number, image: HTMLImageElement, { high, top }: { high: number; top: number }) {
-  const wide = (high * width * image.width) / image.height
-  pen.drawImage(image, width * 0.5 - wide / 2, width * top, wide, high * width)
-}
-
-function drawRings(pen: Pen, width: number, onDuo: boolean) {
+function drawRings(pen: Pen, width: number, [warm, cold]: readonly [string, string]) {
   const unit = (width * 0.72) / 44
   const left = width * 0.14
   const top = (width - 28 * unit) / 2
@@ -92,35 +87,57 @@ function drawRings(pen: Pen, width: number, onDuo: boolean) {
     pen.lineWidth = 5.5 * unit
     pen.stroke()
   }
-  const warm = onDuo ? '#ffffff' : ORANGE
-  const cold = onDuo ? '#dbeafe' : BLUE
   ring(29.5, warm)
   ring(14.5, cold)
   ring(29.5, warm, Math.PI * 1.03, Math.PI * 1.25)
 }
 
-function drawSubject(pen: Pen, width: number, piece: Icon, { ground, bust, heads }: Pictures & Pick<Icon, 'ground'>) {
+/** The subject, and the room it takes. */
+function subjectOf(width: number, piece: Icon, { grounded, bust, heads }: Pictures & { grounded: boolean }) {
+  const place = (image: HTMLImageElement, high: number, top: number) => {
+    const wide = (high * width * image.width) / image.height
+    const part: Part = { x: width / 2, y: width * (top + high / 2), w: wide, h: high * width }
+    return { image, part }
+  }
   // The whole head stays inside the circle that the networks cut.
-  if (piece.subject === 'portrait') drawPicture(pen, width, bust, { high: 0.9, top: 0.1 })
-  else if (piece.subject === 'symbiose') {
-    const high = ground === 'none' ? 1 : 0.84
-    drawPicture(pen, width, heads[moods.indexOf(piece.mood)]!, { high, top: (1 - high) / 2 + 0.01 })
-  } else drawRings(pen, width, ground === 'duo')
+  if (piece.subject === 'portrait') return place(bust, 0.9, 0.1)
+  if (piece.subject === 'rings')
+    return { part: { x: width / 2, y: width / 2, w: width * 0.72, h: width * 0.46 } satisfies Part }
+  const high = grounded ? 0.84 : 1
+  return place(heads[moods.indexOf(piece.mood)]!, high, (1 - high) / 2 + 0.01)
 }
 
-export function drawIcon(target: HTMLCanvasElement, piece: Icon, size: Size, pictures: Pictures) {
+interface IconOrder {
+  pictures: Pictures
+  sheet: Sheet
+  ground?: HTMLImageElement
+}
+export function drawIcon(target: HTMLCanvasElement, piece: Icon, size: Size, { pictures, sheet, ground }: IconOrder) {
   const width = size.w
   target.width = target.height = width
   const pen = target.getContext('2d')!
   const shape = size.as ?? piece.shape
-  const ground = groundOf(piece, size)
+  const back = groundOf(piece, size)
+  const themed = back !== 'none' && isThemed(sheet.dress)
   pen.save()
   if (shape !== 'square' && !size.solid) cutShape(pen, width, shape)
-  if (ground === 'sky') drawSky(pen, width, width, piece.look)
-  if (ground === 'duo') drawDuo(pen, width, piece.look.material)
-  if (!size.bare) {
-    padSubject(pen, width, piece, size)
-    drawSubject(pen, width, piece, { ground, ...pictures })
-  }
+  if (themed || back === 'sky') drawSky(pen, { w: width, h: width }, piece.look, { dress: sheet.dress, ground })
+  else if (back === 'duo') drawDuo(pen, width, piece.look.material)
+  const { image, part } = { image: undefined, ...subjectOf(width, piece, { grounded: back !== 'none', ...pictures }) }
+  const full = { w: width, h: width }
+  const frames = paintLayers(
+    { pen, full, sheet, zoom: zoomOf(piece, size) },
+    {
+      art: {
+        ...part,
+        paint(layer) {
+          pose(pen, layer, part, full)
+          if (image) pen.drawImage(image, part.x - part.w / 2, part.y - part.h / 2, part.w, part.h)
+          else drawRings(pen, width, ringInks(back === 'duo' || themed, sheet.dress))
+        },
+      },
+    },
+  )
   pen.restore()
+  return frames
 }
