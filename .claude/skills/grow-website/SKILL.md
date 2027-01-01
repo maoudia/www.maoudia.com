@@ -22,6 +22,7 @@ It has to make a company want to work with Moncef AOUDIA in 2027. The visitor is
 | You are about to                                         | Read                |
 | -------------------------------------------------------- | ------------------- |
 | write or change a sentence                               | `site-writing`      |
+| plan, write or update an article                         | `site-articles`     |
 | touch anything a person sees                             | `site-design`       |
 | add or change a 3D scene, a game, an animation or a film | `site-scenes`       |
 | touch the brand page, a banner, an icon or a download    | `site-brand`        |
@@ -34,21 +35,19 @@ When Moncef makes a new decision about the site, write it in the right skill in 
 
 ## The order of the home page
 
-First screen, what Moncef brings (`RecruiterBrief`), nine years in production (`CareerGames`), what AI changes (`ValueCycle`), the rooms to explore, the services, the articles, the proofs, the three ways to work, then the job matcher and the agents. The person comes before AI, the opinions near the end.
+First screen, what Moncef brings (`RecruiterBrief`), nine years in production (`CareerGames`), three rooms to explore, the services, the articles, the two products, then the job matcher and the agents. The person comes before AI.
+
+**Short.** Moncef found it far too long. Eight parts at most: a new one takes the place of another. An opinion, a method or an explanation is an article, not a part of this page.
 
 `/work-with-me/` does the business: short, with icons and drawings, and one clear way to write on each screen. Its texts are in `shared/content/work.ts`. A button there opens `/hello/` with the subject already written (`helloPath`).
 
 ## Recipes
 
-**An article.** `content/en/blog/<slug>.md`, and its French version in `content/fr/blog/`, linked by `translation`. The code comes from a real project and has been run. Open with the problem. Then use what helps the reader:
-
-- a `mermaid` block for a flow. It draws itself, a dot follows the arrows, a reader can pause it, and a block named after a product shows its logo
-- `::code-steps` around several code blocks, each with a `[name]`, when code changes from one version to the next. Two to five versions, short, with most tokens in common
-- one share image of 1200 by 630 in `public/og/<slug>.png`
+**An article.** Read `site-articles`: the plan, the sound, what to show, the header and the share post.
 
 **A role.** One file per language in `content/journey/`, same name in both. `summary` says the value, `brings` lists three to six strengths of at most three words (they land on the road of the game), `stack` feeds the job matcher. The brain of `/mind/` wires it by itself; a new technology gets its lobe in `shared/domain/mind.ts`.
 
-**A page.** Markdown in `content/en` and `content/fr`, same slug when it is in the menu. Six items at most in the menu: five pages, then « For you », sorted by who is reading (hiring, a project, a developer), in `explore.groups`. On a phone and a tablet the bar at the bottom (`PageDock.vue`) holds four pages and « Explorer », no hamburger. The footer has icons only: networks, RSS, llms.txt, license. A page worth a visit goes in the menu or on the home page (`ExploreRooms`), never only in the footer. A new `::component` also needs its plain version in `plainMarkdown` (`server/utils/markdown.ts`): agents read that one, and `npm test` fails when the syntax leaks.
+**A page.** Markdown in `content/en` and `content/fr`, same slug when it is in the menu. Six items at most in the menu: five pages, then « For you », sorted by who is reading (hiring, a project, a developer), in `explore.groups`. On a phone and a tablet the bar at the bottom (`PageDock.vue`) holds four pages and « Explorer », no hamburger. The footer has icons only: networks, RSS, llms.txt, license. A page worth a visit goes in the menu or on the home page, never only in the footer. A new `::component` also needs its plain version in `plainMarkdown` (`server/utils/markdown.ts`): agents read that one, and `npm test` fails when the syntax leaks.
 
 **A text of the interface.** `shared/content/text.ts`, both languages. Types fail when one is missing.
 
@@ -56,7 +55,7 @@ First screen, what Moncef brings (`RecruiterBrief`), nine years in production (`
 
 **The mind.** `/mind/` is built from the roles only: no neuron without a role behind it. `recall` compares words and says what is missing. `explore_mind` does the same for an agent, in front of the person.
 
-**The cycle.** `ValueCycle` carries the human qualities (`strengths` in `text.ts`): one step, one quality, what agents take on, what the company gains, one proof to open.
+**The cycle.** `ValueCycle`, in the article on what AI changes, carries the human qualities (`strengths` in `text.ts`): one step, one quality, what agents take on, what the company gains, one proof to open.
 
 **A company logo.** 160 by 160 webp in `public/images/companies/`, then its name in `app/utils/companies.ts`.
 

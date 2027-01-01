@@ -17,7 +17,7 @@ Le cycle de développement logiciel (SDLC) n'a pas changé d'étapes. Ce qui cha
 
 - **SDLC** : besoin, conception, construction, tests, livraison, exploitation. Chaque équipe a déjà le sien, écrit ou non.
 - **SDD, développement guidé par les spécifications** : la spécification vient d'abord, des personnes la relisent, et les agents construisent à partir d'elle. Une mauvaise idée coûte dix minutes au lieu de dix jours.
-- **AI-DLC, cycle de développement piloté par l'IA** : une méthode publiée par AWS en 2025. L'IA propose les plans et le travail en trois phases (cadrage, construction, exploitation), et des personnes approuvent à chaque passage.
+- **AI-DLC, cycle de développement piloté par l'IA** : une méthode publiée par AWS en 2025. L'IA propose les plans et le travail en trois phases (cadrage, construction, exploitation), et des personnes approuvent à chaque passage. [Ce qui change de la v1 à la v2](/fr/blog/ce-que-l-ia-change-dans-la-creation-de-logiciel/#ai-dlc-de-la-méthode-à-loutil).
 - **Software factory** : les étapes forment une seule chaîne, avec des contrôles qui bloquent et une livraison sans intervention quand tout est vert.
 
 ```mermaid
@@ -46,6 +46,9 @@ Une expérience sur un [vrai produit](https://retroboard.maoudia.com), aussi aut
 - une personne tient le besoin, l'architecture et les règles, et chaque grande décision est écrite avec ses raisons
 
 [Le pipeline, contrôle par contrôle](/fr/blog/un-pipeline-pour-le-code-des-agents/).
+
+::spec-line
+::
 
 ### Chez un client : pas à pas
 

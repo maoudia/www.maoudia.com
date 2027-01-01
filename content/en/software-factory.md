@@ -17,7 +17,7 @@ The software development lifecycle (SDLC) has not changed its steps. What change
 
 - **SDLC**: need, design, build, test, release, run. Every team already has one, written down or not.
 - **SDD, specification-driven development**: the specification comes first, people review it, and agents build from it. A wrong idea costs ten minutes instead of ten days.
-- **AI-DLC, AI-driven development lifecycle**: a method published by AWS in 2025. AI proposes plans and work through three phases (inception, construction, operations), and people approve at each gate.
+- **AI-DLC, AI-driven development lifecycle**: a method published by AWS in 2025. AI proposes plans and work through three phases (inception, construction, operations), and people approve at each gate. [What changed from v1 to v2](/blog/what-ai-changes-in-making-software/#ai-dlc-from-method-to-tool).
 - **Software factory**: the steps run as one line, with checks that block and a release that needs no hand when everything is green.
 
 ```mermaid
@@ -46,6 +46,9 @@ An experiment with a [real product](https://retroboard.maoudia.com), as automati
 - a person holds the need, the architecture and the rules, and each big decision is written with its reasons
 
 [The pipeline, gate by gate](/blog/pipeline-for-agent-code/).
+
+::spec-line
+::
 
 ### With a client: one step at a time
 

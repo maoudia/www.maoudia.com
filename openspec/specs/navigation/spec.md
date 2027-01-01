@@ -70,6 +70,17 @@ Each part of the home page SHALL have its own address, reachable from a list and
 
 Test: tests/navigation.spec.ts > each part of the home page has its own address
 
+### Requirement: Short home page
+
+The home page SHALL hold eight parts at most after its first screen. Methods and opinions are articles.
+
+#### Scenario: Count the parts
+
+- **WHEN** a visitor reads the list of the parts
+- **THEN** it has eight entries at most
+
+Test: tests/navigation.spec.ts > each part of the home page has its own address
+
 ### Requirement: Menu and first choices
 
 The menu SHALL lead to the rooms, and the home page SHALL answer a situation and give each agent its command.

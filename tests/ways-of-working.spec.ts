@@ -3,12 +3,22 @@ import { open, test } from './support/fixture'
 import { allowSoftware } from './support/look'
 
 test('the cycle: each step says what the person, the agents and the company get', async ({ page }) => {
-  await open(page, '/')
+  await open(page, '/blog/what-ai-changes-in-making-software/')
   await page.getByRole('button', { name: 'Check, Craftsmanship' }).click()
   await expect(page.getByText('One agent writes and another one reviews.')).toBeVisible()
   await page.getByRole('button', { name: 'Before', exact: true }).click()
   await expect(page.getByText('Tests first, code reviews')).toBeVisible()
   await expect(page.getByText('One agent writes and another one reviews.')).toBeHidden()
+})
+
+test('teams people know: the people stay, the agents find their place', async ({ page }) => {
+  await open(page, '/blog/no-silver-bullet-for-teams/')
+  const scrum = page.getByRole('listitem').filter({ hasText: 'Scrum team' })
+  await page.getByRole('radio', { name: 'Craft' }).check({ force: true })
+  await expect(scrum.getByRole('img', { name: '6 people, 0 agents' })).toBeVisible()
+  await page.getByRole('radio', { name: 'Boosted' }).check({ force: true })
+  await expect(scrum.getByRole('img', { name: '6 people, 6 agents' })).toBeVisible()
+  await expect(scrum.getByText('Each developer has an assistant.')).toBeVisible()
 })
 
 test('four answers choose a way of working', async ({ page }) => {
