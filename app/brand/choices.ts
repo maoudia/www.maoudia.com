@@ -1,5 +1,5 @@
 // What a person chose in the studio, and what follows from it. Rules only: nothing is drawn here.
-import { patterns, themes } from '#shared/content/brand'
+import { brand, patterns, themes } from '#shared/content/brand'
 import type { Owner } from './bundle'
 import { isThemed, type Dress } from './dress'
 import { arts, tints } from './flat/art'
@@ -15,6 +15,7 @@ export const KIND_ICONS: Record<StudioKind, string> = {
   banner: 'i-lucide-gallery-horizontal',
   icon: 'i-lucide-app-window',
   wall: 'i-lucide-smartphone',
+  sign: 'i-lucide-stamp',
 }
 /** One kind of drawing, of one brand. */
 export interface Subject {
@@ -36,6 +37,8 @@ export interface Choices {
   room: boolean
   /** Each brand has its theme. */
   dress: Record<Owner, Dress>
+  /** The file of the sign that is shown alone. */
+  sign: Record<Owner, string>
   /** What a person moved or added, from the back to the front. Each kind of drawing has its own arrangement. */
   layers: Record<Owner, Record<StudioKind, Layer[]>>
 }
@@ -43,7 +46,11 @@ export const startArrangement = (): Record<StudioKind, Layer[]> => ({
   banner: startLayers('banner'),
   icon: startLayers('icon'),
   wall: startLayers('wall'),
+  sign: startLayers('sign'),
 })
+export const signsOf = (who: Owner) => (who === 'maidaf' ? brand.maidaf : [...brand.marks, ...brand.assistant])
+export const signOfChoice = ({ sign }: Pick<Choices, 'sign'>, who: Owner): Mark =>
+  signsOf(who).find(({ file }) => file === sign[who]) ?? signsOf(who)[0]!
 
 const sceneWords = (text: StudioWords, scene: Scene) => {
   const { title, line } = text.scenes[scene]
@@ -65,6 +72,7 @@ export const startChoices = (text: StudioWords): Choices => ({
   talk: false,
   room: true,
   dress: { moncef: { theme: 'own', pattern: 'glow' }, maidaf: { theme: 'own', pattern: 'glow' } },
+  sign: { moncef: brand.marks[0]!.file, maidaf: brand.maidaf[0]!.file },
   layers: { moncef: startArrangement(), maidaf: startArrangement() },
 })
 /** A theme needs a ground to be seen: an icon without one gets it back. */
@@ -104,7 +112,11 @@ function surpriseFlat(choices: Choices, text: StudioWords, what: StudioKind) {
 export function surprise(choices: Choices, text: StudioWords, subject: Subject) {
   const { who, what } = subject
   choices.dress[who].pattern = any(patterns)
-  wear(choices, subject, any(['own', ...themes.map(({ id }) => id)]))
+  wear(choices, subject, any([...(what === 'sign' ? [] : ['own']), ...themes.map(({ id }) => id)]))
+  if (what === 'sign') {
+    choices.sign[who] = any(signsOf(who)).file
+    return
+  }
   if (who === 'maidaf') {
     surpriseFlat(choices, text, what)
     return
@@ -140,6 +152,7 @@ export const sheetOf = ({ layers, dress }: Choices, { who, what }: Subject, size
 
 /** The drawing as a vector, when it is one: all of MAIDAF, and the two rings. */
 export function vectorOf(choices: Choices, { who, what }: Subject, size: Size): Drawing | undefined {
+  if (what === 'sign') return
   const dress = choices.dress[who]
   if (who === 'maidaf' && what === 'icon') return flatIcon(choices.flatIcon, size, dress)
   if (who === 'maidaf') return flatBanner(quiet(choices.flat, choices, what), roomOf(choices, size), dress)
@@ -154,7 +167,7 @@ export const cutOf = (layers: readonly Layer[]) =>
   layers.findLastIndex(({ kind }) => kind === 'art' || kind === 'words')
 /** A banner with words has an SVG too: its letters are vectors, above the picture of the scene. */
 export function isLettered(choices: Choices, { who, what }: Subject) {
-  if (who === 'maidaf' || what === 'icon') return false
+  if (who === 'maidaf' || what === 'icon' || what === 'sign') return false
   const { title, line, call } = quiet(choices.banner, choices, what)
   const layers = layersIn(choices.layers[who][what], {})
   const cut = cutOf(layers)
@@ -162,14 +175,22 @@ export function isLettered(choices: Choices, { who, what }: Subject) {
   return sharp || (layers[cut]?.kind === 'words' && Boolean(title || line || call))
 }
 function seesThrough(choices: Choices, { who, what }: Subject, size: Size) {
+  if (what === 'sign') return !isThemed(choices.dress[who])
   if (what !== 'icon') return false
   const { shape, ground } =
     who === 'maidaf' ? { shape: choices.flatIcon.shape, ground: choices.flatIcon.tint } : choices.icon
   return shape !== 'square' || Boolean(size.layer) || ground === 'none'
 }
+/** A file that stays sharp at any size: nothing in it is a picture, except what the person added. */
+export const isVector = (choices: Choices, subject: Subject, size: Size) =>
+  subject.what === 'sign'
+    ? signOfChoice(choices, subject.who).type === 'SVG'
+    : Boolean(vectorOf(choices, subject, size))
+/** The engine in 3D draws the scenes and the icons of the site. The rest does not wait for it. */
+export const needsEngine = ({ who, what }: Subject) => who === 'moncef' && what !== 'sign'
 /** The kinds of file that make sense for this drawing. A JPG has no transparency. */
 export function fileTypesOf(choices: Choices, subject: Subject, size: Size): FileType[] {
-  const letters = Boolean(vectorOf(choices, subject, size)) || isLettered(choices, subject)
+  const letters = isVector(choices, subject, size) || isLettered(choices, subject)
   return [
     ...(letters ? (['svg'] as const) : []),
     'png',
@@ -178,7 +199,9 @@ export function fileTypesOf(choices: Choices, subject: Subject, size: Size): Fil
   ]
 }
 /** What the drawing shows, for the name of its file. */
-export function drawingName({ banner, icon, flat, flatIcon }: Choices, { who, what }: Subject) {
+export function drawingName(choices: Choices, { who, what }: Subject) {
+  const { banner, icon, flat, flatIcon } = choices
+  if (what === 'sign') return signOfChoice(choices, who).file.replace(/^.*\/|\.\w+$/g, '')
   if (who === 'maidaf') return what === 'icon' ? flatIcon.tint : flat.art
   return what === 'icon' ? icon.subject : banner.scene
 }

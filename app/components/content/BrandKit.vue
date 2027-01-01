@@ -15,14 +15,7 @@ async function take(hex: string) {
     if (last.value === hex) last.value = ''
   }, 1600)
 }
-/** Goes to the studio, with the colours of MAIDAF. */
-const owner = useState('studio-owner', () => 'moncef')
-function toStudio() {
-  owner.value = 'maidaf'
-  document
-    .getElementById('studio')
-    ?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
-}
+const { send } = useStudioOrder()
 const dials = reactive({ glass: 0.65, soft: 0.65, matte: 0.65 })
 </script>
 
@@ -63,7 +56,13 @@ const dials = reactive({ glass: 0.65, soft: 0.65, matte: 0.65 })
           <b>{{ one.name[lang] }}</b><span aria-live="polite">{{
             last === one.hex ? text.copied : one.hex
           }}</span></button
-        ><UButton icon="i-lucide-wand-sparkles" :label="text.open" color="neutral" size="lg" @click="toStudio" />
+        ><UButton
+          icon="i-lucide-wand-sparkles"
+          :label="text.open"
+          color="neutral"
+          size="lg"
+          @click="send({ who: 'maidaf' })"
+        />
       </div>
     </template>
     <ul v-else-if="props.part === 'colors'" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">

@@ -92,6 +92,14 @@ Test: tests/brand-editor.spec.ts > a file that is not a picture is refused with 
 
 Test: tests/brand-editor.spec.ts > the scene in 3D turns too, and its banner stays an SVG with real words
 
+#### Scenario: Every sign
+
+- **GIVEN** a sign of the page on a theme
+- **WHEN** the person presses Edit
+- **THEN** the editor opens this sign on the same background and in the same size, and its SVG is still a vector
+
+Test: tests/brand-editor.spec.ts > every sign of the page wears a theme and opens in the editor
+
 ### Requirement: Themes
 
 The studio SHALL offer themes and backgrounds made from the two palettes, easy to read.
@@ -102,6 +110,13 @@ The studio SHALL offer themes and backgrounds made from the two palettes, easy t
 - **THEN** the file has them all in the right order, and choosing a colour leaves the theme
 
 Test: tests/brand-editor.spec.ts > a theme and its background dress the drawing, and the SVG keeps what was added
+
+#### Scenario: A colour of the person
+
+- **WHEN** the person chooses any colour as a theme
+- **THEN** the words and the button are still easy to read
+
+Test: scripts/studio-editor.test.mjs > any colour makes a theme that is easy to read
 
 #### Scenario: Contrast
 

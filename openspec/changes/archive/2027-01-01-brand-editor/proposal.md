@@ -2,7 +2,7 @@
 
 ## What changes
 
-The studio of `/brand/` becomes an editor. The drawing and the words can be moved, resized, turned and hidden. A person adds a photo, a text, a sign of the brand or a shape, orders the layers, and goes back. Ten themes and seven backgrounds come from the two palettes.
+The studio of `/brand/` becomes an editor. The drawing and the words can be moved, resized, turned and hidden. A person adds a photo, a text, a sign of the brand or a shape, orders the layers, and goes back. Ten themes and seven backgrounds come from the two palettes, and any colour can make one. Every sign of the page wears a theme and opens in the editor. Six new scenes for the site, four new drawings for MAIDAF.
 
 ## Out of scope
 

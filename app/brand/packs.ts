@@ -14,7 +14,7 @@ interface Pack {
   name: string
   blob: Blob
 }
-const FOLDERS = { banner: 'banners', icon: 'icons', wall: 'wallpapers' } as const
+const FOLDERS = { banner: 'banners', icon: 'icons', wall: 'wallpapers', sign: 'signs' } as const
 const PLATFORM_NAMES = { apple: 'ios', android: 'android', web: 'web', windows: 'windows' } as const
 const nameOf = (who: Owner) => (who === 'maidaf' ? 'maidaf' : 'maoudia')
 

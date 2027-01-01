@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'vitest'
-import { isThemed, themeOf } from '../app/brand/dress.ts'
+import { isColor, isThemed, themeFrom, themeOf } from '../app/brand/dress.ts'
 import { groundShapes, svgBox, svgUrl } from '../app/brand/ground.ts'
 import {
   cleanSize,
@@ -18,6 +18,7 @@ import {
   limitsOf,
   middleOf,
   reach,
+  signPart,
   sidesOf,
   startLayers,
   stepLayer,
@@ -58,6 +59,30 @@ test('a drawing wears a theme that exists, or follows its own light', () => {
   assert.equal(isThemed(undefined), false)
   assert.equal(isThemed({ theme: 'mint', pattern: 'plain' }), true)
   assert.equal(themeOf({ theme: 'mint', pattern: 'plain' }).colors[0], '#9cf0c4')
+})
+test('any colour makes a theme that is easy to read', () => {
+  assert.deepEqual(['#7c3aed', '#7C3AED', '#fff', 'own', '#7c3aed0'].map(isColor), [true, true, false, false, false])
+  const steps = ['00', '33', '66', '99', 'cc', 'ff']
+  const all = steps.flatMap((r) => steps.flatMap((g) => steps.map((b) => `#${r}${g}${b}`)))
+  for (const color of all) {
+    const { ink, colors, key, keyInk } = themeFrom(color)
+    for (const one of [...colors.map((ground) => [ink, ground]), [key, keyInk]])
+      assert(contrast(...one) >= 4.5, one.join(' on '))
+  }
+  assert.equal(themeFrom('#101010').dark, true)
+  assert.equal(themeFrom('#f0f0f0').dark, false)
+  assert.equal(isThemed({ theme: '#7c3aed', pattern: 'dots' }), true)
+  assert.equal(themeOf({ theme: '#7c3aed', pattern: 'dots' }).colors[0], '#7c3aed')
+})
+test('a sign takes the room it has, with air on a background, and a person stands on the edge', () => {
+  assert.deepEqual(signPart({ w: 200, h: 50 }, full, false), { w: 400, h: 100, x: 200, y: 100 })
+  const airy = signPart({ w: 100, h: 100 }, full, true)
+  near(airy.h, 200 / 1.32)
+  assert.deepEqual([airy.x, airy.y], [200, 100])
+  const person = signPart({ w: 100, h: 100, sits: true }, full, true)
+  near(person.h, 200 / 1.16)
+  near(person.y + person.h / 2, 200)
+  assert.deepEqual(startLayers('sign'), startLayers('icon'))
 })
 test('each background is different, fills the picture and uses only the colours of its theme', () => {
   for (const theme of themes) {

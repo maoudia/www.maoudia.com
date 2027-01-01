@@ -4,11 +4,13 @@ import type { Platform } from '~/brand/app-icons'
 import type { Owner } from '~/brand/bundle'
 import {
   fileTypesOf,
+  isVector,
+  needsEngine,
   pickScene,
   resetWords,
+  signOfChoice,
   startChoices,
   surprise,
-  vectorOf,
   wear,
   type FileType,
   type Subject,
@@ -68,7 +70,12 @@ const ground = computed({
   },
 })
 
-const chosen = reactive<Record<StudioKind, string>>({ banner: 'linkedin', icon: 'linkedin', wall: 'iphone' })
+const chosen = reactive<Record<StudioKind, string>>({
+  banner: 'linkedin',
+  icon: 'linkedin',
+  wall: 'iphone',
+  sign: 'square',
+})
 const custom = reactive({ w: 1600, h: 600 })
 const guides = ref(true)
 const format = computed(() => formats[kind.value].find(({ id }) => id === chosen[kind.value]))
@@ -83,8 +90,8 @@ const cropped = computed(() => {
 })
 const stageLabel = computed(() => {
   const subjectName = own.value ? text.value.kinds.icon : text.value.subjects[choices.icon.subject]
-  const shown = kind.value === 'icon' ? subjectName : words.value.title
-  return `${text.value.preview}: ${OWNERS[owner.value]}, ${shown}, ${size.value.w} × ${size.value.h}`
+  const shown = { icon: subjectName, sign: signOfChoice(choices, owner.value).name[lang.value] }[kind.value as string]
+  return `${text.value.preview}: ${OWNERS[owner.value]}, ${shown ?? words.value.title}, ${size.value.w} × ${size.value.h}`
 })
 
 const types = computed(() => fileTypesOf(choices, subject.value, size.value))
@@ -97,7 +104,7 @@ const type = computed({
 })
 const svgNote = computed(() => {
   if (!types.value.includes('svg')) return
-  return vectorOf(choices, subject.value, size.value) ? text.value.vector : text.value.letters
+  return isVector(choices, subject.value, size.value) ? text.value.vector : text.value.letters
 })
 
 const stage = useTemplateRef<{ canvas: HTMLCanvasElement | null }>('stage')
@@ -106,7 +113,8 @@ const failed = ref(false)
 const ready = ref(false)
 const flawed = ref(false)
 const busy = ref('')
-const off = computed(() => (!ready.value && !own.value) || Boolean(busy.value))
+const engine = computed(() => needsEngine(subject.value))
+const off = computed(() => (!ready.value && engine.value) || Boolean(busy.value))
 const press: Press = { choices }
 const editor = useBrandEditor(choices, subject)
 const edit = computed(() => editorText[lang.value])
@@ -120,29 +128,29 @@ const colors = computed(() => {
   return [...new Set([...PALETTES[owner.value], ...(theme ? [...theme.colors, theme.accent] : [])])]
 })
 const zoom = computed(() => jobZoom(press, { ...subject.value, size: size.value }))
-const badPhoto = ref(false)
-async function addPhoto(file: Blob) {
-  badPhoto.value = false
-  await editor.addPhoto(file).catch(() => {
-    badPhoto.value = true
-  })
+/** What a drawing wears without a theme. */
+const without = computed(() => {
+  if (kind.value === 'sign') return { name: edit.value.noTheme, icon: 'i-lucide-ban' }
+  return own.value
+    ? { name: edit.value.ownTint, icon: 'i-lucide-palette' }
+    : { name: edit.value.ownTheme, icon: 'i-lucide-sun-moon' }
+})
+const { order } = useStudioOrder()
+function obey() {
+  const { value: next } = order
+  if (!next) return
+  order.value = undefined
+  owner.value = next.who
+  if (!next.sign) return
+  kind.value = 'sign'
+  const { file, dress: look, w, h } = next.sign
+  choices.sign[next.who] = file
+  choices.dress[next.who] = look
+  chosen.sign = 'custom'
+  Object.assign(custom, { w, h })
 }
-function paste(event: ClipboardEvent) {
-  const file = [...(event.clipboardData?.files ?? [])].find(({ type: kindOfFile }) => kindOfFile.startsWith('image/'))
-  if (!file) return
-  event.preventDefault()
-  void addPhoto(file)
-}
-/** In a text field, the browser already knows how to go back. */
-function shortcut(event: KeyboardEvent) {
-  const { target, key, shiftKey } = event
-  const writes = (target as HTMLElement).matches('textarea, input:not([type=range], [type=color])')
-  const name = key.toLowerCase()
-  if (writes || !(event.metaKey || event.ctrlKey) || !['z', 'y'].includes(name)) return
-  event.preventDefault()
-  if (shiftKey || name === 'y') editor.redo()
-  else editor.undo()
-}
+watch(order, obey)
+const { badPhoto, addPhoto, paste, shortcut } = useEditorInput(editor)
 const { refresh, stop } = createPreview(
   press,
   () => ({
@@ -163,9 +171,10 @@ const { refresh, stop } = createPreview(
 )
 let gone = false
 onMounted(async () => {
+  obey() // Not before: the page from the server shows a banner.
   choices.light = { ...look.value } // Not before: the page from the server has the default light.
   void editor.begin()
-  if (own.value) refresh()
+  if (!engine.value) refresh()
   const { createStudio } = await import('~/brand/studio')
   const made = await createStudio().catch(() => undefined)
   if (gone) {
@@ -220,10 +229,10 @@ const takeBrands = (owners: Owner[]) => run((shop) => brandPack(shop, owners))
   <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- Shortcuts of the whole studio: a button does the same for each. -->
   <div @keydown="shortcut" @paste="paste">
     <p class="max-w-3xl text-lg text-toned">{{ text.intro }}</p>
-    <p v-if="failed && !own" class="pane r-pane mt-6 p-6">{{ text.failed }}</p>
+    <p v-if="failed && engine" class="pane r-pane mt-6 p-6">{{ text.failed }}</p>
     <p v-if="flawed" class="pane r-pane mt-6 p-6" role="alert">{{ text.flawed }}</p>
     <BrandSegments v-model="owner" :label="text.owner" :names="OWNERS" :pictures="OWNER_PICTURES" class="mt-6 w-fit" />
-    <div v-if="!failed || own" class="studio mt-5">
+    <div v-if="!failed || !engine" id="editor" class="studio mt-5">
       <BrandEditorBar
         :owner="owner"
         :past="editor.counts.value.past"
@@ -270,10 +279,16 @@ const takeBrands = (owners: Owner[]) => run((shop) => brandPack(shop, owners))
         @surprise="surprise(choices, text, subject)"
         @take="takeOne"
       />
-      <BrandLayers :editor="editor" :owner="owner" :icon="kind === 'icon'" :colors="colors" class="wide" />
+      <BrandLayers
+        :editor="editor"
+        :owner="owner"
+        :icon="kind === 'icon' || kind === 'sign'"
+        :colors="colors"
+        class="wide"
+      />
       <BrandThemes
         :dress="dress"
-        :maidaf="own"
+        :own="without"
         class="wide"
         @theme="wear(choices, subject, $event)"
         @pattern="dress.pattern = $event"
@@ -300,7 +315,8 @@ const takeBrands = (owners: Owner[]) => run((shop) => brandPack(shop, owners))
         class="wide"
         @reset="resetWords(choices, text, owner)"
       />
-      <template v-if="kind !== 'icon'">
+      <BrandSigns v-if="kind === 'sign'" v-model="choices.sign[owner]" :owner="owner" class="wide" />
+      <template v-else-if="kind !== 'icon'">
         <BrandScenes
           v-if="own"
           ref="thumbs"
@@ -321,7 +337,12 @@ const takeBrands = (owners: Owner[]) => run((shop) => brandPack(shop, owners))
         :kind="kind"
         :note="svgNote"
       />
-      <BrandTints v-if="own" v-model:tint="tint" v-model:shape="choices.flatIcon.shape" :kind="kind" />
+      <template v-if="kind === 'sign'" /><BrandTints
+        v-else-if="own"
+        v-model:tint="tint"
+        v-model:shape="choices.flatIcon.shape"
+        :kind="kind"
+      />
       <template v-else>
         <BrandLight v-model="choices.light" />
         <BrandIconLook
@@ -338,6 +359,7 @@ const takeBrands = (owners: Owner[]) => run((shop) => brandPack(shop, owners))
 
 <style scoped>
 .studio {
+  scroll-margin-top: 6rem;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;

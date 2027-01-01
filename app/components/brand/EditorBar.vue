@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Above the picture: go back, and add a photo, a text, a sign of the brand or a shape.
 import type { Owner } from '~/brand/bundle'
+import { signsOf } from '~/brand/choices'
 import { figures, type Figure } from '~/brand/layers'
 
 const props = defineProps<{ owner: Owner; past: number; future: number }>()
@@ -15,7 +16,7 @@ const emit = defineEmits<{
 }>()
 const { lang } = useSite()
 const text = computed(() => editorText[lang.value])
-const signs = computed(() => (props.owner === 'maidaf' ? brand.maidaf : [...brand.marks, ...brand.assistant]))
+const signs = computed(() => signsOf(props.owner))
 const input = useTemplateRef('input')
 const open = reactive({ sign: false, shape: false })
 function send(event: Event) {
@@ -80,7 +81,7 @@ const add = { color: 'neutral', variant: 'outline' } as const
               :data-hint="mark.name[lang]"
               @click="pickSign(mark)"
             >
-              <img :src="mark.file" alt="" loading="lazy" />
+              <img :src="mark.see ?? mark.file" alt="" loading="lazy" />
             </button>
           </div>
         </template>

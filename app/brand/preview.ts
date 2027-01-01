@@ -1,5 +1,5 @@
 // The preview of the studio: the large drawing at once, then the small ones to choose from.
-import { wordsFor, type Subject } from './choices'
+import { needsEngine, wordsFor, type Subject } from './choices'
 import { arts } from './flat/art'
 import { flatFont } from './flat/letters'
 import { startLayers, type Frame } from './layers'
@@ -65,7 +65,7 @@ function createSmall(press: Press, view: () => View) {
     const { who, what } = view()
     const { banner, flat, light, dress } = press.choices
     const now = JSON.stringify([
-      what === 'icon',
+      what === 'icon' || what === 'sign',
       dress[who],
       who === 'maidaf' ? flat : [banner, light, Boolean(press.studio)],
     ])
@@ -85,7 +85,7 @@ export function createPreview(press: Press, view: () => View, { drawn, fail }: S
 
   async function paintLarge() {
     const { who, what, size, stage } = view()
-    if (!stage || (!press.studio && who !== 'maidaf')) return
+    if (!stage || (!press.studio && needsEngine({ who, what }))) return
     const { w, h } = size
     // The preview has the pixels of the screen; the file has the official size.
     const screen = Math.max(0.2, (stage.clientWidth * Math.min(2, devicePixelRatio)) / w)

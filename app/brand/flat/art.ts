@@ -2,7 +2,7 @@
 import { isThemed, themeOf, type Dress } from '../dress'
 import { short } from './letters'
 
-export const arts = ['mark', 'lines', 'tiles', 'plain'] as const
+export const arts = ['mark', 'lines', 'tiles', 'arcs', 'bars', 'dots', 'window', 'plain'] as const
 export type Art = (typeof arts)[number]
 export const CORAL = '#ff5d3b'
 export const NAVY = '#0b1033'
@@ -109,10 +109,74 @@ function drawTiles(inks: Inks, { x, y, high }: Place) {
     .join('')
 }
 
+const circle = (x: number, y: number, r: number, fill: string) =>
+  `<circle cx="${short(x)}" cy="${short(y)}" r="${short(r)}" fill="${fill}"/>`
+const block = ({ x, y, w, h, r, fill }: Record<'x' | 'y' | 'w' | 'h' | 'r', number> & { fill: string }) =>
+  `<rect x="${short(x)}" y="${short(y)}" width="${short(w)}" height="${short(h)}" rx="${short(r)}" fill="${fill}"/>`
+
+/** Half circles that open from the mark, like a sound. */
+function drawArcs({ deep, fresh, ink, mark: sign, dot }: Inks, { x, y, high }: Place) {
+  const foot = y + high * 0.3
+  const arcs = [deep, fresh, ink].map((color, i) => {
+    const r = high * (0.46 - i * 0.1)
+    return `<path d="M${short(x - r)} ${short(foot)}a${short(r)} ${short(r)} 0 0 1 ${short(r * 2)} 0" fill="none" stroke="${color}" stroke-width="${short(high * 0.055)}" stroke-linecap="round"/>`
+  })
+  return arcs.join('') + mark({ x, y: foot - high * 0.06, high: high * 0.2 }, sign, dot)
+}
+/** Bars that grow, and the dot of the mark at the top of the last one. */
+function drawBars({ deep, fresh, ink, dot }: Inks, { x, y, high }: Place) {
+  const wide = high * 0.15
+  const bars = [deep, deep, fresh, ink].map((fill, i) => {
+    const h = high * (0.24 + i * 0.16)
+    return block({ x: x - high * 0.42 + i * high * 0.23, y: y + high * 0.44 - h, w: wide, h, r: wide / 2, fill })
+  })
+  return bars.join('') + circle(x + high * 0.345, y - high * 0.39, high * 0.06, dot)
+}
+/** A grid of dots that grow towards a corner. */
+function drawDots({ deep, fresh, ink, dot }: Inks, { x, y, high }: Place) {
+  const step = high / 6
+  const colorOf = (sum: number) => {
+    if (sum === 10) return dot
+    return [deep, fresh, ink][sum % 3]!
+  }
+  return Array.from({ length: 36 }, (_, i) => {
+    const [column, row] = [i % 6, Math.floor(i / 6)]
+    const sum = column + 5 - row
+    return circle(x + (column - 2.5) * step, y + (row - 2.5) * step, step * (0.1 + sum * 0.033), colorOf(sum))
+  }).join('')
+}
+/** A window of an application, with the mark on its page. */
+function drawWindow({ deep, fresh, ink, mark: sign, dot }: Inks, { x, y, high }: Place) {
+  const [left, top, w] = [x - high / 2, y - high * 0.38, high]
+  const line = (i: number, share: number, fill: string) =>
+    block({
+      x: x + high * 0.02,
+      y: y - high * 0.06 + i * high * 0.11,
+      w: high * share,
+      h: high * 0.045,
+      r: high * 0.03,
+      fill,
+    })
+  return [
+    block({ x: left, y: top, w, h: high * 0.76, r: high * 0.06, fill: deep }),
+    ...[dot, fresh, ink].map((fill, i) =>
+      circle(left + high * (0.07 + i * 0.06), top + high * 0.07, high * 0.018, fill),
+    ),
+    mark({ x: x - high * 0.22, y: y + high * 0.06, high: high * 0.3 }, sign, dot),
+    line(0, 0.36, ink),
+    line(1, 0.26, fresh),
+    line(2, 0.32, ink),
+  ].join('')
+}
+
 const DRAWINGS: Record<Art, (inks: Inks, place: Place) => string> = {
   mark: drawMark,
   lines: drawLines,
   tiles: drawTiles,
+  arcs: drawArcs,
+  bars: drawBars,
+  dots: drawDots,
+  window: drawWindow,
   plain: () => '',
 }
 export const drawArt = (art: Art, inks: Inks, place: Place) => DRAWINGS[art](inks, place)

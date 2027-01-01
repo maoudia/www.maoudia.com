@@ -3,11 +3,17 @@ import { AmbientLight, DirectionalLight, HemisphereLight, Scene } from 'three'
 import type { Banner } from '../model'
 import type { Tones } from '../canvas/tones'
 import { buildCity } from './city'
+import { buildCubes } from './cubes'
 import { buildDoor } from './door'
 import { buildDuo } from './duo'
 import { colorOf, createKit, type Kit, type Supplies } from './kit'
 import { buildLoop } from './loop'
+import { buildNetwork } from './network'
 import { buildOrbit } from './orbit'
+import { buildRings } from './rings'
+import { buildScreen } from './screen'
+import { buildSteps } from './steps'
+import { buildWave } from './wave'
 
 const BUILDERS: Record<Banner['scene'], (kit: Kit) => void> = {
   duo: buildDuo,
@@ -15,6 +21,12 @@ const BUILDERS: Record<Banner['scene'], (kit: Kit) => void> = {
   loop: buildLoop,
   door: buildDoor,
   city: buildCity,
+  steps: buildSteps,
+  cubes: buildCubes,
+  network: buildNetwork,
+  wave: buildWave,
+  screen: buildScreen,
+  rings: buildRings,
   shy: ({ symbiose }) => void symbiose(1.35, [0, 0, 0]),
 }
 

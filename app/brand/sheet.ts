@@ -153,6 +153,13 @@ const rect = ({ w, h }: Sides, more: string) =>
   `<rect x="${short(-w / 2)}" y="${short(-h / 2)}" width="${short(w)}" height="${short(h)}" ${more}/>`
 const imageTag = ({ w, h }: Sides, url: string, more = '') =>
   `<image x="${short(-w / 2)}" y="${short(-h / 2)}" width="${short(w)}" height="${short(h)}" ${more}href="${url}"/>`
+/** A sign stays a vector when it is one. Its middle is at 0. */
+export function signTag(src: string, { w, h }: Sides) {
+  const picture = signOf(src)
+  if (!picture.source) return imageTag({ w, h }, urlOf(picture))
+  const at = `x="${short(-w / 2)}" y="${short(-h / 2)}" width="${short(w)}" height="${short(h)}"`
+  return picture.source.replace(/^[^]*?<svg/, `<svg ${at}`)
+}
 const TAG: { [Kind in Extra['kind']]: (layer: Of<Kind>, sides: Sides, board: Omit<Board, 'pen'>) => string } = {
   photo(layer, sides, { sheet }) {
     const id = `cut-${safe(layer.id)}`
@@ -160,7 +167,7 @@ const TAG: { [Kind in Extra['kind']]: (layer: Of<Kind>, sides: Sides, board: Omi
     const url = urlOf(photoOf(layer.src, layer.effect, duoOf(sheet)))
     return `<clipPath id="${id}">${rect(sides, `rx="${short(cornerOf(layer, sides))}"`)}</clipPath>${imageTag(sides, url, more)}`
   },
-  sign: ({ src }, sides) => imageTag(sides, urlOf(signOf(src))),
+  sign: ({ src }, sides) => signTag(src, sides),
   shape(layer, sides) {
     const { w, h, line, radius } = figureOf(layer, sides)
     const color = safe(layer.color)

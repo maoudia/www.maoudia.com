@@ -1,12 +1,20 @@
 <script setup lang="ts">
 // One sign of the brand: choose what is behind it, a width and a file, see it at once, take it.
+import { themeOf } from '~/brand/dress'
+import { groundShapes, svgBox, svgUrl } from '~/brand/ground'
 import { markFile } from '~/brand/mark-file'
 
 const props = defineProps<{ one: Mark; colors: { hex: string; name: Record<Lang, string> }[]; ground: string }>()
 const { lang } = useSite()
 const text = computed(() => brandText[lang.value])
 const id = useId()
+const edit = computed(() => editorText[lang.value])
+const { send } = useStudioOrder()
+/** A colour, `duo`, `none`, or `theme-` and the id of a theme. */
 const ground = ref(props.ground)
+const pattern = ref<Pattern>('glow')
+const dress = computed(() => ({ theme: ground.value.replace('theme-', ''), pattern: pattern.value }))
+const themed = computed(() => ground.value.startsWith('theme-'))
 const own = ref('#7c3aed')
 const width = ref<number | 'own'>(1024)
 const mine = ref(800)
@@ -41,10 +49,25 @@ const at = computed(() => {
     height: `${(dh / h) * 100}%`,
   }
 })
+/** The background of a theme, as it is in the file. */
+const shapes = computed(() => groundShapes(themeOf(dress.value), pattern.value, plan.value))
 const cssOf = (value: string, duo: string) => (value === 'duo' ? duo : value)
-const paint = computed(() =>
-  ground.value === 'none' ? undefined : cssOf(ground.value, 'linear-gradient(to bottom right, #ffd9bd, #c9deff)'),
-)
+const paint = computed(() => {
+  if (themed.value) return `url("${svgUrl(svgBox(plan.value, shapes.value))}") 0 0 / 100% 100%`
+  return ground.value === 'none' ? undefined : cssOf(ground.value, 'linear-gradient(to bottom right, #ffd9bd, #c9deff)')
+})
+const themeDot = ({ colors: [first, second, third] }: Theme) =>
+  `linear-gradient(135deg, ${second}, ${first} 45%, ${third})`
+/** Opens the same sign, on the same background and in the same size, in the editor. */
+function open() {
+  const { file } = props.one
+  const { w, h } = plan.value
+  const look = {
+    none: { theme: 'own', pattern: pattern.value },
+    duo: { theme: 'duo', pattern: 'fade' as const },
+  }[ground.value] ?? { ...dress.value, ...(!themed.value && { pattern: 'plain' as const }) }
+  send({ who: file.includes('/maidaf/') ? 'maidaf' : 'moncef', sign: { file, dress: look, w, h } })
+}
 const swatch = (value: string) =>
   value === 'none' ? undefined : cssOf(value, 'linear-gradient(135deg, #ffb27a, #86b4ff)')
 const fileName = computed(() =>
@@ -58,7 +81,12 @@ async function take() {
   busy.value = true
   failed.value = false
   try {
-    const order = { mark: props.one, ground: ground.value, width: plan.value.w, type: type.value }
+    const order = {
+      mark: props.one,
+      ground: themed.value ? shapes.value : ground.value,
+      width: plan.value.w,
+      type: type.value,
+    }
     const { blob, type: made } = await markFile(order)
     saveFile(blob, `${fileName.value}-${wide.value}.${made}`)
   } catch {
@@ -94,6 +122,16 @@ async function take() {
           :aria-pressed="ground === choice.value"
           @click="ground = choice.value"
         />
+        <button
+          v-for="theme in themes"
+          :key="theme.id"
+          type="button"
+          class="dot"
+          :style="{ background: themeDot(theme) }"
+          :aria-label="`${edit.themes}: ${theme.name[lang]}`"
+          :aria-pressed="ground === `theme-${theme.id}`"
+          @click="ground = `theme-${theme.id}`"
+        />
         <label class="dot wheel" :class="ground === own && 'on'"
           ><input v-model="own" type="color" :aria-label="text.own" @input="ground = own" @click="ground = own"
         /></label>
@@ -118,17 +156,30 @@ async function take() {
           </select></label
         >
       </div>
+      <label v-if="themed" :for="`${id}p`" class="field mt-2 w-fit text-sm"
+        ><span>{{ edit.pattern }}</span
+        ><select :id="`${id}p`" v-model="pattern">
+          <option v-for="name in patterns" :key="name" :value="name">{{ edit.patterns[name] }}</option>
+        </select></label
+      >
       <p v-if="soft" class="mt-3 text-sm text-muted">{{ text.soft }}</p>
-      <UButton
-        :label="`${text.download}, ${plan.w} × ${plan.h}`"
-        icon="i-lucide-download"
-        color="neutral"
-        variant="outline"
-        size="md"
-        class="mt-4 w-fit"
-        :loading="busy"
-        @click="take"
-      />
+      <div class="mt-4 flex flex-wrap gap-2">
+        <UButton
+          :label="`${text.download}, ${plan.w} × ${plan.h}`"
+          icon="i-lucide-download"
+          color="neutral"
+          variant="outline"
+          :loading="busy"
+          @click="take"
+        /><UButton
+          :label="edit.edit"
+          icon="i-lucide-pencil-ruler"
+          color="neutral"
+          variant="ghost"
+          :aria-label="`${edit.edit}: ${props.one.name[lang]}`"
+          @click="open"
+        />
+      </div>
       <p v-if="failed" role="alert" class="mt-2 text-sm text-error">{{ text.failed }}</p>
     </div>
   </li>

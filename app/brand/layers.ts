@@ -34,9 +34,9 @@ export const isExtra = (layer: Layer): layer is Extra => layer.kind !== 'art' &&
 
 const STILL = { x: 0, y: 0, size: 1, turn: 0, opacity: 1 }
 /** An icon has no words of its own. */
-export const startLayers = (what: 'banner' | 'icon' | 'wall'): Layer[] => [
+export const startLayers = (what: 'banner' | 'icon' | 'wall' | 'sign'): Layer[] => [
   { id: 'art', kind: 'art', ...STILL },
-  ...(what === 'icon' ? [] : [{ id: 'words', kind: 'words' as const, ...STILL }]),
+  ...(what === 'icon' || what === 'sign' ? [] : [{ id: 'words', kind: 'words' as const, ...STILL }]),
 ]
 
 export interface Sides {
@@ -84,6 +84,13 @@ export function middleOf(layer: Extra, { w, h }: Sides, full: Sides) {
 export interface Part extends Sides {
   x: number
   y: number
+}
+/** A sign alone: as large as the picture allows. A ground leaves air around it; a person cut at the bottom stands on the edge. */
+export function signPart({ w, h, sits }: Sides & { sits?: boolean }, full: Sides, grounded: boolean): Part {
+  const air = grounded ? Math.min(w, h) * 0.16 : 0
+  const scale = Math.min(full.w / (w + air * 2), full.h / (h + air * (sits ? 1 : 2)))
+  const sides = { w: w * scale, h: h * scale }
+  return { ...sides, x: full.w / 2, y: sits ? full.h - sides.h / 2 : full.h / 2 }
 }
 export const frameOf = (layer: Layer, { x, y, w, h }: Part, full: Sides): Frame => ({
   id: layer.id,

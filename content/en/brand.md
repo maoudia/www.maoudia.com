@@ -19,7 +19,7 @@ translation: "/fr/brand/"
 ::brand-kit{part="maidaf"}
 ::
 
-## The studio: banners, icons and wallpapers {#studio}
+## The studio: banners, icons, wallpapers and signs {#studio}
 
 ::brand-kit{part="studio"}
 ::

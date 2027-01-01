@@ -1,15 +1,18 @@
 <script setup lang="ts">
 // The themes, made from the two palettes, and the background that each one can have.
-import { isThemed, themeOf, type Dress } from '~/brand/dress'
+import { isColor, isThemed, themeOf, type Dress } from '~/brand/dress'
 import { groundShapes, svgBox, svgUrl } from '~/brand/ground'
 
-const props = defineProps<{ dress: Dress; maidaf: boolean }>()
-defineEmits<{ theme: [id: string]; pattern: [pattern: Pattern] }>()
+const props = defineProps<{ dress: Dress; own: { name: string; icon: string } }>()
+const emit = defineEmits<{ theme: [id: string]; pattern: [pattern: Pattern] }>()
 const { lang } = useSite()
 const text = computed(() => editorText[lang.value])
 const SMALL = { w: 168, h: 96 }
 const pictureOf = (theme: Theme, pattern: Pattern) =>
   `url("${svgUrl(svgBox(SMALL, groundShapes(theme, pattern, SMALL)))}")`
+/** The colour of the person, when it is the theme. */
+const colored = computed(() => (isColor(props.dress.theme) ? props.dress.theme : ''))
+const takeColor = (event: Event) => emit('theme', (event.target as HTMLInputElement).value)
 const worn = computed(() => (isThemed(props.dress) ? themeOf(props.dress) : undefined))
 </script>
 
@@ -18,8 +21,7 @@ const worn = computed(() => (isThemed(props.dress) ? themeOf(props.dress) : unde
     <h3>{{ text.themes }}</h3>
     <div class="swatches">
       <button type="button" class="swatch" :aria-pressed="!worn" @click="$emit('theme', 'own')">
-        <i class="own"><UIcon :name="maidaf ? 'i-lucide-palette' : 'i-lucide-sun-moon'" /></i
-        >{{ maidaf ? text.ownTint : text.ownTheme }}
+        <i class="own"><UIcon :name="own.icon" /></i>{{ own.name }}
       </button>
       <button
         v-for="theme in themes"
@@ -33,6 +35,15 @@ const worn = computed(() => (isThemed(props.dress) ? themeOf(props.dress) : unde
           >Aa<b :style="{ background: theme.key }" /><b :style="{ background: theme.accent }" /></i
         >{{ theme.name[lang] }}
       </button>
+      <label class="swatch wheel" :class="colored && 'on'"
+        ><i
+          ><UIcon name="i-lucide-pipette" /><input
+            type="color"
+            :value="colored || '#7c3aed'"
+            @click="takeColor"
+            @input="takeColor" /></i
+        >{{ text.customTheme }}</label
+      >
     </div>
     <template v-if="worn">
       <h3 class="mt-6">{{ text.pattern }}</h3>
@@ -95,6 +106,28 @@ const worn = computed(() => (isThemed(props.dress) ? themeOf(props.dress) : unde
   color: var(--ui-text-highlighted);
 }
 .swatch[aria-pressed='true'] i {
+  outline: 3px solid var(--ui-primary);
+  outline-offset: 3px;
+}
+.wheel i {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+  background: conic-gradient(from 90deg, #c2410c, #a16207, #15803d, #1d4ed8, #7c3aed, #c2410c);
+}
+.wheel input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.wheel.on {
+  color: var(--ui-text-highlighted);
+}
+.wheel.on i,
+.wheel:focus-within i {
   outline: 3px solid var(--ui-primary);
   outline-offset: 3px;
 }

@@ -1,9 +1,11 @@
 // A sign of the brand as a file: its ground, a width, and the kind that was asked.
 import { fileOf } from './files'
+import { svgBox } from './ground'
+import { svgPicture } from './pictures'
 
 interface MarkOrder {
   mark: Mark
-  /** A hex colour, `duo` for the two colours of the site, or `none`. */
+  /** A hex colour, `duo` for the two colours of the site, `none`, or the shapes of a theme. */
   ground: string
   width: number
   type: 'svg' | 'png' | 'webp' | 'jpg'
@@ -22,9 +24,10 @@ function duoFade(pen: CanvasRenderingContext2D, w: number, h: number) {
   return fade
 }
 
-function drawPhoto(pen: CanvasRenderingContext2D, image: HTMLImageElement, { mark, width, ground }: MarkOrder) {
+async function drawPhoto(pen: CanvasRenderingContext2D, image: HTMLImageElement, { mark, width, ground }: MarkOrder) {
   const { w, h, x, y, dw, dh } = markPlan(mark, width, ground !== 'none')
-  if (ground !== 'none') {
+  if (ground.startsWith('<')) pen.drawImage(await svgPicture(svgBox({ w, h }, ground)), 0, 0, w, h)
+  else if (ground !== 'none') {
     pen.fillStyle = ground === 'duo' ? duoFade(pen, w, h) : ground
     pen.fillRect(0, 0, w, h)
   }
@@ -44,6 +47,6 @@ export async function markFile(order: MarkOrder) {
   image.src = vector ? `data:image/svg+xml,${encodeURIComponent(await svgSource(order))}` : (mark.full ?? mark.file)
   await image.decode()
   if (vector) pen.drawImage(image, 0, 0, w, h)
-  else drawPhoto(pen, image, order)
+  else await drawPhoto(pen, image, order)
   return fileOf(canvas, Infinity, type)
 }

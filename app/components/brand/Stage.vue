@@ -52,7 +52,7 @@ const safe = computed(() => {
       }"
     >
       <div class="frame">
-        <canvas ref="canvas" role="img" :aria-label="label" :class="kind === 'icon' && 'checks'" />
+        <canvas ref="canvas" role="img" :aria-label="label" :class="(kind === 'icon' || kind === 'sign') && 'checks'" />
         <i v-if="cropped" class="crop" /><i v-if="photo" class="photo" :style="photo" /><i
           v-if="safe"
           class="safe"

@@ -23,6 +23,8 @@ const textTag = (word: Omit<Word, 'middle'>, font: string, more = '') =>
 const monaFace = async () => fontFace('Mona Sans', '200 900', base64(await (await fetch(mona)).arrayBuffer()))
 const flatFace = async () => fontFace(FLAT_FONT, '200 800', await flatFont())
 const faceOf = (sheet: Sheet) => (sheet.who === 'maidaf' ? flatFace() : monaFace())
+/** The font of the texts that a person added, when there are some. */
+export const textFace = async (sheet: Sheet) => (hasText(sheet) ? faceOf(sheet) : '')
 
 /** Only a drawing that goes past its own shape needs to be cut. */
 function cutTag({ w, h, round }: Drawing, { dress, layers }: Sheet, inside: string) {

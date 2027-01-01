@@ -108,7 +108,7 @@ test('a sign of the brand is downloaded with the chosen background, width and fi
   await open(page, '/brand/')
   const card = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'The two rings' }) })
   const take = () => download(page, card.getByRole('button', { name: /^Download/ }))
-  await card.getByRole('button', { name: 'Ink' }).click()
+  await card.getByRole('button', { name: 'Ink', exact: true }).click()
   await card.getByLabel('Width').selectOption('256')
   const svg = await take()
   expect(svg.name).toBe('rings-256.svg')
@@ -125,7 +125,7 @@ test('a sign of the brand is downloaded with the chosen background, width and fi
 test('Symbiose is downloaded larger than its picture on the page', async ({ page }) => {
   await open(page, '/brand/')
   const card = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'At rest' }) })
-  await card.getByRole('button', { name: 'Ink' }).click()
+  await card.getByRole('button', { name: 'Ink', exact: true }).click()
   await card.getByLabel('Width').selectOption('2048')
   const file = await download(page, card.getByRole('button', { name: /^Download/ }))
   expect(file.name).toBe('calm-2048.png')

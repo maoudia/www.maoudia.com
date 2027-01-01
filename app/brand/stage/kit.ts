@@ -40,6 +40,13 @@ export function colorOf(color: string) {
   return new Color().setRGB(r! / 255, g! / 255, b! / 255, SRGBColorSpace)
 }
 
+/** From the orange of the person to the blue of the agent, through the violet of the loop. */
+export function mixOf(share: number) {
+  const [from, middle, to] = ['#ff7a1a', '#b06cf0', '#3f87ff'].map((color) => new Color(color)) as [Color, Color, Color]
+  const mixed = share < 0.5 ? from.lerp(middle, share * 2) : middle.lerp(to, share * 2 - 1)
+  return `#${mixed.getHexString()}`
+}
+
 /** The material of a look, in one colour. */
 function skinMaker(material: Look['material'], ground: Color, steps: Texture) {
   return (color: ColorRepresentation, extra: object = {}): Material => {

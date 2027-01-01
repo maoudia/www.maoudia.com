@@ -6,6 +6,7 @@ import {
   isLettered,
   roomOf,
   sheetOf,
+  signOfChoice,
   vectorOf,
   type Choices,
   type FileType,
@@ -17,6 +18,7 @@ import type { Frame } from './layers'
 import type { Size } from './model'
 import { loadSigns, themeGround } from './pictures'
 import type { Sheet } from './sheet'
+import { paintSign, signSvg } from './sign'
 import type { Studio } from './studio'
 import { paintFlat, svgOf, svgOver, type Aside } from './svg'
 
@@ -45,11 +47,15 @@ export async function paintJob(press: Press, target: HTMLCanvasElement, job: Job
   const { choices, studio } = press
   const { who, what, size } = job
   const { scale = 1, sheet = sheetOf(choices, job, size) } = way
+  const full = { w: Math.round(size.w * scale), h: Math.round(size.h * scale) }
+  if (what === 'sign') {
+    if (who === 'maidaf') await flatFont()
+    return paintSign(target, { mark: signOfChoice(choices, who), full, sheet })
+  }
   if (who === 'maidaf') {
     await flatFont()
     return paintFlat(target, vectorOf(choices, job, size)!, { sheet, scale, zoom: flatZoom(size) })
   }
-  const full = { w: Math.round(size.w * scale), h: Math.round(size.h * scale) }
   const [ground] = await Promise.all([themeGround(sheet.dress, full), loadSigns(sheet.layers)])
   const order = { ...way, sheet, dress: sheet.dress, ground }
   if (what === 'icon') return studio!.icon(target, { ...choices.icon, look: choices.light }, size, order)
@@ -59,6 +65,7 @@ export async function paintJob(press: Press, target: HTMLCanvasElement, job: Job
 export async function drawSvg(press: Press, job: Job) {
   const { choices } = press
   const sheet = sheetOf(choices, job, job.size)
+  if (job.what === 'sign') return signSvg({ mark: signOfChoice(choices, job.who), full: job.size, sheet })
   if (!isLettered(choices, job)) return svgOf(vectorOf(choices, job, job.size)!, sheet, jobZoom(press, job))
   const picture = document.createElement('canvas')
   const aside: Aside = { words: [] }

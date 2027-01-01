@@ -9,6 +9,8 @@ interface Picture {
   /** Some of it is transparent: a JPG would lose it. */
   clear: boolean
   url?: string
+  /** The shapes of a sign, when it is a vector. */
+  source?: string
 }
 /** Enough for the largest size of the studio, without filling the memory of a phone. */
 const LARGEST = 2600
@@ -90,11 +92,23 @@ function textOf(blob: Blob) {
     reader.readAsDataURL(blob)
   })
 }
-async function loadSign(src: string) {
+/** A browser that draws a small SVG large makes it soft, and another refuses it without a size: it gets a large one. */
+function largeSvg(source: string) {
+  const root = new DOMParser().parseFromString(source, 'image/svg+xml').documentElement
+  const [, , w, h] = root.getAttribute('viewBox')!.split(' ').map(Number) as [number, number, number, number]
+  const scale = 2400 / Math.max(w, h)
+  root.setAttribute('width', String(w * scale))
+  root.setAttribute('height', String(h * scale))
+  return new XMLSerializer().serializeToString(root)
+}
+export async function loadSign(src: string) {
   if (kept.has(src)) return
   const answer = await fetch(src)
   if (!answer.ok) throw new Error(src)
-  kept.set(src, { board: await imageOf(await textOf(await answer.blob())), clear: true })
+  if (src.endsWith('.svg')) {
+    const source = await answer.text()
+    kept.set(src, { board: await svgPicture(largeSvg(source)), clear: true, source })
+  } else kept.set(src, { board: await imageOf(await textOf(await answer.blob())), clear: true })
 }
 /** The signs must be there before the drawing starts. */
 export const loadSigns = (layers: readonly Layer[]) =>

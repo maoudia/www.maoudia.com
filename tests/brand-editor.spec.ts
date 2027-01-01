@@ -121,6 +121,36 @@ test('a file that is not a picture is refused with a clear message', async ({ pa
   await expect(page.locator('.sel')).toBeVisible()
 })
 
+test('every sign of the page wears a theme and opens in the editor', async ({ page }) => {
+  await allowSoftware(page)
+  await open(page, '/brand/')
+  const card = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'The logo', exact: true }) })
+  await card.getByRole('button', { name: 'Theme: Ink' }).click()
+  await card.getByLabel('Background').last().selectOption('waves')
+  const take = card.getByRole('button', { name: /^Download/ })
+  const [file] = await Promise.all([page.waitForEvent('download'), take.click()])
+  expect((await readFile(await file.path())).toString()).toContain('fill="#020618"')
+  for (const name of ['The two rings', 'At rest', 'The logo'])
+    await expect(page.getByRole('button', { name: `Edit: ${name}`, exact: true })).toBeAttached()
+  await card.getByRole('button', { name: 'Edit: The logo' }).click()
+  const studio = page.locator('.studio')
+  const sign = studio.getByRole('button', { name: 'Sign', exact: true }).last()
+  await expect(sign).toHaveAttribute('aria-pressed', 'true', { timeout: 30_000 })
+  await expect(studio.getByRole('button', { name: 'Waves', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await studio.getByRole('button', { name: 'The subject', exact: true }).click()
+  await page.getByRole('group', { name: 'Picture to edit' }).focus()
+  await page.keyboard.press(']')
+  await expect(page.getByRole('slider', { name: 'Rotation', exact: true })).toHaveAttribute('aria-valuetext', '5°')
+  await studio.getByRole('button', { name: 'SVG', exact: true }).click()
+  const svg = (await save(page)).toString()
+  // The logo is still a vector, turned, on its theme.
+  expect(svg).toContain('rotate(5)')
+  expect(svg).toContain('viewBox="0 0 253.8 64"')
+  expect(svg).not.toContain('<image')
+  await studio.getByRole('button', { name: 'No background' }).click()
+  await expect(studio.getByRole('button', { name: 'JPG', exact: true })).toHaveCount(0)
+})
+
 test('the scene in 3D turns too, and its banner stays an SVG with real words', async ({ page }) => {
   const { dial, layer, board, button } = await openEditor(page, 'Moncef AOUDIA')
   // The engine is ready when the file can be taken.

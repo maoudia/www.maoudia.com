@@ -322,7 +322,7 @@ export const brandText = {
 }
 /** The sizes of the studio. With a source, the size is the one the network asks for; without, it is the one in common use. `max` is a weight in bytes, `safe` the middle part that every screen shows, `photo` the place that the profile picture hides, about: x, y and radius, in widths and heights of the picture.
  * An icon can be a full square without transparency (`solid`), leave room for the mask of the phone (`pad`), or be the subject alone (`layer`). */
-export type StudioKind = 'banner' | 'icon' | 'wall'
+export type StudioKind = 'banner' | 'icon' | 'wall' | 'sign'
 export interface Format {
   id: string
   group: string
@@ -343,6 +343,33 @@ const YT = 'https://support.google.com/youtube/answer/10456525'
 const FB = 'https://www.facebook.com/help/125379114252045'
 const MA = 'https://docs.joinmastodon.org/user/profile/'
 export const formats: Record<StudioKind, Format[]> = {
+  sign: [
+    { group: 'work', id: 'square', name: { en: 'Square', fr: 'Carré' }, icon: 'i-lucide-square', w: 1080, h: 1080 },
+    {
+      group: 'work',
+      id: 'slide',
+      name: { en: 'Slide', fr: 'Diapositive' },
+      icon: 'i-lucide-presentation',
+      w: 1920,
+      h: 1080,
+    },
+    {
+      group: 'work',
+      id: 'strip',
+      name: { en: 'Strip', fr: 'Bandeau' },
+      icon: 'i-lucide-rectangle-horizontal',
+      w: 1600,
+      h: 500,
+    },
+    {
+      group: 'work',
+      id: 'sticker',
+      name: { en: 'Sticker', fr: 'Autocollant' },
+      icon: 'i-lucide-sticker',
+      w: 512,
+      h: 512,
+    },
+  ],
   banner: [
     {
       group: 'net',
@@ -788,6 +815,10 @@ export const editorText = {
     themesNote: 'Made from the two palettes. The background, the words, the button and the light follow.',
     ownTheme: 'By the light',
     ownTint: 'By the colour',
+    noTheme: 'No background',
+    customTheme: 'Your colour',
+    pickSign: 'Sign to edit',
+    edit: 'Edit',
     pattern: 'Background',
     patterns: {
       plain: 'Plain',
@@ -846,6 +877,10 @@ export const editorText = {
     themesNote: 'Composés avec les deux palettes. Le fond, les mots, le bouton et la lumière suivent.',
     ownTheme: 'Selon la lumière',
     ownTint: 'Selon la couleur',
+    noTheme: 'Sans fond',
+    customTheme: 'Votre couleur',
+    pickSign: 'Signe à modifier',
+    edit: 'Modifier',
     pattern: 'Fond',
     patterns: {
       plain: 'Uni',
@@ -863,8 +898,8 @@ export const editorText = {
 export const studioText = {
   en: {
     intro:
-      'Banners, icons and wallpapers, for Moncef AOUDIA and for MAIDAF. Choose a theme, move what you want, add your photo, then take one file, or everything in one ZIP. All of it is drawn in your browser.',
-    kinds: { banner: 'Banner', icon: 'Icon', wall: 'Wallpaper' },
+      'Banners, icons, wallpapers and signs, for Moncef AOUDIA and for MAIDAF. Choose a theme, move what you want, add your photo, then take one file, or everything in one ZIP. All of it is drawn in your browser.',
+    kinds: { banner: 'Banner', icon: 'Icon', wall: 'Wallpaper', sign: 'Sign' },
     owner: 'Brand',
     groups: {
       net: 'Networks',
@@ -878,7 +913,16 @@ export const studioText = {
       computer: 'Computer',
     },
     art: 'Drawing',
-    arts: { mark: 'The mark', lines: 'The waves', tiles: 'The tiles', plain: 'Words only' },
+    arts: {
+      mark: 'The mark',
+      lines: 'The waves',
+      tiles: 'The tiles',
+      arcs: 'The arcs',
+      bars: 'The bars',
+      dots: 'The dots',
+      window: 'The window',
+      plain: 'Words only',
+    },
     tint: 'Colour',
     tints: { blue: 'Blue', navy: 'Navy', light: 'Light', mint: 'Mint' },
     file: 'File',
@@ -891,7 +935,12 @@ export const studioText = {
       icon: 'Ready for Xcode, Android Studio, a website and Windows: the right names, the right folders, and the files that go with them.',
       other: 'One ZIP, with a folder for each use.',
       all: 'All the platforms',
-      kinds: { banner: 'All the banners', icon: 'Icons for the networks and the web', wall: 'All the wallpapers' },
+      kinds: {
+        banner: 'All the banners',
+        icon: 'Icons for the networks and the web',
+        wall: 'All the wallpapers',
+        sign: 'This sign, every size',
+      },
     },
     zipBrand: 'Everything for',
     zipAll: 'Everything, both brands',
@@ -927,6 +976,12 @@ export const studioText = {
       duo: { name: 'The duo', title: 'Build what matters\nwith AI.', line: 'Moncef AOUDIA and Symbiose' },
       orbit: { name: 'The orbit', title: 'A question?\nAsk Symbiose.', line: 'The assistant of maoudia.com' },
       shy: { name: 'The shy one', title: 'Moncef\nAOUDIA', line: 'AI-boosted tech lead' },
+      steps: { name: 'The steps', title: 'One step\nat a time.', line: 'Small releases, real progress' },
+      cubes: { name: 'The blocks', title: 'Piece by piece,\nwell built.', line: 'Simple parts that fit together' },
+      network: { name: 'The network', title: 'Everything\nconnects.', line: 'People, tools and agents' },
+      wave: { name: 'The wave', title: 'Calm,\neven when it moves.', line: 'Moncef AOUDIA, AI-boosted tech lead' },
+      screen: { name: 'The screen', title: 'From the idea\nto the screen.', line: 'Design, build, put online' },
+      rings: { name: 'The rings', title: 'A person\nand an agent.', line: 'Moncef AOUDIA and Symbiose' },
     },
     calls: [
       'Visit maoudia.com',
@@ -958,8 +1013,8 @@ export const studioText = {
   },
   fr: {
     intro:
-      "Des bannières, des icônes et des fonds d'écran, pour Moncef AOUDIA et pour MAIDAF. Choisissez un thème, déplacez ce que vous voulez, ajoutez votre photo, puis prenez un fichier, ou tout dans un seul ZIP. Tout est dessiné dans votre navigateur.",
-    kinds: { banner: 'Bannière', icon: 'Icône', wall: "Fond d'écran" },
+      "Des bannières, des icônes, des fonds d'écran et des signes, pour Moncef AOUDIA et pour MAIDAF. Choisissez un thème, déplacez ce que vous voulez, ajoutez votre photo, puis prenez un fichier, ou tout dans un seul ZIP. Tout est dessiné dans votre navigateur.",
+    kinds: { banner: 'Bannière', icon: 'Icône', wall: "Fond d'écran", sign: 'Signe' },
     owner: 'Marque',
     groups: {
       net: 'Réseaux',
@@ -973,7 +1028,16 @@ export const studioText = {
       computer: 'Ordinateur',
     },
     art: 'Dessin',
-    arts: { mark: 'Le signe', lines: 'Les vagues', tiles: 'Les tuiles', plain: 'Des mots seuls' },
+    arts: {
+      mark: 'Le signe',
+      lines: 'Les vagues',
+      tiles: 'Les tuiles',
+      arcs: 'Les arcs',
+      bars: 'Les barres',
+      dots: 'Les points',
+      window: 'La fenêtre',
+      plain: 'Des mots seuls',
+    },
     tint: 'Couleur',
     tints: { blue: 'Bleu', navy: 'Marine', light: 'Clair', mint: 'Menthe' },
     file: 'Fichier',
@@ -990,6 +1054,7 @@ export const studioText = {
         banner: 'Toutes les bannières',
         icon: 'Icônes pour les réseaux et le web',
         wall: "Tous les fonds d'écran",
+        sign: 'Ce signe, toutes les tailles',
       },
     },
     zipBrand: 'Tout pour',
@@ -1030,6 +1095,20 @@ export const studioText = {
       duo: { name: 'Le duo', title: "Bâtir l'essentiel\navec l'IA.", line: 'Moncef AOUDIA et Symbiose' },
       orbit: { name: "L'orbite", title: 'Une question ?\nSymbiose répond.', line: "L'assistant de maoudia.com" },
       shy: { name: 'Le timide', title: 'Moncef\nAOUDIA', line: "Tech lead boosté à l'IA" },
+      steps: { name: 'Les marches', title: "Un pas\naprès l'autre.", line: 'De petites livraisons, de vrais progrès' },
+      cubes: {
+        name: 'Les blocs',
+        title: 'Pièce par pièce,\nbien assemblé.',
+        line: 'Des éléments simples qui vont ensemble',
+      },
+      network: { name: 'Le réseau', title: 'Tout se relie.', line: 'Des personnes, des outils et des agents' },
+      wave: {
+        name: 'La vague',
+        title: 'Du calme,\nmême quand ça bouge.',
+        line: "Moncef AOUDIA, tech lead boosté à l'IA",
+      },
+      screen: { name: "L'écran", title: "De l'idée\nà l'écran.", line: 'Concevoir, construire, mettre en ligne' },
+      rings: { name: 'Les anneaux', title: 'Une personne\net un agent.', line: 'Moncef AOUDIA et Symbiose' },
     },
     calls: [
       'Visitez maoudia.com',
@@ -1072,7 +1151,7 @@ export function brandMarkdown(part: BrandPart, lang: Lang) {
       .map((one) => `- ${one.why[lang]}. ${t.yes}: "${one.yes[lang]}" ${t.no}: "${one.no[lang]}"`)
       .join('\n')
   if (part === 'studio')
-    return `${studioText[lang].intro}\n\n${(['banner', 'icon', 'wall'] as const).map((kind) => `${studioText[lang].kinds[kind]}:\n\n${formats[kind].map((one) => `- ${formatName(one, lang)}: ${one.w} × ${one.h}${one.source ? ` ([source](${one.source}))` : ''}`).join('\n')}`).join('\n\n')}`
+    return `${studioText[lang].intro}\n\n${(['banner', 'icon', 'wall', 'sign'] as const).map((kind) => `${studioText[lang].kinds[kind]}:\n\n${formats[kind].map((one) => `- ${formatName(one, lang)}: ${one.w} × ${one.h}${one.source ? ` ([source](${one.source}))` : ''}`).join('\n')}`).join('\n\n')}`
   if (part === 'maidaf')
     return `${t.company}\n\n${brand.maidaf.map((one) => `- [${one.name[lang]}](${site.url}${one.file}): ${one.use[lang]}`).join('\n')}\n\n${brand.maidafColors.map((one) => `- ${one.name[lang]} \`${one.hex}\``).join('\n')}`
   return (
