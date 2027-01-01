@@ -15,13 +15,14 @@ import { markPlan, markSoft, markSvg, markWidth, tilePlan } from '../shared/doma
 import { matchRole, monthsOf, sinceOf } from '../shared/domain/match.ts'
 import { assessNeed, whoDoes } from '../shared/domain/method.ts'
 import { method } from '../shared/content/method-text.ts'
-import { methodMarkdown } from '../shared/application/method-markdown.ts'
+import { cycleMarkdown, methodMarkdown, specMarkdown, teamsMarkdown } from '../shared/application/method-markdown.ts'
 import { BRAIN, buildMind, recall } from '../shared/domain/mind.ts'
 import { mindMarkdown } from '../shared/application/mind-markdown.ts'
 import { reviewTools } from '../shared/domain/review.ts'
 import { filterFromQuery, filterToQuery, findStars } from '../shared/domain/stars.ts'
 import { starsMarkdown } from '../shared/application/stars-markdown.ts'
 import { starsText } from '../shared/content/stars-text.ts'
+import { text } from '../shared/content/text.ts'
 import worker from '../worker/index.ts'
 import { wantsMarkdown } from '../worker/markdown.ts'
 
@@ -310,6 +311,33 @@ test('sixteen needs, one way of working each, and a reason', () => {
   }
   expect(new Set(whoDoes('hand'))).toEqual(new Set(['person']))
   expect(whoDoes('fusion')).toContain('agent')
+})
+
+test('the drawings of the articles are written out for agents, in both languages', () => {
+  for (const lang of ['en', 'fr']) {
+    const { strengths, spec } = text[lang]
+    const steps = cycleMarkdown(lang).split(/\n\n(?=\*\*)/)
+    expect(steps).toHaveLength(7)
+    strengths.list.forEach((one, i) =>
+      expect(steps[i]).toBe(
+        `**${one.step} (${one.name})**\n\n- ${strengths.person}: ${one.text}\n- ${strengths.agent}: ${one.agent}\n- ${strengths.gain}: ${one.gain}`,
+      ),
+    )
+    const teams = teamsMarkdown(lang).split('\n\n')
+    expect(teams).toHaveLength(10)
+    strengths.shapes.list.forEach((team, i) => {
+      expect(teams[2 * i]).toBe(`**${team.name}**`)
+      expect(teams[2 * i + 1].split('\n')).toEqual(
+        ['hand', 'boosted', 'fusion'].map((level) => `- ${method[lang].levels[level].name}: ${team[level]}`),
+      )
+    })
+    expect(teams[8]).toBe(`${strengths.shapes.dependsTitle}:`)
+    expect(teams[9].split('\n')).toEqual(strengths.shapes.depends.map((one) => `- ${one.name}: ${one.text}`))
+    const [title, rule, line] = specMarkdown(lang).split('\n\n')
+    expect(title).toBe(`**${spec.title}**`)
+    for (const words of spec.rule) expect(rule).toContain(words)
+    expect(line.split('\n')).toEqual(spec.steps.map((step, i) => `${i + 1}. ${step.name} (${step.time}): ${step.text}`))
+  }
 })
 
 const mindRoles = [

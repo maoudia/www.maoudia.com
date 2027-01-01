@@ -55,8 +55,10 @@ async function copy() {
     <p class="mt-4 max-w-2xl text-lg text-toned">{{ texts.text }}</p>
     <ul class="mt-10 grid gap-5 lg:grid-cols-3">
       <li v-for="(hat, i) in texts.hats" :key="hat.name" class="hat pane r-pane rise flex flex-col p-6 sm:p-7">
-        <AppIcon :blip="{ name: { en: hat.name, fr: hat.name }, icon: hat.icon, ai: i === 1 || undefined }" />
-        <h3 class="display mt-5 text-2xl sm:text-3xl">{{ hat.name }}</h3>
+        <div class="flex items-center gap-4 sm:block">
+          <AppIcon :blip="{ name: { en: hat.name, fr: hat.name }, icon: hat.icon, ai: i === 1 || undefined }" />
+          <h3 class="display text-2xl sm:mt-5 sm:text-3xl">{{ hat.name }}</h3>
+        </div>
         <p class="mt-2.5 mb-6 text-toned">{{ hat.text }}</p>
         <p class="mt-auto flex items-center gap-3 border-t border-default pt-5 text-sm font-medium text-highlighted">
           <span class="flex shrink-0 gap-1"
@@ -82,7 +84,7 @@ async function copy() {
       class="mt-7"
     />
     <div class="pane r-pane mt-10 p-5 sm:p-8">
-      <dl class="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-5">
+      <dl class="grid grid-cols-2 gap-x-8 gap-y-5 lg:grid-cols-5">
         <div v-for="fact in texts.facts" :key="fact.name">
           <dt class="text-sm text-muted">{{ fact.name }}</dt>
           <dd class="mt-0.5 font-semibold text-highlighted">{{ fact.value }}</dd>

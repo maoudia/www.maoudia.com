@@ -38,11 +38,9 @@ const agents = (art: string) => (level.value === 'hand' ? [] : arts[art]![level.
 </script>
 
 <template>
-  <div>
-    <h3 class="display text-2xl sm:text-3xl">{{ texts.title }}</h3>
-    <p class="mt-3 max-w-3xl text-toned">{{ texts.text }}</p>
-    <EraSwitch class="mt-6" />
-    <ul class="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-4" aria-live="polite">
+  <div class="not-prose my-8">
+    <EraSwitch />
+    <ul class="mt-6 grid gap-5 sm:grid-cols-2" aria-live="polite">
       <li v-for="(one, at) in texts.list" :key="one.art" class="pane r-pane flex flex-col p-5 sm:p-6">
         <svg
           viewBox="0 0 220 124"
@@ -75,12 +73,12 @@ const agents = (art: string) => (level.value === 'hand' ? [] : arts[art]![level.
             <PersonFace :seed="first + at * 7 + i" />
           </g>
         </svg>
-        <h4 class="display mt-4 text-xl">{{ one.name }}</h4>
+        <h3 class="display mt-4 text-xl">{{ one.name }}</h3>
         <p class="mt-2 text-toned">{{ one[level] }}</p>
       </li>
     </ul>
     <p class="display mt-9 text-xl">{{ texts.dependsTitle }}</p>
-    <ul class="mt-4 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-5">
+    <ul class="mt-4 grid gap-x-8 gap-y-5 sm:grid-cols-2">
       <li v-for="one in texts.depends" :key="one.name">
         <p class="flex items-center gap-2 font-semibold text-highlighted">
           <UIcon :name="one.icon" class="size-5 shrink-0 text-(--person)" />{{ one.name }}

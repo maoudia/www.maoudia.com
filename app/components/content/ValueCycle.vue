@@ -48,14 +48,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section id="value" class="scroll-mt-28">
-    <div class="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
-      <div>
-        <h2 class="display max-w-3xl text-4xl sm:text-5xl">
-          <a class="anchor" href="#value">{{ texts.title }}</a>
-        </h2>
-        <p class="mt-5 max-w-2xl text-lg text-toned">{{ texts.text }}</p>
-      </div>
+  <div class="not-prose my-8">
+    <div class="flex justify-end">
       <div class="seg" role="group" :aria-label="texts.cycle">
         <UButton
           v-for="ai in [false, true]"
@@ -70,80 +64,85 @@ onBeforeUnmount(() => {
         ></UButton>
       </div>
     </div>
-    <div ref="box" class="cycle pane r-pane mt-10 p-5 sm:p-8">
-      <div class="wheel" role="group" :aria-label="texts.cycle" :class="agents && 'ai'">
-        <svg viewBox="0 0 100 100" aria-hidden="true">
-          <circle cx="50" cy="50" r="42" class="rail" />
-          <circle
-            cx="50"
-            cy="50"
-            r="42"
-            class="done"
-            pathLength="100"
-            :style="{ strokeDashoffset: 100 - ((at + 0.001) / texts.list.length) * 100 }"
-          />
-        </svg>
-        <button
-          v-for="(item, i) in texts.list"
-          :key="item.step"
-          type="button"
-          class="stage"
-          :class="[i === at && 'on', i < at && 'past']"
-          :style="place(i)"
-          :aria-label="`${item.step}, ${item.name}`"
-          :aria-pressed="i === at"
-          @click="pick(i)"
-        >
-          <UIcon :name="item.icon" />
-        </button>
-        <div class="hub">
-          <p class="text-sm text-muted">{{ at + 1 }} / {{ texts.list.length }}</p>
-          <p :key="at" class="display step text-3xl leading-tight max-lg:hidden">{{ one.step }}</p>
-          <UButton
-            :icon="playing ? 'i-lucide-pause' : 'i-lucide-play'"
-            :aria-label="playing ? texts.pause : texts.play"
-            color="neutral"
-            variant="ghost"
-            size="sm"
-            class="mt-1"
-            @click="run(!playing)"
-          />
-        </div>
-      </div>
-      <!-- Beside the wheel, even on a phone: what is picked and what it says are seen together. -->
-      <div :key="`name-${at}`" class="name told">
-        <p class="text-toned lg:hidden">{{ one.step }}</p>
-        <h3 class="display text-2xl sm:text-4xl">{{ one.name }}</h3>
-      </div>
-      <div class="text" :aria-live="playing ? 'off' : 'polite'">
-        <div :key="at" class="told">
-          <dl class="space-y-5">
-            <div class="line person">
-              <dt><UIcon name="i-lucide-users-round" />{{ texts.person }}</dt>
-              <dd>{{ one.text }}</dd>
-            </div>
-            <div v-if="agents" class="line agent">
-              <dt><AgentFace />{{ texts.agent }}</dt>
-              <dd>{{ one.agent }}</dd>
-            </div>
-            <div v-if="agents" class="line gain">
-              <dt><UIcon name="i-lucide-trending-up" />{{ texts.gain }}</dt>
-              <dd class="font-semibold text-highlighted">{{ one.gain }}</dd>
-            </div>
-          </dl>
-          <ULink
-            :to="one.to.startsWith('https') ? one.to : to(one.to)"
-            class="mt-6 inline-block font-medium text-primary underline underline-offset-4"
-            >{{ one.proof }}</ULink
+    <div ref="box" class="room mt-4">
+      <div class="cycle pane r-pane p-5 sm:p-8">
+        <div class="wheel" role="group" :aria-label="texts.cycle" :class="agents && 'ai'">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r="42" class="rail" />
+            <circle
+              cx="50"
+              cy="50"
+              r="42"
+              class="done"
+              pathLength="100"
+              :style="{ strokeDashoffset: 100 - ((at + 0.001) / texts.list.length) * 100 }"
+            />
+          </svg>
+          <button
+            v-for="(item, i) in texts.list"
+            :key="item.step"
+            type="button"
+            class="stage"
+            :class="[i === at && 'on', i < at && 'past']"
+            :style="place(i)"
+            :aria-label="`${item.step}, ${item.name}`"
+            :aria-pressed="i === at"
+            @click="pick(i)"
           >
+            <UIcon :name="item.icon" />
+          </button>
+          <div class="hub">
+            <p class="text-sm text-muted">{{ at + 1 }} / {{ texts.list.length }}</p>
+            <p :key="at" class="display step wide text-2xl leading-tight">{{ one.step }}</p>
+            <UButton
+              :icon="playing ? 'i-lucide-pause' : 'i-lucide-play'"
+              :aria-label="playing ? texts.pause : texts.play"
+              color="neutral"
+              variant="ghost"
+              size="sm"
+              class="mt-1"
+              @click="run(!playing)"
+            />
+          </div>
+        </div>
+        <!-- Beside the wheel, even on a phone: what is picked and what it says are seen together. -->
+        <div :key="`name-${at}`" class="name told">
+          <p class="narrow text-toned">{{ one.step }}</p>
+          <h3 class="display text-2xl sm:text-3xl">{{ one.name }}</h3>
+        </div>
+        <div class="text" :aria-live="playing ? 'off' : 'polite'">
+          <div :key="at" class="told">
+            <dl class="space-y-5">
+              <div class="line person">
+                <dt><UIcon name="i-lucide-users-round" />{{ texts.person }}</dt>
+                <dd>{{ one.text }}</dd>
+              </div>
+              <div v-if="agents" class="line agent">
+                <dt><AgentFace />{{ texts.agent }}</dt>
+                <dd>{{ one.agent }}</dd>
+              </div>
+              <div v-if="agents" class="line gain">
+                <dt><UIcon name="i-lucide-trending-up" />{{ texts.gain }}</dt>
+                <dd class="font-semibold text-highlighted">{{ one.gain }}</dd>
+              </div>
+            </dl>
+            <ULink
+              :to="one.to.startsWith('https') ? one.to : to(one.to)"
+              class="mt-6 inline-block font-medium text-primary underline underline-offset-4"
+              >{{ one.proof }}</ULink
+            >
+          </div>
         </div>
       </div>
     </div>
-    <TeamShapes class="mt-14" />
-  </section>
+  </div>
 </template>
 
 <style scoped>
+/* The room decides, not the window: this block lives in the column of an article. */
+.room {
+  container-type: inline-size;
+}
 .cycle {
   display: grid;
   grid-template-columns: 11rem minmax(0, 1fr);
@@ -155,7 +154,7 @@ onBeforeUnmount(() => {
   min-height: 21rem;
 }
 /* On a small phone a long name does not fit beside the wheel: it goes right under it. */
-@media (max-width: 27rem) {
+@container (max-width: 25rem) {
   .cycle {
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
@@ -167,10 +166,10 @@ onBeforeUnmount(() => {
     text-align: center;
   }
 }
-@media (min-width: 1024px) {
+@container (min-width: 42rem) {
   .cycle {
-    grid-template-columns: 27rem minmax(0, 1fr);
-    gap: 1.5rem 3.5rem;
+    grid-template-columns: 20rem minmax(0, 1fr);
+    gap: 1.5rem 2.5rem;
   }
   .wheel {
     grid-row: span 2;
@@ -261,6 +260,17 @@ circle {
   justify-items: center;
   text-align: center;
 }
+.step.wide {
+  display: none;
+}
+@container (min-width: 42rem) {
+  .step.wide {
+    display: block;
+  }
+  .narrow {
+    display: none;
+  }
+}
 .line dt {
   display: flex;
   align-items: center;
@@ -282,7 +292,7 @@ circle {
 .gain dt .iconify {
   color: var(--ui-success);
 }
-@media (max-width: 1023px) {
+@container (max-width: 41.99rem) {
   .stage {
     width: 2.4rem;
     height: 2.4rem;

@@ -2,8 +2,6 @@ import type { Reason } from '../domain/method.ts'
 import type { Lang } from '../kernel/site.ts'
 
 const en = {
-  title: 'Three ways to work. Your need decides',
-  text: 'One company can use all three at the same time. The skill is to know which one fits, and to move a task from one to the next only when it is safe.',
   pick: 'Way of working',
   who: { person: 'A person', both: 'Together', agent: 'Agents' },
   steps: ['Need', 'Specification', 'Architecture', 'Build', 'Test', 'Secure', 'Release', 'Run and learn'],
@@ -48,8 +46,6 @@ const en = {
     'A first direction from four questions, not an audit. The rest depends on your data, your team and your rules.',
 }
 const fr: typeof en = {
-  title: 'Trois façons de travailler. Votre besoin décide',
-  text: "Une même entreprise peut utiliser les trois en même temps. L'essentiel, c'est de reconnaître celle qui convient, et de faire passer une tâche à la suivante seulement quand c'est sûr.",
   pick: 'Façon de travailler',
   who: { person: 'Une personne', both: 'Ensemble', agent: 'Des agents' },
   steps: [

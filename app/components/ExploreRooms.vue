@@ -1,8 +1,6 @@
 <script setup lang="ts">
-// The rooms of the site, each with a small living picture of what is inside. The menu of the header uses the same list.
+// The rooms of the site, each with a small living picture of what is inside. The other pages are in the menu.
 const { t, to } = useSite()
-const big = computed(() => t.value.explore.list.filter((room) => room.art))
-const small = computed(() => t.value.explore.list.filter((room) => !room.art))
 /** Neurons around the head, in percent. */
 const mind = [
   ['spring', 14, 26],
@@ -40,7 +38,7 @@ const covers = [
     <p class="mt-5 max-w-2xl text-lg text-toned">{{ t.explore.text }}</p>
     <ul class="mt-10 grid gap-5 lg:grid-cols-12">
       <li
-        v-for="room in big"
+        v-for="room in t.explore.list"
         :key="room.to"
         :class="room.art === 'mind' ? 'lg:col-span-7 lg:row-span-2' : 'lg:col-span-5'"
       >
@@ -99,16 +97,6 @@ const covers = [
         </NuxtLink>
       </li>
     </ul>
-    <ul class="mt-5 grid gap-x-5 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
-      <li v-for="room in small" :key="room.to">
-        <NuxtLink :to="room.to.startsWith('/') ? room.to : to(room.to)" class="door"
-          ><UIcon :name="room.icon" class="size-6 shrink-0 text-(--person)" /><span
-            ><b>{{ room.name }}</b
-            >{{ room.text }}</span
-          ></NuxtLink
-        >
-      </li>
-    </ul>
   </section>
 </template>
 
@@ -123,8 +111,7 @@ const covers = [
 .room:hover {
   translate: 0 -4px;
 }
-.room:focus-visible,
-.door:focus-visible {
+.room:focus-visible {
   outline: 3px solid var(--ui-primary);
   outline-offset: 3px;
 }
@@ -251,25 +238,6 @@ g:nth-child(even) .pulse {
 }
 .room:hover .book {
   transform: translateX(calc(var(--i) * var(--gap) * 1.28)) translateY(-0.9rem) rotate(calc(var(--i) * 8deg));
-}
-.door {
-  display: flex;
-  gap: 0.8rem;
-  height: 100%;
-  padding: 1rem;
-  border-radius: var(--r-in);
-  font-size: 0.875rem;
-  line-height: 1.45;
-  color: var(--ui-text-toned);
-  transition: background 0.25s;
-}
-.door:hover {
-  background: var(--ui-bg);
-}
-.door b {
-  display: block;
-  font-size: 1rem;
-  color: var(--ui-text-highlighted);
 }
 @media (prefers-reduced-motion: no-preference) {
   .pulse {

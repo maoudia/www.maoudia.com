@@ -21,7 +21,7 @@ function vote(i: number) {
 </script>
 
 <template>
-  <div class="pane r-pane p-5 sm:p-8">
+  <div class="not-prose pane r-pane my-8 p-5 sm:p-8">
     <h3 class="display text-2xl sm:text-3xl">{{ texts.title }}</h3>
     <ol class="line mt-7" :style="{ '--at': at / (texts.steps.length - 1) }">
       <li v-for="(one, i) in texts.steps" :key="one.name">

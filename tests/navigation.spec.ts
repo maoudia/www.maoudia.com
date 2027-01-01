@@ -142,6 +142,11 @@ test('each part of the home page has its own address', async ({ page }) => {
     page.getByRole('link', { name: 'Bring your own agent' }).click(),
   )
   await then('the address follows', () => expect(page).toHaveURL(/#connect$/))
+  await then('the page stays short', async () =>
+    expect(await page.getByRole('navigation', { name: 'On this page' }).getByRole('link').count()).toBeLessThanOrEqual(
+      8,
+    ),
+  )
   await then('every entry of the list leads somewhere', async () => {
     for (const link of await page.getByRole('navigation', { name: 'On this page' }).getByRole('link').all())
       await expect(page.locator((await link.getAttribute('href'))!)).toHaveCount(1)

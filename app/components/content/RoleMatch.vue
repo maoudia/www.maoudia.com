@@ -71,7 +71,7 @@ function check() {
             <li
               v-for="(match, i) in result.found"
               :key="match.skill"
-              class="bar grid grid-cols-[8.5rem_1fr_4.5rem] items-center gap-3 text-sm"
+              class="bar grid grid-cols-[7.5rem_1fr_5.5rem] sm:grid-cols-[8.5rem_1fr_5.5rem] items-center gap-3 text-sm"
               :style="{ '--i': i }"
             >
               <ULink
@@ -83,7 +83,7 @@ function check() {
               <span class="well h-3 rounded-full"
                 ><i class="block h-full rounded-full bg-(--person)" :style="{ width: `${(100 * age(match)) / most}%` }"
               /></span>
-              <span class="text-right tabular-nums text-toned">{{ texts.since(match.since) }}</span>
+              <span class="text-right whitespace-nowrap tabular-nums text-toned">{{ texts.since(match.since) }}</span>
             </li>
           </ul>
         </div>

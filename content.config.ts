@@ -26,6 +26,9 @@ export default defineContentConfig({
             'shield',
             'rack',
             'compose',
+            'wheel',
+            'teams',
+            'levels',
           ])
           .optional(),
         translation: z.string().optional(),

@@ -231,6 +231,53 @@ const depth = [0, 1, 4, 2, 3, 5, 6]
       <rect x="412" y="156" width="142" height="58" rx="14" class="trace a" style="--i: 7" />
       <rect x="254" y="228" width="300" height="26" rx="13" class="soft" />
     </template>
+    <!-- Seven steps around a wheel, a person and an agent on the way. -->
+    <template v-else-if="kind === 'wheel'">
+      <circle cx="320" cy="160" r="104" class="wire" />
+      <circle
+        v-for="n in 7"
+        :key="n"
+        :cx="320 + 104 * Math.sin((n * 2 * Math.PI) / 7)"
+        :cy="160 - 104 * Math.cos((n * 2 * Math.PI) / 7)"
+        r="23"
+        class="node"
+        :class="n % 2 ? 'a' : 'b'"
+        :style="{ '--i': n - 1 }"
+      />
+      <circle cx="298" cy="160" r="26" class="fill-b" />
+      <circle cx="342" cy="160" r="26" class="fill-a" opacity="0.85" />
+    </template>
+    <!-- Three teams: the people stay, the agents find their place. -->
+    <template v-else-if="kind === 'teams'">
+      <g v-for="(size, side) in [3, 4, 2]" :key="side" :transform="`translate(${130 + side * 190} 160)`">
+        <rect x="-80" y="-100" width="160" height="200" rx="26" class="box" />
+        <circle v-for="n in size" :key="`p${n}`" :cx="(n - (size + 1) / 2) * 36" cy="46" r="14" class="fill-b" />
+        <circle
+          v-for="n in side + 1"
+          :key="`a${n}`"
+          :cx="(n - (side + 2) / 2) * 46"
+          cy="-38"
+          r="19"
+          class="node a"
+          :style="{ '--i': n + side }"
+        />
+      </g>
+    </template>
+    <!-- The same line, three times: fewer hands, more agents. -->
+    <template v-else-if="kind === 'levels'">
+      <g v-for="(agents, row) in [0, 2, 4]" :key="row" :transform="`translate(0 ${78 + row * 82})`">
+        <path d="M110 0h420" class="wire" />
+        <circle
+          v-for="n in 5"
+          :key="n"
+          :cx="30 + n * 97"
+          r="23"
+          class="node"
+          :class="n > 5 - agents ? 'a' : 'b'"
+          :style="{ '--i': n }"
+        />
+      </g>
+    </template>
     <!-- Three machines, one cluster. -->
     <template v-else-if="kind === 'rack'">
       <path d="M320 96v34M320 130H150v30M320 130h170v30M320 130v30" class="wire" />
