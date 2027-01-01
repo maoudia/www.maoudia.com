@@ -2,6 +2,14 @@
 
 Written by the release workflow from the titles of the commits. Do not edit it by hand.
 
+## [2.3.0](https://github.com/maoudia/www.maoudia.com/compare/v2.2.0...v2.3.0) (2027-01-01)
+
+
+### What is new
+
+* a page made to measure for each visitor, and the article on the rebuild ([#31](https://github.com/maoudia/www.maoudia.com/issues/31)) ([88febdd](https://github.com/maoudia/www.maoudia.com/commit/88febdd0f00d399e23629036c087f170b49162e7))
+* an editor in the brand studio, with photos, layers and themes ([#33](https://github.com/maoudia/www.maoudia.com/issues/33)) ([ab90a41](https://github.com/maoudia/www.maoudia.com/commit/ab90a419934e610bcecb1ec2e08cb683e83e5cc5))
+
 ## [2.2.0](https://github.com/maoudia/www.maoudia.com/compare/v2.1.0...v2.2.0) (2026-12-31)
 
 
