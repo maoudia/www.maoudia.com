@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test'
-import { open, ready, test } from './support/fixture'
+import { cutNetwork, open, ready, test } from './support/fixture'
 import { given, then, when } from './support/steps'
 
 test('the menu opens the rooms, a situation gets an answer, and each agent gets its command', async ({
@@ -57,11 +57,7 @@ test('the button to the top stands on the right, and stays where a person drags 
   await then('the page is at its top', () => expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(10))
 })
 
-test('a page already read opens without a network, and an unknown one says so', async ({
-  page,
-  context,
-  browserName,
-}) => {
+test('a page already read opens without a network, and an unknown one says so', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'The other browsers cannot cut the network of a service worker here.')
   const title = await given('a page that was read, and then no network', async () => {
     await page.goto('/about/')
@@ -72,7 +68,9 @@ test('a page already read opens without a network, and an unknown one says so', 
     await page.reload()
     await ready(page)
     await page.waitForFunction(async () => !!(await caches.match(location.href)))
-    await context.setOffline(true)
+    // The page is read once its last parts are there: one that is cut in the middle has nothing to keep.
+    await page.waitForLoadState('networkidle')
+    await cutNetwork(page)
     return page.locator('h1').innerText()
   })
   await when('the visitor opens it again', () => page.reload())

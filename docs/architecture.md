@@ -94,6 +94,80 @@ flowchart TB
 
 The dotted arrows are loaded late: the home page has a budget of 360 kB.
 
+## Components, as the code has them
+
+The drawing above is the intention. This one is read in the code: the imports, and the names that Nuxt imports by itself. `npm run c4` draws it again, and the checks refuse a drawing that is late, so a new arrow is always seen in a review. A dotted arrow is loaded later.
+
+<!-- c4: drawn by `npm run c4`, do not edit -->
+
+```mermaid
+flowchart TB
+  app_assistant["app/assistant<br/>models and WebMCP tools"]
+  app_brand["app/brand<br/>studio, icons, ZIP"]
+  app_components["app/components<br/>what a person sees"]
+  app_composables["app/composables<br/>state shared by components"]
+  app_pages["app/pages<br/>one file per kind of address"]
+  app_plugins["app/plugins<br/>what starts with the page"]
+  app_scenes["app/scenes<br/>three.js"]
+  app_simulations["app/simulations<br/>rules of the games"]
+  app_utils["app/utils<br/>look, search, drawings"]
+  shared["shared<br/>rules, texts, use cases"]
+  app_assistant --> app_composables
+  app_assistant --> app_utils
+  app_assistant --> shared
+  app_brand --> app_utils
+  app_brand --> shared
+  app_components --> app_assistant
+  app_components --> app_brand
+  app_components --> app_composables
+  app_components --> app_scenes
+  app_components --> app_simulations
+  app_components --> app_utils
+  app_components --> shared
+  app_composables --> app_assistant
+  app_composables --> app_scenes
+  app_composables --> app_utils
+  app_composables --> shared
+  app_pages --> app_components
+  app_pages --> app_composables
+  app_pages --> app_utils
+  app_pages --> shared
+  app_plugins --> app_assistant
+  app_plugins --> app_composables
+  app_plugins --> app_utils
+  app_plugins --> shared
+  app_scenes --> app_utils
+  app_scenes --> shared
+  app_simulations --> shared
+  app_utils --> shared
+```
+
+```mermaid
+flowchart TB
+  app["app<br/>the page"]
+  server["server<br/>files written by the build"]
+  shared_application["shared/application<br/>use cases"]
+  shared_content["shared/content<br/>texts and lists"]
+  shared_domain["shared/domain<br/>rules"]
+  shared_kernel["shared/kernel<br/>address, languages, paths"]
+  worker["worker<br/>HTTP"]
+  app --> shared_application
+  app --> shared_content
+  app --> shared_domain
+  app --> shared_kernel
+  server --> shared_application
+  server --> shared_content
+  server --> shared_kernel
+  shared_application --> shared_content
+  shared_application --> shared_domain
+  shared_application --> shared_kernel
+  shared_content --> shared_kernel
+  worker --> shared_application
+  worker --> shared_kernel
+```
+
+<!-- /c4 -->
+
 ## Layers
 
 `npm run arch` checks these rules, from `.dependency-cruiser.cjs`. `npm run typecheck` completes them: Nuxt imports names by itself, out of sight of the first tool, and `tsc -p shared` refuses those.

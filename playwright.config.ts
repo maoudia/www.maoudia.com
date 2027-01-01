@@ -4,6 +4,7 @@ import { defineConfig, devices } from '@playwright/test'
 const gl = { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }
 // Two copies of the site can be tested side by side, each on its port.
 const port = process.env.PORT ?? '8788'
+const results = process.env.ALLURE_RESULTS_DIR
 const url = `http://localhost:${port}`
 
 export default defineConfig({
@@ -15,7 +16,12 @@ export default defineConfig({
   workers: 2,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
+  // A test that only passes the second time is a defect: it says so, with the trace of its first try.
+  failOnFlakyTests: !!process.env.CI,
+  reporter: [
+    ...(process.env.CI ? ([['github'], ['html', { open: 'never' }]] as const) : ([['list']] as const)),
+    ...(results ? ([['allure-playwright', { resultsDir: results, detail: false }]] as const) : []),
+  ],
   use: { baseURL: url, trace: 'retain-on-failure', screenshot: 'only-on-failure' },
   webServer: {
     command: `npx wrangler dev --port ${port}`,

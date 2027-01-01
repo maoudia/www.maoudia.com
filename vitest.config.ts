@@ -10,8 +10,13 @@ const logic = [
   'app/utils/{file-tree,home-language,paint}.ts',
   'app/simulations/*.ts',
 ]
+const results = process.env.ALLURE_RESULTS_DIR
 export default defineConfig({
   test: {
+    ...(results && {
+      setupFiles: ['allure-vitest/setup'],
+      reporters: ['default', ['allure-vitest/reporter', { resultsDir: results }]],
+    }),
     include: ['scripts/**/*.test.mjs'],
     coverage: {
       include: logic,

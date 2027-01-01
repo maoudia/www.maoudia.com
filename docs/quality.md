@@ -8,6 +8,8 @@ What is checked, with which command, down to which floor, and when. The numbers 
 | -------------------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------- | ------------------------------------------------- |
 | Is the code clean and written the same way?        | `npm run lint`                                               | No error: complexity 12, 4 parameters, 80 lines a function, 400 a file            | Pull request, `main`                              |
 | Do the layers hold?                                | `npm run arch`                                               | No forbidden import, no cycle                                                     | Pull request, `main`                              |
+| Does each layer rule say no?                       | `npm test`                                                   | A site that breaks each rule, and one that breaks none                            | Pull request, `main`                              |
+| Is the C4 drawing the code?                        | `npm run c4:check`                                           | No difference with `docs/architecture.md`                                         | Pull request, `main`                              |
 | Is something copied?                               | `npm run duplication`                                        | 1 % at most                                                                       | Pull request, `main`                              |
 | Are the decisions in order?                        | `npm run adr:check`                                          | No problem                                                                        | Pull request, `main`                              |
 | Do the types agree?                                | `npm run typecheck`                                          | No error                                                                          | Pull request, `main`                              |
@@ -31,6 +33,14 @@ What is checked, with which command, down to which floor, and when. The numbers 
 | Do the links to other sites still work?            | `node scripts/links.mjs`                                     | It reports, it does not block                                                     | Every night                                       |
 
 `npm test`, `npm run e2e` and Lighthouse read `.output/public`: run `npm run build` first. One build at a time, and none while the browser tests run. The night run on the live site waits for the variable `CLOUDFLARE_DEPLOY`.
+
+## The report
+
+[maoudia.github.io/www.maoudia.com](https://maoudia.github.io/www.maoudia.com/) shows the last run on `main` in one Allure report: the rules, the browsers, the mutations, and each command of the table above that runs in `Checks`, with the history of thirty runs. The [coverage](https://maoudia.github.io/www.maoudia.com/coverage/) and the [mutations](https://maoudia.github.io/www.maoudia.com/mutation/) stand beside it. `.github/workflows/reports.yml` makes it from the results of `Checks`, nothing is run twice. It blocks nothing.
+
+On your machine: `ALLURE_RESULTS_DIR=allure-results npm test`, then `npx allure generate allure-results`.
+
+A browser test that only passes the second time fails the run on the CI. Its first try has a trace: read it, and fix the test or the site.
 
 ## Browsers
 

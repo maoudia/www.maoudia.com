@@ -17,6 +17,7 @@
 </p>
 <p align="center">
   <a href="https://github.com/maoudia/www.maoudia.com/actions/workflows/checks.yml"><img alt="Checks" src="https://img.shields.io/github/actions/workflow/status/maoudia/www.maoudia.com/checks.yml?label=checks&style=for-the-badge&labelColor=020618"></a>
+  <a href="https://maoudia.github.io/www.maoudia.com/"><img alt="Quality report" src="https://img.shields.io/badge/quality-report-314158?style=for-the-badge&labelColor=020618"></a>
   <a href="https://github.com/maoudia/www.maoudia.com/actions/workflows/security.yml"><img alt="Security" src="https://img.shields.io/github/actions/workflow/status/maoudia/www.maoudia.com/security.yml?label=security&style=for-the-badge&labelColor=020618"></a>
   <a href="https://github.com/maoudia/www.maoudia.com/commits"><img alt="Last commit" src="https://img.shields.io/github/last-commit/maoudia/www.maoudia.com?style=for-the-badge&labelColor=020618&color=314158"></a>
   <a href="LICENCE"><img alt="Licence" src="https://img.shields.io/github/license/maoudia/www.maoudia.com?style=for-the-badge&labelColor=020618&color=314158"></a>
