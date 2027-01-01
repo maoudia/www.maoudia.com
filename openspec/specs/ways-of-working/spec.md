@@ -39,11 +39,23 @@ Each step of the cycle SHALL say what is done with agents and what was done befo
 
 #### Scenario: One step, two times
 
-- **GIVEN** a visitor on the home page
+- **GIVEN** a visitor on the article about what AI changes
 - **WHEN** they choose the step "Check", then "Before"
 - **THEN** the text of the agents gives way to the text of the practice before them
 
 Test: tests/ways-of-working.spec.ts > the cycle: each step says what the person, the agents and the company get
+
+### Requirement: Teams
+
+Teams people already know SHALL show, for each way of working, who is there and what may change.
+
+#### Scenario: From craft to boosted
+
+- **GIVEN** a visitor on the article about teams
+- **WHEN** they go from craft to boosted
+- **THEN** the same people are there, each with an agent, and the text says what changes
+
+Test: tests/ways-of-working.spec.ts > teams people know: the people stay, the agents find their place
 
 ### Requirement: Fusion show
 

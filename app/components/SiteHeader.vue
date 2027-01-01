@@ -21,7 +21,10 @@ const items = computed(() => [
     class: 'for-you',
     slot: 'doors' as const,
     value: 'doors',
-    active: t.value.explore.list.some((room) => route.path.startsWith(door(room.to))),
+    // A page with its own entry lights that one.
+    active: t.value.explore.groups
+      .flatMap((group) => group.list)
+      .some(({ to: page }) => !(page.replace(/\/$/, '') in t.value.nav) && route.path.startsWith(door(page))),
     children: t.value.explore.groups.flatMap((group) =>
       group.list.map((one) => ({ label: one.name, icon: one.icon, to: door(one.to) })),
     ),

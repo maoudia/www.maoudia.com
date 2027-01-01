@@ -1,0 +1,3 @@
+- [x] The home page in eight parts. Verify: `tests/navigation.spec.ts`.
+- [x] The three articles, and their plain version for agents. Verify: `tests/ways-of-working.spec.ts`, `tests/pages.spec.ts`.
+- [x] The skill to write an article.
