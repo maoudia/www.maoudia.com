@@ -220,6 +220,17 @@ const depth = [0, 1, 4, 2, 3, 5, 6]
       <circle v-for="n in 3" :key="n" cx="84" :cy="70 + n * 45" r="13" class="ghost knock" :style="{ '--i': n }" />
       <rect v-for="n in 3" :key="`r${n}`" x="543" :y="57 + n * 45" width="26" height="26" rx="8" class="ghost" />
     </template>
+    <!-- One need, and the blocks of a page take their place. -->
+    <template v-else-if="kind === 'compose'">
+      <circle cx="96" cy="160" r="40" class="fill-b" />
+      <path d="M148 160h58" class="wire" />
+      <path d="m196 148 12 12-12 12" class="wire" />
+      <rect x="232" y="44" width="344" height="232" rx="26" class="box" />
+      <rect x="254" y="66" width="300" height="76" rx="14" class="trace b" style="--i: 1" />
+      <rect x="254" y="156" width="142" height="58" rx="14" class="trace a" style="--i: 4" />
+      <rect x="412" y="156" width="142" height="58" rx="14" class="trace a" style="--i: 7" />
+      <rect x="254" y="228" width="300" height="26" rx="13" class="soft" />
+    </template>
     <!-- Three machines, one cluster. -->
     <template v-else-if="kind === 'rack'">
       <path d="M320 96v34M320 130H150v30M320 130h170v30M320 130v30" class="wire" />

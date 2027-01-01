@@ -52,6 +52,65 @@ Test: scripts/guide.test.mjs > no fact gives a phone number
 
 Test: tests/assistant.spec.ts > the guide answers with the model of the browser, from the pages of the site
 
+### Requirement: Page made to measure
+
+Symbiose SHALL compose a page for the need of a visitor, with blocks of this site. A model SHALL pick blocks only: every word comes from the site.
+
+#### Scenario: Without a model
+
+- **GIVEN** no model
+- **WHEN** the visitor writes a need
+- **THEN** rules pick the blocks, and the page says so and names what the site does not have
+
+Test: tests/assistant.spec.ts > a page composes itself for a need, and the visitor changes it
+
+Test: scripts/composer.test.mjs > the rules pick the blocks that the words of a need call
+
+#### Scenario: Change it by hand
+
+- **GIVEN** a composed page
+- **WHEN** the visitor moves, removes and adds a block
+- **THEN** the page follows
+
+Test: tests/assistant.spec.ts > a page composes itself for a need, and the visitor changes it
+
+#### Scenario: A model invents
+
+- **WHEN** a model sends an unknown block, text or HTML
+- **THEN** it is left out, and the rules compose the page when too little is left
+
+Test: tests/assistant.spec.ts > the model of the visitor picks the blocks, and never writes the words
+
+Test: scripts/composer.test.mjs > only the blocks that the site can draw are kept
+
+Test: scripts/composer.test.mjs > a small model that adds its own sentences: the blocks are kept, the sentences are not
+
+Test: scripts/composer.test.mjs > a model that writes no page leaves it to the rules
+
+#### Scenario: Share it
+
+- **GIVEN** a page changed by hand
+- **WHEN** someone opens its address, or the visitor changes the language
+- **THEN** the same blocks are there, in the same order
+
+Test: tests/assistant.spec.ts > a page made for someone keeps its blocks in its link and in the other language
+
+Test: scripts/composer.test.mjs > a link names the blocks, and only those of the site are drawn
+
+#### Scenario: Change the look
+
+- **WHEN** the visitor is on the page
+- **THEN** it has the controls of the home page, language included
+
+Test: tests/assistant.spec.ts > a page made for someone keeps its blocks in its link and in the other language
+
+#### Scenario: Asked in the talk
+
+- **WHEN** the visitor asks Symbiose for a page
+- **THEN** the page opens and composes itself
+
+Test: tests/assistant.spec.ts > a page composes itself for a need, and the visitor changes it
+
 ### Requirement: Model of the browser
 
 The model of the browser SHALL start only when the visitor turns it on, and what it writes SHALL be text.

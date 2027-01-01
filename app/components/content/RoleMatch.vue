@@ -14,12 +14,28 @@ const roles = computed(() =>
   })),
 )
 const input = ref(texts.value.sample)
+/** The form is on screen before it works. What is typed in between is kept, and the button waits. */
+const early = import.meta.client ? document.querySelector<HTMLTextAreaElement>('#job')?.value : undefined
+const works = ref(false)
+onMounted(() => {
+  if (early) input.value = early
+  works.value = true
+})
 const result = shallowRef(matchRole(input.value, roles.value))
 const checked = ref(0)
+const asked = ref(input.value)
+const composePage = useComposePage()
+/** A whole description is too long for a page: the names it holds say enough. */
+const need = computed(() => {
+  const { found, listed, missing } = result.value
+  if (asked.value.length <= 600) return asked.value
+  return [...found.map(({ skill }) => skill), ...listed.map(({ skill }) => skill), ...missing].join(', ')
+})
 const age = (match: Match) => new Date().getFullYear() - match.since + 1
 const most = computed(() => Math.max(1, ...result.value.found.map((match) => age(match))))
 const empty = computed(() => !result.value.found.length && !result.value.listed.length && !result.value.missing.length)
 function check() {
+  asked.value = input.value
   result.value = matchRole(input.value, roles.value)
   checked.value++
 }
@@ -39,6 +55,7 @@ function check() {
       <UButton
         type="submit"
         :label="texts.check"
+        :disabled="!works"
         icon="i-lucide-scan-search"
         color="neutral"
         size="lg"
@@ -86,6 +103,13 @@ function check() {
           <h3 class="text-sm font-semibold text-highlighted">{{ texts.missing }}</h3>
           <p class="mt-1.5 text-sm text-toned">{{ result.missing.join(', ') }}</p>
         </div>
+        <UButton
+          :label="texts.page"
+          icon="i-lucide-wand-sparkles"
+          color="neutral"
+          variant="outline"
+          @click="composePage(need)"
+        />
         <p class="border-t border-default pt-4 text-sm text-muted">{{ texts.limits }}</p>
       </div>
     </div>

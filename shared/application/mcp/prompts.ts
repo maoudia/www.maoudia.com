@@ -6,7 +6,7 @@ export const prompts = [
     description: 'Compare a job description with the career on the site, gaps included.',
     argument: { name: 'job', description: 'The job description', required: true },
     write: (job: string) =>
-      `Here is a job description. Use match_role, then get_profile. Tell me what fits, what is missing, and what to ask in an interview. Do not hide the gaps.\n\n${job}`,
+      `Here is a job description. Use match_role, then get_profile. Tell me what fits, what is missing, and what to ask in an interview. Do not hide the gaps. Then make a page for this job with compose_page, and give me its link. Offer to prepare a first message with prepare_intro, and let me send it.\n\n${job}`,
   },
   {
     name: 'choose_way_of_working',

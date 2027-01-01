@@ -6,7 +6,7 @@ const KINDS = ['facts', 'browser', 'own'] as const
 type Kind = (typeof KINDS)[number]
 
 /** What the visitor chose last time. Nothing when it can no longer be used. */
-function savedChoice() {
+export function savedChoice() {
   const saved = savedJson(BRAIN_KEY) as { kind?: Kind; base?: string; model?: string } | null | undefined
   if (!saved?.kind || !KINDS.includes(saved.kind)) return
   try {

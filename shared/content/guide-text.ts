@@ -6,6 +6,8 @@ const en = {
   self: (name: string) =>
     `I am Symbiose, the assistant of this site. ${name ? `My answers are written by ${name}, from the pages of this site.` : 'No language model here: I answer with facts written by Moncef.'}`,
   onDevice: 'the model of your browser',
+  composing: 'I am composing a page for you. Nothing is invented: only what this site says.',
+  compose: 'A page for me',
   none: 'The site does not say it. You can ask Moncef directly.',
   pages: 'These pages speak about it.',
   write: 'Write to Moncef',
@@ -92,6 +94,7 @@ const en = {
     { icon: 'i-lucide-handshake', label: 'I need help on a project', to: 'work-with-me/' },
     { icon: 'i-lucide-radar', label: 'What comes in 2027?', to: 'radar/' },
     { icon: 'i-lucide-factory', label: 'How do you work with AI?', to: 'software-factory/' },
+    { icon: 'i-lucide-wand-sparkles', label: 'Compose a page for my need', to: 'made-to-measure/' },
     { icon: 'i-lucide-brain', label: 'Show me the skills', to: 'mind/' },
     { icon: 'i-lucide-library', label: 'What does Moncef read?', to: 'library/' },
     { icon: 'i-lucide-bot', label: 'When is an agent a bad idea?', to: 'agents/' },
@@ -106,6 +109,8 @@ const fr: typeof en = {
   self: (name) =>
     `Je suis Symbiose, l'assistant de ce site. ${name ? `Mes réponses sont rédigées par ${name}, à partir des pages du site.` : 'Aucun modèle de langage ici : je réponds avec des faits écrits par Moncef.'}`,
   onDevice: 'le modèle de votre navigateur',
+  composing: "Je compose une page pour vous. Rien d'inventé : seulement ce que dit ce site.",
+  compose: 'Une page pour moi',
   none: 'Le site ne le dit pas. Vous pouvez demander à Moncef directement.',
   pages: 'Ces pages en parlent.',
   write: 'Écrire à Moncef',
@@ -192,6 +197,7 @@ const fr: typeof en = {
     { icon: 'i-lucide-handshake', label: "J'ai un projet à confier", to: 'work-with-me/' },
     { icon: 'i-lucide-radar', label: 'Que retenir pour 2027 ?', to: 'radar/' },
     { icon: 'i-lucide-factory', label: "Comment travaillez-vous avec l'IA ?", to: 'software-factory/' },
+    { icon: 'i-lucide-wand-sparkles', label: 'Compose une page pour mon besoin', to: 'made-to-measure/' },
     { icon: 'i-lucide-brain', label: 'Montre-moi les compétences', to: 'mind/' },
     { icon: 'i-lucide-library', label: 'Que lit Moncef ?', to: 'library/' },
     { icon: 'i-lucide-bot', label: "Quand se passer d'un agent ?", to: 'agents/' },

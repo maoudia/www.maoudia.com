@@ -213,6 +213,23 @@ function buildLocal({ group, paints, turning }: Site) {
   }
 }
 
+/** A page that composes itself: its blocks float in front of the window, and light up. */
+function buildPage({ group, paints, pulsing }: Site) {
+  const frame = add(group, new RoundedBoxGeometry(9, 6.4, 0.4, 4, 0.3), paints.white, [0, 4.4, 0])
+  frame.rotation.x = -0.08
+  add(group, new RoundedBoxGeometry(8.2, 0.5, 0.2, 3, 0.1), paints.ink, [0, 6.9, 0.1])
+  const blocks: [width: number, height: number, x: number, y: number, paint: MeshStandardMaterial][] = [
+    [7.8, 1.7, 0, 5.4, paints.orange],
+    [3.7, 1.6, -2.05, 3.5, paints.blue],
+    [3.7, 1.6, 2.05, 3.5, paints.glass],
+    [7.8, 0.8, 0, 2, paints.stone],
+  ]
+  blocks.forEach(([width, height, x, y, paint], i) => {
+    const block = add(group, new RoundedBoxGeometry(width, height, 0.3, 3, 0.14), paint, [x, y, 0.7 + (i % 3) * 0.35])
+    if (i < 3) pulsing.push(block)
+  })
+}
+
 /** The gate stands on the road itself: see gate.ts. */
 export const buildings: Record<Exclude<Stop['world'], 'gate'>, (site: Site) => void> = {
   start: buildStart,
@@ -223,4 +240,5 @@ export const buildings: Record<Exclude<Stop['world'], 'gate'>, (site: Site) => v
   team: buildTeam,
   board: buildBoard,
   local: buildLocal,
+  page: buildPage,
 }

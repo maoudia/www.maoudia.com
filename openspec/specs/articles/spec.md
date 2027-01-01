@@ -30,6 +30,13 @@ A Mermaid block SHALL be drawn as a diagram, with zoom, full screen and its sour
 
 Test: tests/articles.spec.ts > Mermaid blocks become diagrams
 
+#### Scenario: Pictures of the blocks
+
+- **WHEN** a block of a diagram names a product or an idea
+- **THEN** it shows its logo or its icon
+
+Test: scripts/diagram-pictures.test.mjs > each block of the diagrams of the site has its picture
+
 ### Requirement: Folders
 
 A tree of files drawn in text SHALL become folders and files, and other text SHALL stay as it is.

@@ -1,5 +1,5 @@
 /** The client of a mission comes first, then the company that sent me there. */
-const COMPANIES = ['nordnet', 'zenika', 'massa', 'adeo', 'maidaf', 'retroboard', 'lmkit']
+const COMPANIES = ['nordnet', 'zenika', 'massa', 'adeo', 'maidaf', 'retroboard', 'lmkit', 'maoudia']
 export const companyMarks = (role: { title: string; company: string }) =>
   COMPANIES.filter((name) => `${role.title} ${role.company}`.toLowerCase().includes(name))
 const NAMES: Record<string, string> = {
@@ -10,6 +10,7 @@ const NAMES: Record<string, string> = {
   maidaf: 'MAIDAF',
   retroboard: 'RetroBoard',
   lmkit: 'LMKit Studio',
+  maoudia: 'www.maoudia.com',
   lille: 'Université de Lille',
   littoral: "Université du Littoral Côte d'Opale",
   'devfest-lille': 'DevFest Lille',

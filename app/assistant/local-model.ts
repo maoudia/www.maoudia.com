@@ -44,8 +44,15 @@ const TALK: Record<Lang, string> = {
   fr: "Tu es Symbiose, l'assistant sympathique du site de Moncef AOUDIA. Un visiteur pose des questions sur Moncef. Réponds en une ou deux phrases courtes, en texte simple, en français. Tu connais bien Moncef : donne directement les faits fournis, avec les mêmes noms et les mêmes dates, puis arrête-toi.",
 }
 export const talkFor = (lang: Lang) => `${TALK[lang]}\n\n${core[lang]}`
-/** A greeting, a thank you, or a question about the assistant itself: no page answers it, and a small model gets it wrong. */
-export function smallTalk(question: string): 'hello' | 'thanks' | 'self' | undefined {
+/** « Build me a page about… »: an order to compose, not a question. */
+const asksForPage = (text: string) =>
+  /^\W*(please |can you |peux[- ]tu |pouvez[- ]vous )?(compose|build|generate|create|make|design|construi|genere|cree|fabrique|fai[st]|dessine)\w*\b.*\b(page|interface|ui|demo|ecran|screen)\b/.test(
+    plain(text),
+  )
+
+/** A greeting, a thank you, a page to compose, or a question about the assistant itself: no page answers it, and a small model gets it wrong. */
+export function smallTalk(question: string): 'hello' | 'thanks' | 'self' | 'composing' | undefined {
+  if (asksForPage(question)) return 'composing'
   const text = plain(question)
     .replace(/[^\p{L}\p{N}' ]+/gu, ' ')
     .replace(/\s+/g, ' ')
@@ -70,10 +77,10 @@ export function smallTalk(question: string): 'hello' | 'thanks' | 'self' | undef
     return 'self'
 }
 /** Asks for the model. Chrome may have to download it, so this starts from a click. */
-export const openModel = (lang: Lang, progress: (share: number) => void = () => {}) =>
+export const openModel = (lang: Lang, progress: (share: number) => void = () => {}, system = systemFor(lang)) =>
   model()!.create({
     ...options(lang),
-    initialPrompts: [{ role: 'system', content: systemFor(lang) }],
+    initialPrompts: [{ role: 'system', content: system }],
     monitor: (target) =>
       target.addEventListener('downloadprogress', (event) => progress((event as ProgressEvent).loaded)),
   })

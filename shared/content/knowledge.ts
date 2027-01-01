@@ -51,10 +51,16 @@ export const knowledge: Fact[] = [
     fr: "Pour les tests de charge, Moncef utilise JMeter et OctoPerf. Chez Massa Labs, c'était un environnement de tests sur Kubernetes.",
   },
   {
-    ask: 'hackathon hackathons generative ui prototype exploration explore bugs idea idee',
+    ask: 'hackathon hackathons prototype exploration explore bugs idea idee',
     to: 'experience/',
     en: 'Moncef likes hackathons boosted by AI: going quickly from an idea to a prototype, exploring features and bugs with agents, and trying generative UI.',
     fr: "Moncef aime les hackathons boostés par l'IA : passer vite d'une idée à un prototype, explorer des fonctionnalités et des bugs avec des agents, et essayer la generative UI.",
+  },
+  {
+    ask: 'generative ui generatif interface interfaces mesure measure compose composer page personalised personnalise custom design',
+    to: 'made-to-measure/',
+    en: 'This site composes pages made to measure: write a need, and Symbiose picks simulations, roles and proofs for it. A model can choose the blocks, yours included. It never writes the facts.',
+    fr: "Ce site compose des pages sur mesure : écrivez un besoin, et Symbiose choisit des simulations, des missions et des preuves. Un modèle peut choisir les blocs, le vôtre compris. Il n'écrit jamais les faits.",
   },
   {
     ask: 'nordnet zenika orange telecom fiber fibre payment paiement eligibility eligibilite 2018 2019 2020 2021 2022',

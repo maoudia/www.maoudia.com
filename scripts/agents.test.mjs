@@ -44,7 +44,7 @@ test('2026 protocol: discover, list, search, read', async () => {
   const list = (await (await modern('tools/list')).json()).result
   assert.deepEqual(
     list.tools.map((tool) => tool.name),
-    ['match_role', 'get_profile', 'search_site', 'read_page', 'assess_need', 'prepare_intro'],
+    ['match_role', 'get_profile', 'search_site', 'read_page', 'compose_page', 'assess_need', 'prepare_intro'],
   )
   assert.ok(list.ttlMs)
   assert.equal(reviewTools(JSON.stringify(list)).findings.length, 0, 'our own tools follow our own rules')
@@ -167,6 +167,40 @@ test('new tools: how much AI, and a draft that nobody sends', async () => {
   assert.equal(link.search, '')
   assert.equal(new URLSearchParams(decodeURIComponent(link.hash.slice(1))).get('need'), 'Orders & invoices, 50% slower')
   assert.ok((await call('prepare_intro', { need: ' ' })).isError)
+})
+
+test('a recruiting agent goes from the job to a page, with the gaps', async () => {
+  const call = async (name, args) => (await legacy('tools/call', { name, arguments: args })).result
+  assert.match((await call('get_profile')).content[0].text, /Not on this site: rates, availability/)
+  const [{ text }] = (
+    await call('compose_page', { need: 'Java, Kafka & AWS', blocks: ['role tech-lead', 'lab order'], lang: 'fr' })
+  ).content
+  assert.match(text, /Not on this site: AWS\./)
+  const link = new URL(text.match(/https:\S+/)[0])
+  assert.equal(link.pathname, '/fr/made-to-measure/')
+  assert.equal(link.search, '')
+  const asked = new URLSearchParams(decodeURIComponent(link.hash.slice(1)))
+  assert.equal(asked.get('need'), 'Java, Kafka & AWS')
+  assert.equal(asked.get('blocks'), 'role tech-lead,lab order')
+  const free = (await call('compose_page', { need: 'Java' })).content[0].text
+  assert.match(free, /nothing among/)
+  assert.doesNotMatch(free, /blocks%/)
+  const wrong = await call('compose_page', { need: 'Java', blocks: ['role king'] })
+  assert.ok(wrong.isError)
+  assert.match(wrong.content[0].text, /role king.*role tech-lead/)
+  assert.ok((await call('compose_page', { need: ' ' })).isError)
+})
+
+test('every tool is named where an agent looks for it', async () => {
+  const mcp = (await legacy('tools/list')).result.tools.map(({ name }) => name)
+  const webmcp = [...readFileSync('app/assistant/agent-tools.ts', 'utf8').matchAll(/^ {4}name: '(\w+)'/gm)].map(
+    ([, name]) => name,
+  )
+  assert.equal(webmcp.length, 11)
+  for (const page of [`${out}/llms.txt`, 'content/fr/connect.md', 'content/en/connect.md']) {
+    const text = readFileSync(page, 'utf8')
+    for (const name of [...mcp, ...webmcp]) assert.ok(text.includes(name), `${name} in ${page}`)
+  }
 })
 
 test('discovery: prompts, server card and catalog agree with the server', async () => {

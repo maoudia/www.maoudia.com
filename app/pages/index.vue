@@ -216,7 +216,7 @@ usePageSeo({
           <a class="anchor" href="#match">{{ t.match.title }}</a>
         </h2>
         <p class="mt-5 max-w-2xl text-lg text-toned">{{ t.match.text }}</p>
-        <LazyRoleMatch hydrate-on-visible class="mt-10" />
+        <LazyRoleMatch :hydrate-on-visible="{ rootMargin: '600px' }" class="mt-10" />
       </section>
 
       <section id="connect" class="scroll-mt-28">

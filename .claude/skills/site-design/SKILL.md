@@ -7,7 +7,7 @@ description: The design system of www.maoudia.com and the choices Moncef made or
 
 - Two colors with a meaning: **blue is the agent, orange is the person**. Two typefaces with the same meaning: Hubot Sans and Mona Sans. Never use them the other way round.
 - The three levels are one disc (person), a disc and a rounded square (agent), or half of each: `LevelMark.vue`, `useLevel()`.
-- Never an emoji, anywhere: `i-lucide-*` icons, or the real logo of a product. `curl -sf <svg> | node scripts/logo.mjs <name>` adds a logo, `shared/content/logos.ts` links it to a name. The radar, the mind and the Mermaid diagrams then show it by themselves.
+- Never an emoji, anywhere: `i-lucide-*` icons, or the real logo of a product. `curl -sf <svg> | node scripts/logo.mjs <name>` adds a logo, `shared/content/logos.ts` links it to a name. The radar, the mind and the Mermaid diagrams then show it by themselves. A block of a diagram without a product takes an icon of `public/images/concepts` (`pictureOf`): no block is a bare name.
 - The visitor chooses material, hour, color, depth and motion (`app/utils/look.ts`). Everything new must follow: use `.pane`, `.well`, `.r-pane`, `--agent`, `--person`, and the `--ui-*` colors. A 3D scene reads its colors too: give it a `dress()` that runs again when the look changes, day and night.
 - The three materials must be told apart at a glance: glass is a drop of color behind a frosted plate, soft is one surface shaped by light, matte is ink on paper with a flat shadow. A new knob, slider or button gets its version for each in `main.css`.
 - Icons have no plate of glass over them.

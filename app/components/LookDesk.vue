@@ -196,6 +196,11 @@ function choose(material: Look['material'], at: number) {
   gap: 0.5rem;
   width: 100%;
 }
+@container (max-width: 18rem) {
+  .moods {
+    flex-wrap: wrap;
+  }
+}
 .mood {
   padding: 0.6rem 0.75rem;
   border-radius: var(--r-in);

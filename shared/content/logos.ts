@@ -10,7 +10,7 @@ const LOGOS: [RegExp, string][] = [
   [/^git\b/i, 'git'],
   [/argo ?cd/i, 'argo-cd'],
   [/^(k3s|master node|worker \d)/i, 'k3s'],
-  [/browser tests|navigateur|playwright/i, 'playwright'],
+  [/browser tests|tests navigateur|playwright/i, 'playwright'],
   [/unit tests|tests unitaires/i, 'vitest'],
   [/^(deploy|déploiement|déployer|mise en ligne)$|cloudflare/i, 'cloudflare-workers'],
   [/mcp/i, 'mcp'],
@@ -153,12 +153,70 @@ export const logoOf = (name: string) => {
   return found && `/images/logos/${found[1]}.svg`
 }
 
-/** Mermaid source where each block named after a product shows its logo. The Markdown stays simple. */
+// What a block is about, when no product stands behind its name. The pictures are icons of Lucide on a tile. The first match wins.
+const CONCEPTS: [RegExp, string][] = [
+  [/application thread|thread applicatif/i, 'logos/java.svg'],
+  [/k8s/i, 'logos/kubernetes.svg'],
+  [/^(board|tableau)$/i, 'logos/retroboard.svg'],
+  [/symbiose/i, 'brand/assistant/small/laugh.webp'],
+  [/^(a )?(person|personne|human|humain|developer|développeur|visitor|visiteur|moi|me)\b/i, 'concepts/person.svg'],
+  [/^(need|besoin)/i, 'concepts/need.svg'],
+  [/^(idea|idée)/i, 'concepts/idea.svg'],
+  [/model|modèle/i, 'concepts/model.svg'],
+  [/agent/i, 'brand/assistant/small/calm.webp'],
+  [/mutation/i, 'concepts/mutation.svg'],
+  [/coverage|couverture/i, 'concepts/coverage.svg'],
+  [/accessib/i, 'concepts/accessibility.svg'],
+  [/^tests?\b|lint|^checks|^contrôles/i, 'concepts/tests.svg'],
+  [/^(security|sécurité)/i, 'concepts/security.svg'],
+  [/^(rules|règles)/i, 'concepts/rules.svg'],
+  [/^(proposal|proposition|short plan|plan court)/i, 'concepts/plan.svg'],
+  [/^spec|^spécification/i, 'concepts/spec.svg'],
+  [/^(tasks|tâches)/i, 'concepts/tasks.svg'],
+  [/^(merge|fusion)/i, 'concepts/merge.svg'],
+  [/released$/i, 'concepts/done.svg'],
+  [/^(release|livraison)/i, 'concepts/release.svg'],
+  [/^(live|en ligne|production|internet service)/i, 'concepts/live.svg'],
+  [/^(roll back|retour arrière|left out|écarté)/i, 'concepts/back.svg'],
+  [/^(blocks|blocs)/i, 'concepts/blocks.svg'],
+  [/design|maquette/i, 'concepts/design.svg'],
+  [/message/i, 'concepts/message.svg'],
+  [/enrich/i, 'concepts/enrich.svg'],
+  [/resource|ressource|disk|disque/i, 'concepts/database.svg'],
+  [/^(queue|file d'attente)/i, 'concepts/queue.svg'],
+  [/worker thread/i, 'concepts/worker.svg'],
+  [/logger/i, 'concepts/logger.svg'],
+  [/markdown/i, 'concepts/markdown.svg'],
+  [/html|^page/i, 'concepts/page.svg'],
+  [/json/i, 'concepts/json.svg'],
+  [/^(function|fonction)/i, 'concepts/function.svg'],
+  [/api\b/i, 'concepts/api.svg'],
+  [/registry/i, 'concepts/registry.svg'],
+  [/container/i, 'concepts/container.svg'],
+  [/network|kubevip/i, 'concepts/network.svg'],
+  [/\bvms?\b|^(service|deployment|static files|fichiers statiques)/i, 'concepts/server.svg'],
+  [/^create|^build/i, 'concepts/create.svg'],
+  [/^active$/i, 'concepts/active.svg'],
+  [/subscription|disposable/i, 'concepts/subscription.svg'],
+  [/^(code|changed file|fichier modifié)/i, 'concepts/code.svg'],
+  [/^archive/i, 'concepts/archive.svg'],
+]
+/** The picture of a block of a diagram: the logo of the product, or else what the block is about. */
+export function pictureOf(name: string) {
+  const found = CONCEPTS.find(([pattern]) => pattern.test(name))
+  return logoOf(name) ?? (found && `/images/${found[1]}`)
+}
+
+/** Mermaid source where each block shows its picture. The Markdown stays simple. */
 export function withLogos(code: string) {
   if (!/^\s*(graph|flowchart)\b/.test(code)) return code
-  const nodes = [...code.matchAll(/(?<![\w"])(\w+)(?:\[\(|\[)([^[\](){}"]+)\)?\]/g)].flatMap(([, id, label]) => {
-    const logo = logoOf(label!)
-    return logo ? [`  ${id}@{ img: "${logo}", label: "${label}", pos: "b", w: 60, h: 60, constraint: "on" }`] : []
-  })
+  const nodes = [...code.matchAll(/(?<![\w"])(\w+)(?:\[\(|\(\[|\[)([^[\](){}"]+)[\])]{1,2}/g)].flatMap(
+    ([, id, label]) => {
+      const picture = pictureOf(label!)
+      return picture
+        ? [`  ${id}@{ img: "${picture}", label: "${label}", pos: "b", w: 60, h: 60, constraint: "on" }`]
+        : []
+    },
+  )
   return [code.trimEnd(), ...nodes].join('\n')
 }

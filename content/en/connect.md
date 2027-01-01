@@ -17,14 +17,49 @@ Your agent can compare a job with my career, search this site and read any page.
 | `get_profile` | Returns my roles with dates and stack |
 | `search_site` | Finds pages and the lines that match |
 | `read_page` | Returns a page as Markdown |
+| `compose_page` | Makes a page for a job or a need, and returns its link |
 | `assess_need` | Four questions about a task, then how much AI it needs |
 | `prepare_intro` | Drafts a first message. You read it and send it yourself |
 
 Two ready-made requests come with it: `check_fit` for a job, and `choose_way_of_working` for a task.
 
-Then ask: "Here is a job description. Is Moncef AOUDIA a good fit, and what is missing?"
-
 It speaks the 2026 version of the protocol, where each request stands alone, and the earlier versions that start with a handshake.
+
+## Hire with an agent
+
+Your agent does the first reading, and you keep the decisions. It starts from the job, shows what is missing too, and hands you a page made for that job.
+
+```mermaid
+sequenceDiagram
+  participant V as Visitor
+  participant A as Agent
+  participant M as MCP server
+  V->>A: The job
+  A->>M: match_role
+  M-->>A: What fits, what is missing
+  A->>M: get_profile
+  M-->>A: Roles and dates
+  A->>M: compose_page
+  M-->>A: The link of a page for this job
+  A-->>V: Its opinion and the link
+  V->>A: Prepare a message
+  A->>M: prepare_intro
+  M-->>V: A draft, for you to send
+```
+
+Once the server is added, paste this with your job description:
+
+```text
+Here is a job description. Compare it with the career of Moncef AOUDIA with match_role, then get_profile.
+Tell me what fits, what is missing, and what to ask in an interview.
+Then make a page for this job with compose_page, and give me the link.
+```
+
+- **Gaps are always said.** A technology this site does not show is named.
+- **Nothing is guessed.** Rates, availability and remote work are not on this site: the agent says so, and prepares the question.
+- **Nothing leaves without you.** The agent prepares the message, you send it.
+
+Without an agent, [paste the job yourself](/#match) or [compose the page](/made-to-measure/).
 
 ## Take the skill home
 
@@ -52,6 +87,8 @@ In a browser with WebMCP, an agent gets these tools on every page:
 | `read_page` | Returns a page as Markdown |
 | `open_page` | Shows a page to the person |
 | `match_role` | Compares a job description with my roles |
+| `explore_mind` | Lights up the skills that answer a need |
+| `compose_page` | Composes a page for a need. The agent can pick the blocks |
 | `assess_need` | Says how much AI a task needs, and shows it on the page |
 | `prepare_intro` | Opens a draft message in front of you. It sends nothing |
 | `set_look` | Changes the material, the light and the motion of the site |
