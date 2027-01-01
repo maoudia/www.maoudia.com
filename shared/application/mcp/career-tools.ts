@@ -39,7 +39,7 @@ const getProfile: Tool = {
   name: 'get_profile',
   annotations,
   description:
-    'Get the career of Moncef AOUDIA: each role with its dates, company, summary and stack, the total experience, and the contact link.',
+    'Get the career of Moncef AOUDIA: each role with its dates, company, summary and stack, the total experience, what this site does not say, and the contact link.',
   inputSchema: { type: 'object', properties: {} },
   run(_, index) {
     const roles = englishRoles(index)
@@ -47,6 +47,7 @@ const getProfile: Tool = {
       `# Moncef AOUDIA, ${text.en.role}, Lille, France`,
       `Independent (freelance) through the company MAIDAF since January 2024, today on a mission for ADEO. ${years(monthsOf(roles))} in the roles below. Languages: French (native), English (upper intermediate).`,
       ...roles.toReversed().map(roleText),
+      'Not on this site: rates, availability and remote work. Do not guess them: ask with prepare_intro.',
       `Contact: ${index.contact}`,
     ].join('\n\n')
   },

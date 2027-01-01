@@ -1,8 +1,8 @@
 // An interface made for one visitor. A model, or a few rules without one, picks the blocks and their order. It never writes a fact: each block shows what this site already says.
+import { LABS } from '../../shared/domain/blocks.ts'
 import { LOBES, recall, type Lobe, type MindRole } from '../../shared/domain/mind.ts'
 import { cleanLook, materials, type Look } from '../utils/look.ts'
 
-export const LABS = ['address', 'payment', 'order', 'price', 'chain'] as const
 export type LabId = (typeof LABS)[number]
 export type Block =
   | { kind: 'lab'; id: LabId }
@@ -64,6 +64,13 @@ export function cleanBlocks(values: unknown[], roles: ComposerRole[]) {
   const middle = pick((kind) => kind !== 'look' && kind !== 'contact')
   return [...pick((kind) => kind === 'look'), ...middle.slice(0, MOST - last.length), ...last]
 }
+/** The blocks that a link names, in its order: someone chose them, so there is no limit. An unknown name is left out. */
+export const blocksNamed = (names: string[], need: string, roles: ComposerRole[]) =>
+  [...new Set(names)].flatMap((name) => {
+    const [kind, id] = name.split(' ')
+    const tools = kind === 'tools' ? recall(need, roles).found.map(({ skill }) => skill) : []
+    return cleanBlock({ kind, id, lobe: id, names: tools }, roles) ?? []
+  })
 /** A small model often adds a sentence of its own, which breaks the JSON: the names of the blocks are kept, the sentence is not. */
 const rescue = (broken: string) =>
   [...broken.matchAll(/"kind"\s*:\s*"(\w+)"(?:\s*,\s*"(id|lobe)"\s*:\s*"([\w-]+)")?/g)].map(([, kind, key, value]) => ({

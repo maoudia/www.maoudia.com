@@ -121,7 +121,7 @@ flowchart LR
 ```
 
 - **WebMCP** lends the tools of the page to the agent of the browser. It can change the material, light up the [skills map](/mind/) or compose a page made to measure, in front of you.
-- **The MCP server** answers from afar: it searches, reads, and compares a job description with my career.
+- **The MCP server** answers from afar: it searches, reads, and compares a job description with my career. A recruiting agent also finds what is missing, then hands its recruiter [a page made for the job](/connect/#hire-with-an-agent).
 - **The Markdown** of each page is enough for the others.
 
 None of these tools sends a message for me or for you. An agent prepares, a person sends. The details are in [One website, two readers](/blog/website-for-people-and-agents/).

@@ -1,13 +1,10 @@
 <script setup lang="ts">
-// An agent visits the site in front of the person: its own cursor, the real tools, and a question at the end.
-const { t, lang, to } = useSite()
+// An agent comes to hire, in front of the person: its own cursor, the real tools, and a question at the end.
+import type { MatchResult } from '#shared/domain/match'
+
+const { t, to } = useSite()
 const words = computed(() => t.value.tour)
 const open = useState('tour', () => false)
-interface Found {
-  url: string
-  title: string
-  lang: string
-}
 const log = ref<{ tool: string; input: string; result: string }[]>([])
 const asking = ref(false)
 const cursor = ref({ x: 0, y: 0 })
@@ -39,36 +36,22 @@ async function point(selector: string) {
   place()
   await wait(1500)
 }
-async function call<T>(name: string, input: Record<string, string>, sum: (result: T) => string): Promise<T> {
-  log.value.push({ tool: name, input: Object.values(input)[0] ?? '', result: '…' })
+async function call<T>(name: string, input: Record<string, string>, shown: string, sum: (result: T) => string) {
+  log.value.push({ tool: name, input: shown, result: '…' })
   const result = (await agentTools.find((tool) => tool.name === name)!.run(input)) as T
   log.value.at(-1)!.result = sum(result)
   await wait(900)
-  return result
 }
-const openPage = (path: string) => call<{ opened: string }>('open_page', { url: to(path) }, ({ opened }) => opened)
 async function visit() {
   try {
+    const { job, found, blocks } = words.value
     cursor.value = { x: innerWidth / 2, y: innerHeight / 2 }
     await wait(900)
-    const found = await call<Found[]>(
-      'search_site',
-      { query: words.value.query },
-      (pages) =>
-        `${pages.length} ${words.value.pages}: ${pages
-          .filter((page) => page.lang === lang.value)
-          .map((page) => page.title)
-          .slice(0, 2)
-          .join(', ')}`,
+    await call<MatchResult>('match_role', { job }, job, (match) => found(match.found.length, match.missing.join(', ')))
+    await call<{ shown: unknown[] }>('compose_page', { page: JSON.stringify({ need: job }) }, '…', ({ shown }) =>
+      blocks(shown.length),
     )
-    if (!found.length) throw new Error('nothing found')
-    await openPage('agents/')
-    await point('main h1')
-    await point('main .article h2')
-    await point('main .article ul')
-    await openPage('work-with-me/')
-    await point('main .article h2')
-    await point('main .article ul')
+    for (const kind of ['lab', 'role', 'strengths']) await point(`[data-block^='${kind}']`)
     target = null
     place()
     log.value.push({ tool: 'get_contact', input: '', result: words.value.waiting })
@@ -161,6 +144,10 @@ onBeforeUnmount(() => {
   position: relative;
   z-index: 60;
   view-transition-name: tour;
+}
+/* It lies over a page full of text: nothing may show through. */
+.tour section {
+  background: var(--ui-bg);
 }
 @media (prefers-reduced-motion: no-preference) {
   .cursor {

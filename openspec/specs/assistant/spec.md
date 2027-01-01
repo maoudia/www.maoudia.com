@@ -87,6 +87,23 @@ Test: scripts/composer.test.mjs > a small model that adds its own sentences: the
 
 Test: scripts/composer.test.mjs > a model that writes no page leaves it to the rules
 
+#### Scenario: Share it
+
+- **GIVEN** a page changed by hand
+- **WHEN** someone opens its address, or the visitor changes the language
+- **THEN** the same blocks are there, in the same order
+
+Test: tests/assistant.spec.ts > a page made for someone keeps its blocks in its link and in the other language
+
+Test: scripts/composer.test.mjs > a link names the blocks, and only those of the site are drawn
+
+#### Scenario: Change the look
+
+- **WHEN** the visitor is on the page
+- **THEN** it has the controls of the home page, language included
+
+Test: tests/assistant.spec.ts > a page made for someone keeps its blocks in its link and in the other language
+
 #### Scenario: Asked in the talk
 
 - **WHEN** the visitor asks Symbiose for a page

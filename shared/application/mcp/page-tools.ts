@@ -1,5 +1,7 @@
-// The pages: find one, then read it.
-import { site } from '../../kernel/site.ts'
+// The pages: find one, read it, or make one for a need.
+import { blockNames } from '../../domain/blocks.ts'
+import { LOBES, recall } from '../../domain/mind.ts'
+import { madePath, site } from '../../kernel/site.ts'
 import { annotations, oneText, type SiteIndex, type Tool } from './tool.ts'
 
 type Page = SiteIndex['pages'][number]
@@ -56,4 +58,50 @@ const readPage: Tool = {
   },
 }
 
-export const pageTools = [searchSite, readPage]
+const MOST_BLOCKS = 6
+/** The names an agent sent, or an error with the ones that exist. */
+function readBlocks(sent: unknown, known: string[]) {
+  const names = Array.isArray(sent) ? sent.map(String) : []
+  const unknown = names.filter((name) => !known.includes(name))
+  if (unknown.length) throw new Error(`No block called ${unknown.join(', ')}. Use: ${known.join(', ')}.`)
+  return [...new Set(names)].slice(0, MOST_BLOCKS)
+}
+
+const composePage: Tool = {
+  name: 'compose_page',
+  annotations,
+  description:
+    'Make a page of this site for one job or one need, to show to your person or to a hiring manager: simulations to play with, roles and proofs. Returns its link, and what the need asks for that this site does not show. You pick the blocks, the site writes the words.',
+  inputSchema: {
+    type: 'object',
+    required: ['need'],
+    properties: {
+      need: {
+        type: 'string',
+        description:
+          'The job or the need in one or two sentences, with the names of the technologies. 600 characters at most.',
+      },
+      blocks: {
+        type: 'array',
+        items: { type: 'string' },
+        maxItems: MOST_BLOCKS,
+        description: `Names of the blocks, most useful first. Leave it out to let the site pick. "lab address" (telecom), "lab payment", "lab order" (retail), "lab price" (retail), "lab chain" (blockchain), "role " and the end of a role link in get_profile, for example "role tech-lead", "strengths " and one of ${LOBES.join(', ')}, "tools", "timeline", "contact".`,
+      },
+      lang: { type: 'string', enum: ['en', 'fr'], description: 'Language of the page: en or fr.' },
+    },
+  },
+  run(input, { roles }) {
+    const need = String(input.need ?? '').trim()
+    if (!need) throw new Error('The need is empty. Send the job or what your person wants to change.')
+    const own = roles.filter((role) => role.lang === 'en')
+    const blocks = readBlocks(input.blocks, blockNames(own.map(({ url }) => url.split('#')[1]!)))
+    const { missing } = recall(need, own)
+    return [
+      `The page is ready: ${site.url}${madePath({ need, blocks, lang: input.lang === 'fr' ? 'fr' : 'en' })}`,
+      `Not on this site: ${missing.join(', ') || 'nothing among the technologies named'}. Tell your person.`,
+      'Give them this link. They can move, remove and add blocks. The need is in the part after #, which browsers do not send to the site.',
+    ].join('\n\n')
+  },
+}
+
+export const pageTools = [searchSite, readPage, composePage]

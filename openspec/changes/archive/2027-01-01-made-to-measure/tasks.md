@@ -2,3 +2,4 @@
 - [x] The page, the talk and the tool. Verify: `tests/assistant.spec.ts`, `tests/agent-interface.spec.ts`.
 - [x] Pictures in the diagrams. Verify: `scripts/diagram-pictures.test.mjs`.
 - [x] The article, the role and the facts. Verify: `tests/accessibility.spec.ts`, `scripts/guide.test.mjs`.
+- [x] The link that keeps the blocks, the home controls, the recruiting agent. Verify: `tests/assistant.spec.ts`, `tests/agent-interface.spec.ts`, `scripts/agents.test.mjs`.

@@ -57,7 +57,7 @@ The MCP server SHALL speak the 2026 protocol and the earlier ones, without a ses
 #### Scenario: Discover and use
 
 - **WHEN** a 2026 client lists the tools, searches and reads a page
-- **THEN** it gets six tools and the page in Markdown
+- **THEN** it gets seven tools and the page in Markdown
 
 Test: scripts/agents.test.mjs > 2026 protocol: discover, list, search, read
 
@@ -81,6 +81,32 @@ Test: scripts/agents.test.mjs > earlier protocols: initialize, and errors that h
 - **THEN** it is refused with the right status and code
 
 Test: scripts/agents.test.mjs > 2026 protocol: what has to be refused
+
+### Requirement: Recruiting agent
+
+The MCP server SHALL take an agent from a job description to a page for its person, and say what is missing and what the site does not tell.
+
+#### Scenario: A page for a job
+
+- **WHEN** an agent calls `compose_page` with a need, and blocks if it wants to choose
+- **THEN** it gets the link of a page, and the technologies that the site does not show
+- **AND** a block that does not exist is refused, with the names of those that do
+
+Test: scripts/agents.test.mjs > a recruiting agent goes from the job to a page, with the gaps
+
+#### Scenario: What an agent reads
+
+- **WHEN** an agent reads `llms.txt` or the Connect page
+- **THEN** every tool is named there
+
+Test: scripts/agents.test.mjs > every tool is named where an agent looks for it
+
+#### Scenario: Watch one at work
+
+- **WHEN** a visitor starts the visit on the home page
+- **THEN** an agent compares a job, composes a page and stops before it contacts anyone
+
+Test: tests/agent-interface.spec.ts > a recruiting agent works in front of the visitor
 
 ### Requirement: Discovery
 

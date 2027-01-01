@@ -1,9 +1,8 @@
 <script setup lang="ts">
 // A page made for one visitor: Symbiose picks blocks of the site for their need, then they change it by hand.
-import { keyOf, LABS, type Block } from '~/assistant/composer'
+import { keyOf, type Block } from '~/assistant/composer'
 
 const { lang } = useSite()
-const { look, travel } = useLook()
 const { data: pages } = await useRoles()
 const texts = computed(() => pageText[lang.value].made)
 const roles = (pages.value ?? []).map((role) => ({
@@ -42,11 +41,11 @@ const more = computed(() => {
 const by = computed(() => {
   const { by: who, model, failed, unsure } = made.value
   if (who === 'agent') return texts.value.byAgent
+  if (who === 'link') return texts.value.byLink
   if (who === 'model') return texts.value.byModel(model)
   if (failed) return texts.value.byRulesAfter(model)
   return unsure ? texts.value.unsure : texts.value.byRules
 })
-const wear = (material: Look['material']) => travel(variantsOf(material)[0]!.look)
 </script>
 
 <template>
@@ -88,6 +87,9 @@ const wear = (material: Look['material']) => travel(variantsOf(material)[0]!.loo
       </div>
     </form>
 
+    <!-- The same controls as the home page. On a phone they are in the header, as they are there. -->
+    <LookTry class="my-5! max-sm:hidden" />
+
     <p class="mt-5 text-sm text-muted" aria-live="polite">
       <template v-if="busy">{{ made.model ? texts.writing(made.model) : texts.busy }}</template><template
         v-else-if="made.blocks.length"
@@ -96,26 +98,16 @@ const wear = (material: Look['material']) => travel(variantsOf(material)[0]!.loo
     </p>
 
     <template v-if="made.blocks.length">
-      <div class="mt-4 flex flex-wrap items-center gap-2" role="group" :aria-label="texts.materials">
-        <UButton
-          v-for="material in materials"
-          :key="material"
-          :label="text[lang].look.materials[material]"
-          size="sm"
-          color="neutral"
-          :variant="look.material === material ? 'solid' : 'outline'"
-          :aria-pressed="look.material === material"
-          @click="wear(material)"
-        /><UButton
-          v-if="before"
-          :label="texts.undress"
-          icon="i-lucide-undo-2"
-          size="sm"
-          color="neutral"
-          variant="ghost"
-          @click="undress"
-        />
-      </div>
+      <UButton
+        v-if="before"
+        :label="texts.undress"
+        icon="i-lucide-undo-2"
+        size="sm"
+        color="neutral"
+        variant="ghost"
+        class="mt-3"
+        @click="undress"
+      />
       <TransitionGroup name="block" tag="ul" class="page mt-5" :aria-busy="busy">
         <li
           v-for="(block, i) in made.blocks"

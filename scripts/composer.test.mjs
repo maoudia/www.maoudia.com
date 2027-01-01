@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import {
+  blocksNamed,
   cleanBlock,
   cleanBlocks,
   composeByRules,
@@ -8,10 +9,11 @@ import {
   composerRules,
   composeWith,
   keyOf,
-  LABS,
   MOST,
   objectsIn,
 } from '../app/assistant/composer.ts'
+import { blockNames, LABS } from '../shared/domain/blocks.ts'
+import { madePath } from '../shared/kernel/site.ts'
 import { smallTalk } from '../app/assistant/local-model.ts'
 
 const folder = new URL('../content/journey/en/', import.meta.url)
@@ -161,4 +163,18 @@ test('an order to compose a page is not a question', () => {
     expect(smallTalk(order), order).toBe('composing')
   for (const question of ['Who built this page?', 'Is there generative UI?', 'Makes sense'])
     expect(smallTalk(question), question).toBeUndefined()
+})
+
+test('a link names the blocks, and only those of the site are drawn', () => {
+  const need = 'A node in Rust & Kafka'
+  const names = ['timeline', 'role massa', 'role king', 'video', 'timeline', 'tools']
+  const blocks = blocksNamed(names, need, roles)
+  expect(blocks.map(keyOf)).toEqual(['timeline', 'role massa', 'tools'])
+  expect(blocks.at(-1).names).toContain('Rust')
+  const all = blockNames(roles.map(({ id }) => id))
+  expect(blocksNamed(all, need, roles).map(keyOf), 'every name has its block').toEqual(all)
+  const path = madePath({ need, blocks: blocks.map(keyOf), lang: 'en' })
+  const asked = new URLSearchParams(decodeURIComponent(path.split('#')[1]))
+  expect([asked.get('need'), asked.get('blocks')]).toEqual([need, 'timeline,role massa,tools'])
+  expect(madePath({ need, lang: 'fr' })).toMatch(/^\/fr\/made-to-measure\/#(?!.*blocks)/)
 })

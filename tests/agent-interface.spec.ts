@@ -1,7 +1,7 @@
 import { expect } from '@playwright/test'
 import { open, test } from './support/fixture'
 import { look } from './support/look'
-import { given, then } from './support/steps'
+import { given, then, when } from './support/steps'
 
 interface AgentTool {
   name: string
@@ -51,7 +51,7 @@ test('agents get Markdown, tools and old addresses', async ({ page, request }) =
       page_,
     )
     expect(made.content[0]!.text).toContain('"missing":["AWS"]')
-    await expect(page).toHaveURL(/\/made-to-measure\/$/)
+    await expect(page).toHaveURL(/\/made-to-measure\/#/)
     await expect(page.locator('[data-block]')).toHaveCount(2)
     await expect(page.getByText('Composed by your agent.')).toBeVisible()
   })
@@ -61,5 +61,22 @@ test('agents get Markdown, tools and old addresses', async ({ page, request }) =
     )
     expect(answer.content[0]!.text).toContain('"material":"matte"')
     expect(await look(page)).toEqual({ material: 'matte', dark: true })
+  })
+})
+
+test('a recruiting agent works in front of the visitor', async ({ page }) => {
+  await given('the home page', () => open(page, '/'))
+  await when('the visitor starts the visit', () =>
+    page.getByRole('button', { name: 'Watch a recruiting agent at work' }).click(),
+  )
+  const visit = page.getByRole('region', { name: 'A recruiting agent visits this site' })
+  await then('the agent compares the job, gaps included, and composes a page', async () => {
+    await expect(visit).toContainText('Missing: AWS')
+    await expect(visit).toContainText('compose_page')
+    await expect(page.locator("[data-block^='role']").first()).toBeVisible()
+  })
+  await then('it stops before it contacts anyone', async () => {
+    await expect(visit.getByText('Open the contact page?')).toBeVisible({ timeout: 20_000 })
+    await expect(page).toHaveURL(/made-to-measure/)
   })
 })

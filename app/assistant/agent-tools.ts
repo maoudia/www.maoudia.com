@@ -141,7 +141,7 @@ export const agentTools = [
         .slice(0, 600)
       if (!need) return { error: 'The need is empty. Ask the person what they want to change.' }
       // Only for this tool: the home page does not carry it.
-      const { cleanBlocks, composeByRules } = await import('./composer')
+      const { cleanBlocks, composeByRules, keyOf } = await import('./composer')
       const lang = langOf(location.pathname)
       const roles = (await siteIndex()).roles
         .filter((role) => role.lang === lang)
@@ -157,7 +157,12 @@ export const agentTools = [
         unsure: false,
       }
       await navigateTo(lang === 'fr' ? '/fr/made-to-measure/' : '/made-to-measure/')
-      return { shown: blocks, missing: recall(need, roles).missing, limits: text.en.match.limits }
+      return {
+        shown: blocks,
+        link: location.origin + madePath({ need, blocks: blocks.map(keyOf), lang }),
+        missing: recall(need, roles).missing,
+        limits: text.en.match.limits,
+      }
     },
   },
   {

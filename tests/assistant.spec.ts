@@ -156,3 +156,40 @@ test('the model of the visitor picks the blocks, and never writes the words', as
     expect(await blocks(page)).toContain('role massa')
   })
 })
+
+test('a page made for someone keeps its blocks in its link and in the other language', async ({ page, isMobile }) => {
+  const order = ['timeline', 'lab chain', 'role massa']
+  const need = 'Rust & Kafka'
+  const link = (names: string[]) =>
+    `/made-to-measure/#${encodeURIComponent(String(new URLSearchParams({ need, blocks: names.join(',') })))}`
+  await given('a link with blocks that someone chose, and one that does not exist', () =>
+    open(page, link([...order, 'role king'])),
+  )
+  await then('the page shows the blocks of the site, in that order', async () => {
+    await expect(page.getByText('Chosen for you in the link you opened.')).toBeVisible()
+    expect(await blocks(page)).toEqual(order)
+    await expect(page.getByLabel('What do you need?')).toHaveValue(need)
+  })
+  await when('the visitor removes a block and comes back', async () => {
+    await page.getByRole('button', { name: 'Remove: Blockchain' }).click()
+    await expect.poll(() => blocks(page)).toEqual(['timeline', 'role massa'])
+    await page.reload()
+    await ready(page)
+  })
+  await then('the address kept the change', async () => {
+    await expect.poll(() => blocks(page)).toEqual(['timeline', 'role massa'])
+    await expect(page.getByLabel('What do you need?')).toHaveValue(need)
+  })
+  // On a phone, the same controls are in the header.
+  if (isMobile) return
+  await when('they change the material and the language on the page', async () => {
+    const desk = page.getByRole('main').locator('.desk')
+    await desk.getByRole('button', { name: 'Matte' }).click()
+    await expect(page.locator('html')).toHaveAttribute('data-material', 'matte')
+    await desk.getByRole('link', { name: 'FR, Français' }).click()
+  })
+  await then('the page is the same one, in French', async () => {
+    await expect(page).toHaveURL(/\/fr\/made-to-measure\/#/)
+    await expect.poll(() => blocks(page)).toEqual(['timeline', 'role massa'])
+  })
+})

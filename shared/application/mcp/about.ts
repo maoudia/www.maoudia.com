@@ -2,10 +2,10 @@
 import { site } from '../../kernel/site.ts'
 import { LEGACY, MODERN } from './protocol.ts'
 
-export const serverInfo = { name: 'com.maoudia/site', title: 'Moncef AOUDIA', version: '2.1.0' }
+export const serverInfo = { name: 'com.maoudia/site', title: 'Moncef AOUDIA', version: '2.2.0' }
 export const capabilities = { tools: {}, prompts: {} }
 export const instructions =
-  'Articles, services, projects and career of Moncef AOUDIA, an AI-boosted tech lead who takes needs to production, alone or with a team, with the right share of AI agents. To assess Moncef AOUDIA for a job, call match_role with the job description, then get_profile. To choose between craft (people only), AI help or with a software factory, call assess_need. To help your person get in touch, call prepare_intro: they read and send the message themselves. For anything else, start with search_site, then read_page.'
+  'Articles, services, projects and career of Moncef AOUDIA, an AI-boosted tech lead who takes needs to production, alone or with a team, with the right share of AI agents. To assess Moncef AOUDIA for a job, call match_role with the job description, then get_profile, and give them a page made for the job with compose_page. To choose between craft (people only), AI help or with a software factory, call assess_need. To help your person get in touch, call prepare_intro: they read and send the message themselves. For anything else, start with search_site, then read_page.'
 
 /** What a client can know before it connects: https://github.com/modelcontextprotocol/experimental-ext-server-card */
 export const serverCard = {

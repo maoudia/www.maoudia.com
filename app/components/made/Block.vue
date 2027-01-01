@@ -42,7 +42,7 @@ const tools = computed(() => {
 <template>
   <div v-if="lab">
     <p class="text-sm text-muted">{{ texts.lab }}</p>
-    <h3 class="display mt-1 text-2xl">{{ lab.ask }}</h3>
+    <h2 class="display mt-1 text-2xl">{{ lab.ask }}</h2>
     <p class="mt-2 text-toned">{{ lab.text }}</p>
     <div class="mt-6">
       <LabsPrice v-if="lab.id === 'price'" /><LabsAddress v-else-if="lab.id === 'address'" /><LabsNetwork
@@ -54,7 +54,7 @@ const tools = computed(() => {
   </div>
   <div v-else-if="role">
     <p class="text-sm text-muted">{{ yearsOf(role) }}</p>
-    <h3 class="display mt-1 text-xl">{{ role.title }}</h3>
+    <h2 class="display mt-1 text-xl">{{ role.title }}</h2>
     <p class="mt-0.5 text-toned">{{ role.company }}</p>
     <p class="mt-3">{{ role.summary }}</p>
     <ULink
@@ -64,9 +64,9 @@ const tools = computed(() => {
     >
   </div>
   <div v-else-if="block.kind === 'strengths'">
-    <h3 class="display flex items-center gap-2.5 text-xl">
+    <h2 class="display flex items-center gap-2.5 text-xl">
       <UIcon :name="lobeIcons[block.lobe]" class="size-5 text-(--person)" />{{ names.lobes[block.lobe] }}
-    </h3>
+    </h2>
     <ul class="mt-4 space-y-3">
       <li v-for="item in proofs" :key="item.name">
         <b class="font-semibold text-highlighted">{{ item.name }}</b>
@@ -76,7 +76,7 @@ const tools = computed(() => {
     </ul>
   </div>
   <div v-else-if="block.kind === 'tools'">
-    <h3 class="display text-xl">{{ texts.tools }}</h3>
+    <h2 class="display text-xl">{{ texts.tools }}</h2>
     <ul class="mt-4 space-y-2">
       <li v-for="item in tools" :key="item.name" class="flex items-center gap-3">
         <img
@@ -94,7 +94,7 @@ const tools = computed(() => {
     </ul>
   </div>
   <div v-else-if="block.kind === 'timeline'">
-    <h3 class="display text-xl">{{ texts.timeline }}</h3>
+    <h2 class="display text-xl">{{ texts.timeline }}</h2>
     <ol class="line mt-5">
       <li v-for="one in roles" :key="one.id">
         <b>{{ yearsOf(one) }}</b><ULink :to="`${to('experience/')}#${one.id}`" class="underline underline-offset-4">{{
@@ -106,7 +106,7 @@ const tools = computed(() => {
   </div>
   <div v-else class="flex flex-wrap items-center justify-between gap-4">
     <div>
-      <h3 class="display text-xl">{{ texts.contact }}</h3>
+      <h2 class="display text-xl">{{ texts.contact }}</h2>
       <p class="mt-1 text-toned">{{ texts.contactText }}</p>
     </div>
     <UButton :to="helloPath({ need, lang })" :label="texts.write" icon="i-lucide-pen-line" color="primary" size="lg" />

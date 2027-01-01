@@ -28,6 +28,13 @@ export function helloPath(draft: Record<string, unknown>) {
 }
 export const helloUrl = (draft: Record<string, unknown>) => site.url + helloPath(draft)
 
+/** The path of a page made to measure: the need, and the names of its blocks when someone chose them. Behind the # and encoded twice, like a draft. */
+export function madePath({ need, blocks = [], lang }: { need: string; blocks?: string[]; lang: Lang }) {
+  const parts = new URLSearchParams({ need: need.trim().slice(0, 600) })
+  if (blocks.length) parts.set('blocks', blocks.join(','))
+  return `${lang === 'fr' ? '/fr' : ''}/made-to-measure/#${encodeURIComponent(String(parts))}`
+}
+
 export type Lang = 'en' | 'fr'
 export const langOf = (path: string): Lang => (/^\/fr(\/|$)/.test(path) ? 'fr' : 'en')
 /** Where the Markdown version of a page lives: /blog/x/ is at /raw/blog/x.md. The home page has llms.txt. */

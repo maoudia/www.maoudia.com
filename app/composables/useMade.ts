@@ -1,10 +1,10 @@
 import type { Block } from '~/assistant/composer'
 
-/** Who chose the blocks: the rules, a model by its name, or the agent of the visitor. */
+/** Who chose the blocks: the rules, a model by its name, the agent of the visitor, or whoever made the link. */
 interface Made {
   need: string
   blocks: Block[]
-  by: 'rules' | 'model' | 'agent'
+  by: 'rules' | 'model' | 'agent' | 'link'
   model: string
   /** The model was there and did not make a page. */
   failed: boolean

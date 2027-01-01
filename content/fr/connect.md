@@ -17,14 +17,49 @@ Votre agent peut comparer une offre à mon parcours, chercher dans ce site et li
 | `get_profile` | Renvoie mes rôles avec les dates et les technologies |
 | `search_site` | Trouve des pages et les lignes qui correspondent |
 | `read_page` | Renvoie une page en Markdown |
+| `compose_page` | Compose une page pour un poste ou un besoin, et rend son lien |
 | `assess_need` | Quatre questions sur une tâche, puis la part d'IA qu'il lui faut |
 | `prepare_intro` | Prépare un premier message. Vous le relisez et l'envoyez vous-même |
 
 Deux demandes toutes prêtes l'accompagnent : `check_fit` pour une offre, et `choose_way_of_working` pour une tâche.
 
-Demandez ensuite : « Voici une offre. Moncef AOUDIA correspond-il, et que manque-t-il ? »
-
 Il parle la version 2026 du protocole, où chaque requête se suffit à elle-même, et les versions précédentes, qui commencent par un échange d'ouverture.
+
+## Recruter avec un agent
+
+Votre agent fait la première lecture, et vous gardez les décisions. Il part de l'offre, montre aussi ce qui manque, et vous remet une page faite pour ce poste.
+
+```mermaid
+sequenceDiagram
+  participant V as Visiteur
+  participant A as Agent
+  participant M as Serveur MCP
+  V->>A: L'offre
+  A->>M: match_role
+  M-->>A: Ce qui correspond, ce qui manque
+  A->>M: get_profile
+  M-->>A: Missions et dates
+  A->>M: compose_page
+  M-->>A: Le lien d'une page pour ce poste
+  A-->>V: Son avis et le lien
+  V->>A: Prépare un message
+  A->>M: prepare_intro
+  M-->>V: Un brouillon, à envoyer vous-même
+```
+
+Une fois le serveur ajouté, collez ceci avec votre offre :
+
+```text
+Voici une offre. Compare-la au parcours de Moncef AOUDIA avec match_role, puis get_profile.
+Dis-moi ce qui correspond, ce qui manque, et quoi demander en entretien.
+Compose ensuite une page pour ce poste avec compose_page, et donne-moi le lien.
+```
+
+- **Les manques sont toujours dits.** Une technologie absente de ce site est nommée.
+- **Rien n'est deviné.** Tarifs, disponibilités et télétravail ne sont pas sur ce site : l'agent le dit, et prépare la question.
+- **Rien ne part sans vous.** L'agent prépare le message, vous l'envoyez.
+
+Sans agent, [collez l'offre vous-même](/fr/#match) ou [composez la page](/fr/made-to-measure/).
 
 ## Emporter le skill
 
