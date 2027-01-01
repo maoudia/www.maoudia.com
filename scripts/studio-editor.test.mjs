@@ -46,19 +46,28 @@ const near = (one, two) => assert(Math.abs(one - two) < 1e-9, `${one} is not ${t
 
 test('the words and the button of every theme are easy to read on all its colours', () => {
   assert.equal(new Set(themes.map(({ id }) => id)).size, themes.length)
+  // The cards show them in rows: a card has seven dots side by side.
+  const base = themes.filter(({ path }) => !path)
+  const darks = base.filter(({ dark }) => dark)
+  assert.deepEqual([base.length - darks.length, darks.length, themes.length - base.length], [5, 5, 7])
+  // A name of a company is not a name of a theme.
+  const brands = /adeo|nordnet|zenika|massa|maidaf|lmkit|retroboard|orange/i
+  for (const { id, name } of themes) assert.doesNotMatch([id, name.en, name.fr].join(' '), brands)
   for (const { id, colors, ink, soft, key, keyInk } of themes) {
     for (const color of colors) {
       assert(contrast(ink, color) >= 4.5, `${id}: ${ink} on ${color}`)
       assert(contrast(soft, color) >= 4.5, `${id}: ${soft} on ${color}`)
     }
     assert(contrast(key, keyInk) >= 4.5, `${id}: button`)
+    // The button is seen on its ground too.
+    assert(contrast(key, colors[0]) >= 3, `${id}: button on its ground`)
   }
 })
 test('a drawing wears a theme that exists, or follows its own light', () => {
   assert.equal(isThemed({ theme: 'own', pattern: 'plain' }), false)
   assert.equal(isThemed(undefined), false)
-  assert.equal(isThemed({ theme: 'mint', pattern: 'plain' }), true)
-  assert.equal(themeOf({ theme: 'mint', pattern: 'plain' }).colors[0], '#9cf0c4')
+  assert.equal(isThemed({ theme: 'sage', pattern: 'plain' }), true)
+  assert.equal(themeOf({ theme: 'sage', pattern: 'plain' }).colors[0], '#e3ebdd')
 })
 test('any colour makes a theme that is easy to read', () => {
   assert.deepEqual(['#7c3aed', '#7C3AED', '#fff', 'own', '#7c3aed0'].map(isColor), [true, true, false, false, false])

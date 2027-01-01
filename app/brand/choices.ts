@@ -1,5 +1,5 @@
 // What a person chose in the studio, and what follows from it. Rules only: nothing is drawn here.
-import { brand, patterns, themes } from '#shared/content/brand'
+import { brand, themes } from '#shared/content/brand'
 import type { Owner } from './bundle'
 import { isThemed, type Dress } from './dress'
 import { arts, tints } from './flat/art'
@@ -75,9 +75,10 @@ export const startChoices = (text: StudioWords): Choices => ({
   sign: { moncef: brand.marks[0]!.file, maidaf: brand.maidaf[0]!.file },
   layers: { moncef: startArrangement(), maidaf: startArrangement() },
 })
-/** A theme needs a ground to be seen: an icon without one gets it back. */
+/** A theme comes with the background it was made for, and needs a ground to be seen: an icon without one gets it back. */
 export function wear(choices: Choices, { who, what }: Subject, theme: string) {
-  choices.dress[who].theme = theme
+  const known = themes.find(({ id }) => id === theme)
+  choices.dress[who] = { theme, pattern: known?.pattern ?? choices.dress[who].pattern }
   if (what !== 'icon' || theme === 'own') return
   if (who === 'maidaf' && choices.flatIcon.tint === 'none') choices.flatIcon.tint = 'blue'
   if (who === 'moncef' && choices.icon.ground === 'none') choices.icon.ground = 'duo'
@@ -111,7 +112,6 @@ function surpriseFlat(choices: Choices, text: StudioWords, what: StudioKind) {
 }
 export function surprise(choices: Choices, text: StudioWords, subject: Subject) {
   const { who, what } = subject
-  choices.dress[who].pattern = any(patterns)
   wear(choices, subject, any([...(what === 'sign' ? [] : ['own']), ...themes.map(({ id }) => id)]))
   if (what === 'sign') {
     choices.sign[who] = any(signsOf(who)).file

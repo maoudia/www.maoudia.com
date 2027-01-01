@@ -22,7 +22,7 @@ const dials = reactive({ glass: 0.65, soft: 0.65, matte: 0.65 })
 <template>
   <div class="not-prose mt-6">
     <ul v-if="props.part === 'marks'" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      <MarkCard v-for="one in brand.marks" :key="one.file" :one="one" :colors="brand.colors" ground="duo" />
+      <MarkCard v-for="one in brand.marks" :key="one.file" :one="one" ground="theme-peach" />
     </ul>
     <template v-else-if="props.part === 'assistant'">
       <div class="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
@@ -30,7 +30,7 @@ const dials = reactive({ glass: 0.65, soft: 0.65, matte: 0.65 })
         <p class="text-lg text-toned">{{ text.host }}</p>
       </div>
       <ul class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        <MarkCard v-for="one in brand.assistant" :key="one.file" :one="one" :colors="brand.colors" ground="duo" />
+        <MarkCard v-for="one in brand.assistant" :key="one.file" :one="one" ground="theme-peach" />
       </ul>
     </template>
     <template v-else-if="props.part === 'maidaf'">
@@ -40,8 +40,7 @@ const dials = reactive({ glass: 0.65, soft: 0.65, matte: 0.65 })
           v-for="one in brand.maidaf"
           :key="one.file"
           :one="one"
-          :colors="brand.maidafColors"
-          :ground="one.file.includes('white') ? '#2433ff' : '#ffffff'"
+          :ground="one.file.includes('white') ? 'theme-cobalt' : '#ffffff'"
         />
       </ul>
       <div class="mt-5 flex flex-wrap items-center gap-3">

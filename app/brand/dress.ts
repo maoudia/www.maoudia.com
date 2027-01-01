@@ -35,6 +35,7 @@ export function themeFrom(color: string): Theme {
     key: ink,
     keyInk: back,
     dark,
+    pattern: 'glow',
   }
 }
 const known = (dress?: Dress) => themes.find(({ id }) => id === dress?.theme)

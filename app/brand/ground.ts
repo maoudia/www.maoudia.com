@@ -7,13 +7,14 @@ const n = (value: number) => +value.toFixed(1)
 function fade([first, second, third]: Theme['colors']) {
   return `<defs><linearGradient id="fade" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${first}"/><stop offset=".55" stop-color="${second}"/><stop offset="1" stop-color="${third}"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#fade)"/>`
 }
+/** Two large lights from opposite corners, and a weaker one that links them. They fade without a visible edge. */
 function glow({ w, h }: Sides, [, second, third]: Theme['colors']) {
   const long = Math.max(w, h)
   const light = (id: string, color: string) =>
-    `<radialGradient id="${id}"><stop stop-color="${color}"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>`
-  const spot = (id: string, x: number, y: number, r: number) =>
-    `<circle cx="${n(w * x)}" cy="${n(h * y)}" r="${n(long * r)}" fill="url(#${id})"/>`
-  return `<defs>${light('glow-a', second)}${light('glow-b', third)}</defs>${spot('glow-a', 0.1, 0, 0.55)}${spot('glow-b', 0.95, 1, 0.5)}`
+    `<radialGradient id="${id}"><stop stop-color="${color}"/><stop offset=".45" stop-color="${color}" stop-opacity=".55"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></radialGradient>`
+  const spot = (id: string, [x, y, r]: [number, number, number], opacity = 1) =>
+    `<circle cx="${n(w * x)}" cy="${n(h * y)}" r="${n(long * r)}" fill="url(#${id})" opacity="${opacity}"/>`
+  return `<defs>${light('glow-a', second)}${light('glow-b', third)}</defs>${spot('glow-a', [0.05, 0, 0.75])}${spot('glow-b', [1, 1, 0.65])}${spot('glow-a', [0.9, 0, 0.4], 0.4)}`
 }
 function dots({ w, h }: Sides, [, second]: Theme['colors']) {
   const step = Math.min(w, h) / 14
@@ -40,7 +41,7 @@ function rings({ w, h }: Sides, [, second, third]: Theme['colors']) {
     [1, 2, 3, 4]
       .map(
         (i) =>
-          `<circle cx="${n(w * x)}" cy="${n(h * y)}" r="${n(step * i)}" fill="none" stroke="${color}" stroke-width="${n(step * 0.3)}"/>`,
+          `<circle cx="${n(w * x)}" cy="${n(h * y)}" r="${n(step * i)}" fill="none" stroke="${color}" stroke-width="${n(step * 0.3)}" opacity="${n(1.1 - i * 0.2)}"/>`,
       )
       .join('')
   return from(1, 0, second) + from(0, 1, third)

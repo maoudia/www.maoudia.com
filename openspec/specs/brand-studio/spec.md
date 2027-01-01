@@ -102,7 +102,7 @@ Test: tests/brand-editor.spec.ts > every sign of the page wears a theme and open
 
 ### Requirement: Themes
 
-The studio SHALL offer themes and backgrounds made from the two palettes, easy to read.
+The studio SHALL offer light and dark themes that let orange and blue stand out, easy to read, each with the background it was made for. Some take the colours of the companies and products of the journey, under a generic name.
 
 #### Scenario: A theme on a drawing
 

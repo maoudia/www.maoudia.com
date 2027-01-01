@@ -30,9 +30,8 @@ export type Tint = keyof typeof tints
 /** The colours of the theme, or else of the tint. */
 export function inksOf(tint: Tint, dress?: Dress): Inks {
   if (!isThemed(dress)) return tints[tint]
-  const { colors, ink, soft, accent, key, keyInk, id } = themeOf(dress)
-  const dot = id === 'coral' || id === 'person' ? '#ffffff' : CORAL
-  return { ground: colors[0], ink, soft, deep: colors[1], fresh: accent, mark: ink, dot, key, keyInk }
+  const { colors, ink, soft, accent, key, keyInk } = themeOf(dress)
+  return { ground: colors[0], ink, soft, deep: colors[1], fresh: accent, mark: ink, dot: CORAL, key, keyInk }
 }
 const M = 'M14 46V19l18 18 18-18v27'
 /** "MAIDAF" as an outline, 30 high, its feet at 47. */

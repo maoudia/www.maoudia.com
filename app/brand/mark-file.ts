@@ -5,7 +5,7 @@ import { svgPicture } from './pictures'
 
 interface MarkOrder {
   mark: Mark
-  /** A hex colour, `duo` for the two colours of the site, `none`, or the shapes of a theme. */
+  /** A hex colour, `none`, or the shapes of a theme. */
   ground: string
   width: number
   type: 'svg' | 'png' | 'webp' | 'jpg'
@@ -14,21 +14,11 @@ interface MarkOrder {
 const svgSource = async ({ mark, width, ground }: MarkOrder) =>
   markSvg(await (await fetch(mark.file)).text(), mark, width, ground)
 
-/** The two colours of the site, from corner to corner like `to bottom right` in CSS. */
-function duoFade(pen: CanvasRenderingContext2D, w: number, h: number) {
-  const share = (w * h) / (w * w + h * h)
-  const [x, y] = [h * share, w * share]
-  const fade = pen.createLinearGradient(w / 2 - x, h / 2 - y, w / 2 + x, h / 2 + y)
-  fade.addColorStop(0, '#ffd9bd')
-  fade.addColorStop(1, '#c9deff')
-  return fade
-}
-
 async function drawPhoto(pen: CanvasRenderingContext2D, image: HTMLImageElement, { mark, width, ground }: MarkOrder) {
   const { w, h, x, y, dw, dh } = markPlan(mark, width, ground !== 'none')
   if (ground.startsWith('<')) pen.drawImage(await svgPicture(svgBox({ w, h }, ground)), 0, 0, w, h)
   else if (ground !== 'none') {
-    pen.fillStyle = ground === 'duo' ? duoFade(pen, w, h) : ground
+    pen.fillStyle = ground
     pen.fillRect(0, 0, w, h)
   }
   pen.imageSmoothingQuality = 'high'

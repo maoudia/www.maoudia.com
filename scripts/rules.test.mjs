@@ -797,5 +797,5 @@ test('a sign of the brand: its place, its limits, and an SVG that stands alone',
   expect(inside('#020618')).toMatch(
     /^<svg [^>]+><rect width="100%" height="100%" fill="#020618"\/><svg x="37.22" y="37.22" width="365.56" /,
   )
-  expect(inside('duo')).toContain('<rect width="100%" height="100%" fill="url(#ground)"/><svg x=')
+  expect(inside('<rect fill="#fff"/>')).toContain('><rect fill="#fff"/><svg x="37.22"')
 })

@@ -4,15 +4,16 @@ import { themeOf } from '~/brand/dress'
 import { groundShapes, svgBox, svgUrl } from '~/brand/ground'
 import { markFile } from '~/brand/mark-file'
 
-const props = defineProps<{ one: Mark; colors: { hex: string; name: Record<Lang, string> }[]; ground: string }>()
+const props = defineProps<{ one: Mark; ground: string }>()
 const { lang } = useSite()
 const text = computed(() => brandText[lang.value])
 const id = useId()
 const edit = computed(() => editorText[lang.value])
 const { send } = useStudioOrder()
-/** A colour, `duo`, `none`, or `theme-` and the id of a theme. */
+/** A colour, `none`, or `theme-` and the id of a theme. */
 const ground = ref(props.ground)
-const pattern = ref<Pattern>('glow')
+const worn = themes.find(({ id: name }) => props.ground === `theme-${name}`)
+const pattern = ref<Pattern>(worn?.pattern ?? 'glow')
 const dress = computed(() => ({ theme: ground.value.replace('theme-', ''), pattern: pattern.value }))
 const themed = computed(() => ground.value.startsWith('theme-'))
 const own = ref('#7c3aed')
@@ -21,12 +22,31 @@ const mine = ref(800)
 const type = ref<'svg' | 'png' | 'webp' | 'jpg'>(props.one.type === 'SVG' ? 'svg' : 'png')
 const failed = ref(false)
 const busy = ref(false)
+const plain = (value: string, name: string) => ({ value, name, label: name, dot: value })
+/** The colours of a theme as two lights on its ground, like its background. */
+const themeChoice = ({ id: name, name: names, colors: [first, second, third] }: Theme) => ({
+  value: `theme-${name}`,
+  name: names[lang.value],
+  label: `${edit.value.themes}: ${names[lang.value]}`,
+  dot: `radial-gradient(circle at 15% 10%, ${second}, transparent 65%), radial-gradient(circle at 90% 95%, ${third}, transparent 60%), ${first}`,
+})
+/** A row of light ones, a row of dark ones that ends with the colour of the person, then the journey. */
 const grounds = computed(() => [
-  { value: 'none', name: text.value.none },
-  { value: 'duo', name: text.value.duo },
-  { value: '#ffffff', name: lang.value === 'fr' ? 'Blanc' : 'White' },
-  ...props.colors.map((color) => ({ value: color.hex, name: color.name[lang.value] })),
+  { ...plain('none', text.value.none), dot: undefined },
+  plain('#ffffff', lang.value === 'fr' ? 'Blanc' : 'White'),
+  ...themes.filter(({ dark, path }) => !path && !dark).map(themeChoice),
+  plain('#020618', lang.value === 'fr' ? 'Encre' : 'Ink'),
+  ...themes.filter(({ dark, path }) => !path && dark).map(themeChoice),
 ])
+const journey = computed(() => themes.filter(({ path }) => path).map(themeChoice))
+const groundName = computed(
+  () => [...grounds.value, ...journey.value].find(({ value }) => value === ground.value)?.name ?? text.value.own,
+)
+function choose(value: string) {
+  ground.value = value
+  const theme = themes.find(({ id: name }) => value === `theme-${name}`)
+  if (theme) pattern.value = theme.pattern
+}
 /** A JPG has no transparency. */
 const types = computed(() =>
   (['svg', 'png', 'webp', 'jpg'] as const).filter(
@@ -51,25 +71,20 @@ const at = computed(() => {
 })
 /** The background of a theme, as it is in the file. */
 const shapes = computed(() => groundShapes(themeOf(dress.value), pattern.value, plan.value))
-const cssOf = (value: string, duo: string) => (value === 'duo' ? duo : value)
 const paint = computed(() => {
   if (themed.value) return `url("${svgUrl(svgBox(plan.value, shapes.value))}") 0 0 / 100% 100%`
-  return ground.value === 'none' ? undefined : cssOf(ground.value, 'linear-gradient(to bottom right, #ffd9bd, #c9deff)')
+  return ground.value === 'none' ? undefined : ground.value
 })
-const themeDot = ({ colors: [first, second, third] }: Theme) =>
-  `linear-gradient(135deg, ${second}, ${first} 45%, ${third})`
 /** Opens the same sign, on the same background and in the same size, in the editor. */
 function open() {
   const { file } = props.one
   const { w, h } = plan.value
-  const look = {
-    none: { theme: 'own', pattern: pattern.value },
-    duo: { theme: 'duo', pattern: 'fade' as const },
-  }[ground.value] ?? { ...dress.value, ...(!themed.value && { pattern: 'plain' as const }) }
+  const look =
+    ground.value === 'none'
+      ? { theme: 'own', pattern: pattern.value }
+      : { ...dress.value, ...(!themed.value && { pattern: 'plain' as const }) }
   send({ who: file.includes('/maidaf/') ? 'maidaf' : 'moncef', sign: { file, dress: look, w, h } })
 }
-const swatch = (value: string) =>
-  value === 'none' ? undefined : cssOf(value, 'linear-gradient(135deg, #ffb27a, #86b4ff)')
 const fileName = computed(() =>
   props.one.file
     .split('/')
@@ -110,31 +125,34 @@ async function take() {
     <div class="flex flex-1 flex-col p-5">
       <h3 class="display text-xl">{{ props.one.name[lang] }}</h3>
       <p class="mt-1.5 mb-4 text-sm text-toned">{{ props.one.use[lang] }}</p>
-      <div class="mt-auto flex flex-wrap gap-1.5" role="group" :aria-label="text.ground">
+      <p class="mt-auto mb-2.5 text-sm text-toned">
+        {{ text.ground }} <b class="ml-1 font-semibold text-highlighted">{{ groundName }}</b>
+      </p>
+      <div class="dots" role="group" :aria-label="text.ground">
         <button
           v-for="choice in grounds"
           :key="choice.value"
           type="button"
           class="dot"
           :class="choice.value === 'none' && 'clear'"
-          :style="{ background: swatch(choice.value) }"
-          :aria-label="choice.name"
+          :style="{ background: choice.dot }"
+          :aria-label="choice.label"
           :aria-pressed="ground === choice.value"
-          @click="ground = choice.value"
-        />
-        <button
-          v-for="theme in themes"
-          :key="theme.id"
-          type="button"
-          class="dot"
-          :style="{ background: themeDot(theme) }"
-          :aria-label="`${edit.themes}: ${theme.name[lang]}`"
-          :aria-pressed="ground === `theme-${theme.id}`"
-          @click="ground = `theme-${theme.id}`"
+          @click="choose(choice.value)"
         />
         <label class="dot wheel" :class="ground === own && 'on'"
           ><input v-model="own" type="color" :aria-label="text.own" @input="ground = own" @click="ground = own"
         /></label>
+        <button
+          v-for="choice in journey"
+          :key="choice.value"
+          type="button"
+          class="dot"
+          :style="{ background: choice.dot }"
+          :aria-label="choice.label"
+          :aria-pressed="ground === choice.value"
+          @click="choose(choice.value)"
+        />
       </div>
       <div class="mt-4 flex flex-wrap gap-2 text-sm">
         <label :for="`${id}w`" class="field"
@@ -209,10 +227,14 @@ async function take() {
 .clear {
   background: repeating-conic-gradient(#d5dbe6 0 25%, #fff 0 50%) 0 0 / 0.9rem 0.9rem;
 }
+.dots {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 2.25rem));
+  gap: 0.6rem;
+}
 .dot {
   position: relative;
-  width: 2rem;
-  height: 2rem;
+  aspect-ratio: 1;
   border-radius: 50%;
   box-shadow: inset 0 0 0 1px #0f172a40;
   cursor: pointer;

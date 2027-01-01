@@ -89,7 +89,7 @@ test('the editor works with the keyboard alone', async ({ page }) => {
 
 test('a theme and its background dress the drawing, and the SVG keeps what was added', async ({ page }) => {
   const { button, addPhoto } = await openEditor(page)
-  await button('Coral').click()
+  await button('Plum').click()
   await button('Waves').click()
   await button('Text').click()
   await page.getByLabel('Text', { exact: true }).last().fill('Bonjour <b>')
@@ -99,7 +99,7 @@ test('a theme and its background dress the drawing, and the SVG keeps what was a
   expect(violations.map(({ id, nodes }) => [id, nodes[0]?.html])).toEqual([])
   await button('SVG').click()
   const svg = (await save(page)).toString()
-  expect(svg).toContain('fill="#ff7a5c"')
+  expect(svg).toContain('fill="#25102f"')
   expect(svg).toContain('>Bonjour &#60;b&#62;</tspan>')
   expect(svg).toMatch(/<image [^>]*href="data:image\/(png|jpeg);base64/)
   // The photo is behind the words.
@@ -108,7 +108,7 @@ test('a theme and its background dress the drawing, and the SVG keeps what was a
   expect((await save(page)).readUInt32BE(16)).toBe(1584)
   // To choose a colour is to leave the theme.
   await button('Blue').click()
-  await expect(button('Coral')).toHaveAttribute('aria-pressed', 'false')
+  await expect(button('Plum')).toHaveAttribute('aria-pressed', 'false')
 })
 
 test('a file that is not a picture is refused with a clear message', async ({ page }) => {
@@ -125,11 +125,11 @@ test('every sign of the page wears a theme and opens in the editor', async ({ pa
   await allowSoftware(page)
   await open(page, '/brand/')
   const card = page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: 'The logo', exact: true }) })
-  await card.getByRole('button', { name: 'Theme: Ink' }).click()
-  await card.getByLabel('Background').last().selectOption('waves')
+  await card.getByRole('button', { name: 'Theme: Midnight' }).click()
+  await card.getByLabel('Pattern').selectOption('waves')
   const take = card.getByRole('button', { name: /^Download/ })
   const [file] = await Promise.all([page.waitForEvent('download'), take.click()])
-  expect((await readFile(await file.path())).toString()).toContain('fill="#020618"')
+  expect((await readFile(await file.path())).toString()).toContain('fill="#0a0f22"')
   for (const name of ['The two rings', 'At rest', 'The logo'])
     await expect(page.getByRole('button', { name: `Edit: ${name}`, exact: true })).toBeAttached()
   await card.getByRole('button', { name: 'Edit: The logo' }).click()
@@ -147,6 +147,8 @@ test('every sign of the page wears a theme and opens in the editor', async ({ pa
   expect(svg).toContain('rotate(5)')
   expect(svg).toContain('viewBox="0 0 253.8 64"')
   expect(svg).not.toContain('<image')
+  await page.setViewportSize({ width: 320, height: 700 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
   await studio.getByRole('button', { name: 'No background' }).click()
   await expect(studio.getByRole('button', { name: 'JPG', exact: true })).toHaveCount(0)
 })

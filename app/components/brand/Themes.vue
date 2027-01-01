@@ -13,37 +13,54 @@ const pictureOf = (theme: Theme, pattern: Pattern) =>
 /** The colour of the person, when it is the theme. */
 const colored = computed(() => (isColor(props.dress.theme) ? props.dress.theme : ''))
 const takeColor = (event: Event) => emit('theme', (event.target as HTMLInputElement).value)
+const groups = computed(() => [
+  { name: text.value.lights, list: themes.filter(({ dark, path }) => !path && !dark) },
+  { name: text.value.darks, list: themes.filter(({ dark, path }) => !path && dark) },
+  { name: text.value.path, list: themes.filter(({ path }) => path) },
+])
 const worn = computed(() => (isThemed(props.dress) ? themeOf(props.dress) : undefined))
+/** A theme is shown with the background it comes with, or with the one that was chosen for it. */
+const patternOf = (theme: Theme) => (worn.value?.id === theme.id ? props.dress.pattern : theme.pattern)
 </script>
 
 <template>
   <section class="pane r-pane card">
-    <h3>{{ text.themes }}</h3>
-    <div class="swatches">
-      <button type="button" class="swatch" :aria-pressed="!worn" @click="$emit('theme', 'own')">
-        <i class="own"><UIcon :name="own.icon" /></i>{{ own.name }}
-      </button>
-      <button
-        v-for="theme in themes"
-        :key="theme.id"
-        type="button"
-        class="swatch"
-        :aria-pressed="worn?.id === theme.id"
-        @click="$emit('theme', theme.id)"
-      >
-        <i aria-hidden="true" :style="{ backgroundImage: pictureOf(theme, dress.pattern), color: theme.ink }"
-          >Aa<b :style="{ background: theme.key }" /><b :style="{ background: theme.accent }" /></i
-        >{{ theme.name[lang] }}
-      </button>
-      <label class="swatch wheel" :class="colored && 'on'"
-        ><i
-          ><UIcon name="i-lucide-pipette" /><input
-            type="color"
-            :value="colored || '#7c3aed'"
-            @click="takeColor"
-            @input="takeColor" /></i
-        >{{ text.customTheme }}</label
-      >
+    <h3 class="mb-3">{{ text.themes }}</h3>
+    <div class="groups">
+      <div v-for="group in groups" :key="group.name">
+        <h4>{{ group.name }}</h4>
+        <div class="swatches">
+          <button
+            v-for="theme in group.list"
+            :key="theme.id"
+            type="button"
+            class="swatch"
+            :aria-pressed="worn?.id === theme.id"
+            @click="$emit('theme', theme.id)"
+          >
+            <i aria-hidden="true" :style="{ backgroundImage: pictureOf(theme, patternOf(theme)), color: theme.ink }"
+              >Aa<b :style="{ background: theme.key }" /></i
+            >{{ theme.name[lang] }}
+          </button>
+        </div>
+      </div>
+      <div>
+        <h4>{{ text.yours }}</h4>
+        <div class="swatches">
+          <button type="button" class="swatch" :aria-pressed="!worn" @click="$emit('theme', 'own')">
+            <i class="own"><UIcon :name="own.icon" /></i>{{ own.name }}
+          </button>
+          <label class="swatch wheel" :class="colored && 'on'"
+            ><i
+              ><UIcon name="i-lucide-pipette" /><input
+                type="color"
+                :value="colored || '#7c3aed'"
+                @click="takeColor"
+                @input="takeColor" /></i
+            >{{ text.customTheme }}</label
+          >
+        </div>
+      </div>
     </div>
     <template v-if="worn">
       <h3 class="mt-6">{{ text.pattern }}</h3>
@@ -65,10 +82,33 @@ const worn = computed(() => (isThemed(props.dress) ? themeOf(props.dress) : unde
 </template>
 
 <style scoped>
+.groups {
+  display: grid;
+  gap: 1.1rem 2rem;
+}
+@media (min-width: 64rem) {
+  .groups {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .groups > * {
+    grid-column: span 6;
+  }
+  .groups > :nth-child(3) {
+    grid-column: span 8;
+  }
+  .groups > :nth-child(4) {
+    grid-column: span 4;
+  }
+}
 .swatches {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(6.25rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
   gap: 0.9rem 0.75rem;
+}
+h4 {
+  margin: 0 0 0.6rem;
+  font-size: 0.8125rem;
+  color: var(--ui-text-muted);
 }
 .swatch {
   font-size: 0.8125rem;
@@ -94,9 +134,9 @@ const worn = computed(() => (isThemed(props.dress) ? themeOf(props.dress) : unde
     0 0.5rem 1rem -0.7rem var(--shade);
 }
 .swatch b {
-  width: 0.7rem;
+  width: 1.5rem;
   height: 0.7rem;
-  border-radius: 50%;
+  border-radius: 99px;
 }
 .swatch .own {
   color: var(--ui-text-highlighted);
