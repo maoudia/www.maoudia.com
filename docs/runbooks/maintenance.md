@@ -2,13 +2,13 @@
 
 ## What runs by itself
 
-| When       | What                                                            | What a person does                |
-| ---------- | --------------------------------------------------------------- | --------------------------------- |
-| Each night | `Nightly`: the live site, Firefox, WebKit, links to other sites | Reads it when it is red           |
-| Monday     | `Security`: CodeQL, known vulnerabilities                       | Treats the alerts                 |
-| Monday     | `Stars`: a pull request with the list behind `/stars/`          | Approves its workflows, merges it |
-| Wednesday  | `Scorecard`: how the repository protects itself                 | Reads the _Security_ tab          |
-| Each week  | Dependabot, with versions that are at least seven days old      | See below                         |
+| When       | What                                                       | What a person does                |
+| ---------- | ---------------------------------------------------------- | --------------------------------- |
+| Each night | `Nightly`: Firefox, WebKit, links to other sites           | Reads it when it is red           |
+| Monday     | `Security`: CodeQL, known vulnerabilities                  | Treats the alerts                 |
+| Monday     | `Stars`: a pull request with the list behind `/stars/`     | Approves its workflows, merges it |
+| Wednesday  | `Scorecard`: how the repository protects itself            | Reads the _Security_ tab          |
+| Each week  | Dependabot, with versions that are at least seven days old | See below                         |
 
 ## Updates
 

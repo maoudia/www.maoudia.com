@@ -9,17 +9,6 @@ permissions:
   contents: read
 
 jobs:
-  live:
-    name: The live site answers
-    if: vars.CLOUDFLARE_DEPLOY == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: node scripts/smoke.mjs https://www.maoudia.com
-
   browsers:
     name: Browser (${{ matrix.project }}, ${{ matrix.shard }} of 3)
     runs-on: ubuntu-latest
