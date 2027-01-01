@@ -1,0 +1,64 @@
+name: Reports
+
+# One Allure report for every check of a commit of main, on GitHub Pages: https://maoudia.github.io/www.maoudia.com/
+# The results are the ones of the Checks run, nothing is run again. The coverage and the mutations stand beside it.
+# It blocks nothing: a red check is already red in Checks. A failed run is published too, that is when a report helps.
+on:
+  # Reads the results of a run on main, never the code of a pull request.
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows: [Checks]
+    types: [completed]
+    branches: [main]
+
+# The next run reads the history that this one writes: never two at a time.
+concurrency:
+  group: reports
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish the report
+    if: github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.conclusion != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: '{allure-*,rules}'
+          path: artifacts
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - name: Make the report
+        env:
+          PAGES: https://maoudia.github.io/www.maoudia.com
+        run: |
+          set -euo pipefail
+          mkdir -p reports
+          # The first run has no history.
+          curl -fsSL "$PAGES/history.jsonl" -o reports/allure-history.jsonl || rm -f reports/allure-history.jsonl
+          npx allure generate artifacts/allure-*
+          cp reports/allure-history.jsonl reports/allure/history.jsonl
+          for part in coverage mutation; do
+            if [ -d "artifacts/rules/$part" ]; then cp -R "artifacts/rules/$part" "reports/allure/$part"; fi
+          done
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: reports/allure
+      - id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

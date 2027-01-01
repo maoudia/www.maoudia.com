@@ -13,6 +13,10 @@ concurrency:
 permissions:
   contents: read
 
+# Every check also writes its result for the report of `main`: .github/workflows/reports.yml.
+env:
+  ALLURE_RESULTS_DIR: allure-results
+
 jobs:
   code:
     name: Lint, layers, duplicates, decisions, specifications
@@ -23,13 +27,20 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - run: npm run lint
+      - run: node scripts/reports/step.mjs "Code" "Lint and format" npm run lint
       # The layers are read with the paths that Nuxt writes.
       - run: npx nuxt prepare
-      - run: npm run arch
-      - run: npm run duplication
-      - run: npm run adr:check
-      - run: npm run specs
+      - run: node scripts/reports/step.mjs "Architecture" "The layers hold" npm run arch
+      - run: node scripts/reports/step.mjs "Architecture" "The C4 drawing is the code" npm run c4:check
+      - run: node scripts/reports/step.mjs "Code" "Nothing is copied" npm run duplication
+      - run: node scripts/reports/step.mjs "Documents" "The decisions are in order" npm run adr:check
+      - run: node scripts/reports/step.mjs "Documents" "Specifications and tests agree" npm run specs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: allure-code
+          path: allure-results
+          retention-days: 7
 
   site:
     name: Types, unused code, build, links, size, agents
@@ -42,12 +53,19 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           build: true
-      - run: npm run typecheck
-      - run: npm run knip
+      - run: node scripts/reports/step.mjs "Code" "The types agree" npm run typecheck
+      - run: node scripts/reports/step.mjs "Code" "Nothing is unused" npm run knip
       # Every page, link, redirect, feed and share image, the size of the home page, the MCP server and the job matcher.
-      - run: npm test
+      - run: node scripts/reports/step.mjs "Site" "Pages, links, pictures and weight" node scripts/check.mjs
+      - run: npx vitest run
       - name: The Worker compiles
-        run: npx wrangler deploy --dry-run --env production --outdir /tmp/worker
+        run: node scripts/reports/step.mjs "Site" "The Worker compiles" npx wrangler deploy --dry-run --env production --outdir /tmp/worker
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: allure-site
+          path: allure-results
+          retention-days: 7
 
   rules:
     name: Rules (coverage, mutations)
@@ -60,11 +78,24 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           build: true
+      # The same tests are already in the report.
       - run: npm run coverage
+        env:
+          ALLURE_RESULTS_DIR: ''
       # Breaks each rule on purpose: a test must notice. The floor is in stryker.config.mjs.
       - run: npm run mutation
+        env:
+          ALLURE_RESULTS_DIR: ''
       - if: always()
-        run: node scripts/quality.mjs >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          node scripts/quality.mjs >> "$GITHUB_STEP_SUMMARY"
+          node scripts/reports/mutation.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: allure-mutations
+          path: allure-results
+          retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -98,6 +129,12 @@ jobs:
             playwright-report
             test-results
           retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: allure-browser-${{ matrix.project }}-${{ matrix.shard }}
+          path: allure-results
+          retention-days: 7
 
   lighthouse:
     name: Lighthouse budget
@@ -110,7 +147,13 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           build: true
-      - run: node scripts/lighthouse.mjs
+      - run: node scripts/reports/step.mjs "Site" "Lighthouse keeps its budget" node scripts/lighthouse.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: allure-lighthouse
+          path: allure-results
+          retention-days: 7
 
   commits:
     name: Conventional Commits

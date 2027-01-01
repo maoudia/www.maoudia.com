@@ -10,5 +10,6 @@ dist
 test-results
 playwright-report
 .wrangler
-reports
+/reports
+allure-results
 .stryker-tmp
