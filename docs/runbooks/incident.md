@@ -4,7 +4,7 @@ The site has no account and no data of a visitor: an incident hides it, it loses
 
 ## How you find out
 
-- `Nightly` tests the live site each night, once `CLOUDFLARE_DEPLOY` is `true`. `Deploy` tests it after each publication. GitHub sends an email when a run is red.
+- `Uptime` tests the live site twice an hour, once `CLOUDFLARE_DEPLOY` is `true`, and opens an issue when it fails. `Deploy` tests each version before and after it goes live. GitHub sends an email when a run is red.
 - Between the two, nothing watches. An external monitor on `https://www.maoudia.com/` is worth adding.
 - Test it now, from any machine: `node scripts/smoke.mjs https://www.maoudia.com`
 

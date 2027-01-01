@@ -237,7 +237,7 @@ flowchart LR
 - **Checks**: lint, layers, duplicates, types, tests, mutations, browsers, Lighthouse, security. `npm run verify` runs the ones that need no browser.
 - **Preview**: each pull request gets its own address, in a comment.
 - **Release**: the version and the changelog come from the titles of the commits. A person merges the release.
-- **Live site**: when `Checks` is green on `main`, `Deploy` publishes, tests the live site, and puts the previous version back if a test fails. It stays off until the owner turns it on.
+- **Live site**: when `Checks` is green on `main`, `Deploy` takes the signed pages of `Checks`, tests them at a hidden address, puts them live, tests again, and puts the previous version back if a test fails. It stays off until the owner turns it on.
 
 The runbooks: [deploy](docs/runbooks/deploy.md), [release](docs/runbooks/release.md), [incident](docs/runbooks/incident.md), [maintenance](docs/runbooks/maintenance.md), [settings of the repository](docs/runbooks/repo-settings.md).
 

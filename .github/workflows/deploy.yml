@@ -1,9 +1,10 @@
 name: Deploy
 
 # 1. Gate: Checks succeeded for this commit, and it is still the newest one of main.
-# 2. Deploy the Worker with wrangler.jsonc: pages, functions, logs and the address of the site.
-# 3. Smoke test the live site. If it fails, the previous version comes back and the run stays red.
-# 4. Send the pages to the Algolia index of the site. Its name, records and secrets are the ones of the former site.
+# 2. Take the pages that Checks built and tested. Their signature must name this repository, main and this commit.
+# 3. Upload a version of the Worker that nobody sees, and test it at its own address.
+# 4. Put it live, and test the live site. If that fails, the previous version comes back and the run stays red.
+# 5. Send the pages to the Algolia index of the site. Its name, records and secrets are the ones of the former site.
 # Off until the variable CLOUDFLARE_DEPLOY is "true" and both Cloudflare secrets exist (docs/runbooks/deploy.md).
 on:
   # Builds the commit of a successful run on main, never the code of a pull request.
@@ -32,6 +33,7 @@ jobs:
     permissions:
       contents: read
       actions: read
+      attestations: read
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -45,9 +47,9 @@ jobs:
           set -euo pipefail
           head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
           if [ "$SHA" != "$head" ]; then echo "::notice::A newer commit of main will deploy instead"; exit 0; fi
-          green=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/checks.yml/runs?head_sha=$SHA&branch=main&per_page=20" --jq '[.workflow_runs[] | select(.conclusion == "success")] | length')
-          if [ "$green" = 0 ]; then echo "::error::Checks did not succeed for $SHA"; exit 1; fi
-          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/checks.yml/runs?head_sha=$SHA&branch=main&per_page=20" --jq '[.workflow_runs[] | select(.conclusion == "success" and .event != "pull_request")][0].id // empty')
+          if [ -z "$run" ]; then echo "::error::Checks did not succeed for $SHA"; exit 1; fi
+          { echo "sha=$SHA"; echo "run=$run"; } >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.gate.outputs.sha
         with:
@@ -55,14 +57,46 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
         if: steps.gate.outputs.sha
-        with:
-          build: true
-      - name: Deploy
+      - name: Take the signed pages
+        if: steps.gate.outputs.sha
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.gate.outputs.sha }}
+          RUN: ${{ steps.gate.outputs.run }}
+        run: |
+          set -euo pipefail
+          gh run download "$RUN" --repo "$GITHUB_REPOSITORY" --name site
+          gh attestation verify site.tgz --repo "$GITHUB_REPOSITORY" \
+            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/checks.yml" \
+            --source-ref refs/heads/main --source-digest "$SHA"
+          mkdir -p .output
+          tar -xzf site.tgz -C .output
+      - name: Upload, seen by nobody
+        id: upload
+        if: steps.gate.outputs.sha
+        env:
+          SHA: ${{ steps.gate.outputs.sha }}
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler.ndjson
+        run: |
+          set -euo pipefail
+          npx wrangler versions upload --env production --preview-alias next --message "$SHA"
+          jq -r 'select(.type == "version-upload") | "version=\(.version_id)", "url=\(.preview_alias_url // .preview_url // "")"' "$WRANGLER_OUTPUT_FILE_PATH" >> "$GITHUB_OUTPUT"
+      - name: Test before it is live
+        if: steps.gate.outputs.sha
+        env:
+          URL: ${{ steps.upload.outputs.url }}
+        run: node scripts/smoke.mjs "$URL"
+      - name: Put it live
         id: deploy
         if: steps.gate.outputs.sha
         env:
           SHA: ${{ steps.gate.outputs.sha }}
-        run: npx wrangler deploy --env production --message "$SHA"
+          VERSION: ${{ steps.upload.outputs.version }}
+        run: npx wrangler versions deploy "$VERSION@100%" --env production --message "$SHA" --yes
+      # A version holds the pages and the code. The address of the site is a setting of the Worker.
+      - name: Keep the address
+        if: steps.gate.outputs.sha
+        run: npx wrangler triggers deploy --env production
       - name: Smoke test
         id: smoke
         if: steps.gate.outputs.sha

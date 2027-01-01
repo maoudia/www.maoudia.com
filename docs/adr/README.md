@@ -28,3 +28,4 @@ A small clarification goes in its "More Information" section.
 | [0015](0015-agents-propose-checks-judge-a-person-merges.md)       | Agents propose, checks judge, a person merges                          | accepted | 2026-12-28 |
 | [0016](0016-a-model-picks-blocks-and-never-writes-facts.md)       | A model picks the blocks of a page, and never writes its facts         | accepted | 2027-01-01 |
 | [0017](0017-one-quality-report-and-a-drawing-read-in-the-code.md) | One quality report, and a drawing read in the code                     | accepted | 2027-01-01 |
+| [0018](0018-publish-the-pages-that-were-checked.md)               | Publish the pages that were checked                                    | accepted | 2027-01-01 |

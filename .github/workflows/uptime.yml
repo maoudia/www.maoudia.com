@@ -1,0 +1,56 @@
+name: Uptime
+
+# Tests the live site twice an hour. When it fails, an issue opens. When it answers again, the issue closes.
+on:
+  schedule:
+    - cron: '13,43 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    name: The live site answers
+    if: vars.CLOUDFLARE_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Test, and a second time two minutes later if it fails
+        id: smoke
+        run: |
+          set -o pipefail
+          node scripts/smoke.mjs https://www.maoudia.com | tee smoke.log && exit 0
+          sleep 120
+          node scripts/smoke.mjs https://www.maoudia.com | tee smoke.log
+      - name: Open or close the issue
+        if: always() && steps.smoke.outcome != 'cancelled' && steps.smoke.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          OUTCOME: ${{ steps.smoke.outcome }}
+          TITLE: The live site does not answer as it should
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          open=$(gh issue list --state open --author "app/github-actions" --limit 100 --json number,title --jq "[.[] | select(.title == \"$TITLE\")][0].number // empty")
+          if [ "$OUTCOME" = success ]; then
+            if [ -n "$open" ]; then gh issue close "$open" --comment "It answers again: $RUN"; fi
+          elif [ -z "$open" ]; then
+            { echo "$RUN"; echo; echo '```'; grep FAIL smoke.log || tail -5 smoke.log; echo '```'; echo; echo "What to do: docs/runbooks/deploy.md, _Go back to an earlier version_."; } > body.md
+            gh issue create --title "$TITLE" --body-file body.md
+          fi

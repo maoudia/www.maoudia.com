@@ -5,7 +5,8 @@ Only GitHub Actions talks to Cloudflare ([ADR-0011](../adr/0011-publish-only-fro
 ## What happens by itself
 
 - **Pull request**: `Preview` uploads a version of the Worker, tests it, and writes its address in a comment. It is not the live site.
-- **Merge on `main`**: when `Checks` is green, `Deploy` publishes the commit, runs `scripts/smoke.mjs` on the live site, and sends the pages to the search index. If the smoke test fails, the previous version comes back and the run stays red.
+- **Merge on `main`**: when `Checks` is green, `Deploy` takes the pages that `Checks` built, and refuses them if their signature does not name `main` and this commit. It uploads them as a version that nobody sees, tests it, puts it live, tests the live site, and sends the pages to the search index. If the first test fails, the live site has not moved. If the second fails, the previous version comes back. Both leave the run red.
+- **Twice an hour**: `Uptime` tests the live site. An issue opens when it fails twice in two minutes, and closes when the site answers again.
 - `Deploy` does nothing while the repository variable `CLOUDFLARE_DEPLOY` is not `true`. Only the owner sets it.
 
 ## Before the first publication
@@ -27,7 +28,7 @@ The first deployment has no earlier version to roll back to. If it fails, go bac
 
 ## The next ones
 
-Merge. To publish the same commit again, run _Deploy_ by hand on `main`. To stop publishing, set `CLOUDFLARE_DEPLOY` to `false`: the live site stays as it is.
+Merge. To publish the same commit again, run _Deploy_ by hand on `main`. The built pages are kept for 30 days: after that, run _Checks_ on `main` first. To stop publishing, set `CLOUDFLARE_DEPLOY` to `false`: the live site stays as it is.
 
 ## Go back to an earlier version
 
