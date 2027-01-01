@@ -3,7 +3,7 @@ export interface Stop {
   id: string
   title: string
   years: string
-  world: 'start' | 'fiber' | 'chain' | 'office' | 'store' | 'team' | 'board' | 'local' | 'gate'
+  world: 'start' | 'fiber' | 'chain' | 'office' | 'store' | 'team' | 'board' | 'local' | 'page' | 'gate'
   gems: string[]
 }
 export interface JourneyState {

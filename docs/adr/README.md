@@ -26,3 +26,4 @@ A small clarification goes in its "More Information" section.
 | [0013](0013-search-with-algolia-and-the-page-index.md)          | Search with Algolia and the page index                                 | accepted | 2026-12-26 |
 | [0014](0014-releases-from-conventional-commits.md)              | Releases from Conventional Commits                                     | accepted | 2026-12-28 |
 | [0015](0015-agents-propose-checks-judge-a-person-merges.md)     | Agents propose, checks judge, a person merges                          | accepted | 2026-12-28 |
+| [0016](0016-a-model-picks-blocks-and-never-writes-facts.md)     | A model picks the blocks of a page, and never writes its facts         | accepted | 2027-01-01 |

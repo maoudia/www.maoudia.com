@@ -43,7 +43,7 @@ On va implémenter une version simplifiée de l'_EIP_ :
 ```mermaid
 sequenceDiagram
   participant db as MongoDB
-  participant app as Application
+  participant app as Spring Boot
   participant api as API produit
   db->>app: 1. lire les adresses
   app->>api: 2. demander le produit

@@ -74,6 +74,7 @@ async function draw() {
     theme: 'base',
     fontFamily: '"Mona Sans Variable", sans-serif',
     themeVariables,
+    sequence: { width: 180 },
   })
   try {
     const source = withLogos(props.code.replaceAll('#f97316', themeVariables.secondaryBorderColor))
@@ -92,7 +93,7 @@ const LOGO = 28
 /** Mermaid has no pictures in sequence diagrams: the logo goes in the box of the product. */
 function addLogos() {
   for (const box of drawing.value?.querySelectorAll('rect.actor') ?? []) {
-    const logo = logoOf(box.parentElement!.textContent!.trim())
+    const logo = pictureOf(box.parentElement!.textContent!.trim())
     if (!logo) continue
     const read = (key: string) => Number(box.getAttribute(key))
     const image = document.createElementNS('http://www.w3.org/2000/svg', 'image')
@@ -102,6 +103,9 @@ function addLogos() {
     image.setAttribute('x', String(read('x') + 7))
     image.setAttribute('y', String(read('y') + read('height') / 2 - LOGO / 2))
     box.after(image)
+    // The name leaves its place to the logo.
+    for (const name of box.parentElement!.querySelectorAll('text, tspan'))
+      if (name.hasAttribute('x')) name.setAttribute('x', String(Number(name.getAttribute('x')) + LOGO / 2 + 2))
   }
 }
 /** Starts when the drawing is on the screen, and rests when it leaves. */

@@ -22,6 +22,8 @@ const pages = [
   '/fr/radar/',
   '/fr/recommendations/',
   '/mind/',
+  '/made-to-measure/#need=Kafka+payment+career',
+  '/fr/blog/reconstruire-un-site-avec-l-ia/',
   '/fr/stars/',
   '/work-with-me/',
 ]

@@ -21,6 +21,7 @@ const SURPRISE = /^\W*(surpri[sz]|surpren)/i
 /** The conversation with the assistant. It always answers: with the model of the visitor, otherwise with the public facts and the pages. */
 export function useConversation(brain: GuideBrainState, voice: Voice, stage: Stage) {
   const { lang, t } = useSite()
+  const composePage = useComposePage()
   const { find, linksOf, sureOf } = useSiteAnswers()
   const { look, travel, surprise } = useLook()
   const guide = computed(() => guideText[lang.value])
@@ -52,8 +53,7 @@ export function useConversation(brain: GuideBrainState, voice: Voice, stage: Sta
   /** Finds what the site knows, then writes the answer in the talk. */
   async function answer(question: string) {
     const found = await find(question, talk.value.at(-1)?.question)
-    const { facts, pages } = found
-    const known = facts.length > 0 || pages.length > 0
+    const known = found.facts.length > 0 || found.pages.length > 0
     talk.value.push({ question, text: '', links: [], lost: !known })
     const mine = talk.value.at(-1)!
     const write = (text: string) => {
@@ -66,7 +66,7 @@ export function useConversation(brain: GuideBrainState, voice: Voice, stage: Sta
       stage.hush()
     }
     stopper = new AbortController()
-    const prompt = promptFor(question, facts, pages, lang.value, brain.kind.value === 'own')
+    const prompt = promptFor(question, found.facts, found.pages, lang.value, brain.kind.value === 'own')
     // Nothing on this site: a model could only guess.
     const answered =
       known && brain.smart.value && (await brain.answer({ prompt, signal: stopper.signal, write, clear }))
@@ -79,6 +79,7 @@ export function useConversation(brain: GuideBrainState, voice: Voice, stage: Sta
     if (!question || busy.value) return
     if (SURPRISE.test(question)) return dressUp(question)
     const chat = smallTalk(question)
+    if (chat === 'composing') composePage(question)
     stage.hush()
     if (chat)
       return reply({

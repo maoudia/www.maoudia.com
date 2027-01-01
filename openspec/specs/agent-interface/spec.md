@@ -106,13 +106,21 @@ Test: scripts/agents.test.mjs > new tools: how much AI, and a draft that nobody 
 
 ### Requirement: Tools of the page
 
-The page SHALL lend ten tools to the agent of the browser, which act in front of the person.
+The page SHALL lend eleven tools to the agent of the browser, which act in front of the person.
 
 #### Scenario: Explore the map
 
 - **GIVEN** a browser with WebMCP
 - **WHEN** the agent explores the map for Kafka and AWS
 - **THEN** the map opens with the answer
+
+Test: tests/agent-interface.spec.ts > agents get Markdown, tools and old addresses
+
+#### Scenario: Compose a page
+
+- **GIVEN** a browser with WebMCP
+- **WHEN** the agent picks blocks for a need, and one that does not exist
+- **THEN** the page shows the blocks that exist, and says who picked them
 
 Test: tests/agent-interface.spec.ts > agents get Markdown, tools and old addresses
 

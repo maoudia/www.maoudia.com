@@ -85,6 +85,8 @@ const ALSO: Record<string, string> = {
   'GitLab CI': 'gitlab[- ]?ci',
   'GitHub Actions': 'github actions?',
   MCP: 'mcp|model context protocol',
+  'Generative UI': '(?:generative|gen) ?ui|(?:ui|interfaces?) g[ée]n[ée]rati(?:ves?|fs?)',
+  'Three.js': 'three(?:\\.?js)',
   'AI agents': '(?:ai|coding|llm) agents?|agents? ia|agentic|agentique',
   'Hexagonal architecture': 'hexagonal\\w*(?: architecture)?|clean architecture',
   Microservices: 'micro-?services?',

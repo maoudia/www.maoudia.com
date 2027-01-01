@@ -16,7 +16,7 @@ usePageSeo({
 const whole = path.endsWith('/work-with-me')
 const forAgent = /\/(agents|connect|experience|software-factory)$/.test(path)
 /** Pages made of scenes take the whole width. */
-const wide = /\/(uses|brand|stars)$/.test(path)
+const wide = /\/(uses|brand|stars|made-to-measure)$/.test(path)
 /** On paper, the career is a CV. */
 const cv = path.endsWith('/experience')
 const toc = page.value.body.toc?.links?.length && !wide
@@ -33,7 +33,7 @@ async function print() {
 /** Cards and scenes bring their own surfaces. A text is read on a sheet. */
 function frameOf() {
   if (whole) return 'pt-8 lg:pt-14'
-  if (/\/(projects|gists|radar|mind|uses|brand|stars|recommendations)$/.test(path)) return 'pt-6'
+  if (/\/(projects|gists|radar|mind|uses|brand|stars|recommendations|made-to-measure)$/.test(path)) return 'pt-6'
   return 'sheet pane r-pane mt-8 px-5 pt-2 pb-10 sm:px-10 lg:max-w-[52rem]'
 }
 const frame = frameOf()

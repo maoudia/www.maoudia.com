@@ -10,7 +10,7 @@ const { data } = await useRoles()
       :id="roleId(role.path)"
       :key="role.path"
       class="role relative grid scroll-mt-28 gap-x-8 pb-12 pl-8 sm:grid-cols-[9.5rem_minmax(0,1fr)]"
-      :class="['board', 'local'].includes(role.world) && 'own'"
+      :class="['board', 'local', 'page'].includes(role.world) && 'own'"
     >
       <p class="when pt-0.5 text-sm text-muted">{{ period(role, lang) }}</p>
       <div>

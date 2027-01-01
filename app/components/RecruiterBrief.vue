@@ -5,7 +5,7 @@ const { data } = await useRoles()
 const texts = computed(() => t.value.brief)
 const jobs = computed(() =>
   (data.value ?? [])
-    .filter((role) => !['board', 'local', 'office'].includes(role.world))
+    .filter((role) => !['board', 'local', 'page', 'office'].includes(role.world))
     .map((role) => ({ ...role, end: role.end ?? undefined }))
     .toReversed(),
 )

@@ -18,3 +18,7 @@ It always answers (`GuidePanel.vue`): from the public facts of `shared/content/k
 - It only knows what is public: `knowledge.ts` and the pages. A leak there is worse than a leak in a page, because it answers any question. Read every fact with the rule on client work of `site-writing`.
 - A model puts facts into words. When it is missing, slow or strange, the facts are shown as they are.
 - It stays out of the way: it can be dragged, hidden, sent to sleep and called back. Escape and a click outside close its panel.
+
+## Made to measure
+
+`/made-to-measure/` composes a page for a need (`composer.ts`, `useComposer.ts`, ADR 0016). A model, the rules or `compose_page` pick blocks. **None of them writes a word of the page.** A new block needs its type in `Block`, its check in `cleanBlock`, its line in `composerRules`, its drawing in `made/Block.vue`. Try a change of the prompt on a small model (2B) and a large one: a small one copies its example, so it gets the draft of the rules. A client role only shows what its public page says.

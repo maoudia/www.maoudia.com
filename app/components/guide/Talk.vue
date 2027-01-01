@@ -48,6 +48,16 @@ onBeforeUnmount(() => clearTimeout(focusing))
       </li>
       <li>
         <UButton
+          :to="to('made-to-measure/')"
+          :label="guide.compose"
+          icon="i-lucide-layout-dashboard"
+          size="sm"
+          color="neutral"
+          variant="ghost"
+        />
+      </li>
+      <li>
+        <UButton
           :label="t.look.surprise"
           icon="i-lucide-wand-sparkles"
           size="sm"

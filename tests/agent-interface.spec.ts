@@ -27,7 +27,7 @@ test('agents get Markdown, tools and old addresses', async ({ page, request }) =
       })
     })
     await open(page, '/')
-    await page.waitForFunction(() => window.tools.length === 10)
+    await page.waitForFunction(() => window.tools.length === 11)
   })
   await then('the agent explores the mind in front of the person', async () => {
     const mind = await page.evaluate(() =>
@@ -36,6 +36,24 @@ test('agents get Markdown, tools and old addresses', async ({ page, request }) =
     expect(mind.content[0]!.text).toContain('Kafka')
     await expect(page).toHaveURL(/\/mind\/$/)
     await expect(page.locator('.answer').getByText('AWS')).toBeVisible()
+  })
+  await then('the agent composes a page with the blocks it picks, and an unknown one is left out', async () => {
+    const page_ = JSON.stringify({
+      need: 'A payment platform on Kafka and AWS',
+      blocks: [
+        { kind: 'lab', id: 'payment' },
+        { kind: 'video', id: 'x' },
+        { kind: 'role', id: 'tech-lead' },
+      ],
+    })
+    const made = await page.evaluate(
+      (input) => window.tools.find((tool) => tool.name === 'compose_page')!.execute({ page: input }),
+      page_,
+    )
+    expect(made.content[0]!.text).toContain('"missing":["AWS"]')
+    await expect(page).toHaveURL(/\/made-to-measure\/$/)
+    await expect(page.locator('[data-block]')).toHaveCount(2)
+    await expect(page.getByText('Composed by your agent.')).toBeVisible()
   })
   await then('the agent changes the look of the site', async () => {
     const answer = await page.evaluate(() =>

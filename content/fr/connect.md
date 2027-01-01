@@ -52,6 +52,8 @@ Dans un navigateur avec WebMCP, un agent reçoit ces outils sur chaque page :
 | `read_page` | Renvoie une page en Markdown |
 | `open_page` | Montre une page à la personne |
 | `match_role` | Compare une offre à mes rôles |
+| `explore_mind` | Éclaire les compétences qui répondent à un besoin |
+| `compose_page` | Compose une page pour un besoin. L'agent peut choisir les blocs |
 | `assess_need` | Dit quelle part d'IA convient à une tâche, et le montre sur la page |
 | `prepare_intro` | Ouvre un brouillon de message devant vous. Il n'envoie rien |
 | `set_look` | Change la matière, la lumière et le mouvement du site |

@@ -19,10 +19,10 @@ export interface Mind {
 /** A technology that is not here goes with the platforms. */
 const LOBE: Record<string, Lobe> = {}
 for (const [lobe, names] of Object.entries({
-  code: 'Java|Kotlin|Rust|Python|TypeScript|Spring Boot|Spring Modulith|WebFlux|Quarkus|Vue.js|NestJS|Micro-frontends|Angular|Nuxt|Tonic',
+  code: 'Java|Kotlin|Rust|Python|TypeScript|Spring Boot|Spring Modulith|WebFlux|Quarkus|Vue.js|NestJS|Micro-frontends|Angular|Nuxt|Three.js|Tonic',
   data: 'GraphQL|OpenAPI|Apache Camel|ActiveMQ|Elasticsearch|MongoDB|MySQL|Redis|gRPC|Protobuf|JSON-RPC|RocksDB|Kafka|PostgreSQL|Valkey|Pub/Sub',
   agile: 'ADR|C4 model',
-  agents: 'MCP|MCP Apps|WebMCP|OpenSpec|OpenCode|GitHub Copilot',
+  agents: 'Generative UI|MCP|MCP Apps|WebMCP|OpenSpec|OpenCode|GitHub Copilot',
 }))
   for (const name of names.split('|')) LOBE[name] = lobe as Lobe
 /** Where each lobe sits: the front of the brain is on the left. */

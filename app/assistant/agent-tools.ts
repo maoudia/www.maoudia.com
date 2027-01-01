@@ -124,6 +124,43 @@ export const agentTools = [
     },
   },
   {
+    name: 'compose_page',
+    readOnly: false,
+    sample: '{"need":"An online store that must take payments safely"}',
+    description: `Compose a page for the need of the person and show it to them: simulations they can play with, roles and proofs of Moncef AOUDIA. You pick the blocks, the site writes the words. Without blocks, the site picks them.`,
+    properties: {
+      page: {
+        type: 'string',
+        description: `JSON with need (in the words of the person), and if you want to choose, blocks: an array of up to 6 among {"kind":"lab","id":"address|payment|order|price|chain"}, {"kind":"role","id":"nordnet|massa|tech-lead|retroboard|lmkit|website"}, {"kind":"strengths","lobe":"value|people|agile|agents|code|data|platform"}, {"kind":"tools","names":["Kafka"]}, {"kind":"timeline"}, {"kind":"contact"}.`,
+      },
+    },
+    async run(input: Record<string, unknown>) {
+      const page = objectOf(input.page)
+      const need = String(page.need ?? '')
+        .trim()
+        .slice(0, 600)
+      if (!need) return { error: 'The need is empty. Ask the person what they want to change.' }
+      // Only for this tool: the home page does not carry it.
+      const { cleanBlocks, composeByRules } = await import('./composer')
+      const lang = langOf(location.pathname)
+      const roles = (await siteIndex()).roles
+        .filter((role) => role.lang === lang)
+        .map((role) => ({ ...role, id: role.url.split('#')[1] ?? '' }))
+      const chosen = Array.isArray(page.blocks) ? cleanBlocks(page.blocks, roles) : []
+      const blocks = (chosen.length ? chosen : composeByRules(need, roles).blocks).filter(({ kind }) => kind !== 'look')
+      useMade().value = {
+        need,
+        blocks,
+        by: chosen.length ? 'agent' : 'rules',
+        model: '',
+        failed: false,
+        unsure: false,
+      }
+      await navigateTo(lang === 'fr' ? '/fr/made-to-measure/' : '/made-to-measure/')
+      return { shown: blocks, missing: recall(need, roles).missing, limits: text.en.match.limits }
+    },
+  },
+  {
     name: 'assess_need',
     readOnly: true,
     sample: '{"clear":true,"checkable":true,"often":true,"costly":false}',

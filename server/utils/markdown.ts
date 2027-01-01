@@ -31,7 +31,8 @@ const renderers: Record<string, (lang: Lang, part: string) => string> = {
   'book-list': booksMarkdown,
 }
 /** What only makes sense with a screen. */
-const INTERACTIVE = /^::(?:tool-review|review-demo|quantum-clock|agent-trap|role-match|agent-team)\n::\n+/gm
+const INTERACTIVE =
+  /^::(?:tool-review|review-demo|made-to-measure|look-try|quantum-clock|agent-trap|role-match|agent-team)\n::\n+/gm
 
 function cardMarkdown(meta: string, body: string) {
   const get = (key: string) => meta.match(new RegExp(`^${key}: "?(.*?)"?$`, 'm'))?.[1]

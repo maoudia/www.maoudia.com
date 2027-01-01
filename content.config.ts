@@ -13,7 +13,20 @@ export default defineContentConfig({
         updated: z.string().optional(),
         tags: z.array(z.string()).optional(),
         cover: z
-          .enum(['tree', 'swap', 'queue', 'error', 'enrich', 'gate', 'readers', 'pipeline', 'paths', 'shield', 'rack'])
+          .enum([
+            'tree',
+            'swap',
+            'queue',
+            'error',
+            'enrich',
+            'gate',
+            'readers',
+            'pipeline',
+            'paths',
+            'shield',
+            'rack',
+            'compose',
+          ])
           .optional(),
         translation: z.string().optional(),
         minutes: z.number().optional(),
@@ -29,7 +42,7 @@ export default defineContentConfig({
         start: z.string(),
         end: z.string().optional(),
         /** What stands on the island of this role in the game. */
-        world: z.enum(['fiber', 'chain', 'office', 'store', 'team', 'board', 'local']),
+        world: z.enum(['fiber', 'chain', 'office', 'store', 'team', 'board', 'local', 'page']),
         /** What the role taught, in the words of a client, with its part of the brain and one sentence of proof. */
         brings: z.array(
           z.object({
