@@ -1,0 +1,1 @@
+- [x] Capsule at its place, link to the specifications. Verify: `tests/articles.spec.ts`.

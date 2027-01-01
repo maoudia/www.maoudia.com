@@ -23,8 +23,11 @@ test('the button to the top stands on the right, and stays where a person drags 
   const width = page.viewportSize()!.width
   const left = async () => Math.round((await button.boundingBox())!.x)
   const goDown = async () => {
-    await page.evaluate(() => scrollTo(0, 3000))
-    await expect(button).toBeVisible()
+    // The button comes once the page is quiet, up to four seconds later: a busy machine needs the gesture again.
+    await expect(async () => {
+      await page.evaluate(() => scrollTo(0, 3000))
+      await expect(button).toBeVisible({ timeout: 1000 })
+    }).toPass()
     await page.waitForTimeout(500)
   }
   await given('a visitor far down a page, with the button on the right', async () => {

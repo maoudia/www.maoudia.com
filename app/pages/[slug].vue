@@ -78,7 +78,14 @@ const frame = frameOf()
     <CareerGames v-if="path.endsWith('experience')" class="mt-10" />
     <Portrait v-if="path.endsWith('about')" class="mt-8 h-112 lg:max-w-[52rem]" />
     <div class="grid gap-x-14" :class="toc ? 'lg:grid-cols-[minmax(0,1fr)_16rem]' : ''">
-      <UContentToc v-if="toc" :links="page.body.toc!.links" :title="t.toc" highlight class="lg:order-2 print:hidden" />
+      <UContentToc
+        v-if="toc"
+        :links="page.body.toc!.links"
+        :title="t.toc"
+        :aria-label="t.toc"
+        highlight
+        class="lg:order-2 print:hidden"
+      />
       <ContentRenderer :value="page" class="article min-w-0" :class="frame" />
     </div>
   </UContainer>

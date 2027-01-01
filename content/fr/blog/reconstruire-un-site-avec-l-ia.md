@@ -29,7 +29,7 @@ flowchart LR
 ```
 
 1. **Je décris ce qui doit changer pour le visiteur**, en quelques phrases.
-2. **La spécification le fixe** avec [OpenSpec](https://openspec.dev/) : un comportement, puis le test qui le prouve. Une spécification sans test ne passe pas.
+2. **La spécification le fixe** avec [OpenSpec](https://openspec.dev/) : un comportement, puis le test qui le prouve. Une spécification sans test ne passe pas. [Celles de ce site sont publiques](https://github.com/maoudia/www.maoudia.com/tree/main/openspec/specs), avec [chaque changement](https://github.com/maoudia/www.maoudia.com/tree/main/openspec/changes/archive).
 3. **L'agent écrit** le code et les tests. Des skills, rangés dans le dépôt, lui rappellent mes décisions : la voix du site, les couleurs, ce qui reste confidentiel.
 4. **Les contrôles tranchent** : types, architecture, sécurité, accessibilité, navigateurs.
 5. **Je regarde le résultat**, sur un téléphone et sur un grand écran. C'est là que je dis le plus souvent non.

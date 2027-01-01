@@ -29,7 +29,7 @@ flowchart LR
 ```
 
 1. **I describe what should change for the visitor**, in a few sentences.
-2. **The specification pins it down** with [OpenSpec](https://openspec.dev/): a behaviour, then the test that proves it. A specification without a test does not pass.
+2. **The specification pins it down** with [OpenSpec](https://openspec.dev/): a behaviour, then the test that proves it. A specification without a test does not pass. [The ones of this site are public](https://github.com/maoudia/www.maoudia.com/tree/main/openspec/specs), with [each change](https://github.com/maoudia/www.maoudia.com/tree/main/openspec/changes/archive).
 3. **The agent writes** the code and the tests. Skills, kept in the repository, remind it of my decisions: the voice of the site, the colors, what stays confidential.
 4. **The checks decide**: types, architecture, security, accessibility, browsers.
 5. **I look at the result**, on a phone and on a large screen. This is where I say no most often.

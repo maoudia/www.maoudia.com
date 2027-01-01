@@ -24,6 +24,22 @@ test('Mermaid blocks become diagrams', async ({ page }) => {
   await expect(page.locator('.diagram pre').first()).toBeVisible()
 })
 
+test('the contents of an article do not follow a reader on a phone', async ({ page, isMobile }) => {
+  await open(page, '/blog/rebuilding-a-site-with-ai/')
+  const contents = page.getByRole('navigation', { name: 'On this page' })
+  await expect(contents).toBeVisible()
+  if (isMobile) {
+    const wide = (await contents.boundingBox())!.width
+    await contents.getByRole('button').click()
+    await expect(contents.getByRole('link').first()).toBeVisible()
+    expect((await contents.boundingBox())!.width).toBe(wide)
+  }
+  await page.locator('h2').nth(1).scrollIntoViewIfNeeded()
+  await page.evaluate(() => scrollBy(0, innerHeight))
+  if (isMobile) await expect(contents).not.toBeInViewport()
+  else await expect(contents).toBeInViewport()
+})
+
 test('security: a longer secret is at risk, and one right less stops the trap', async ({ page }) => {
   await open(page, '/blog/quantum-computers-and-agents/')
   await expect(page.getByText('5 years too many')).toBeVisible()
