@@ -40,7 +40,7 @@ What is checked, with which command, down to which floor, and when. The numbers 
 
 On your machine: `ALLURE_RESULTS_DIR=allure-results npm test`, then `npx allure generate allure-results`.
 
-A browser test that only passes the second time fails the run on the CI. Its first try has a trace: read it, and fix the test or the site.
+A browser test that only passes the second time stops a pull request. On `main` the report shows it and the site is still published. Its first try has a trace: read it, and fix the test or the site.
 
 ## Browsers
 

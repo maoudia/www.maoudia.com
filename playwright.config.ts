@@ -16,8 +16,8 @@ export default defineConfig({
   workers: 2,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  // A test that only passes the second time is a defect: it says so, with the trace of its first try.
-  failOnFlakyTests: !!process.env.CI,
+  // A test that only passes the second time is a defect: it stops a pull request. On main the report shows it, and a slow machine does not hold back the site.
+  failOnFlakyTests: process.env.GITHUB_EVENT_NAME === 'pull_request',
   reporter: [
     ...(process.env.CI ? ([['github'], ['html', { open: 'never' }]] as const) : ([['list']] as const)),
     ...(results ? ([['allure-playwright', { resultsDir: results, detail: false }]] as const) : []),

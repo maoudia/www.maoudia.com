@@ -108,16 +108,19 @@ test('the desk: each object says what it is, and the software too', async ({ pag
 })
 
 test('a scene takes the whole window and shows its keys', async ({ page, isMobile }) => {
+  test.slow() // A scene as large as the window, drawn without a graphics card.
   await allowSoftware(page)
   await open(page, '/uses/')
   const desk = page.locator('.pane').filter({ has: page.getByRole('img', { name: 'The desk, in 3D' }) })
   await desk.getByRole('button', { name: 'Full screen' }).click()
   await expect
-    .poll(() =>
-      desk.evaluate((one) => [
-        one.clientWidth === document.documentElement.clientWidth,
-        one.clientHeight === innerHeight,
-      ]),
+    .poll(
+      () =>
+        desk.evaluate((one) => [
+          one.clientWidth === document.documentElement.clientWidth,
+          one.clientHeight === innerHeight,
+        ]),
+      { timeout: 45_000 },
     )
     .toEqual([true, true])
   if (!isMobile) await expect(desk.getByRole('list', { name: 'Keys' })).toContainText('Esc')
