@@ -141,7 +141,7 @@ The *classic* profile keeps the flow of v1, for teams that were comfortable with
 
 There are others, like [Spec Kit](https://github.com/github/spec-kit) from GitHub or [Kiro](https://kiro.dev/). What they share matters more than the brand: the need is written, a person accepts it, and a check verifies it.
 
-**Where I speak from.** My public projects follow OpenSpec: [RetroBoard](https://github.com/maoudia/RetroBoard/tree/main/openspec) and [this site](https://github.com/maoudia/www.maoudia.com/tree/main/openspec). What I write about AI-DLC comes from its documentation, read on 1 January 2027 (version 2.12). I have not put it to the test on one of these projects yet.
+**Where I speak from.** My public projects follow OpenSpec: [RetroBoard](https://github.com/maoudia/RetroBoard/tree/main/openspec) and [this site](https://github.com/maoudia/www.maoudia.com/tree/main/openspec). AI-DLC I am studying and practising at work these days, not yet on these public projects. What I write about it here comes from its documentation, read on 1 January 2027 (version 2.12), not from results in the field: it is too early.
 
 ## Where to start
 
