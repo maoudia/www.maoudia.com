@@ -93,8 +93,6 @@ const en = {
     endText: 'People decide what is worth doing. Agents help it exist sooner.',
   },
   strengths: {
-    title: 'What AI changes in the way software is made',
-    text: 'The steps stay the same. Who does what, how long people wait, and where a team looks: that is moving. Here is what teams try today, step by step.',
     cycle: 'The cycle',
     before: 'Before',
     now: 'With agents',
@@ -177,8 +175,6 @@ const en = {
       },
     ],
     shapes: {
-      title: 'No silver bullet for teams',
-      text: 'The same way of working does not suit every company, nor every project. Pick one, and see how teams you already know can adapt. These are ideas to discuss, not rules.',
       people: 'people',
       agents: 'agents',
       list: [
@@ -344,23 +340,6 @@ const en = {
     'Paste the definitions of your tools. You get the problems an agent would run into, in the order I would fix them.',
   connectTitle: 'Bring your own agent',
   connectLink: 'Connect it',
-  connect: [
-    {
-      icon: 'i-lucide-plug',
-      name: 'MCP server',
-      text: 'Search this site, read it, and compare a job with my career, from any MCP client. Nothing to install.',
-    },
-    {
-      icon: 'i-lucide-book-open-check',
-      name: 'A skill to take home',
-      text: 'My rules for MCP tools, as a skill your agent loads when it writes or reviews them.',
-    },
-    {
-      icon: 'i-lucide-bot',
-      name: 'Browser agents',
-      text: 'WebMCP tools on every page, and a Markdown version of everything at the same address.',
-    },
-  ],
   finder: {
     ask: 'Which of these sounds like you?',
     answer: 'What helps',
@@ -586,44 +565,24 @@ const en = {
         name: 'My library',
         text: 'The books behind my decisions, on a 3D shelf.',
       },
-      {
-        to: 'stars/',
-        icon: 'i-lucide-layout-dashboard',
-        name: 'Open source I follow',
-        text: 'Thousands of projects, on a map to open theme by theme.',
-      },
-      {
-        to: 'blog/quantum-computers-and-agents/',
-        icon: 'i-lucide-shield-check',
-        name: 'Security, next chapter',
-        text: 'Quantum computers and agents: two demonstrations.',
-      },
-      { to: 'connect/', icon: 'i-lucide-plug', name: 'Connect your agent', text: 'This site is also an MCP server.' },
-      { to: 'experience/#projects', icon: 'i-lucide-boxes', name: 'Projects', text: 'Open source you can run today.' },
-      { to: 'gists/', icon: 'i-lucide-code-xml', name: 'Gists', text: 'Short pieces of code I reuse.' },
-      { to: '/blog/homelab/', icon: 'i-lucide-server', name: 'Homelab', text: 'The servers I run at home.' },
-      { to: 'uses/', icon: 'i-lucide-laptop', name: 'My desk in 3D', text: 'The hardware and software I use.' },
-      { to: 'about/', icon: 'i-lucide-user-round', name: 'About', text: 'Who I am, in one page.' },
-    ] as { to: string; art?: 'mind' | 'radar' | 'books'; icon: string; name: string; text: string }[],
+    ] as { to: string; art: 'mind' | 'radar' | 'books'; icon: string; name: string; text: string }[],
   },
   onPage: {
     label: 'On this page',
     parts: {
       brief: 'In 30 seconds',
       labs: 'Play my career',
-      value: 'What AI changes',
       rooms: 'Rooms',
       services: 'For your team',
       articles: 'Articles',
-      proof: 'RetroBoard',
-      lmkit: 'LMKit Studio',
-      method: 'Method',
+      proof: 'My products',
       match: 'Your job',
       connect: 'Your agent',
     },
   },
   offersTitle: 'What I can do for your team',
   offersLink: 'See how it works',
+  builtTitle: 'Two products, built with agents',
   proofTitle: 'RetroBoard: from an idea to a feature people use',
   proofText:
     'An encrypted board for team retrospectives, and the place where I practise specification-driven development for real. The behaviour is agreed first, in plain sentences. Agents build it, and checks try to break it. An idea in the morning is often live the same day.',
@@ -876,8 +835,6 @@ const fr: typeof en = {
     endText: 'Des personnes décident de ce qui vaut la peine. Les agents aident à le faire exister plus tôt.',
   },
   strengths: {
-    title: "Ce que l'IA change dans la façon de créer un logiciel",
-    text: "Les étapes restent les mêmes. Qui fait quoi, combien de temps on attend, et où l'équipe regarde : c'est cela qui bouge. Voici ce que des équipes essaient aujourd'hui, étape par étape.",
     cycle: 'Le cycle',
     before: 'Avant',
     now: 'Avec des agents',
@@ -962,8 +919,6 @@ const fr: typeof en = {
       },
     ],
     shapes: {
-      title: 'Pas de recette miracle pour les équipes',
-      text: "La même façon de travailler ne convient ni à toutes les entreprises, ni à tous les projets. Choisissez-en une, et voyez comment des équipes que vous connaissez peuvent s'adapter. Ce sont des pistes à discuter, pas des règles.",
       people: 'personnes',
       agents: 'agents',
       list: [
@@ -1141,23 +1096,6 @@ const fr: typeof en = {
     "Collez les définitions de vos outils. Vous recevez les problèmes qu'un agent rencontrerait, dans l'ordre où je les corrigerais.",
   connectTitle: 'Venez avec votre agent',
   connectLink: 'Le connecter',
-  connect: [
-    {
-      icon: 'i-lucide-plug',
-      name: 'Serveur MCP',
-      text: 'Cherchez dans ce site, lisez-le et comparez une offre à mon parcours, depuis tout client MCP. Rien à installer.',
-    },
-    {
-      icon: 'i-lucide-book-open-check',
-      name: 'Un skill à emporter',
-      text: 'Mes règles pour les outils MCP, dans un skill que votre agent charge quand il en écrit ou en relit.',
-    },
-    {
-      icon: 'i-lucide-bot',
-      name: 'Agents du navigateur',
-      text: 'Des outils WebMCP sur chaque page, et une version Markdown de tout, à la même adresse.',
-    },
-  ],
   finder: {
     ask: 'Laquelle de ces phrases vous ressemble ?',
     answer: 'Ce qui aide',
@@ -1401,44 +1339,6 @@ const fr: typeof en = {
         name: 'Ma bibliothèque',
         text: 'Les livres derrière mes décisions, sur une étagère en 3D.',
       },
-      {
-        to: 'stars/',
-        icon: 'i-lucide-layout-dashboard',
-        name: 'Ma veille open source',
-        text: 'Des milliers de projets, sur une carte à ouvrir thème par thème.',
-      },
-      {
-        to: 'blog/ordinateurs-quantiques-et-agents/',
-        icon: 'i-lucide-shield-check',
-        name: 'La sécurité qui vient',
-        text: 'Ordinateurs quantiques et agents : deux démonstrations.',
-      },
-      {
-        to: 'connect/',
-        icon: 'i-lucide-plug',
-        name: 'Connecter votre agent',
-        text: 'Ce site est aussi un serveur MCP.',
-      },
-      {
-        to: 'experience/#projects',
-        icon: 'i-lucide-boxes',
-        name: 'Projets',
-        text: "De l'open source à essayer aujourd'hui.",
-      },
-      { to: 'gists/', icon: 'i-lucide-code-xml', name: 'Gists', text: 'De courts morceaux de code que je réutilise.' },
-      {
-        to: '/blog/homelab/',
-        icon: 'i-lucide-server',
-        name: 'Homelab',
-        text: 'Les serveurs que je fais tourner chez moi.',
-      },
-      {
-        to: 'uses/',
-        icon: 'i-lucide-laptop',
-        name: 'Mon bureau en 3D',
-        text: "Le matériel et les logiciels que j'utilise.",
-      },
-      { to: 'about/', icon: 'i-lucide-user-round', name: 'À propos', text: 'Qui je suis, en une page.' },
     ],
   },
   onPage: {
@@ -1446,19 +1346,17 @@ const fr: typeof en = {
     parts: {
       brief: 'En 30 secondes',
       labs: 'Jouer mon parcours',
-      value: "Ce que l'IA change",
       rooms: 'Les salles',
       services: 'Pour votre équipe',
       articles: 'Articles',
-      proof: 'RetroBoard',
-      lmkit: 'LMKit Studio',
-      method: 'Méthode',
+      proof: 'Mes produits',
       match: 'Votre offre',
       connect: 'Votre agent',
     },
   },
   offersTitle: 'Ce que je peux faire pour votre équipe',
   offersLink: 'Voir comment ça se passe',
+  builtTitle: 'Deux produits, créés avec des agents',
   proofTitle: "RetroBoard : d'une idée à une fonction utilisée",
   proofText:
     "Un tableau chiffré pour les rétrospectives d'équipe, et l'endroit où je pratique pour de vrai le développement guidé par les spécifications. On s'accorde d'abord sur le comportement, en phrases simples. Des agents le construisent, des contrôles essaient de le casser. Une idée du matin est souvent en ligne le jour même.",

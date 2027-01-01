@@ -16,6 +16,9 @@ function demoMarkdown(lang: Lang) {
 const renderers: Record<string, (lang: Lang, part: string) => string> = {
   'mcp-demo': demoMarkdown,
   'method-levels': methodMarkdown,
+  'value-cycle': cycleMarkdown,
+  'team-shapes': teamsMarkdown,
+  'spec-line': specMarkdown,
   'work-page': workMarkdown,
   'star-map': (lang) => starsMarkdown(JSON.parse(readFileSync('public/stars.json', 'utf8')), lang),
   'radar-list': radarMarkdown,

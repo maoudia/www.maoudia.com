@@ -1,6 +1,5 @@
 <script setup lang="ts">
 const { lang, t, to } = useSite()
-const ways = computed(() => method[lang.value])
 const tour = useState('tour', () => false)
 const { data } = await useArticles()
 const shelf = computed(() =>
@@ -8,6 +7,24 @@ const shelf = computed(() =>
     .filter((article) => langOf(article.path) === lang.value || !article.translation)
     .sort((a, b) => Number(langOf(b.path) === lang.value) - Number(langOf(a.path) === lang.value)),
 )
+const built = computed(() => [
+  {
+    title: t.value.proofTitle,
+    text: t.value.proofText,
+    src: '/images/retroboard.webp',
+    alt: t.value.proofShot,
+    to: 'https://retroboard.maoudia.com',
+    link: t.value.proofLink,
+  },
+  {
+    title: t.value.lmkitTitle,
+    text: t.value.lmkitText,
+    src: '/images/lmkit.webp',
+    alt: t.value.lmkitShot,
+    to: 'https://github.com/maoudia/litertlm-tools',
+    link: t.value.lmkitLink,
+  },
+])
 usePageSeo({
   title: t.value.headline.join(' '),
   description: t.value.intro,
@@ -78,12 +95,10 @@ usePageSeo({
       >
     </nav>
 
-    <UContainer class="space-y-24 py-20 lg:space-y-32 lg:py-28">
+    <UContainer class="space-y-20 py-16 lg:space-y-24 lg:py-20">
       <RecruiterBrief />
 
       <CareerGames />
-
-      <ValueCycle />
 
       <ExploreRooms />
 
@@ -115,95 +130,40 @@ usePageSeo({
       <ArticleShelf :articles="shelf" />
     </section>
 
-    <UContainer class="space-y-24 py-20 lg:space-y-32 lg:py-28">
+    <UContainer class="space-y-20 py-16 lg:space-y-24 lg:py-20">
       <section id="proof" class="scroll-mt-28">
-        <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-          <div>
-            <h2 class="display text-4xl sm:text-5xl">
-              <a class="anchor" href="#proof">{{ t.proofTitle }}</a>
-            </h2>
-            <p class="mt-5 text-lg text-toned">{{ t.proofText }}</p>
-            <UButton
-              to="https://retroboard.maoudia.com"
-              target="_blank"
-              :label="t.proofLink"
-              color="neutral"
-              variant="outline"
-              size="lg"
-              trailing-icon="i-lucide-arrow-up-right"
-              class="mt-7"
-            />
-          </div>
-          <div class="retro r-pane rise">
+        <h2 class="display text-4xl sm:text-5xl">
+          <a class="anchor" href="#proof">{{ t.builtTitle }}</a>
+        </h2>
+        <ul class="mt-10 grid gap-5 lg:grid-cols-2">
+          <li v-for="one in built" :key="one.title" class="pane r-pane rise flex flex-col p-2.5">
             <img
-              src="/images/retroboard-wordmark.svg"
-              alt="RetroBoard"
-              width="597"
-              height="112"
-              loading="lazy"
-              class="h-9 w-auto sm:h-11"
-            /><img
-              src="/images/retroboard.webp"
-              :alt="t.proofShot"
+              :src="one.src"
+              :alt="one.alt"
               width="1280"
               height="800"
               loading="lazy"
-              class="mt-6 w-full rounded-(--r-in)"
+              class="aspect-[8/5] w-full rounded-(--r-in) object-cover object-top"
             />
-          </div>
-        </div>
-        <LazySpecLine hydrate-on-visible class="mt-14" />
-      </section>
-
-      <section id="lmkit" class="grid scroll-mt-28 items-center gap-10 lg:grid-cols-2 lg:gap-16">
-        <div class="lg:order-2">
-          <h2 class="display text-4xl sm:text-5xl">
-            <a class="anchor" href="#lmkit">{{ t.lmkitTitle }}</a>
-          </h2>
-          <p class="mt-5 text-lg text-toned">{{ t.lmkitText }}</p>
-          <div class="mt-7 flex flex-wrap gap-3">
-            <UButton
-              :to="
-                lang === 'fr' ? '/fr/blog/des-agents-avec-et-sans-openspec/' : '/blog/agents-with-and-without-openspec/'
-              "
-              :label="t.lmkitCompare"
-              color="neutral"
-              size="lg"
-              trailing-icon="i-lucide-arrow-right"
-            />
-            <UButton
-              to="https://github.com/maoudia/litertlm-tools"
-              target="_blank"
-              :label="t.lmkitLink"
-              color="neutral"
-              variant="outline"
-              size="lg"
-              icon="i-simple-icons-rust"
-              trailing-icon="i-lucide-arrow-up-right"
-            />
-          </div>
-        </div>
-        <div class="pane r-pane rise p-2.5">
-          <img
-            src="/images/lmkit.webp"
-            :alt="t.lmkitShot"
-            width="2200"
-            height="1800"
-            loading="lazy"
-            class="w-full rounded-(--r-in)"
-          />
-        </div>
-      </section>
-
-      <section id="method" class="scroll-mt-28">
-        <h2 class="display max-w-3xl text-4xl sm:text-5xl">
-          <a class="anchor" href="#method">{{ ways.title }}</a>
-        </h2>
-        <p class="mt-5 max-w-2xl text-lg text-toned">{{ ways.text }}</p>
-        <LazyMethodLevels hydrate-on-visible class="mt-10" />
+            <div class="flex flex-1 flex-col p-4 sm:p-5">
+              <h3 class="display text-2xl">{{ one.title }}</h3>
+              <p class="mt-2.5 mb-6 text-toned">{{ one.text }}</p>
+              <UButton
+                :to="one.to"
+                target="_blank"
+                :label="one.link"
+                color="neutral"
+                variant="outline"
+                size="lg"
+                trailing-icon="i-lucide-arrow-up-right"
+                class="mt-auto self-start"
+              />
+            </div>
+          </li>
+        </ul>
         <UButton
-          :to="to('software-factory/')"
-          :label="t.factoryNav"
+          :to="lang === 'fr' ? '/fr/blog/des-agents-avec-et-sans-openspec/' : '/blog/agents-with-and-without-openspec/'"
+          :label="t.lmkitCompare"
           variant="link"
           color="neutral"
           trailing-icon="i-lucide-arrow-right"
@@ -234,28 +194,12 @@ usePageSeo({
           />
         </div>
         <ConnectAgent />
-        <div class="mt-10 grid gap-x-10 gap-y-8 md:grid-cols-3">
-          <UPageFeature
-            v-for="way in t.connect"
-            :key="way.name"
-            :title="way.name"
-            :description="way.text"
-            :icon="way.icon"
-            orientation="vertical"
-            :ui="{ description: 'text-toned' }"
-          />
-        </div>
       </section>
     </UContainer>
   </div>
 </template>
 
 <style scoped>
-/* The colors of RetroBoard, day and night. */
-.retro {
-  padding: clamp(1.25rem, 3vw, 2.25rem);
-  background: radial-gradient(120% 90% at 100% 0, #0f766e, transparent 60%), #0b1f1d;
-}
 .hero {
   position: relative;
   isolation: isolate;
