@@ -2,6 +2,13 @@
 
 Written by the release workflow from the titles of the commits. Do not edit it by hand.
 
+## [2.4.0](https://github.com/maoudia/www.maoudia.com/compare/v2.3.0...v2.4.0) (2027-01-01)
+
+
+### What is new
+
+* a lighter home page, and its methods as articles ([#34](https://github.com/maoudia/www.maoudia.com/issues/34)) ([14a39f9](https://github.com/maoudia/www.maoudia.com/commit/14a39f9758f1daaecba36e8b74243f1367340713))
+
 ## [2.3.0](https://github.com/maoudia/www.maoudia.com/compare/v2.2.0...v2.3.0) (2027-01-01)
 
 
