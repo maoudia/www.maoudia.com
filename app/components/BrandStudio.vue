@@ -9,13 +9,16 @@ import {
   startChoices,
   surprise,
   vectorOf,
+  wear,
   type FileType,
   type Subject,
 } from '~/brand/choices'
-import { arts } from '~/brand/flat/art'
-import { scenes, type Banner, type Size } from '~/brand/model'
+import { isThemed, themeOf } from '~/brand/dress'
+import { arts, CORAL, COBALT, NAVY } from '~/brand/flat/art'
+import { scenes, type Banner, type Icon, type Size } from '~/brand/model'
 import { appPack, brandPack, oneFile, sizesPack, type Workshop } from '~/brand/packs'
-import type { Press } from '~/brand/press'
+import { forgetPictures } from '~/brand/pictures'
+import { jobZoom, type Press } from '~/brand/press'
 import { createPreview } from '~/brand/preview'
 import type { FlatIcon } from '~/brand/vector'
 
@@ -42,13 +45,26 @@ const scene = computed({
 })
 const sceneList = computed(() => scenes.map((id) => ({ id, name: text.value.scenes[id].name })))
 const artList = computed(() => arts.map((id) => ({ id, name: text.value.arts[id] })))
+const dress = computed(() => choices.dress[owner.value])
 /** The banner and the icon each keep their face and their colour. */
 const faced = computed(() => (kind.value === 'icon' ? choices.icon : choices.banner))
 const tint = computed({
-  get: () => (kind.value === 'icon' ? choices.flatIcon : choices.flat).tint,
-  set: (name: FlatIcon['tint']) => {
+  get: () => (isThemed(dress.value) ? undefined : (kind.value === 'icon' ? choices.flatIcon : choices.flat).tint),
+  // To choose a colour is to leave the theme.
+  set: (name: FlatIcon['tint'] | undefined) => {
+    if (!name) return
+    choices.dress.maidaf.theme = 'own'
     if (kind.value === 'icon') choices.flatIcon.tint = name
     else if (name !== 'none') choices.flat.tint = name
+  },
+})
+
+const ground = computed({
+  get: () => (isThemed(dress.value) ? undefined : choices.icon.ground),
+  set: (name: Icon['ground'] | undefined) => {
+    if (!name) return
+    choices.dress.moncef.theme = 'own'
+    choices.icon.ground = name
   },
 })
 
@@ -92,6 +108,41 @@ const flawed = ref(false)
 const busy = ref('')
 const off = computed(() => (!ready.value && !own.value) || Boolean(busy.value))
 const press: Press = { choices }
+const editor = useBrandEditor(choices, subject)
+const edit = computed(() => editorText[lang.value])
+const PALETTES = {
+  moncef: ['#ffffff', '#020618', '#ff6900', '#2b7fff', '#ffd9bd', '#c9deff'],
+  maidaf: ['#ffffff', NAVY, COBALT, CORAL, '#9cf0c4', '#f4f5ff'],
+}
+/** The colours to choose from: the palette of the brand, then the ones of the theme. */
+const colors = computed(() => {
+  const theme = isThemed(dress.value) ? themeOf(dress.value) : undefined
+  return [...new Set([...PALETTES[owner.value], ...(theme ? [...theme.colors, theme.accent] : [])])]
+})
+const zoom = computed(() => jobZoom(press, { ...subject.value, size: size.value }))
+const badPhoto = ref(false)
+async function addPhoto(file: Blob) {
+  badPhoto.value = false
+  await editor.addPhoto(file).catch(() => {
+    badPhoto.value = true
+  })
+}
+function paste(event: ClipboardEvent) {
+  const file = [...(event.clipboardData?.files ?? [])].find(({ type: kindOfFile }) => kindOfFile.startsWith('image/'))
+  if (!file) return
+  event.preventDefault()
+  void addPhoto(file)
+}
+/** In a text field, the browser already knows how to go back. */
+function shortcut(event: KeyboardEvent) {
+  const { target, key, shiftKey } = event
+  const writes = (target as HTMLElement).matches('textarea, input:not([type=range], [type=color])')
+  const name = key.toLowerCase()
+  if (writes || !(event.metaKey || event.ctrlKey) || !['z', 'y'].includes(name)) return
+  event.preventDefault()
+  if (shiftKey || name === 'y') editor.redo()
+  else editor.undo()
+}
 const { refresh, stop } = createPreview(
   press,
   () => ({
@@ -101,13 +152,19 @@ const { refresh, stop } = createPreview(
     stage: stage.value?.canvas,
     thumbs: thumbs.value?.canvases,
   }),
-  () => {
-    flawed.value = true
+  {
+    drawn(frames) {
+      editor.frames.value = frames
+    },
+    fail() {
+      flawed.value = true
+    },
   },
 )
 let gone = false
 onMounted(async () => {
   choices.light = { ...look.value } // Not before: the page from the server has the default light.
+  void editor.begin()
   if (own.value) refresh()
   const { createStudio } = await import('~/brand/studio')
   const made = await createStudio().catch(() => undefined)
@@ -127,6 +184,7 @@ onBeforeUnmount(() => {
   gone = true
   stop()
   press.studio?.dispose()
+  forgetPictures()
 })
 watch([subject, choices, size], refresh, { deep: true, flush: 'post' })
 watch(look, (value) => {
@@ -159,12 +217,27 @@ const takeBrands = (owners: Owner[]) => run((shop) => brandPack(shop, owners))
 </script>
 
 <template>
-  <div>
+  <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -- Shortcuts of the whole studio: a button does the same for each. -->
+  <div @keydown="shortcut" @paste="paste">
     <p class="max-w-3xl text-lg text-toned">{{ text.intro }}</p>
     <p v-if="failed && !own" class="pane r-pane mt-6 p-6">{{ text.failed }}</p>
     <p v-if="flawed" class="pane r-pane mt-6 p-6" role="alert">{{ text.flawed }}</p>
     <BrandSegments v-model="owner" :label="text.owner" :names="OWNERS" :pictures="OWNER_PICTURES" class="mt-6 w-fit" />
     <div v-if="!failed || own" class="studio mt-5">
+      <BrandEditorBar
+        :owner="owner"
+        :past="editor.counts.value.past"
+        :future="editor.counts.value.future"
+        class="wide"
+        @undo="editor.undo"
+        @redo="editor.redo"
+        @restart="editor.restart"
+        @text="editor.addText(edit.newText)"
+        @photo="addPhoto"
+        @sign="editor.addSign"
+        @shape="editor.addShape"
+      />
+      <p v-if="badPhoto" class="pane r-pane wide p-4" role="alert">{{ edit.badPhoto }}</p>
       <BrandStage
         ref="stage"
         :label="stageLabel"
@@ -173,8 +246,18 @@ const takeBrands = (owners: Owner[]) => run((shop) => brandPack(shop, owners))
         :hides="guides && kind !== 'icon' ? format : undefined"
         :picture="own ? '/images/brand/maidaf/icon.svg' : '/images/avatar-large.webp'"
         :cropped="cropped"
+        :drop="edit.drop"
         class="wide"
-      />
+        @photo="addPhoto"
+        ><BrandHandles
+          v-model:chosen="editor.chosen.value"
+          :frames="editor.frames.value"
+          :layers="editor.layers.value"
+          :full="size"
+          :zoom="zoom"
+          @place="editor.change"
+          @remove="editor.remove"
+      /></BrandStage>
       <BrandToolbar
         v-model:kind="kind"
         v-model:type="type"
@@ -186,6 +269,14 @@ const takeBrands = (owners: Owner[]) => run((shop) => brandPack(shop, owners))
         class="wide"
         @surprise="surprise(choices, text, subject)"
         @take="takeOne"
+      />
+      <BrandLayers :editor="editor" :owner="owner" :icon="kind === 'icon'" :colors="colors" class="wide" />
+      <BrandThemes
+        :dress="dress"
+        :maidaf="own"
+        class="wide"
+        @theme="wear(choices, subject, $event)"
+        @pattern="dress.pattern = $event"
       />
       <BrandPacks
         :kind="kind"
@@ -236,7 +327,7 @@ const takeBrands = (owners: Owner[]) => run((shop) => brandPack(shop, owners))
         <BrandIconLook
           v-if="kind === 'icon'"
           v-model:subject="choices.icon.subject"
-          v-model:ground="choices.icon.ground"
+          v-model:ground="ground"
           v-model:shape="choices.icon.shape"
         />
         <BrandMoods v-model="faced.mood" />

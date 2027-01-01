@@ -18,6 +18,8 @@ export interface Spot {
   y: number
   scale: number
 }
+/** The sides of a scene, in pixels: what a person takes to move it. */
+const sidesOf = (scene: Banner['scene'], scale: number) => ({ w: (HALF[scene] ?? 0.62) * 2 * scale, h: scale * 1.3 })
 
 function areaOf(size: Size, w: number, h: number): Area {
   const wide = w / h > 1.25
@@ -81,5 +83,7 @@ function wordsBox(scene: Banner['scene'], { x, y, w, h, wide, free }: Area): Box
 export function placementOf(piece: Omit<Banner, 'look' | 'mood'>, size: Size, w: number, h: number) {
   const area = areaOf(size, w, h)
   const bare = !piece.title && !piece.line && !piece.call
-  return { area, bare, spot: spotOf(piece.scene, bare, area), box: wordsBox(piece.scene, area) }
+  const spot = spotOf(piece.scene, bare, area)
+  const part = { x: spot.x, y: spot.y, ...sidesOf(piece.scene, spot.scale) }
+  return { area, bare, spot, part, box: wordsBox(piece.scene, area) }
 }

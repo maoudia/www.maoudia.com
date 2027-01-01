@@ -1,0 +1,311 @@
+import assert from 'node:assert/strict'
+import { test } from 'vitest'
+import { isThemed, themeOf } from '../app/brand/dress.ts'
+import { groundShapes, svgBox, svgUrl } from '../app/brand/ground.ts'
+import {
+  cleanSize,
+  cleanTurn,
+  coverWith,
+  createHistory,
+  dragTo,
+  extraFrame,
+  frameAt,
+  frameOf,
+  gripOf,
+  isCover,
+  isExtra,
+  layersIn,
+  limitsOf,
+  middleOf,
+  reach,
+  sidesOf,
+  startLayers,
+  stepLayer,
+  zoomFrame,
+} from '../app/brand/layers.ts'
+import { editorText, patterns, themes } from '../shared/content/brand.ts'
+
+const light = (color) => {
+  const [r, g, b] = [1, 3, 5].map((at) => {
+    const value = Number.parseInt(color.slice(at, at + 2), 16) / 255
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+const contrast = (one, two) => {
+  const [low, high] = [light(one), light(two)].sort((a, b) => a - b)
+  return (high + 0.05) / (low + 0.05)
+}
+const full = { w: 400, h: 200 }
+const still = { x: 0.5, y: 0.5, size: 0.5, turn: 0, opacity: 1 }
+const photo = { id: 'p', kind: 'photo', src: 'a', ratio: 2, round: 0, effect: 'none', ...still }
+const text = { id: 't', kind: 'text', text: 'ab\nabcd', color: '#ffffff', ...still }
+const shape = (figure) => ({ id: figure, kind: 'shape', figure, color: '#ffffff', ...still })
+const near = (one, two) => assert(Math.abs(one - two) < 1e-9, `${one} is not ${two}`)
+
+test('the words and the button of every theme are easy to read on all its colours', () => {
+  assert.equal(new Set(themes.map(({ id }) => id)).size, themes.length)
+  for (const { id, colors, ink, soft, key, keyInk } of themes) {
+    for (const color of colors) {
+      assert(contrast(ink, color) >= 4.5, `${id}: ${ink} on ${color}`)
+      assert(contrast(soft, color) >= 4.5, `${id}: ${soft} on ${color}`)
+    }
+    assert(contrast(key, keyInk) >= 4.5, `${id}: button`)
+  }
+})
+test('a drawing wears a theme that exists, or follows its own light', () => {
+  assert.equal(isThemed({ theme: 'own', pattern: 'plain' }), false)
+  assert.equal(isThemed(undefined), false)
+  assert.equal(isThemed({ theme: 'mint', pattern: 'plain' }), true)
+  assert.equal(themeOf({ theme: 'mint', pattern: 'plain' }).colors[0], '#9cf0c4')
+})
+test('each background is different, fills the picture and uses only the colours of its theme', () => {
+  for (const theme of themes) {
+    const drawn = patterns.map((pattern) => groundShapes(theme, pattern, full))
+    assert.equal(new Set(drawn).size, patterns.length)
+    for (const one of drawn) {
+      assert(one.startsWith(`<rect width="400" height="200" fill="${theme.colors[0]}"/>`))
+      assert(!/NaN|undefined/.test(one))
+      for (const [color] of one.matchAll(/#[\da-f]{6}/g)) assert(theme.colors.includes(color), color)
+    }
+  }
+  assert.equal(
+    svgBox(full, 'x'),
+    '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200" viewBox="0 0 400 200">x</svg>',
+  )
+  assert.equal(svgUrl('<a #>'), 'data:image/svg+xml,%3Ca%20%23%3E')
+})
+test('every layer has a name in both languages', () => {
+  for (const words of Object.values(editorText)) {
+    assert.deepEqual(Object.keys(words.names), ['art', 'words', 'photo', 'text', 'sign', 'shape'])
+    assert.deepEqual(Object.keys(words.patterns), [...patterns])
+  }
+})
+test('a drawing starts with what the studio draws, at its place', () => {
+  const place = { x: 0, y: 0, size: 1, turn: 0, opacity: 1 }
+  assert.deepEqual(startLayers('icon'), [{ id: 'art', kind: 'art', ...place }])
+  const both = [
+    { id: 'art', kind: 'art', ...place },
+    { id: 'words', kind: 'words', ...place },
+  ]
+  assert.deepEqual(startLayers('banner'), both)
+  assert.deepEqual(startLayers('wall'), both)
+  assert.deepEqual([...startLayers('wall'), photo, text].map(isExtra), [false, false, true, true])
+})
+test('the sides of a layer follow the short side of the picture, its letters and its ratio', () => {
+  const wide = (row) => row.length * 0.5
+  const sides = (layer, page = full) => sidesOf(layer, page, wide)
+  assert.deepEqual(sides(photo), { w: 100, h: 50 })
+  assert.deepEqual(sides({ ...photo, ratio: 0.5 }), { w: 50, h: 100 })
+  assert.deepEqual(sides({ ...photo, crop: true }), { w: 100, h: 100 })
+  assert.deepEqual(sides({ id: 's', kind: 'sign', src: 'a', ratio: 4, ...still }), { w: 100, h: 25 })
+  assert.deepEqual(sides(shape('disc')), { w: 100, h: 100 })
+  assert.deepEqual(sides(shape('capsule')), { w: 100, h: 100 / 2.6 })
+  assert.deepEqual(sides(text), { w: 200, h: 224.00000000000003 })
+  // An empty text can still be taken.
+  assert.deepEqual(sides({ ...text, text: '' }), { w: 30, h: 112.00000000000001 })
+})
+test('a photo that fills the picture never shows its edges, in any size', () => {
+  const cover = { ...photo, cover: true, crop: true, size: 1 }
+  assert.deepEqual(
+    sidesOf(cover, full, () => 0),
+    { w: 400, h: 200 },
+  )
+  const tall = { w: 100, h: 300 }
+  const sides = sidesOf(cover, tall, () => 0)
+  assert.deepEqual(sides, { w: 600, h: 300 })
+  assert.deepEqual(middleOf({ ...cover, x: 9, y: 9 }, sides, tall), { x: 3, y: 0.5 })
+  assert.deepEqual(middleOf({ ...cover, x: -9, y: 0.4 }, sides, tall), { x: -2, y: 0.5 })
+  assert.deepEqual(
+    sidesOf({ ...cover, size: 2 }, full, () => 0),
+    { w: 800, h: 400 },
+  )
+  // Only a photo fills a picture, or is cut: another layer ignores it.
+  const sign = { id: 's', kind: 'sign', src: 'a', ratio: 4, cover: true, crop: true, ...still }
+  assert.equal(isCover(sign), false)
+  assert.deepEqual(
+    sidesOf(sign, full, () => 0),
+    { w: 100, h: 25 },
+  )
+  assert.deepEqual(middleOf({ ...photo, x: 0.9 }, sides, tall), { x: 0.9, y: 0.5 })
+  assert.deepEqual([cover, photo, text].map(isCover), [true, false, false])
+  assert.deepEqual(limitsOf(cover), [1, 4])
+})
+test('a size stays between what can be seen and what makes sense', () => {
+  assert.equal(cleanSize(photo, 0), 0.04)
+  assert.equal(cleanSize(photo, 9), 4)
+  assert.equal(cleanSize(text, 9), 1)
+  assert.equal(cleanSize(text, 0), 0.02)
+  assert.equal(cleanSize(startLayers('icon')[0], 0), 0.2)
+  assert.equal(cleanSize({ ...photo, cover: true }, 0.5), 1)
+  assert.equal(cleanSize(photo, 0.7), 0.7)
+})
+test('a rotation stays between -180 and 180, and holds on the straight angles', () => {
+  assert.equal(cleanTurn(190), -170)
+  assert.equal(cleanTurn(-200), 160)
+  assert.equal(cleanTurn(360 * 3 + 12.34), 12.3)
+  assert.equal(cleanTurn(43, 3), 45)
+  assert.equal(cleanTurn(42, 3), 45)
+  assert.equal(cleanTurn(41, 3), 41)
+  assert.equal(cleanTurn(44), 44)
+})
+test('the frame of a layer says where it is on the picture', () => {
+  const [art] = startLayers('icon')
+  const moved = { ...art, x: 0.1, y: -0.1, size: 2, turn: 30 }
+  assert.deepEqual(frameOf(moved, { x: 100, y: 100, w: 40, h: 20 }, full), {
+    id: 'art',
+    x: 0.35,
+    y: 0.4,
+    w: 0.2,
+    h: 0.2,
+    turn: 30,
+  })
+  assert.deepEqual(extraFrame({ ...photo, turn: 5 }, { w: 100, h: 50 }, full), {
+    id: 'p',
+    x: 0.5,
+    y: 0.5,
+    w: 0.25,
+    h: 0.25,
+    turn: 5,
+  })
+})
+const frame = { id: 'p', x: 0.25, y: 0.5, w: 0.25, h: 0.25, turn: 0 }
+test('a hand moves a layer, which holds on the middle and never leaves the picture', () => {
+  const layer = { ...photo, x: 0.25 }
+  const free = dragTo(layer, frame, { x: 0.1, y: 0.1 })
+  near(free.place.x, 0.35)
+  near(free.place.y, 0.6)
+  assert.deepEqual(free.lines, { x: false, y: false })
+  const held = dragTo(layer, frame, { x: 0.245, y: 0.005 })
+  assert.deepEqual(held, { place: { x: 0.5, y: 0.5 }, lines: { x: true, y: true } })
+  near(dragTo(layer, frame, { x: 9, y: -9 }).place.x, 1.2)
+  near(dragTo(layer, frame, { x: 9, y: -9 }).place.y, -0.2)
+  near(dragTo(layer, frame, { x: -9, y: 9 }).place.x, -0.2)
+  near(dragTo(layer, frame, { x: -9, y: 9 }).place.y, 1.2)
+  near(dragTo(layer, frame, { x: 0.245, y: 0 }, { snap: 0 }).place.x, 0.495)
+  // An icon that shrinks its subject by two: the layer goes twice as far.
+  near(dragTo(layer, frame, { x: 0.1, y: -0.1 }, { zoom: 0.5 }).place.x, 0.45)
+  near(dragTo(layer, frame, { x: 0.1, y: -0.1 }, { zoom: 0.5 }).place.y, 0.3)
+})
+test('the frame follows an icon that leaves room, towards its middle or its foot', () => {
+  const small = zoomFrame(frame, { by: 0.5 })
+  assert.deepEqual(small, { ...frame, x: 0.375, y: 0.5, w: 0.125, h: 0.125 })
+  assert.equal(zoomFrame({ ...frame, y: 0.2 }, { by: 0.5 }).y, 0.35)
+  assert.equal(zoomFrame(frame, { by: 0.5, foot: true }).y, 0.75)
+})
+test('the corners turn with the frame, and stay where a hand can take them', () => {
+  assert.deepEqual(gripOf(frame, [1, 1], full), { x: 0.375, y: 0.625 })
+  const turned = gripOf({ ...frame, turn: 90 }, [1, 1], full)
+  near(turned.x, 0.25 - 25 / 400)
+  near(turned.y, 0.5 + 50 / 200)
+  assert.deepEqual(gripOf({ ...frame, w: 3, h: 3 }, [-1, 1], full), { x: 0, y: 1 })
+})
+test('a finger takes what is in front, or what is already chosen', () => {
+  assert.deepEqual(reach({ x: 0.5, y: 0.5 }, { x: 0.25, y: 0.5 }, full), { far: 100, angle: 0 })
+  assert.equal(reach({ x: 0.25, y: 1 }, { x: 0.25, y: 0.5 }, full).angle, 90)
+  const front = { ...frame, id: 'front' }
+  const all = [frame, front]
+  const at = { x: 0.3, y: 0.5 }
+  assert.equal(frameAt(all, at, full).id, 'front')
+  assert.equal(frameAt(all, at, full, 'p').id, 'p')
+  assert.equal(frameAt(all, { x: 0.9, y: 0.5 }, full, 'p'), undefined)
+  assert.equal(frameAt(all, { x: 0.25, y: 0.7 }, full), undefined)
+  for (const [x, y] of [
+    [0.25, 0.74],
+    [0.49, 0.5],
+    [0.37, 0.64],
+  ])
+    assert.equal(frameAt(all, { x, y }, full), undefined, `${x} ${y}`)
+  const slanted = [{ ...frame, turn: 45 }]
+  assert.equal(frameAt(slanted, { x: 0.32, y: 0.64 }, full).id, 'p')
+  assert.equal(frameAt(slanted, { x: 0.32, y: 0.36 }, full), undefined)
+  // Turned by 90 degrees, the frame is as high as it was wide.
+  assert.equal(frameAt([{ ...frame, turn: 90 }], { x: 0.25, y: 0.7 }, full).id, 'p')
+  assert.equal(frameAt([{ ...frame, turn: 90 }], { x: 0.35, y: 0.5 }, full), undefined)
+})
+test('a layer goes to the front or to the back, one step at a time', () => {
+  const ids = (layers) => layers.map(({ id }) => id).join('')
+  const all = ['a', 'b', 'c'].map((id) => ({ ...photo, id }))
+  assert.equal(ids(stepLayer(all, 'a', 1)), 'bac')
+  assert.equal(ids(stepLayer(all, 'c', -1)), 'acb')
+  assert.equal(ids(stepLayer(all, 'b', -1)), 'bac')
+  for (const [id, by] of [
+    ['a', -1],
+    ['c', 1],
+    ['x', 1],
+  ])
+    assert.equal(ids(stepLayer(all, id, by)), 'abc')
+  assert.equal(ids(all), 'abc')
+})
+test('a photo that fills goes behind everything, and comes back as a photo', () => {
+  const layers = [...startLayers('banner'), { ...photo, turn: 20, x: 0.2, y: 0.1 }]
+  const covered = coverWith(layers, 'p', true)
+  assert.deepEqual(
+    covered.map(({ id }) => id),
+    ['p', 'art', 'words'],
+  )
+  assert.deepEqual(covered[0], { ...photo, cover: true, size: 1 })
+  const back = coverWith(covered, 'p', false)
+  assert.deepEqual(back[0], { ...photo, cover: false, size: 0.6 })
+  assert.deepEqual(back.slice(1), startLayers('banner'))
+  assert.deepEqual(coverWith(layers, 'art', true), layers)
+  assert.deepEqual(coverWith(layers, 'x', true), layers)
+})
+test('the two halves of an app icon share the layers', () => {
+  const cover = { ...photo, id: 'back', cover: true }
+  const layers = [cover, ...startLayers('icon'), photo, { ...text, hidden: true }]
+  const ids = (size) => layersIn(layers, size).map(({ id }) => id)
+  assert.deepEqual(ids({}), ['back', 'art', 'p'])
+  assert.deepEqual(ids({ layer: true }), ['art', 'p'])
+  assert.deepEqual(ids({ bare: true }), ['back'])
+})
+test('an undo goes back by steps of the hand, and a redo comes again', () => {
+  let state = 'a'
+  const history = createHistory((next) => {
+    const before = state
+    state = next
+    // The page sees what the undo wrote, like any other change.
+    history.note(before, next, 0)
+  }, 3)
+  const go = (next, at) => {
+    const before = state
+    state = next
+    history.note(before, next, at)
+  }
+  history.undo(state)
+  assert.equal(state, 'a')
+  go('b', 1000)
+  go('c', 1700)
+  go('d', 2401)
+  assert.deepEqual(history.counts(), { past: 2, future: 0 })
+  history.undo(state)
+  assert.equal(state, 'c')
+  history.undo(state)
+  assert.equal(state, 'a')
+  assert.deepEqual(history.counts(), { past: 0, future: 2 })
+  history.redo(state)
+  assert.equal(state, 'c')
+  // A new change right after: it is its own step, and what was ahead is gone.
+  go('e', 2402)
+  assert.deepEqual(history.counts(), { past: 2, future: 0 })
+  history.note('e', 'e', 9000)
+  assert.equal(history.counts().past, 2)
+  for (const at of [10000, 20000, 30000]) go(`f${at}`, at)
+  assert.equal(history.counts().past, 3)
+  // The same state again, after an undo then something else, is a change.
+  history.undo(state)
+  go('g', 40000)
+  go('f20000', 50000)
+  assert.equal(history.counts().past, 3)
+  history.undo(state)
+  history.clear()
+  assert.deepEqual(history.counts(), { past: 0, future: 0 })
+})
+test('nothing to undo and nothing to redo at the start', () => {
+  const written = []
+  const history = createHistory((next) => written.push(next))
+  assert.deepEqual(history.counts(), { past: 0, future: 0 })
+  history.undo('a')
+  history.redo('a')
+  assert.deepEqual(written, [])
+})

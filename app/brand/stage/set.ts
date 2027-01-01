@@ -34,7 +34,7 @@ function ambientLevel(flat: boolean, night: boolean) {
   return night ? 0.35 : 0.7
 }
 
-export function buildSet(piece: Banner, tones: Tones, supplies: Supplies) {
+function buildSet(piece: Banner, tones: Tones, supplies: Supplies) {
   const kit = createKit(piece, tones, supplies)
   const { flat, night } = kit
   const scene = new Scene()
@@ -59,5 +59,23 @@ export function buildSet(piece: Banner, tones: Tones, supplies: Supplies) {
       kit.dispose()
       sun.shadow.map?.dispose()
     },
+  }
+}
+
+/** To build a scene is the slow part. The one of the large preview stays, so that a hand moves it smoothly. */
+export function createSets(supplies: Supplies) {
+  let kept: ({ name: string } & ReturnType<typeof buildSet>) | undefined
+  const stays = () => {}
+  return {
+    take(piece: Banner, tones: Tones, keep = false) {
+      const name = JSON.stringify([piece.scene, piece.mood, piece.look, tones])
+      if (kept?.name === name) return { scene: kept.scene, fresh: false, done: stays }
+      const set = buildSet(piece, tones, supplies)
+      if (!keep) return { scene: set.scene, fresh: true, done: set.dispose }
+      kept?.dispose()
+      kept = { name, ...set }
+      return { scene: set.scene, fresh: true, done: stays }
+    },
+    dispose: () => kept?.dispose(),
   }
 }

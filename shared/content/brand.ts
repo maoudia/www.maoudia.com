@@ -650,10 +650,220 @@ export const formats: Record<StudioKind, Format[]> = {
   ],
 }
 export const formatName = (one: Format, lang: Lang) => (typeof one.name === 'string' ? one.name : one.name[lang])
+/** A coherent dress for a drawing, made from the palettes above. The words keep a contrast of 4.5 on each of its colours: `scripts/studio-editor.test.mjs` checks it. */
+export interface Theme {
+  id: string
+  name: Words
+  /** The ground, then the two colours of its pattern. */
+  colors: readonly [string, string, string]
+  ink: string
+  soft: string
+  /** What stands out: a stroke, a tile. */
+  accent: string
+  key: string
+  keyInk: string
+  dark: boolean
+}
+const LIGHT = { ink: '#020618', soft: '#243049', key: '#020618', keyInk: '#ffffff', dark: false }
+const DARK = { ink: '#ffffff', soft: '#dfe7fb', key: '#ffffff', keyInk: '#020618', dark: true }
+const NAVY_INK = { ink: '#0b1033', soft: '#24304a', key: '#0b1033', keyInk: '#ffffff', dark: false }
+export const themes: readonly Theme[] = [
+  {
+    id: 'morning',
+    name: { en: 'Morning', fr: 'Matin' },
+    colors: ['#e9f1fa', '#c9deff', '#ffd9bd'],
+    accent: '#2b7fff',
+    ...LIGHT,
+  },
+  { id: 'duo', name: { en: 'Duo', fr: 'Duo' }, colors: ['#ffd9bd', '#ffb78a', '#c9deff'], accent: '#2b7fff', ...LIGHT },
+  {
+    id: 'person',
+    name: { en: 'Person', fr: 'Personne' },
+    colors: ['#ff8a3a', '#ffb067', '#ff7a1f'],
+    accent: '#ffffff',
+    ...LIGHT,
+    soft: '#1c1206',
+  },
+  {
+    id: 'agent',
+    name: { en: 'Agent', fr: 'Agent' },
+    colors: ['#1d4ed8', '#1a3fae', '#2458e6'],
+    accent: '#ff8a3a',
+    ...DARK,
+  },
+  {
+    id: 'ink',
+    name: { en: 'Ink', fr: 'Encre' },
+    colors: ['#020618', '#10266b', '#5a2a08'],
+    accent: '#ff6900',
+    ...DARK,
+  },
+  {
+    id: 'cobalt',
+    name: { en: 'Cobalt', fr: 'Cobalt' },
+    colors: ['#2433ff', '#1822cc', '#3a48ff'],
+    accent: '#9cf0c4',
+    ...DARK,
+    key: '#ff5d3b',
+    keyInk: '#0b1033',
+  },
+  {
+    id: 'navy',
+    name: { en: 'Navy', fr: 'Marine' },
+    colors: ['#0b1033', '#1822cc', '#3a1630'],
+    accent: '#9cf0c4',
+    ...DARK,
+    key: '#ff5d3b',
+    keyInk: '#0b1033',
+  },
+  {
+    id: 'coral',
+    name: { en: 'Coral', fr: 'Corail' },
+    colors: ['#ff7a5c', '#ffb39f', '#ff8f75'],
+    accent: '#ffffff',
+    ...NAVY_INK,
+    soft: '#141a3d',
+  },
+  {
+    id: 'mint',
+    name: { en: 'Mint', fr: 'Menthe' },
+    colors: ['#9cf0c4', '#79dba9', '#d6fbe7'],
+    accent: '#2433ff',
+    ...NAVY_INK,
+  },
+  {
+    id: 'paper',
+    name: { en: 'Paper', fr: 'Papier' },
+    colors: ['#f4f5ff', '#d6dbff', '#ffe3dc'],
+    accent: '#2433ff',
+    ...NAVY_INK,
+  },
+]
+export const patterns = ['plain', 'fade', 'glow', 'dots', 'waves', 'grid', 'rings'] as const
+export type Pattern = (typeof patterns)[number]
+/** The words of the editor: what a person adds on a drawing, and what they do with it. */
+export const editorText = {
+  en: {
+    title: 'Editor',
+    hint: 'Touch something on the picture: drag it, pull a corner, turn it with the round handle. With two fingers, pinch and turn.',
+    keys: 'Keyboard: arrows move, + and − resize, [ and ] turn, Delete removes, Ctrl Z goes back.',
+    board: 'Picture to edit',
+    private:
+      'Your photos stay in your browser. Nothing is sent, and the file you take has none of their hidden data, such as the place.',
+    photo: 'Photo',
+    text: 'Text',
+    sign: 'Sign',
+    shape: 'Shape',
+    drop: 'Drop your photo here',
+    badPhoto: 'This file cannot be read as a picture. Try a JPG, a PNG or a WebP.',
+    undo: 'Undo',
+    redo: 'Redo',
+    restart: 'Start again',
+    layers: 'Layers',
+    empty: 'Choose a layer to change it.',
+    names: { art: 'The drawing', words: 'Your words', photo: 'Photo', text: 'Text', sign: 'Sign', shape: 'Shape' },
+    subject: 'The subject',
+    shapes: { disc: 'Disc', ring: 'Ring', tile: 'Tile', capsule: 'Capsule' },
+    newText: 'Your text',
+    size: 'Size',
+    turn: 'Rotation',
+    opacity: 'Opacity',
+    corner: 'Rounding',
+    up: 'Bring forward',
+    down: 'Send back',
+    hide: 'Hide',
+    show: 'Show',
+    copy: 'Duplicate',
+    remove: 'Remove',
+    flip: 'Mirror',
+    middle: 'Center',
+    upright: 'Back to its place',
+    cover: 'Fill the background',
+    crop: 'Cut a square',
+    effect: 'Colours of the photo',
+    effects: { none: 'Its own', mono: 'Black and white', duo: 'The theme' },
+    color: 'Colour',
+    own: 'Your colour',
+    themes: 'Theme',
+    themesNote: 'Made from the two palettes. The background, the words, the button and the light follow.',
+    ownTheme: 'By the light',
+    ownTint: 'By the colour',
+    pattern: 'Background',
+    patterns: {
+      plain: 'Plain',
+      fade: 'Fade',
+      glow: 'Glow',
+      dots: 'Dots',
+      waves: 'Waves',
+      grid: 'Grid',
+      rings: 'Rings',
+    },
+    corners: 'Resize',
+    handle: 'Turn',
+  },
+  fr: {
+    title: 'Éditeur',
+    hint: "Touchez un élément de l'image : glissez-le, tirez un coin, tournez-le avec la poignée ronde. À deux doigts, pincez et tournez.",
+    keys: 'Clavier : les flèches déplacent, + et − redimensionnent, [ et ] tournent, Suppr retire, Ctrl Z revient en arrière.',
+    board: 'Image à modifier',
+    private:
+      "Vos photos restent dans votre navigateur. Rien n'est envoyé, et le fichier que vous prenez ne contient aucune de leurs données cachées, comme le lieu.",
+    photo: 'Photo',
+    text: 'Texte',
+    sign: 'Signe',
+    shape: 'Forme',
+    drop: 'Déposez votre photo ici',
+    badPhoto: 'Ce fichier ne se lit pas comme une image. Essayez un JPG, un PNG ou un WebP.',
+    undo: 'Annuler',
+    redo: 'Rétablir',
+    restart: 'Recommencer',
+    layers: 'Calques',
+    empty: 'Choisissez un calque pour le modifier.',
+    names: { art: 'Le dessin', words: 'Votre accroche', photo: 'Photo', text: 'Texte', sign: 'Signe', shape: 'Forme' },
+    subject: 'Le sujet',
+    shapes: { disc: 'Disque', ring: 'Anneau', tile: 'Tuile', capsule: 'Capsule' },
+    newText: 'Votre texte',
+    size: 'Taille',
+    turn: 'Rotation',
+    opacity: 'Opacité',
+    corner: 'Arrondi',
+    up: 'Mettre devant',
+    down: 'Mettre derrière',
+    hide: 'Masquer',
+    show: 'Afficher',
+    copy: 'Dupliquer',
+    remove: 'Retirer',
+    flip: 'Miroir',
+    middle: 'Centrer',
+    upright: 'Remettre à sa place',
+    cover: 'Remplir le fond',
+    crop: 'Couper en carré',
+    effect: 'Couleurs de la photo',
+    effects: { none: 'Les siennes', mono: 'Noir et blanc', duo: 'Le thème' },
+    color: 'Couleur',
+    own: 'Votre couleur',
+    themes: 'Thème',
+    themesNote: 'Composés avec les deux palettes. Le fond, les mots, le bouton et la lumière suivent.',
+    ownTheme: 'Selon la lumière',
+    ownTint: 'Selon la couleur',
+    pattern: 'Fond',
+    patterns: {
+      plain: 'Uni',
+      fade: 'Dégradé',
+      glow: 'Lueurs',
+      dots: 'Points',
+      waves: 'Vagues',
+      grid: 'Grille',
+      rings: 'Anneaux',
+    },
+    corners: 'Redimensionner',
+    handle: 'Tourner',
+  },
+}
 export const studioText = {
   en: {
     intro:
-      'Banners, icons and wallpapers, for Moncef AOUDIA and for MAIDAF. Choose a drawing and a size, then take one file, or everything in one ZIP. All of it is drawn in your browser.',
+      'Banners, icons and wallpapers, for Moncef AOUDIA and for MAIDAF. Choose a theme, move what you want, add your photo, then take one file, or everything in one ZIP. All of it is drawn in your browser.',
     kinds: { banner: 'Banner', icon: 'Icon', wall: 'Wallpaper' },
     owner: 'Brand',
     groups: {
@@ -748,7 +958,7 @@ export const studioText = {
   },
   fr: {
     intro:
-      "Des bannières, des icônes et des fonds d'écran, pour Moncef AOUDIA et pour MAIDAF. Choisissez un dessin et une taille, puis prenez un fichier, ou tout dans un seul ZIP. Tout est dessiné dans votre navigateur.",
+      "Des bannières, des icônes et des fonds d'écran, pour Moncef AOUDIA et pour MAIDAF. Choisissez un thème, déplacez ce que vous voulez, ajoutez votre photo, puis prenez un fichier, ou tout dans un seul ZIP. Tout est dessiné dans votre navigateur.",
     kinds: { banner: 'Bannière', icon: 'Icône', wall: "Fond d'écran" },
     owner: 'Marque',
     groups: {

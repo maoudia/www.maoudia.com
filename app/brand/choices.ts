@@ -1,7 +1,11 @@
 // What a person chose in the studio, and what follows from it. Rules only: nothing is drawn here.
+import { patterns, themes } from '#shared/content/brand'
 import type { Owner } from './bundle'
+import { isThemed, type Dress } from './dress'
 import { arts, tints } from './flat/art'
+import { layersIn, startLayers, type Layer } from './layers'
 import { moods, scenes, type Banner, type Icon, type Size } from './model'
+import type { Sheet } from './sheet'
 import { flatBanner, flatIcon, ringsIcon, type Drawing, type FlatBanner, type FlatIcon } from './vector'
 
 type StudioWords = (typeof studioText)[Lang]
@@ -30,7 +34,16 @@ export interface Choices {
   talk: boolean
   /** The profile picture covers a corner of some banners: keep its place free. */
   room: boolean
+  /** Each brand has its theme. */
+  dress: Record<Owner, Dress>
+  /** What a person moved or added, from the back to the front. Each kind of drawing has its own arrangement. */
+  layers: Record<Owner, Record<StudioKind, Layer[]>>
 }
+export const startArrangement = (): Record<StudioKind, Layer[]> => ({
+  banner: startLayers('banner'),
+  icon: startLayers('icon'),
+  wall: startLayers('wall'),
+})
 
 const sceneWords = (text: StudioWords, scene: Scene) => {
   const { title, line } = text.scenes[scene]
@@ -51,7 +64,16 @@ export const startChoices = (text: StudioWords): Choices => ({
   mine: false,
   talk: false,
   room: true,
+  dress: { moncef: { theme: 'own', pattern: 'glow' }, maidaf: { theme: 'own', pattern: 'glow' } },
+  layers: { moncef: startArrangement(), maidaf: startArrangement() },
 })
+/** A theme needs a ground to be seen: an icon without one gets it back. */
+export function wear(choices: Choices, { who, what }: Subject, theme: string) {
+  choices.dress[who].theme = theme
+  if (what !== 'icon' || theme === 'own') return
+  if (who === 'maidaf' && choices.flatIcon.tint === 'none') choices.flatIcon.tint = 'blue'
+  if (who === 'moncef' && choices.icon.ground === 'none') choices.icon.ground = 'duo'
+}
 
 /** The words a scene would have: its own, or the ones of the person. */
 export const wordsFor = ({ mine, banner }: Choices, text: StudioWords, scene: Scene) =>
@@ -79,7 +101,10 @@ function surpriseFlat(choices: Choices, text: StudioWords, what: StudioKind) {
     title: choices.mine ? choices.flat.title : any(text.maidaf.titles),
   }
 }
-export function surprise(choices: Choices, text: StudioWords, { who, what }: Subject) {
+export function surprise(choices: Choices, text: StudioWords, subject: Subject) {
+  const { who, what } = subject
+  choices.dress[who].pattern = any(patterns)
+  wear(choices, subject, any(['own', ...themes.map(({ id }) => id)]))
   if (who === 'maidaf') {
     surpriseFlat(choices, text, what)
     return
@@ -106,20 +131,35 @@ export const bannerOf = (choices: Choices, what: StudioKind): Banner => ({
 /** Without the place of the profile picture, when the person does not want it. */
 export const roomOf = ({ room }: Choices, size: Size): Size => (room ? size : { ...size, photo: undefined })
 
+/** The layers to draw, in the theme of the brand. */
+export const sheetOf = ({ layers, dress }: Choices, { who, what }: Subject, size: Size): Sheet => ({
+  who,
+  dress: dress[who],
+  layers: layersIn(layers[who][what], size),
+})
+
 /** The drawing as a vector, when it is one: all of MAIDAF, and the two rings. */
 export function vectorOf(choices: Choices, { who, what }: Subject, size: Size): Drawing | undefined {
-  if (who === 'maidaf' && what === 'icon') return flatIcon(choices.flatIcon, size)
-  if (who === 'maidaf') return flatBanner(quiet(choices.flat, choices, what), roomOf(choices, size))
+  const dress = choices.dress[who]
+  if (who === 'maidaf' && what === 'icon') return flatIcon(choices.flatIcon, size, dress)
+  if (who === 'maidaf') return flatBanner(quiet(choices.flat, choices, what), roomOf(choices, size), dress)
   const { subject, ground, shape } = choices.icon
-  if (what !== 'icon' || subject !== 'rings' || ground === 'sky') return
-  if (size.layer) return ringsIcon('none', shape, size)
-  return ringsIcon(size.solid ? 'duo' : ground, shape, size)
+  if (what !== 'icon' || subject !== 'rings') return
+  if (ground === 'sky' && !isThemed(dress)) return
+  const none = size.layer || (ground === 'none' && !size.solid)
+  return ringsIcon(none ? 'none' : 'duo', shape, size, dress)
 }
+/** The last layer that the studio draws itself: in the SVG of a scene, all that is under it is a picture. */
+export const cutOf = (layers: readonly Layer[]) =>
+  layers.findLastIndex(({ kind }) => kind === 'art' || kind === 'words')
 /** A banner with words has an SVG too: its letters are vectors, above the picture of the scene. */
 export function isLettered(choices: Choices, { who, what }: Subject) {
   if (who === 'maidaf' || what === 'icon') return false
   const { title, line, call } = quiet(choices.banner, choices, what)
-  return Boolean(title || line || call)
+  const layers = layersIn(choices.layers[who][what], {})
+  const cut = cutOf(layers)
+  const sharp = layers.slice(cut + 1).some(({ kind }) => kind === 'text' || kind === 'shape')
+  return sharp || (layers[cut]?.kind === 'words' && Boolean(title || line || call))
 }
 function seesThrough(choices: Choices, { who, what }: Subject, size: Size) {
   if (what !== 'icon') return false

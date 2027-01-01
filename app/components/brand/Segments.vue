@@ -45,6 +45,16 @@ const ids = computed(() => Object.keys(props.names) as Id[])
   outline: 3px solid var(--ui-primary);
   outline-offset: 2px;
 }
+.part {
+  white-space: nowrap;
+}
+@media (max-width: 400px) {
+  .part {
+    gap: 0.3rem;
+    padding-inline: 0.55rem;
+    font-size: 0.8125rem;
+  }
+}
 .owner {
   padding-left: 0.4rem;
 }

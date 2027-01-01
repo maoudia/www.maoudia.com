@@ -191,7 +191,7 @@ The games, the timeline, `/resume.json` and the MCP server all read these files.
 - `app/assets/main.css` has the three materials: `.pane` for a surface, `.well` for a hollow.
 - Blue and Hubot Sans are the agent, orange and Mona Sans are the person.
 - The texts of the interface are in `shared/content/text.ts`.
-- [The brand page](https://www.maoudia.com/brand/) has the colours, the letters, and a studio that draws banners, icons and wallpapers.
+- [The brand page](https://www.maoudia.com/brand/) has the colours, the letters, and a studio where you compose banners, icons and wallpapers: themes, photos, texts, layers.
 
 </details>
 
