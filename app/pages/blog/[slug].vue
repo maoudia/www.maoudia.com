@@ -54,7 +54,7 @@ usePageSeo({
         </div>
       </header>
       <div class="grid gap-x-14 lg:grid-cols-[minmax(0,1fr)_16rem]">
-        <UContentToc :links="page.body.toc?.links" :title="t.toc" highlight class="lg:order-2" />
+        <UContentToc :links="page.body.toc?.links" :title="t.toc" :aria-label="t.toc" highlight class="lg:order-2" />
         <div class="sheet pane r-pane min-w-0 px-5 pt-2 pb-10 sm:px-10 lg:max-w-[52rem]">
           <ContentRenderer :value="page" class="article" />
           <ul class="mt-12 flex flex-wrap gap-2">

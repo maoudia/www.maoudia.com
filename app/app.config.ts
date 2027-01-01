@@ -20,11 +20,12 @@ export default defineAppConfig({
     header: {
       slots: { root: 'dock bg-transparent border-0 backdrop-blur-none', container: 'pane pane-thick dock-bar' },
     },
-    // On a phone, a capsule that floats like the header, not a band across the page.
+    // On a phone, a capsule at the start of the text. It does not follow the reader: the header and the menu already take room.
     contentToc: {
       slots: {
-        root: 'max-lg:bg-transparent max-lg:backdrop-blur-none max-lg:top-[4.6rem]',
-        container: 'toc max-lg:border-0 max-lg:rounded-3xl max-lg:px-5 max-lg:py-3',
+        root: 'max-lg:static max-lg:min-w-0 max-lg:mb-4 max-lg:overflow-visible max-lg:max-h-none max-lg:bg-transparent max-lg:backdrop-blur-none',
+        container: 'toc max-lg:border-0 max-lg:rounded-3xl max-lg:px-5 max-lg:py-2.5',
+        trigger: 'max-lg:mt-0',
       },
     },
     prose: {

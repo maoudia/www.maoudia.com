@@ -37,6 +37,18 @@ Test: tests/articles.spec.ts > Mermaid blocks become diagrams
 
 Test: scripts/diagram-pictures.test.mjs > each block of the diagrams of the site has its picture
 
+### Requirement: Contents on a phone
+
+On a small screen, the contents of an article SHALL stay at its start and never cover the text.
+
+#### Scenario: Read on a phone
+
+- **GIVEN** an article with contents, on a phone
+- **WHEN** the reader goes down the text
+- **THEN** the contents leave the screen with the start of the article
+
+Test: tests/articles.spec.ts > the contents of an article do not follow a reader on a phone
+
 ### Requirement: Folders
 
 A tree of files drawn in text SHALL become folders and files, and other text SHALL stay as it is.
