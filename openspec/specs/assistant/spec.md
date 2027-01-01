@@ -83,6 +83,8 @@ Test: tests/assistant.spec.ts > the model of the visitor picks the blocks, and n
 
 Test: scripts/composer.test.mjs > only the blocks that the site can draw are kept
 
+Test: scripts/composer.test.mjs > a small model that adds its own sentences: the blocks are kept, the sentences are not
+
 Test: scripts/composer.test.mjs > a model that writes no page leaves it to the rules
 
 #### Scenario: Asked in the talk

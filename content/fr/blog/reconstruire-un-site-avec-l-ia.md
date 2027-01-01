@@ -99,7 +99,12 @@ sequenceDiagram
   Note over V,M: Sans modèle, des règles choisissent les blocs.
 ```
 
-Je l'ai essayé avec oMLX sur mon ordinateur. Le premier essai m'a appris quelque chose : un petit modèle de 2 milliards de paramètres recopiait mon exemple, quel que soit le besoin. J'ai remplacé l'exemple par un brouillon, fait par les règles pour ce besoin précis. Depuis, le petit modèle suit le brouillon. Un modèle de 35 milliards le corrige : pour une boutique en ligne trop lente, il a ajouté la simulation de prix et ma mission dans la distribution. Une fois le modèle chargé, la page se compose en une ou deux secondes.
+Je l'ai essayé sur mon ordinateur, avec oMLX et deux modèles légers, LFM3 VL et LFM3 Omni, de 2 milliards de paramètres. Ils m'ont appris deux choses :
+
+- **Un petit modèle recopie.** LFM3 VL reprenait l'exemple de ma consigne, quel que soit le besoin. J'ai remplacé l'exemple par un brouillon, fait par les règles pour ce besoin précis.
+- **Un petit modèle brode.** À côté des bons blocs, LFM3 Omni a ajouté des phrases flatteuses, de fausses dates, et mon nom mal écrit. Le site garde le nom du bloc et jette la phrase.
+
+C'est la meilleure preuve que la séparation des rôles est utile. Une fois le modèle chargé, la page se compose en moins de trois secondes, sans rien envoyer sur internet.
 
 ## Le même site pour les agents
 

@@ -115,6 +115,14 @@ test('the objects of a model are read in a list, in a fence, and while it writes
   expect(objectsIn('<think>{"a":1}')).toEqual([])
 })
 
+test('a small model that adds its own sentences: the blocks are kept, the sentences are not', () => {
+  // What a model with 2 billion parameters really sends.
+  const broken =
+    '{"kind":"lab","id":"order": "A proven track record", "kind":"strengths","lobe":"value": "The best", "kind":"contact": "Hi!"}'
+  const blocks = cleanBlocks(objectsIn(broken), roles)
+  expect(blocks).toEqual([{ kind: 'lab', id: 'order' }, { kind: 'strengths', lobe: 'value' }, { kind: 'contact' }])
+})
+
 test('a model composes, and each block shows as soon as it is whole', async () => {
   const { blocks, shown } = await write('{"kind":"role",', '"id":"massa"}\n{"kind":', '"lab","id":"chain"}')
   expect(blocks.map(keyOf)).toEqual(['role massa', 'lab chain'])

@@ -64,13 +64,19 @@ export function cleanBlocks(values: unknown[], roles: ComposerRole[]) {
   const middle = pick((kind) => kind !== 'look' && kind !== 'contact')
   return [...pick((kind) => kind === 'look'), ...middle.slice(0, MOST - last.length), ...last]
 }
+/** A small model often adds a sentence of its own, which breaks the JSON: the names of the blocks are kept, the sentence is not. */
+const rescue = (broken: string) =>
+  [...broken.matchAll(/"kind"\s*:\s*"(\w+)"(?:\s*,\s*"(id|lobe)"\s*:\s*"([\w-]+)")?/g)].map(([, kind, key, value]) => ({
+    kind,
+    ...(key && { [key]: value }),
+  }))
 /** The objects already whole in what a model writes: one per line, in a list or inside a code fence. A half one waits. */
 export function objectsIn(text: string): unknown[] {
   return [...text.replace(/<think>[\s\S]*?(<\/think>|$)/g, '').matchAll(/\{[^{}]*\}/g)].flatMap(([one]) => {
     try {
       return [JSON.parse(one) as unknown]
     } catch {
-      return []
+      return rescue(one)
     }
   })
 }
@@ -143,7 +149,7 @@ const LAB_NOTES: Record<LabId, string> = {
 export const composerRules = (
   roles: ComposerRole[],
 ) => `You compose a small web page for one visitor of the website of Moncef AOUDIA, a tech lead. You choose blocks. You never write text for the page.
-Answer with 3 to ${MOST} lines. Each line is one JSON object, most useful first. Nothing else.
+Answer with 3 to ${MOST} lines. Each line is one JSON object, most useful first. Nothing else: no sentence, no other key.
 
 Blocks:
 {"kind":"lab","id":"..."} a live simulation the visitor can play with. Ids:

@@ -99,7 +99,12 @@ sequenceDiagram
   Note over V,M: Without a model, rules pick the blocks.
 ```
 
-I tried it with oMLX on my computer. The first try taught me something: a small model with 2 billion parameters copied my example, whatever the need. I replaced the example with a draft, made by the rules for that exact need. Since then, the small model follows the draft. A model with 35 billion parameters corrects it: for an online shop that is too slow, it added the price simulation and my role in retail. Once the model is loaded, the page is composed in a second or two.
+I tried it on my computer, with oMLX and two light models, LFM3 VL and LFM3 Omni, with 2 billion parameters each. They taught me two things:
+
+- **A small model copies.** LFM3 VL repeated the example of my instructions, whatever the need. I replaced the example with a draft, made by the rules for that exact need.
+- **A small model embroiders.** Next to the right blocks, LFM3 Omni added flattering sentences, wrong dates, and my name misspelled. The site keeps the name of the block and throws the sentence away.
+
+It is the best proof that splitting the roles is useful. Once the model is loaded, the page is composed in less than three seconds, and nothing is sent over the internet.
 
 ## The same site for agents
 
