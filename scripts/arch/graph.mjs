@@ -55,7 +55,7 @@ function free(script) {
 /** The files that a file uses by name alone. A name declared in the file is its own: the list is a floor. */
 export function usedByName(code, names) {
   const vue = code.includes('</template>')
-  const scripts = [...code.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(([, script]) => script)
+  const scripts = [...code.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)].map(([, script]) => script)
   const { used, own } = free(vue ? scripts.join('\n') : code)
   if (vue) {
     const template = code.slice(code.indexOf('<template>'), code.lastIndexOf('</template>'))
