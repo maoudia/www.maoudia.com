@@ -2,6 +2,13 @@
 
 Written by the release workflow from the titles of the commits. Do not edit it by hand.
 
+## [2.4.1](https://github.com/maoudia/www.maoudia.com/compare/v2.4.0...v2.4.1) (2027-01-01)
+
+
+### Fixed
+
+* the contents of an article leave room for the text on a phone ([#38](https://github.com/maoudia/www.maoudia.com/issues/38)) ([e3d4372](https://github.com/maoudia/www.maoudia.com/commit/e3d4372ee15d0cdaf0a3a73af0aa33eaed35a4a5))
+
 ## [2.4.0](https://github.com/maoudia/www.maoudia.com/compare/v2.3.0...v2.4.0) (2027-01-01)
 
 
