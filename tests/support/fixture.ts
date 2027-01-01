@@ -6,6 +6,8 @@ declare global {
   }
 }
 
+const withoutNetwork = new WeakSet<Page>()
+
 /** Fails on any error the page reports. */
 export const test = base.extend<{ quiet: undefined }>({
   quiet: [
@@ -17,8 +19,10 @@ export const test = base.extend<{ quiet: undefined }>({
         /Importing a module script failed|ServiceWorker intercepted the request|NUXT_E7002|wasm|falling back to ArrayBuffer|^JSHandle@object$/.test(
           text,
         )
+      // Without a network, Nuxt cannot fetch ahead: NUXT_E7002 is the data of a link, NUXT_E5002 the list of the builds.
+      const ahead = (text: string) => withoutNetwork.has(page) && /^\[NUXT_E(7002|5002)\]/.test(text)
       const report = (text: string) => {
-        if (!stopped(text)) errors.push(text)
+        if (!stopped(text) && !ahead(text)) errors.push(text)
       }
       page.on('pageerror', (error) => report(error.message))
       page.on('console', (message) => {
@@ -46,4 +50,10 @@ export const ready = (page: Page) =>
 export const open = async (page: Page, path: string) => {
   await page.goto(path)
   await ready(page)
+}
+
+/** From now on the page has no network, and may say that it could not fetch ahead. */
+export const cutNetwork = (page: Page) => {
+  withoutNetwork.add(page)
+  return page.context().setOffline(true)
 }
