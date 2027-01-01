@@ -33,4 +33,7 @@ test('a job description gets an honest answer', async ({ page }) => {
   await page.getByRole('button', { name: 'Compare' }).click()
   await expect(page.getByRole('link', { name: 'gRPC' })).toBeVisible()
   await expect(page.getByText('Azure', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Make a page for this job' }).click()
+  await expect(page).toHaveURL(/made-to-measure/)
+  await expect(page.getByText('Not on this site: Azure.')).toBeVisible()
 })

@@ -14,6 +14,13 @@ const roles = computed(() =>
   })),
 )
 const input = ref(texts.value.sample)
+/** The form is on screen before it works. What is typed in between is kept, and the button waits. */
+const early = import.meta.client ? document.querySelector<HTMLTextAreaElement>('#job')?.value : undefined
+const works = ref(false)
+onMounted(() => {
+  if (early) input.value = early
+  works.value = true
+})
 const result = shallowRef(matchRole(input.value, roles.value))
 const checked = ref(0)
 const asked = ref(input.value)
@@ -48,6 +55,7 @@ function check() {
       <UButton
         type="submit"
         :label="texts.check"
+        :disabled="!works"
         icon="i-lucide-scan-search"
         color="neutral"
         size="lg"
