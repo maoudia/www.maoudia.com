@@ -9,10 +9,10 @@ const url = `http://localhost:${port}`
 
 export default defineConfig({
   testDir: 'tests',
-  timeout: 60_000,
+  timeout: process.env.CI ? 120_000 : 60_000,
   retries: process.env.CI ? 1 : 0,
-  // The machines of the CI have two processors, and draw the 3D with them.
-  expect: { timeout: process.env.CI ? 15_000 : 5_000 },
+  // The machines of the CI have two processors, and draw the 3D with them: a wait is long there, and costs nothing when the page is ready.
+  expect: { timeout: process.env.CI ? 45_000 : 5_000 },
   workers: 2,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
