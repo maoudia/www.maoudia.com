@@ -32,7 +32,11 @@ export default defineConfig({
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], launchOptions: gl } },
     { name: 'phone', use: { ...devices['Pixel 7'], launchOptions: gl } },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+    // Firefox refuses WebGL on a machine without a graphics card, unless it is told to draw it in software.
+    {
+      name: 'firefox',
+      use: { ...devices['Desktop Firefox'], launchOptions: { firefoxUserPrefs: { 'webgl.force-enabled': true } } },
+    },
     { name: 'webkit', use: { ...devices['Desktop Safari'] } },
   ],
 })

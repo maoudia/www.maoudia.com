@@ -74,6 +74,7 @@ test('the stars: search, theme, subject, year, order, and back to everything', a
 
 test('the library: a book can be picked, and the list has every book', async ({ page }) => {
   test.slow() // Seventy covers, drawn without a graphics card.
+  await allowSoftware(page)
   await open(page, '/library/')
   await expect(page.getByRole('link', { name: 'Rust for Rustaceans' }).last()).toBeVisible()
   const front = page.locator('.flow [aria-current]')
@@ -91,12 +92,9 @@ test('the library: a book can be picked, and the list has every book', async ({ 
   await expect(front).toHaveAccessibleName(/^Spring Boot: Up/)
   await page.getByRole('button', { name: 'Bookcase' }).click()
   const next = page.getByRole('button', { name: 'Next book' })
-  // Without a graphics card the 3D view is not shown, and the list is the library.
   await expect(page.locator('.books .animate-spin')).toHaveCount(0, { timeout: 45_000 })
-  if (await next.isVisible()) {
-    await next.click()
-    await expect(page.getByText('Sam Newman · Architecture')).toBeVisible()
-  }
+  await next.click()
+  await expect(page.getByText('Sam Newman · Architecture')).toBeVisible()
 })
 
 test('the desk: each object says what it is, and the software too', async ({ page }) => {

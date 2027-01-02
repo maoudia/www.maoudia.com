@@ -2,6 +2,9 @@ import { expect, type Page } from '@playwright/test'
 import { open, ready, test } from './support/fixture'
 import { given, then, when } from './support/steps'
 
+// Once the service worker holds the page, WebKit no longer shows its requests to the test, which answers for the model.
+test.use({ serviceWorkers: 'block' })
+
 declare global {
   interface Window {
     LanguageModel: { availability: () => Promise<string>; create: () => Promise<object> }

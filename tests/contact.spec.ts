@@ -29,6 +29,8 @@ test('the page of the services leads to a message that is already started', asyn
 
 test('a job description gets an honest answer', async ({ page }) => {
   await open(page, '/')
+  // The form starts to work when it comes near the window, and WebKit does not scroll to a field that is filled.
+  await page.getByLabel('Job description').scrollIntoViewIfNeeded()
   await page.getByLabel('Job description').fill('A Rust developer who knows gRPC and Azure')
   await page.getByRole('button', { name: 'Compare' }).click()
   await expect(page.getByRole('link', { name: 'gRPC' })).toBeVisible()
