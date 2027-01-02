@@ -30,7 +30,8 @@ jobs:
       - run: npx playwright install --with-deps "$PROJECT"
         env:
           PROJECT: ${{ matrix.project }}
-      - run: npm run e2e -- --project=${{ matrix.project }} --shard=${{ matrix.shard }}/3
+      # Without a screen, even a virtual one, Firefox finds no driver for WebGL, and the 3D is missing.
+      - run: xvfb-run -a npm run e2e -- --project=${{ matrix.project }} --shard=${{ matrix.shard }}/3
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

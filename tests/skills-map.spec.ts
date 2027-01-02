@@ -1,6 +1,5 @@
 import { expect } from '@playwright/test'
 import { open, test } from './support/fixture'
-import { allowSoftware } from './support/look'
 
 test('the mind lights the neurons of a need', async ({ page }) => {
   await open(page, '/mind/')
@@ -11,7 +10,6 @@ test('the mind lights the neurons of a need', async ({ page }) => {
 })
 
 test('the mind zooms, takes the whole window and comes back', async ({ page }) => {
-  await allowSoftware(page)
   await open(page, '/mind/')
   await page.getByRole('button', { name: 'People', exact: true }).click()
   await expect(page.locator('.answer').getByText('Mentoring', { exact: true })).toBeVisible()
