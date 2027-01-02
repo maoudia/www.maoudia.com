@@ -131,7 +131,7 @@ jobs:
   browser:
     name: Browser (${{ matrix.project }}, ${{ matrix.shard }} of 3)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -146,6 +146,10 @@ jobs:
           build: true
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e -- --project=${{ matrix.project }} --shard=${{ matrix.shard }}/3
+        env:
+          # The first files are the slow ones (every theme read by axe, the studio): an equal number of tests made one machine work four times longer.
+          # shortcut: not documented by Playwright. Without it the tests are only shared less evenly.
+          PWTEST_SHARD_WEIGHTS: '22:21:88'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
